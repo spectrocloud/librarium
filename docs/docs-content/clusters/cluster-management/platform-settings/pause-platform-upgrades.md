@@ -63,16 +63,55 @@ settings. Note that only the settings at the cluster level determines whether th
 While **Pause Agent Upgrades** is enabled for a tenant or project, the **Re-pause agent upgrades on all clusters**
 button appears below it in **Platform Settings**. Use it to pause agent upgrades again on all clusters in that scope,
 including clusters and projects where you resumed agent upgrades after you enabled the setting. Like other changes in a
-higher-level scope, the re-pause also applies to PCGs and idle Edge hosts in that scope, as described in
-[Agent Upgrades for PCG and Edge Hosts](#agent-upgrades-for-pcg-and-edge-hosts), and you can override it later in a
-lower-level scope.
+higher-level scope, the re-pause also applies to Private Cloud Gateways (PCGs) and idle Edge hosts in that scope, as
+described in [Agent Upgrades for PCG and Edge Hosts](#agent-upgrades-for-pcg-and-edge-hosts).
 
 Palette applies the re-pause in a single action. If you disable and re-enable **Pause Agent Upgrades** instead, agent
-upgrades resume on all clusters in the scope until you enable the setting again, and Palette can start upgrading agents
+upgrades resume on all clusters in the scope until you enable the setting again. Palette can start upgrading agents
 during that time.
 
 Palette does not restore the overrides that the re-pause replaces. To resume agent upgrades on a specific cluster or
 project afterward, change its setting again.
+
+Use the following steps to re-pause agent upgrades on all clusters in a project or tenant.
+
+<Tabs groupId="pauseUpgrades">
+
+<TabItem value="projectScope" label="All Clusters - Project Scope">
+
+1. Log in to [Palette](https://console.spectrocloud.com).
+
+2. From the left main menu, select **Project Settings**.
+
+3. Select **Platform Settings**.
+
+4. Select **Re-pause agent upgrades on all clusters**.
+
+5. In the confirmation dialog, select **Confirm**.
+
+6. Open the **Cluster Settings** of a cluster that overrode the project setting, as described in the **Single Cluster**
+   tab of [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
+
+</TabItem>
+
+<TabItem value="tenantScope" label="All Clusters - Tenant Scope">
+
+1. Log in to [Palette](https://console.spectrocloud.com) as a tenant administrator.
+
+2. From the left main menu, select **Tenant Settings**.
+
+3. Select **Platform Settings**.
+
+4. Select **Re-pause agent upgrades on all clusters**.
+
+5. In the confirmation dialog, select **Confirm**.
+
+6. Open the **Cluster Settings** of a cluster that overrode the tenant setting, as described in the **Single Cluster**
+   tab of [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
+
+</TabItem>
+
+</Tabs>
 
 ## Agent Upgrades for PCG and Edge Hosts
 
@@ -205,9 +244,6 @@ clusters within the project scope, or all within the tenant scope.
 
 5. A pop-up box will ask you to confirm the action. Click **OK**.
 
-6. (Optional) If clusters in the project override the project setting, select **Re-pause agent upgrades on all
-   clusters** to pause agent upgrades on them again. In the confirmation dialog, select **Confirm**.
-
 </TabItem>
 
 <TabItem value="tenantScope" label="All Clusters - Tenant Scope">
@@ -221,9 +257,6 @@ clusters within the project scope, or all within the tenant scope.
 4. Toggle the **Pause Agent Upgrades** button to pause upgrades for all clusters within tenant scope.
 
 5. A pop-up box will ask you to confirm the action. Click **OK**.
-
-6. (Optional) If clusters or projects in the tenant override the tenant setting, select **Re-pause agent upgrades on all
-   clusters** to pause agent upgrades on them again. In the confirmation dialog, select **Confirm**.
 
 </TabItem>
 
@@ -278,9 +311,6 @@ cluster.
 
 4. The **Pause Agent Upgrades** toggle button is checked.
 
-5. (Optional) If you re-paused agent upgrades, open the **Cluster Settings** of a cluster that overrode the project
-   setting. Its **Pause Agent Upgrades** toggle button is checked.
-
 </TabItem>
 
 <TabItem value="tenantScope" label="All Clusters - Tenant Scope">
@@ -295,9 +325,6 @@ as well as PCGs in the tenant.
 3. Select **Platform Settings**.
 
 4. The **Pause Agent Upgrades** toggle button is checked.
-
-5. (Optional) If you re-paused agent upgrades, open the **Cluster Settings** of a cluster that overrode the tenant
-   setting. Its **Pause Agent Upgrades** toggle button is checked.
 
 </TabItem>
 
