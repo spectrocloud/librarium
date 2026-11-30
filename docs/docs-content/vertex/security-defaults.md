@@ -209,8 +209,8 @@ length, or format. Refer to [Create API Key](../user-management/authentication/a
   under a per-tenant key pair.
 - The only token setting an operator can change is the session lifetime, from 15 to 1,440 minutes. Values outside that
   range are refused. The setting applies to Tenant Console sessions and tenant API sessions. System Console sessions do
-  not use this setting and always time out after 240 minutes of inactivity. Refer to
-  [Session Timeout](../tenant-settings/session-timeout.md).
+  not use this setting. System Console tokens are valid for 240 minutes, and the System Console logs administrators out
+  after 10 minutes of inactivity. Refer to [Session Timeout](../tenant-settings/session-timeout.md).
 
 <details>
 <summary>Verify</summary>

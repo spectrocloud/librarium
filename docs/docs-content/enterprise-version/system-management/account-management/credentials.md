@@ -37,7 +37,9 @@ minutes, the user can try to log in again.
 
 ## Timeout and Session Management
 
-System console sessions time out after four hours of inactivity. You cannot change this value.
+The system console has its own timeout, separate from the tenant session timeout. It logs you out after 10 minutes of
+inactivity, and you cannot change this value. System console authorization tokens, such as the token that the
+`v1/auth/syslogin` endpoint returns, are valid for 240 minutes.
 
 The default timeout for tenant users is set to four hours. After four hours of inactivity, the user will be logged out
 of Palette. You can change the default session timeout value for tenant users by following the steps in the
