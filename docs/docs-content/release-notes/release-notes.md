@@ -39,9 +39,10 @@ tags: ["release-notes"]
   Elastic Container Registry (ECR), Amazon S3 backup locations, and Amazon CloudWatch audit trail destinations, and each
   time it assumes the IAM role. Requests without an external ID fail with the `AwsStsExternalIdMissing` error code, and
   requests with a different external ID fail with `AwsStsExternalIdMismatch`. Palette does not change the external ID of
-  existing resources, so operations that use a resource with a different external ID fail. If you created a resource
-  through the API or Terraform with a different external ID, update the trust policy of its IAM role to use the external
-  ID of your tenant, and then update the resource in Palette. Use the `GET /v1/clouds/aws/account/sts`
+  existing resources, so operations that use a resource with a different or missing external ID fail. For clusters that
+  use an affected AWS account, this includes Day-2 operations and cluster deletion. If you created a resource through
+  the API or Terraform with a different or missing external ID, update the trust policy of its IAM role to use the
+  external ID of your tenant, and then update the resource in Palette. Use the `GET /v1/clouds/aws/account/sts`
   [API endpoint](/api/introduction) to retrieve the external ID of your tenant. If you add these resources only through
   the Palette UI, no action is required.
 
