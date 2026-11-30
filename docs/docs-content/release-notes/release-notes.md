@@ -137,11 +137,11 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 - Palette VerteX now supports several hundred additional Amazon EC2 instance types for AWS IaaS and Amazon EKS clusters
   deployed to the AWS GovCloud `us-gov-west-1` and `us-gov-east-1` regions. The additions include seventh-generation
-  instance types, such as M7i, M7i-flex, C7i, and R7i, and eighth-generation instance types. They also include AWS
+  instance types, such as M7i, M7i-flex, C7i, and R7i. They also include eighth-generation instance types and AWS
   Graviton (ARM64) instance types, such as C8gn, M8g, and R8g. Previously, these instance types did not appear in the
-  instance type list for these regions, and cluster create and update requests that used them failed. On self-hosted and
-  airgap Palette VerteX installations, the new instance types become available within 24 hours of the upgrade, after the
-  next daily instance type sync at 11:00 UTC.
+  instance type list for these regions, and cluster create and update requests that used them failed. On self-hosted
+  Palette VerteX installations, including airgap installations, the new instance types become available after the first
+  daily instance type sync that follows the upgrade. The sync runs at 11:00 UTC.
 
 #### Bug Fixes
 
