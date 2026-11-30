@@ -118,8 +118,67 @@ cluster:
   config:
     # disable the built in cni
     flannel-backend: none
-    no-flannel: true
     disable-network-policy: true
-    Disable:
+    disable:
       - metrics-server
 ```
+
+### K3s Network Configuration
+
+Because the Palette Optimized K3s pack disables the built-in Flannel, exactly one component in your cluster profile must
+provide the Container Network Interface (CNI). You can enable the built-in Flannel or use a separate CNI.
+
+The <VersionedLink text="Custom CNI" url="/integrations/packs/?pack=cni-custom" /> pack applies the Kubernetes manifests
+that you add to the pack YAML. With its default values, the pack is a placeholder that does not install a CNI.
+
+:::warning
+
+- If you use the Custom CNI pack with its default values and keep `flannel-backend: none`, no component provides the
+  CNI. Nodes remain in the `NotReady` state, and pods remain in the `Pending` state.
+
+- If you enable the built-in Flannel and also add a CNI pack, the cluster runs two competing CNIs.
+
+:::
+
+#### Built-in Flannel
+
+To use the built-in Flannel, set `flannel-backend` to `host-gw` or `vxlan` in the Kubernetes layer of your cluster
+profile. In the network layer, use the Custom CNI pack with its default values.
+
+```yaml
+cluster:
+  config:
+    flannel-backend: host-gw
+```
+
+The `host-gw` backend requires direct Layer 2 connectivity between all nodes in the cluster. For more information about
+Flannel backends, refer to [Basic Network Options](https://docs.k3s.io/networking/basic-network-options) in the K3s
+documentation.
+
+#### Separate CNI
+
+To use a separate CNI, keep `flannel-backend: none` in the Kubernetes layer of your cluster profile.
+
+```yaml
+cluster:
+  config:
+    flannel-backend: none
+```
+
+In the network layer, use one of the following packs.
+
+- The <VersionedLink text="Calico" url="/integrations/packs/?pack=cni-calico" /> pack.
+
+- The <VersionedLink text="Flannel" url="/integrations/packs/?pack=cni-flannel" /> pack.
+
+- The Custom CNI pack with your CNI manifests under `manifests.byo-cni.contents`. Your manifests must tolerate the
+  `node.kubernetes.io/not-ready` taint. Standard CNI DaemonSets include this toleration.
+
+  ```yaml
+  manifests:
+    byo-cni:
+      contents: |
+        <your-cni-manifests>
+  ```
+
+  Replace `<your-cni-manifests>` with the Kubernetes manifests for your CNI.
