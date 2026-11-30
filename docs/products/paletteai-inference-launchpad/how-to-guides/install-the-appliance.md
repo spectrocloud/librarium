@@ -39,6 +39,8 @@ Confirm each prerequisite before starting:
   documentation to enable both settings. **Re-Size BAR Support** is also called **Resizable BAR** or **Smart Access
   Memory**. For the symptoms, refer to
   [Known Issues: Slim ISO Does Not Boot on a GPU Server](../reference/known-issues.md#slim-iso-does-not-boot-on-a-gpu-server).
+- **Secure Boot** is turned off in the appliance server's BIOS. For the full list of required BIOS settings, refer to
+  [Suggested Hardware: Required BIOS Settings](../reference/hardware-requirements.md#required-bios-settings).
 - The Palette CLI is installed and configured on the jumpbox.
 - The hardware supports Ubuntu 24.04.
 - The server has [baseboard management controller (BMC)](../reference/glossary.md#bmc) access available for
