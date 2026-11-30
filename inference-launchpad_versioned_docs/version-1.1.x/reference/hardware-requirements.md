@@ -52,18 +52,19 @@ installs GPU drivers automatically. For the models certified on each GPU configu
 
 ### Required BIOS Settings
 
-On a server with GPUs, two BIOS settings must be enabled before you boot the slim ISO. They are required for every GPU
+On a server with GPUs, set the following BIOS settings before you boot the slim ISO. They are required for every GPU
 brand and every server brand.
 
 - **Above 4G Decoding**: Enabled.
 - **Re-Size BAR Support**: Enabled. This setting is also called **Resizable BAR** or **Smart Access Memory**.
+- **Secure Boot**: Disabled. The appliance does not support Secure Boot.
 
-Setting names and menu paths vary by server vendor, so refer to your server vendor's documentation to enable both
+Setting names and menu paths vary by server vendor, so refer to your server vendor's documentation to change these
 settings. On HPE Gen11 servers, for example, **Re-Size BAR Support** is under **PCIe Device Configuration > Advanced
 PCIe Configuration**.
 
-If either setting is turned off, the slim ISO may not appear in the boot menu, or the screen may go black after you
-select it. Refer to
+If **Above 4G Decoding** or **Re-Size BAR Support** is turned off, the slim ISO may not appear in the boot menu. If it
+does appear, the screen may go black after you select it. Refer to
 [Known Issues: Slim ISO Does Not Boot on a GPU Server](./known-issues.md#slim-iso-does-not-boot-on-a-gpu-server).
 
 ## Storage
