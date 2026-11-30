@@ -73,8 +73,8 @@ how to create a workspace in Palette. All workspace settings can be updated afte
    used for creating role bindings in a later step.
 
 8. After selecting the namespaces, you can specify resource limits that the workspace is allowed to consume in the
-   **Workspace Quota** section. The **Maximum CPU** and **Maximum Memory** allow you to specif the maximum amount of CPU
-   cores and memory that all resources in the entire workspace are allowed to consume.
+   **Workspace Quota** section. The **Maximum CPU**, **Maximum Memory**, and **Maximum GPU** fields allow you to specify
+   the maximum amount of CPU cores, memory, and GPUs that all resources in the entire workspace can consume.
 
 9. You may also specify resource limits on specific namespaces.
 

@@ -8,8 +8,9 @@ tags: ["workspace"]
 ---
 
 This page teaches you how to delete a workspace. Deleting a workspace removes resources in the cluster that you created
-using the workspace, such as role bindings, cluster role bindings, and resource quotas. Deleting a workspace does not
-delete any of the clusters inside the workspace.
+using the workspace, such as role bindings, cluster role bindings, and resource quotas. If Palette created a namespace
+when you added it to the workspace, deleting the workspace also deletes that namespace and all the resources in it from
+the cluster. Deleting a workspace does not delete any of the clusters inside the workspace.
 
 Deleting the workspace will not automatically delete any backup files you created for the workspace.
 
