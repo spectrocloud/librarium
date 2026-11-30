@@ -54,7 +54,7 @@ management plane, workload clusters, and PCGs. The secret serves the following p
 - **Spectro Cloud registry authentication** - Authenticates with Spectro Cloud's registries to pull security-hardened
   images. These images are used by the management plane, workload clusters, and PCGs. To obtain this secret, contact
   your Spectro Cloud customer support representative. In the message that they send, use the value that is labeled
-  **Docker Configuration JSON (dockerconfigjson)**. The value is already base64-encoded. Refer to
+  **Docker Configuration JSON (`dockerconfigjson`)**. The value is already base64-encoded. Refer to
   [Configure Image Pull Secret for Security-Hardened Images](../../system-management/configure-image-pull-secret.md) for
   more information.
 
@@ -85,11 +85,9 @@ cat <path/to/.docker/config.json> | base64 | tr --delete '\n'
 
 ### IP Family
 
-<!-- RELEASE DAY. Confirm that 4.10.46 is the 4.10 patch version that ships the global.ipFamily Helm values. Update the version in this section if it changed. -->
-
 The `ipFamily` block configures IPv6 support. Use it when you install Palette VerteX on a Kubernetes cluster that uses
 IPv6 or dual-stack networking. Both parameters keep the IPv4-only behavior by default. This block is available in the
-Helm charts for Palette VerteX 4.10.46 and later. Refer to
+Helm charts for Palette VerteX 4.10.47 and later. Refer to
 [Install Palette VerteX on an IPv6 EKS Cluster](./install-ipv6-eks.md) for an example.
 
 | **Parameters**          | **Description**                                                                                                                                                                                                                                                                                                        | **Type** | **Default value** |
