@@ -33,9 +33,13 @@ when setting or updating their passwords. The password blocklist is enforced whe
 
 All system administrators are allowed a maximum of five failed login attempts. After five failed login attempts, the
 user account will be placed in a temporary suspended state for a duration of 15 minutes. Upon expiration of the 15
-minutes, the user can try to log in again. The default session timeout for system console users is set to 4 hours.
+minutes, the user can try to log in again.
 
 ## Timeout and Session Management
+
+The system console has its own timeout, separate from the tenant session timeout. It logs you out after 10 minutes of
+inactivity, and you cannot change this value. System console authorization tokens, such as the token that the
+`v1/auth/syslogin` endpoint returns, are valid for 240 minutes.
 
 The default timeout for tenant users is set to four hours. After four hours of inactivity, the user will be logged out
 of VerteX. You can change the default session timeout value for tenant users by following the steps in the
