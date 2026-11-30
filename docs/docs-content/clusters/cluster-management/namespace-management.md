@@ -133,9 +133,14 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
    | **GPU vendor**        | The GPU vendor. Required when you set **GPU Allocation**.            |
    | **GPU Allocation**    | The number of GPUs to allocate to the namespace. Use a whole number. |
 
-   Set **CPU Allocation** and **Memory Allocation** together, or leave both empty. To remove a resource quota, clear all
-   four fields instead of selecting **Remove** from the three-dot menu, which
-   [deletes the namespace](#delete-a-namespace) if Palette created it.
+   Set **CPU Allocation** and **Memory Allocation** together, or leave both empty.
+
+   :::danger
+
+   Selecting **Remove** from the three-dot menu [deletes the namespace](#delete-a-namespace) and all the resources in it
+   if Palette created the namespace. To remove only the resource quota, clear all four fields instead.
+
+   :::
 
    You must ensure that the appropriate GPU device plugin is installed and compatible with your nodes to enforce the GPU
    quota, as Palette does not verify GPU vendor selection.

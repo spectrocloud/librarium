@@ -96,11 +96,16 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
    **Memory Allocation**, and **GPU Allocation** fields. The **Cluster quota** table shows the same values for each
    cluster in the workspace.
 
-   To keep the namespace and remove only its resource quota, set its allocations to 0. If you select **Remove** from the
-   three-dot menu instead, Palette handles each cluster based on whether Palette created the namespace on that cluster.
-   On clusters where Palette created the namespace, Palette deletes the namespace and all the resources in it. On
-   clusters where the namespace existed before you added it to the workspace, Palette removes only the resource quota,
-   and the namespace remains.
+   :::danger
+
+   If you select **Remove** from the three-dot menu, Palette handles each cluster based on whether Palette created the
+   namespace on that cluster. On clusters where Palette created the namespace, Palette deletes the namespace and all the
+   resources in it. On clusters where the namespace existed before you added it to the workspace, Palette removes only
+   the resource quota, and the namespace remains.
+
+   To keep the namespace and remove only its resource quota, set its allocations to 0 instead.
+
+   :::
 
    When using **GPU Allocation** you must use a whole number and must select the vendor from the dropdown. You must also
    ensure that the appropriate GPU device plugin is installed and compatible with your nodes to enforce the quota as
