@@ -45,6 +45,11 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 - [Two-node clusters](../architecture/two-node.md) operating in high availability mode only support K3s on Ubuntu 22.04
   or Ubuntu 24.04 and do not support FIPS. Other Kubernetes distributions and operating systems are not supported.
 
+- Edge clusters do not support image digests. In the OS pack of your [cluster profile](./model-profile.md), reference
+  the provider image in `system.uri` and each entry in the `images` list by tag, such as
+  `example.io/my-images/example-custom-os:v1.4.5`. Do not reference them by digest, such as
+  `example.io/my-images/example-custom-os@sha256:<digest>`.
+
 <!-- prettier-ignore-start -->
 
 
@@ -100,6 +105,10 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 8.  Provide the host cluster with the Virtual IP (VIP) address used by the physical site. Ensure that this VIP is not in
     a CIDR range that cannot routed through a proxy. In addition, ensure that this VIP does not overlap with any IP
     address already used by other hosts in your network, including your Edge hosts.
+
+    (Optional) From the **Image registry** drop-down menu, select the image registry that the Edge hosts use to pull the
+    provider image. For more information, refer to
+    [Select the Image Registry for a New Cluster](./deploy-custom-registries/deploy-ecr-provider-registry.md#select-the-image-registry-for-a-new-cluster).
 
     You can also select any SSH keys in case you need to remote into the host cluster. You can also provide a list of
     NTP servers. Click on **Next**.
