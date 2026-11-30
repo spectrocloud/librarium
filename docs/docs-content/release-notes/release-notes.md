@@ -33,18 +33,22 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12774 -->
 
 - To improve security, Palette now accepts only the external ID of your tenant for AWS Security Token Service (STS)
-  credentials. This is the external ID that Palette displays when you add an AWS resource that uses STS. These resources
+  credentials. An
+  [external ID](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html) is a value
+  that you set in the trust policy of an AWS IAM role and that Palette provides each time it assumes the role. Palette
+  generates one external ID for each tenant and displays it when you add an AWS resource that uses STS. These resources
   are [AWS accounts](../clusters/public-cloud/aws/add-aws-accounts.md#dynamic-access-credentials), registries in Amazon
   Elastic Container Registry (ECR), Amazon S3 backup locations, and Amazon CloudWatch audit trail destinations. Palette
   checks the external ID when you create, update, or validate one of these resources, and each time it assumes the IAM
   role of the resource. Requests without an external ID fail with the `AwsStsExternalIdMissing` error code, and requests
-  with a different external ID fail with `AwsStsExternalIdMismatch`. Palette does not change the external ID of existing
-  resources, so operations that use a resource with a different or missing external ID fail. For clusters that use an
-  affected AWS account, this includes Day-2 operations and cluster deletion. Resources that you created through the API
-  or Terraform might have a different or missing external ID. For each one, update the trust policy of its IAM role to
-  use the external ID of your tenant, and then update the resource in Palette. Use the `GET /v1/clouds/aws/account/sts`
-  [API endpoint](/api/introduction) to retrieve the external ID of your tenant. If you add these resources only through
-  the Palette UI, no action is required.
+  with a different external ID fail with `AwsStsExternalIdMismatch`.
+
+  Palette does not change the external ID of existing resources, so operations that use a resource with a different or
+  missing external ID fail. For clusters that use an affected AWS account, this includes Day-2 operations and cluster
+  deletion. Resources that you created through the API or Terraform might have a different or missing external ID. For
+  each one, update the trust policy of its IAM role to use the external ID of your tenant, and then update the resource
+  in Palette. Use the `GET /v1/clouds/aws/account/sts` [API endpoint](/api/introduction) to retrieve the external ID of
+  your tenant. If you add these resources only through the Palette UI, no action is required.
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12440 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12774 -->
