@@ -20,7 +20,7 @@ Create the Management Cluster,OCI Pack Registry Endpoint,If using an external re
 Create the Management Cluster,OCI Pack Registry Port,If using an external registry,,Port of your external registry.
 Create the Management Cluster,OCI Pack Registry Base Content Path,Has default,,Registry directory where packs are stored.
 Create the Management Cluster,OCI Pack Registry Username,If using an external registry,Do not record value,Username for your external registry.
-Create the Management Cluster,OCI Pack Registry Password,If using an external registry,Do not record value,Password for your external registry.
+Create the Management Cluster,OCI Pack Registry Password,Yes,Do not record value,"If using an external registry, this is the user's existing password. If using the Zot registry, specifies a new password for the registry."
 Create the Management Cluster,OCI Pack Registry Ca Cert,If registry uses a private CA,,Base64 certificate authority certificate for an external registry.
 Create the Management Cluster,Root Domain,Has default,,Root domain for the installation.
 Create the Management Cluster,Network Time Protocol (NTP),If using multiple hosts,,"Time servers for the cluster, space-separated."
