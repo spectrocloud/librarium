@@ -1,0 +1,467 @@
+---
+sidebar_label: "Download Examples"
+title: "Download Artifacts with the Artifact Studio API"
+description:
+  "Learn how to script downloads of installers, packs, and profiles with the Artifact Studio API, curl, and jq."
+hide_table_of_contents: false
+---
+
+Use the examples on this page to script downloads from [Artifact Studio](https://artifact-studio.spectrocloud.com/) with
+curl and jq. The examples include the Palette and Palette VerteX installers, the PaletteAI appliances, packs, and
+profiles. For the base URL, authentication, and pagination of the API, refer to the
+[Artifact Studio API](../1-introduction.md#artifact-studio-api) section of the API introduction.
+
+## How Downloads Work
+
+Each download takes two requests.
+
+1. You call a catalog endpoint to find the artifact. The response includes a download path for each file of the
+   artifact, such as `/v2/download/pack/<version-id>/download_url/<file-name>`.
+
+2. You request the download path with your token. Artifact Studio responds with an HTTP `302` redirect to a short-lived
+   signed URL, so the examples use the curl `--location` flag to follow the redirect.
+
+Do not store a signed URL for later use. Request the download path again each time that you download a file. To receive
+the signed URL in a JSON response instead of a redirect, refer to [Downloads](../1-introduction.md#downloads).
+
+Each catalog item also lists the artifact classes that grant access to it in its `entitledClasses` field. Refer to
+[Artifact Classes](#artifact-classes) to match these values with the scope of your token.
+
+## Prerequisites
+
+- An Artifact Studio personal access key or organization access token whose scope includes the artifact classes that you
+  want to download. Refer to [Create a Personal Access Key](/downloads/artifact-studio-v2#create-a-personal-access-key)
+  and [Create an Organization Access Token](/downloads/artifact-studio-v2#create-an-organization-access-token).
+
+- [curl](https://curl.se/) and [jq](https://jqlang.org/) installed on the machine that downloads the artifacts.
+
+- Network access from that machine to `artifact-studio.spectrocloud.com`.
+
+## Set Up Your Environment
+
+The examples on this page read the base URL and your token from environment variables.
+
+1. Open a terminal session and set the base URL of the Artifact Studio API.
+
+   ```shell
+   export ARTIFACT_STUDIO_API="https://artifact-studio.spectrocloud.com"
+   ```
+
+2. Set your token.
+
+   ```shell
+   export ARTIFACT_STUDIO_TOKEN="<access-key>"
+   ```
+
+   Replace `<access-key>` with your personal access key or organization access token.
+
+## Download an Installer
+
+The installer endpoints serve the Palette and Palette VerteX installers and the PaletteAI appliances. The `product`
+query parameter selects the product.
+
+| **`product` Value**      | **Product**                   |
+| ------------------------ | ----------------------------- |
+| `palette`                | Palette                       |
+| `vertex`                 | Palette VerteX                |
+| `palette-ai`             | PaletteAI                     |
+| `vertex-ai`              | PaletteAI VerteX              |
+| `vm-launchpad-appliance` | PaletteAI VM Launchpad        |
+| `ai-launchpad-appliance` | PaletteAI Inference Launchpad |
+
+The following steps download the Palette VerteX appliance ISO. To download a different product, change the `product`
+value in each command.
+
+1. List the available versions of the product.
+
+   ```shell
+   curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/installers/palette/versions?product=vertex" \
+     | jq --raw-output '.versions[] | "\(.version)\t\(.id)"'
+   ```
+
+   ```text hideClipboard title="Example Output"
+   4.10.48	vertex-ubuntu-22.04-calico-piraeus-4.10.48
+   4.10.45	vertex-ubuntu-22.04-calico-piraeus-4.10.45
+   4.10.44	vertex-ubuntu-22.04-calico-piraeus-4.10.44
+   ```
+
+   The response contains up to 50 versions per page. To request more versions, add the `page` query parameter, such as
+   `page=2`. The latest version has its `is_latest` field set to `true`.
+
+2. List the components of the version that you want to download.
+
+   ```shell
+   curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vertex" \
+     | jq --raw-output '.components | to_entries[] | "\(.key)\t\(.value.url)"'
+   ```
+
+   Replace `<version>` with a version from the previous step, such as `4.10.48`.
+
+   ```text hideClipboard title="Example Output"
+   helm	/v2/download/installer/vertex-ubuntu-22.04-calico-piraeus-4.10.48/helm/vertex-charts.zip
+   secureBootMockDer	/v2/download/installer/vertex-ubuntu-22.04-calico-piraeus-4.10.48/secureBootMockDer/mok.der
+   slimiso	/v2/download/installer/vertex-ubuntu-22.04-calico-piraeus-4.10.48/slimiso/vertex-enterprise-slim-4.10-20261113.iso
+   zst	/v2/download/installer/vertex-ubuntu-22.04-calico-piraeus-4.10.48/zst/palette-vertex-appliance-4.10.48.tar.zst
+   ```
+
+   The components that are available depend on the product and version.
+
+   | **Component**       | **Description**                                         |
+   | ------------------- | ------------------------------------------------------- |
+   | `slimiso`           | Appliance ISO without bundled content.                  |
+   | `zst`               | Content bundle to use with the appliance ISO.           |
+   | `helm`              | Helm chart, delivered as a ZIP file.                    |
+   | `secureBootMockDer` | Machine Owner Key (MOK) for Secure Boot, in DER format. |
+
+3. Save the download path of the component in a variable. The following command selects the appliance ISO.
+
+   ```shell
+   DOWNLOAD_PATH=$(curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vertex" \
+     | jq --raw-output '.components.slimiso.url')
+   ```
+
+   Replace `<version>` with the version that you want to download. To select a different component, replace `slimiso`
+   with the component name, such as `helm` for the Helm chart.
+
+4. Download the file to the current directory.
+
+   <!-- layout: GAP Run this download with a production token, and confirm the redirect and the saved file name. -->
+
+   ```shell
+   curl --fail --location --remote-name \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API$DOWNLOAD_PATH"
+   ```
+
+### Signature Files
+
+The appliance ISO, the content bundle, and the Helm chart each have two signature files. In the response from step 2 of
+[Download an Installer](#download-an-installer), the `signatureBinUrl` field of a component contains the download path
+of its binary signature, and the `signatureUrl` field contains the download path of its signature file.
+
+The following commands download the binary signature of the appliance ISO. The second command removes the query string
+from the download path to build the filename.
+
+<!-- layout: GAP Run the signature download with a production token, and confirm the file name and both signature types. -->
+
+```shell
+SIGNATURE_PATH=$(curl --silent --show-error --fail \
+  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vertex" \
+  | jq --raw-output '.components.slimiso.signatureBinUrl')
+
+curl --fail --location \
+  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+  --output "$(basename "${SIGNATURE_PATH%%\?*}")" \
+  "$ARTIFACT_STUDIO_API$SIGNATURE_PATH"
+```
+
+Replace `<version>` with the version that you downloaded.
+
+### PaletteAI VM Launchpad
+
+PaletteAI VM Launchpad versions have FIPS and storage variants. Each entry in the version list includes the variant in
+its `spec` field.
+
+```shell
+curl --silent --show-error --fail \
+  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions?product=vm-launchpad-appliance" \
+  | jq --raw-output '.versions[] | "\(.version)\t\(.spec.fips)\t\(.spec.csi)\t\(.id)"'
+```
+
+```text hideClipboard title="Example Output"
+4.10.25	true	piraeus	vertex-vm-launchpad-ubuntu-22.04-cilium-piraeus-4.10.25
+4.10.25	false	portworx	palette-vm-launchpad-ubuntu-24.04-cilium-portworx-4.10.25
+4.10.25	false	piraeus	palette-vm-launchpad-ubuntu-24.04-cilium-piraeus-4.10.25
+```
+
+When you list the components of a PaletteAI VM Launchpad version, you must add the `fips` and `csi` query parameters to
+select the variant. A request without them returns HTTP `400`.
+
+```shell
+curl --silent --show-error --fail \
+  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vm-launchpad-appliance&fips=<fips>&csi=<csi>" \
+  | jq --raw-output '.components | to_entries[] | "\(.key)\t\(.value.url)"'
+```
+
+Replace `<version>`, `<fips>`, and `<csi>` with the values of a variant from the version list, such as `4.10.25`,
+`false`, and `piraeus`. Then download a component as described in steps 3 and 4 of
+[Download an Installer](#download-an-installer).
+
+### PaletteAI Inference Launchpad
+
+PaletteAI Inference Launchpad versions have one build for each GPU vendor. The response that lists the components groups
+the builds under the `binaries` field, with one key for each vendor. To return a single build, add the `gpu` query
+parameter with the value `amd` or `nvidia`.
+
+```shell
+DOWNLOAD_PATH=$(curl --silent --show-error --fail \
+  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=ai-launchpad-appliance&gpu=nvidia" \
+  | jq --raw-output '.binaries.nvidia.spec.components.slimiso.url')
+```
+
+Replace `<version>` with the PaletteAI Inference Launchpad version, such as `1.3.0`. Then download the file as described
+in step 4 of [Download an Installer](#download-an-installer).
+
+### Example Script
+
+The following script downloads the Helm chart of the latest Palette VerteX version. To download a different product or
+component, change the `PRODUCT` and `COMPONENT` values.
+
+<!-- layout: GAP Run the script end to end with a production token. -->
+
+```shell
+#!/usr/bin/env bash
+set -euo pipefail
+
+: "${ARTIFACT_STUDIO_API:?Set ARTIFACT_STUDIO_API to the base URL of the Artifact Studio API}"
+: "${ARTIFACT_STUDIO_TOKEN:?Set ARTIFACT_STUDIO_TOKEN to your access key or token}"
+
+PRODUCT="vertex"
+COMPONENT="helm"
+
+VERSION=$(curl --silent --show-error --fail \
+  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions?product=$PRODUCT" \
+  | jq --raw-output '.versions[] | select(.is_latest) | .version')
+
+DOWNLOAD_PATH=$(curl --silent --show-error --fail \
+  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/$VERSION/binaries?product=$PRODUCT" \
+  | jq --raw-output --arg component "$COMPONENT" '.components[$component].url')
+
+curl --fail --location --remote-name \
+  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+  "$ARTIFACT_STUDIO_API$DOWNLOAD_PATH"
+
+echo "Downloaded $(basename "$DOWNLOAD_PATH") for $PRODUCT $VERSION"
+```
+
+## Download a Pack
+
+1. Search the pack catalog, and list the versions of the pack. The following command lists the versions of the
+   `cni-calico` pack.
+
+   ```shell
+   curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/packs/catalog?q=cni-calico" \
+     | jq --raw-output '.data[] | select(.name == "cni-calico") | .versions[] | "\(.version)\t\(.fips)\t\(.id)"'
+   ```
+
+   ```text hideClipboard title="Example Output"
+   3.33.1	true	cni-calico-3.33.1-fips-daily
+   3.33.1	false	cni-calico-3.33.1-nonfips-daily
+   3.33.0	true	cni-calico-3.33.0-fips-daily
+   3.33.0	false	cni-calico-3.33.0-nonfips-daily
+   ```
+
+   The FIPS and non-FIPS builds of a pack share a version number, so each build has its own `id`. The second column of
+   the output displays `true` for a FIPS build.
+
+2. Save the download path of the pack version in a variable.
+
+   ```shell
+   DOWNLOAD_PATH=$(curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/packs/catalog?q=cni-calico" \
+     | jq --raw-output '.data[].versions[] | select(.id == "<version-id>") | .download_url')
+   ```
+
+   Replace `<version-id>` with the `id` of the build from the previous step, such as `cni-calico-3.33.1-nonfips-daily`.
+   To download the signature of the pack instead, replace `download_url` with `signature_bin_url`.
+
+3. Download the file to the current directory.
+
+   <!-- layout: GAP Run the pack and pack signature downloads with a production token. -->
+
+   ```shell
+   curl --fail --location --remote-name \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API$DOWNLOAD_PATH"
+   ```
+
+## Download a Profile
+
+Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
+
+### Profiles Hub Profile
+
+1. Search the Profiles Hub catalog, and list the versions of each matching profile.
+
+   ```shell
+   curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/profiles/hub/catalog?q=<search-term>" \
+     | jq --raw-output '.data[] | .name as $name | .versions[] | "\($name)\t\(.version)\t\(.fips)\t\(.id)"'
+   ```
+
+   Replace `<search-term>` with part of the profile name, such as `aks`.
+
+   ```text hideClipboard title="Example Output"
+   aks-kubernetes-azurecni-azure-disk	v3.0.0	true	df6e99601205b65fce2ff423
+   aks-kubernetes-azurecni-azure-disk	v3.0.0	false	30bac11b59265e8049a0faa9
+   ```
+
+2. Save the download path of the profile version in a variable.
+
+   ```shell
+   DOWNLOAD_PATH=$(curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/profiles/hub/catalog?q=<search-term>" \
+     | jq --raw-output '.data[].versions[] | select(.id == "<version-id>") | .download_url')
+   ```
+
+   Replace `<search-term>` with the search term from the previous step, and replace `<version-id>` with the `id` of the
+   profile version. To download the signature of the profile instead, replace `download_url` with `signature_bin_url`.
+
+3. Download the file to the current directory. Artifact Studio delivers the profile as a `.tar.gz` archive.
+
+   <!-- layout: GAP Run the Profiles Hub download with a production token. -->
+
+   ```shell
+   curl --fail --location --remote-name \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API$DOWNLOAD_PATH"
+   ```
+
+### PaletteAI Profile
+
+1. Search the PaletteAI profile catalog to find the `id` of the profile.
+
+   ```shell
+   curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/profiles/ai/catalog?q=<search-term>" \
+     | jq --raw-output '.data[] | "\(.displayName)\t\(.id)"'
+   ```
+
+   Replace `<search-term>` with part of the profile name, such as `vllm`.
+
+   ```text hideClipboard title="Example Output"
+   vLLM Prod Stack (Airgap FIPS)	2338878944348059895
+   vLLM Prod Stack	1341128424677211653
+   ```
+
+2. List the versions of the profile.
+
+   ```shell
+   curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/profiles/ai/<profile-id>" \
+     | jq --raw-output '.variants[].versions[] | "\(.version)\t\(.paletteVersion)\t\(.profileVersionId)"'
+   ```
+
+   Replace `<profile-id>` with the `id` from the previous step. The output displays the profile version, the Palette
+   version, and the `profileVersionId` of each version.
+
+3. Save the download path of the profile version in a variable.
+
+   ```shell
+   DOWNLOAD_PATH=$(curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/profiles/ai/<profile-id>" \
+     | jq --raw-output '.variants[].versions[] | select(.profileVersionId == "<profile-version-id>") | .artifact.url')
+   ```
+
+   Replace `<profile-id>` with the `id` of the profile, and replace `<profile-version-id>` with the `profileVersionId`
+   from the previous step. To download the signature of the profile instead, replace `.artifact.url` with
+   `.artifact.signatureBinUrl`.
+
+4. Download the file to the current directory.
+
+   <!-- layout: GAP Run the PaletteAI profile download with a production token. -->
+
+   ```shell
+   curl --fail --location --remote-name \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API$DOWNLOAD_PATH"
+   ```
+
+## Validate
+
+1. List the files in the current directory, and confirm that each file that you downloaded is present.
+
+   ```shell
+   ls -l
+   ```
+
+2. For a pack, compare the SHA-256 checksum of the downloaded file with the `sha256` field of the pack version in the
+   catalog response.
+
+   <!-- layout: GAP Confirm with real downloads that the pack sha256 field and the installer checksum field match the SHA-256 checksum of the files. -->
+
+   ```shell
+   sha256sum <file-name>
+   ```
+
+   Replace `<file-name>` with the name of the downloaded file. On macOS, use `shasum --algorithm 256 <file-name>`.
+
+3. Verify the signature of the artifact. Refer to [Verify Downloads](/downloads/artifact-studio-v2#verify-downloads) for
+   more information.
+
+## Error Responses
+
+The catalog endpoints return errors as JSON. The download endpoints return errors as JSON when the request sets the
+`Accept` header to `application/json`, and as an HTML page otherwise.
+
+```json hideClipboard title="Example Response"
+{
+  "error": {
+    "code": "INVALID_REQUEST",
+    "message": "Invalid product parameter",
+    "request_id": "b0f01baf-61cc-40c3-a96c-576da4a4345a",
+    "details": { "field": "product" }
+  }
+}
+```
+
+| **Status** | **Cause**                                                                                                                                    |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`      | A query parameter is missing or not valid, such as an unknown `product` value, or a PaletteAI VM Launchpad request without `fips` and `csi`. |
+| `401`      | The request to a download endpoint has no token, or the token is not valid.                                                                  |
+| `403`      | Your organization or your token is not entitled to the artifact. Compare the `entitledClasses` of the item with the scope of your token.     |
+| `404`      | The version, variant, or component does not exist.                                                                                           |
+
+Include the `request_id` value when you report a problem to Spectro Cloud support.
+
+## Artifact Classes
+
+The `entitledClasses` field of a catalog item lists the artifact classes that grant access to the item. Your token must
+include at least one of them in its scope. The following table lists the name that Artifact Studio displays for each
+artifact class when you create a token.
+
+| **`entitledClasses` Value**               | **Artifact Class in Artifact Studio** |
+| ----------------------------------------- | ------------------------------------- |
+| `artifact:packs`                          | Packs                                 |
+| `artifact:packs.vertex`                   | Palette VerteX packs                  |
+| `artifact:packs.lts`                      | LTS packs                             |
+| `artifact:packs.partner`                  | Partner packs                         |
+| `artifact:profiles.hub`                   | Profile bundles                       |
+| `artifact:profiles.hub.vertex`            | Palette VerteX profile bundles        |
+| `artifact:profiles.ai`                    | PaletteAI profiles                    |
+| `artifact:profiles.ai.vertex`             | PaletteAI VerteX profiles             |
+| `artifact:installers.palette`             | Palette installers                    |
+| `artifact:installers.vertex`              | Palette VerteX installers             |
+| `artifact:installers.palette.ai`          | PaletteAI installers                  |
+| `artifact:installers.vertex.ai`           | PaletteAI VerteX installers           |
+| `artifact:installers.launchpad.vm`        | PaletteAI VM Launchpad                |
+| `artifact:installers.launchpad.vm.vertex` | PaletteAI VerteX VM Launchpad         |
+| `artifact:installers.launchpad.ai`        | PaletteAI Inference Launchpad         |
+| `artifact:installers.launchpad.ai.vertex` | PaletteAI VerteX Inference Launchpad  |
+
+## Next Steps
+
+- Review every endpoint and its parameters in the [Artifact Studio API V2](/api/category/artifact-studio-api-v2)
+  reference.
+
+- Learn how Spectro Cloud signs artifacts in [Artifact Signatures](/security/artifact-signatures).

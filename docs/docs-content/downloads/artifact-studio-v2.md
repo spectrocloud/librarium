@@ -333,7 +333,8 @@ belong to your organization, because organization entitlements replace the **Unl
 
 Use a personal access key or an organization access token to authenticate requests to the Artifact Studio API. Refer to
 [Create a Personal Access Key](#create-a-personal-access-key) and
-[Create an Organization Access Token](#create-an-organization-access-token).
+[Create an Organization Access Token](#create-an-organization-access-token). For example commands, refer to
+[Download Artifacts with the Artifact Studio API](/api/artifact-studio-v2/download-examples).
 
 ### Can You Switch Versions Without an Account?
 
