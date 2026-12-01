@@ -58,6 +58,51 @@ tags: ["release-notes"]
   `spec.accessKey` is now empty, and `spec.secretKey` remains masked. Update any automation that reads `spec.accessKey`
   from this response.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12254 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12771 -->
+
+- To improve security, the following Palette [API endpoints](/api/introduction) no longer connect to loopback,
+  link-local, multicast, or unspecified addresses, including the cloud metadata address `169.254.169.254`. They also
+  reject hostnames that do not resolve, unless Palette uses a proxy server. Palette SaaS, both multi-tenant and
+  dedicated, also rejects private and carrier-grade NAT (CGNAT) addresses. Self-hosted Palette and Palette VerteX
+  continue to accept private and CGNAT addresses. Palette checks the address before it connects, and rejected requests
+  fail with the `InvalidEndpoint` error code. Cloud accounts that you validate through a Private Cloud Gateway (PCG) are
+  not affected.
+
+  | API                                                                    | Purpose                                                                  |
+  | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+  | `PUT /v1/system/config/smtp/validate`                                  | Validate the system Simple Mail Transfer Protocol (SMTP) server.         |
+  | `POST /v1/system/config/ftp/validate`                                  | Validate the File Transfer Protocol (FTP) backup server.                 |
+  | `PUT /v1/system/config/scar` and `GET /v1/system/config/scar/validate` | Update and validate the Spectro Cloud Artifact Registry (SCAR) endpoint. |
+  | `POST /v1/clouds/vsphere/account/validate`                             | Validate a VMware vSphere account.                                       |
+  | `POST /v1/clouds/maas/account/validate`                                | Validate a MAAS account.                                                 |
+  | `POST /v1/clouds/apache-cloudstack/account/validate`                   | Validate an Apache CloudStack account.                                   |
+
+  Palette checks saved addresses again when it uses them. If a saved FTP backup server or SCAR endpoint uses a rejected
+  address, Palette skips scheduled FTP backups, and SCAR validation fails. Splunk
+  [audit trail](../audit-logs/audit-logs.md#push-audit-trails-to-amazon-cloudwatch-or-splunk) destinations on
+  self-hosted Palette and Palette VerteX now follow the same address rules. Palette SaaS already applies them. A
+  rejected Splunk HTTP Event Collector (HEC) URL fails with the `InvalidParam` error code. Update any SMTP, FTP backup,
+  SCAR, cloud account, or Splunk audit trail configuration that uses a rejected address.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12254 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12771 -->
+
+- To improve security, the following system API endpoints on self-hosted Palette and Palette VerteX now require a root
+  administrator or an operations administrator. Requests from an account administrator fail with the
+  `RestrictedToOperationAdmin` error code. If you manage these settings only in the system console, no action is
+  required. Update any automation that calls these endpoints as an account administrator to use an operations
+  administrator instead. Refer to Account Management for
+  [self-hosted Palette](../enterprise-version/system-management/account-management/account-management.md#operations-administrator)
+  or [Palette VerteX](../vertex/system-management/account-management/account-management.md#operations-administrator).
+
+  | Area               | Endpoints                                                         | Methods |
+  | ------------------ | ----------------------------------------------------------------- | ------- |
+  | System settings    | `/v1/system/config/smtp/validate`                                 | `PUT`   |
+  | System settings    | `/v1/system/config/scar/validate`                                 | `GET`   |
+  | Storage and backup | `/v1/system/config/ftp/validate`, `/v1/system/config/s3/validate` | `POST`  |
+  | Registries         | `/v1/system/config/registries/{registryName}`                     | `GET`   |
+
 #### Upgrade Notes {#upgrade-notes-4.10.c}
 
 #### Features
@@ -115,6 +160,14 @@ tags: ["release-notes"]
   required. Update any scripts and integrations that call the v1 endpoints directly. Refer to
   [Migrate to the v2 Users and Teams Summary Endpoints](/api/introduction#migrate-to-the-v2-users-and-teams-summary-endpoints)
   for the steps, and to the [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12254 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12771 -->
+
+- The `GET /v1/system/config/registries/{registryName}` system [API endpoint](/api/introduction) on self-hosted Palette
+  and Palette VerteX is now deprecated and has no replacement. The `PUT` and `DELETE` operations on the same path are
+  not deprecated. Remove any calls to the `GET` endpoint from your automation, scripts, and integrations. Refer to the
+  [Deprecations](./announcements.md#deprecations) table for the removal timeline.
 
 ### Edge
 
