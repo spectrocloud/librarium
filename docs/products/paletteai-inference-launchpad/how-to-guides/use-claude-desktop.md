@@ -80,13 +80,13 @@ account's connectors, chats, artifacts, and projects stay available at [claude.a
 
 3. Confirm the prompt. Claude Desktop restarts, and **Enable Developer Mode** no longer appears in the menu.
 
-## Connect Claude Desktop to the Appliance
+## Configure Claude Desktop
 
 1. From the menu bar, select **Developer** > **Configure Third-Party Inference**. If the **Developer** menu does not
-   list it, sign out, and then enable Developer Mode from the sign-in screen.
+   list **Configure Third-Party Inference**, sign out, and then repeat [Enable Developer Mode](#enable-developer-mode).
 
-2. Under **Connection**, select **Gateway**. Then fill in the following fields. Leave **Artifact preview iframe origin**
-   and **Custom inference headers** blank.
+2. Under **Connection**, select **Gateway**, and then fill in the following fields. Leave **Artifact preview iframe
+   origin** and **Custom inference headers** blank.
 
    | **Field**               | **Value**                  |
    | ----------------------- | -------------------------- |
@@ -98,13 +98,14 @@ account's connectors, chats, artifacts, and projects stay available at [claude.a
 
    Replace `<appliance-host>` with your appliance address.
 
-3. Select **Test connection**, and wait for the test to finish. Confirm that the test passes.
+3. Select **Test connection**, and confirm that the test passes.
 
    - If the test reports a certificate or connection error, repeat
      [Trust the Platform CA Certificate](#trust-the-platform-ca-certificate), and then select **Test connection** again.
 
-   - If the test reports `HTTP 401`, generate a new token, enter it in **Gateway API key**, and select **Test
-     connection** again. For the steps, refer to [Generate an API Token](./generate-an-api-token.md).
+   - If the test reports `HTTP 401`, generate a new token by following
+     [Generate an API Token](./generate-an-api-token.md). Enter the token in **Gateway API key**, and then select **Test
+     connection** again.
 
 4. _(Optional)_ To let Claude reach other hosts, such as websites and package registries, select **Capabilities**. Add
    the hosts to **Allowed egress hosts**. To allow every host, enter `*`.
@@ -120,7 +121,8 @@ account's connectors, chats, artifacts, and projects stay available at [claude.a
    ```
 
 2. Confirm that Claude Desktop displays the reply `DESKTOP_OK`. If Claude Desktop shows an error instead, select
-   **Developer** > **Configure Third-Party Inference**, and then select **Test connection**.
+   **Developer** > **Configure Third-Party Inference**, and then select **Test connection**. Then fix the error that the
+   test reports, as described in [Configure Claude Desktop](#configure-claude-desktop).
 
 ## Next Steps
 
