@@ -41,7 +41,6 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   - `PATCH /api/v1/system/storage/resize`
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1416 -->
-<!-- layout: GAP Confirm with the PVM-1397 engineer that this covers every clone that now needs a grant, and whether the docs should show a sample RoleBinding. -->
 
 - VMs can now clone disks from another namespace without extra setup only when the source is in the shared golden images
   namespace, `vmo-golden-images` by default, and the VM uses the `default` service account of a namespace enabled for
@@ -150,31 +149,12 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   only what their own role allows.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1461 -->
-<!-- layout: GAP Engineering notes say proxy and Pure-backed StorageClasses should keep sharedv4. Confirm whether the note needs that exception. Link to Storage once storage.md no longer describes the Shared v4 (RWX) field (no DOC ticket yet). -->
 
 - Fixed an issue that caused clones of some Portworx volumes to never finish, with the `sharedv4 does not match` error,
   when their StorageClass was created from the built-in **Portworx VM Workload Defaults** storage policy. The policy no
   longer includes the **Shared v4 (RWX)** parameter. StorageClasses that you created from the policy in an earlier
   version keep the parameter, so recreate them without `sharedv4`. This applies to the PaletteAI VM Launchpad appliance
   and to the VMO pack.
-
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1613 -->
-<!-- layout: GAP Upgrade drains now delete pods instead of evicting them. Confirm whether VMs on a drained node still live migrate, or whether they stop and restart. If they restart, this needs an upgrade note. -->
-
-- Fixed an issue that could stall upgrades of PaletteAI VM Launchpad appliances at the node drain step when pod
-  disruption budgets blocked pod eviction. The stalled drain left nodes cordoned, which could make the local registry
-  unavailable and cause image pulls to fail across the cluster. Node drains during appliance upgrades no longer wait on
-  pod disruption budgets.
-
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1482 -->
-<!-- layout: GAP Confirm whether customers can run the SeaweedFS filer resync script themselves, or whether the repair goes through support. -->
-
-- Fixed an issue on non-FIPS PaletteAI VM Launchpad appliances that could cause image pulls from the local registry to
-  fail with the `short read: expected <n> bytes but got 0: unexpected EOF` error after a SeaweedFS pod restarted while
-  images were being added to the registry. DataVolume imports that needed those images remained in the `ImportScheduled`
-  state. The registry now sends all requests to one SeaweedFS pod, so its records of stored images stay consistent when
-  pods restart. Appliances that already show this error require a one-time repair. Contact Spectro Cloud support for
-  help.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1425 -->
 
@@ -222,34 +202,13 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   the **Settings** > **KubeVirt** page. Your **Workload update methods** and **VM rollout strategy** settings now
   persist across restarts and upgrades. This applies to the PaletteAI VM Launchpad appliance and to the VMO pack.
 
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1499 -->
-<!-- layout: GAP The GPU fixes (PVM-1499 to PVM-1502) sit under the ARM certification epic, and QA verified them on arm64 only. The code has nothing architecture-specific. Confirm they ship for x86 in drop 9 (Q6 in the DM to Sumit and Rob). -->
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1586 -->
+<!-- layout: GAP Sumit confirmed on 12-01 that the drop 9 appliance moves to VM Migration Assistant 4.10.10 or later, which has this fix, but the current drop 9 build still uses 4.10.9. Before merging, confirm that the final drop 9 build includes 4.10.10 or later (same check as DOC 3546). -->
 
-- Fixed an issue that prevented you from creating VMs with a GPU unless the KubeVirt `HostDevices` feature gate, which
-  is an alpha feature, was enabled. Without the gate, VM creation failed with the
-  `Host Devices feature gate is not enabled in kubevirt-config` error. PaletteAI VM Launchpad now attaches GPUs through
-  the KubeVirt GPU interface, which does not require the `HostDevices` feature gate. Other PCI host devices still
-  require the gate. This applies to the PaletteAI VM Launchpad appliance and to the VMO pack.
-
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1500 -->
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1502 -->
-
-- Fixed issues in **Cluster Device Management** that caused **Register** to do nothing for most discovered GPUs, listed
-  each GPU twice, and offered devices that the host uses, such as the node's management network interface, for
-  registration. PaletteAI VM Launchpad now reads the PCI vendor and device ID of each GPU from the node, so you can
-  register a GPU that is bound to `vfio-pci` in one step. If the ID cannot be determined, an error message explains how
-  to register the device with **Register New Device Manually**. Each GPU now appears once, and devices that the host
-  uses show **In Use by Host** and cannot be registered.
-
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1501 -->
-
-- Fixed an issue that caused node drains, such as those during operating system or Kubernetes upgrades, to never finish
-  on nodes that run VMs with a GPU or PCI host device. The **Create Virtual Machine** wizard set the eviction strategy
-  of these VMs to **LiveMigrate**, but VMs with passthrough devices cannot live migrate. The wizard now sets the
-  eviction strategy to **None** when you attach a GPU or PCI host device, so KubeVirt shuts the VM down during a drain.
-  The fix does not change existing VMs. Before you drain a node, change the eviction strategy of existing VMs that use
-  these devices. Refer to
-  [Drain and Reboot or Shut Down a Host](../vm-management/vm-launchpad/infrastructure/host-maintenance.md#drain-and-reboot-or-shut-down-a-host).
+- Fixed an issue that allowed users of the VM Migration Assistant service console to open every pod in the cluster from
+  a migration pod page. After a user selected **All Projects**, the **Pods** breadcrumb on a migration pod page listed
+  the pods in all namespaces, and users could view and edit their YAML. Migration pod pages now show only a **Pod
+  details** breadcrumb, with no link to a list of pods.
 
 ## November 27, 2026 - Component Updates {#component-updates-2026-48}
 
