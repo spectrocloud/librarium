@@ -1,3 +1,5 @@
+docs/docs-content/clusters/cluster-management/monitoring/open-telemetry.md:65:37:Vale.Spelling:Did you really mean 'postgresql'?
+docs/docs-content/clusters/cluster-management/monitoring/open-telemetry.md:97:109:Vale.Spelling:Did you really mean 'postgresql'?
 docs/docs-content/devx/services/service-listings/mongo-db.md:6:8:Vale.Spelling:Did you really mean 'appTier'?
 docs/docs-content/devx/services/service-listings/cockroach-db.md:6:8:Vale.Spelling:Did you really mean 'appTier'?
 docs/docs-content/devx/services/service-listings/mysql.md:6:8:Vale.Spelling:Did you really mean 'appTier'?
