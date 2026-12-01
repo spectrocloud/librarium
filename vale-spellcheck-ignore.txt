@@ -1,3 +1,5 @@
+docs/docs-content/clusters/cluster-management/monitoring/open-telemetry.md:65:37:Vale.Spelling:Did you really mean 'postgresql'?
+docs/docs-content/clusters/cluster-management/monitoring/open-telemetry.md:97:109:Vale.Spelling:Did you really mean 'postgresql'?
 docs/docs-content/devx/services/service-listings/mongo-db.md:6:8:Vale.Spelling:Did you really mean 'appTier'?
 docs/docs-content/devx/services/service-listings/cockroach-db.md:6:8:Vale.Spelling:Did you really mean 'appTier'?
 docs/docs-content/devx/services/service-listings/mysql.md:6:8:Vale.Spelling:Did you really mean 'appTier'?
@@ -23,4 +25,4 @@ docs/products/paletteai-inference-launchpad/how-to-guides/install-the-appliance.
 docs/products/paletteai-inference-launchpad/how-to-guides/install-the-appliance.md:247:13:Vale.Spelling:Did you really mean 'reachability'?
 docs/products/paletteai-inference-launchpad/how-to-guides/install-the-appliance.md:413:22:Vale.Spelling:Did you really mean 'QA's'?
 docs/products/paletteai-inference-launchpad/how-to-guides/install-the-appliance.md:538:38:Vale.Spelling:Did you really mean 'repos'?
-docs/products/paletteai-inference-launchpad/reference/usage-metrics-reference.md:143:11:Vale.Spelling:Did you really mean 'tok'?
+docs/products/paletteai-inference-launchpad/reference/usage-metrics-reference.md:144:11:Vale.Spelling:Did you really mean 'tok'?
