@@ -265,10 +265,15 @@ for additional information.
 Each host cluster node runs LXD, which hosts the control plane LXD VMs of your workload clusters.
 [CVE-2026-28384](https://nvd.nist.gov/vuln/detail/CVE-2026-28384) affects LXD versions earlier than 5.0.7.
 
-Palette installs LXD version 5.0.10 on each new host cluster node, even if the OS image of the node already includes an
-earlier LXD version. Palette does not change LXD on existing host cluster nodes unless you turn on the LXD refresh in
-the cluster profile of the host cluster. When the refresh is on, Palette refreshes LXD in place on each existing node
-that runs a version earlier than the target version.
+Palette installs the target LXD version, 5.0.10 by default, on each new host cluster node, even if the OS image of the
+node already includes an earlier LXD version. New nodes include the nodes that a repave adds. A new node downloads LXD
+from the Snap Store, unless its OS image already includes the target version or a later version. If a new node cannot
+reach the Snap Store, its LXD setup does not finish. Refer to [Known Issues](../../../release-notes/known-issues.md) for
+a workaround.
+
+Palette does not change LXD on existing host cluster nodes unless you turn on the LXD refresh in the cluster profile of
+the host cluster. When the refresh is on, Palette refreshes LXD in place on each existing node that runs a version
+earlier than the target version.
 
 - Palette refreshes one node at a time. During the refresh of a node, only the LXD daemon restarts, for about 10
   seconds. The control plane LXD VMs on the node keep running.
@@ -340,8 +345,13 @@ Workload cluster profiles do not use these parameters.
    ```
 
 3. Apply the profile update to your host cluster. Refer to
-   [Accept Updates to a Cluster Profile](../../../profiles/cluster-profiles/modify-cluster-profiles/update-cluster-profile.md#accept-updates-to-a-cluster-profile)
+   [Apply Profile Updates to Clusters](../../../profiles/cluster-profiles/modify-cluster-profiles/update-cluster-profile.md#apply-profile-updates-to-clusters)
    for guidance.
+
+   Palette treats any change to the `cloud` section of the Kubernetes layer as a change that can repave the cluster, so
+   it displays a repave warning when you apply the update. Confirm the update. The LXD refresh parameters do not repave
+   the host cluster nodes or delete the control plane LXD VMs. Palette updates only the MAAS configuration of the host
+   cluster and refreshes LXD in place.
 
 ### Check the LXD Refresh Status
 

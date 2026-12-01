@@ -115,6 +115,11 @@ tags: ["release-notes"]
   [Refresh LXD on Host Cluster Nodes](../clusters/data-center/maas/create-manage-maas-lxd-clusters.md#refresh-lxd-on-host-cluster-nodes)
   for more information.
 
+- New nodes of MAAS host clusters that host LXD-based control planes, including the nodes that a repave adds, now
+  download LXD from the Snap Store, unless their OS image already includes the target LXD version, 5.0.10 by default, or
+  a later version. If your host cluster nodes cannot reach the Snap Store, review the [Known Issues](./known-issues.md)
+  before you add nodes to a host cluster or repave it.
+
 #### Features
 
 <!-- https://spectrocloud.atlassian.net/browse/PAC-4916 -->
