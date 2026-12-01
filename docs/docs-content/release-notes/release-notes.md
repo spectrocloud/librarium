@@ -64,7 +64,7 @@ tags: ["release-notes"]
 - To improve security, the following Palette [API endpoints](/api/introduction) no longer connect to loopback,
   link-local, multicast, or unspecified addresses, including the cloud metadata address `169.254.169.254`. They also
   reject hostnames that do not resolve, unless Palette uses a proxy server. Palette SaaS, both multi-tenant and
-  dedicated, also rejects private and Carrier-Grade NAT (CGNAT) addresses. Self-hosted Palette and Palette VerteX
+  dedicated, also rejects private and carrier-grade NAT (CGNAT) addresses. Self-hosted Palette and Palette VerteX
   continue to accept private and CGNAT addresses. Palette checks the address before it connects, and rejected requests
   fail with the `InvalidEndpoint` error code. Cloud accounts that you validate through a Private Cloud Gateway (PCG) are
   not affected.
