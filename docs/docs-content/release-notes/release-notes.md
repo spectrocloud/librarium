@@ -65,10 +65,10 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1547 -->
 
-- Users with the `vmo:system:write` permission, such as Platform Admins, can now discover, register, and unregister host
-  devices for PCI and GPU passthrough from the **Host Devices** section of the **Settings** > **KubeVirt** page.
-  Previously, you could manage host devices only from the **Hardware** step of the **Create Virtual Machine** wizard.
-  Refer to [KubeVirt Configuration](../vm-management/vm-launchpad/kubevirt-configuration.md).
+- Users with the `vmo:system:write` permission can now discover, register, and unregister host devices for PCI and GPU
+  passthrough from the **Host Devices** section of the **KubeVirt Configuration** page. Previously, you could manage
+  host devices only from the **Hardware** step of the **Create Virtual Machine** wizard. Refer to
+  [KubeVirt Configuration](../vm-management/vm-launchpad/kubevirt-configuration.md).
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1520 -->
 
@@ -132,14 +132,14 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1425 -->
 
 - Fixed an issue that could fill the disk of the node that receives a content bundle upload, causing pod evictions and
-  making the local registry unavailable. After you upgrade to this version, uploads check the disk space that extraction
-  requires before they write to disk, no longer write a second full copy of the bundle, and remove the staged copy of
-  the bundle after import.
+  making the local registry unavailable. Uploads now check the disk space that extraction requires before they write to
+  disk, no longer write a second full copy of the bundle, and remove the staged copy of the bundle after import. The fix
+  applies to content bundles that you upload after the upgrade, not to the bundle that you upload for this upgrade.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1565 -->
 
 - Fixed an issue on non-FIPS PaletteAI VM Launchpad appliances that reserved 5 GiB of memory for each SeaweedFS pod,
-  which left less memory for VMs. VMs and live migration target pods might not be scheduled, with an
+  which left less memory for VMs. As a result, VMs and live migration target pods could fail to schedule with an
   `Insufficient memory` message. Each SeaweedFS pod now requests 1 GiB of memory, the same as on FIPS appliances, which
   frees about 4 GiB of memory on each node.
 
@@ -152,31 +152,32 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1522 -->
 
-- Fixed an issue that prevented Ubuntu golden image builds from finishing in air-gapped environments. During
-  **Finalize**, the builder VM spent several minutes searching for a cloud metadata service, so the guest agent did not
-  start in time and Finalize failed with the `the agent is not running in the installed image` error. The built-in
-  Ubuntu templates now configure cloud-init so that the VM boots without this delay, Finalize waits up to six minutes
-  for the guest agent, and **Finalize** remains available after a failed attempt. This applies to the PaletteAI VM
-  Launchpad appliance and to the VMO pack.
+- Fixed an issue that prevented Ubuntu golden image builds from finishing in airgap environments. During finalization,
+  the builder VM spent several minutes searching for a cloud metadata service, so the guest agent did not start in time
+  and finalization failed with the `the agent is not running in the installed image` error. The built-in Ubuntu
+  templates now configure cloud-init so that the VM boots without this delay, finalization waits up to 6 minutes for the
+  guest agent, and **Finalize** remains available after a failed attempt. This applies to the PaletteAI VM Launchpad
+  appliance and to the VMO pack.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1527 -->
 
-- Fixed an issue that caused **Finalize** to fail for Windows golden images built with the built-in **Windows 11 /
-  Server 2022+ Autounattend** template, or to capture an image that had already gone through Windows setup. Finalize
-  restarted the builder VM, which the template had already generalized with sysprep, and failed if the guest agent did
-  not connect in time. Finalize now selects **None** by default for Windows builders and captures the generalized disk
-  without restarting the VM. This applies to the PaletteAI VM Launchpad appliance and to the VMO pack.
+- Fixed an issue that caused finalization of Windows golden images built with the built-in **Windows 11 / Server 2022+
+  Autounattend** template to fail, or to capture an image that had already gone through Windows setup. Finalization
+  restarted the builder VM, which the template had already generalized with `sysprep`, and failed if the guest agent did
+  not connect in time. The **Finalize** dialog now selects **None** by default for Windows builder VMs, so finalization
+  captures the generalized disk without restarting the VM. This applies to the PaletteAI VM Launchpad appliance and to
+  the VMO pack.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1126 -->
 
 - Fixed an issue that caused PaletteAI VM Launchpad to add **LiveMigrate** back to the **Workload update methods** and
   reset the **VM rollout strategy** to **Live update** each time the `vmo-manager` pod restarted, such as during an
   upgrade. As a result, VMs could start live migrating after an upgrade even though you had removed **LiveMigrate** on
-  the **Settings** > **KubeVirt** page. Your **Workload update methods** and **VM rollout strategy** settings now
-  persist across restarts and upgrades. This applies to the PaletteAI VM Launchpad appliance and to the VMO pack.
+  the **KubeVirt Configuration** page. Your **Workload update methods** and **VM rollout strategy** settings now persist
+  across restarts and upgrades. This applies to the PaletteAI VM Launchpad appliance and to the VMO pack.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1586 -->
-<!-- layout: GAP Sumit confirmed on 12-01 that the drop 9 appliance moves to VM Migration Assistant 4.10.10 or later, which has this fix, but the current drop 9 build still uses 4.10.9. Before merging, confirm that the final drop 9 build includes 4.10.10 or later (same check as DOC 3546). -->
+<!-- layout: GAP The VMO team confirmed on 12-01 that the drop 9 appliance moves to VM Migration Assistant 4.10.10 or later, which has this fix, but the current drop 9 build still uses 4.10.9. Before merging, confirm that the final drop 9 build includes 4.10.10 or later (same check as DOC 3546). -->
 
 - Fixed an issue that allowed users of the VM Migration Assistant service console to open every pod in the cluster from
   a migration pod page. After a user selected **All Projects**, the **Pods** breadcrumb on a migration pod page listed
