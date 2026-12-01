@@ -17,10 +17,9 @@ To connect Claude Code instead, refer to [Use PaletteAI Inference Launchpad with
 
 :::warning Connectors stop working
 
-After you connect Claude Desktop to the appliance, your connectors, such as GitHub, Google Drive, and Slack, stop
-working in Claude Desktop. Claude Desktop also no longer shows the chats, artifacts, and projects in your Anthropic
-account. Your account's connectors, chats, artifacts, and projects stay available at [claude.ai](https://claude.ai) in a
-web browser.
+Your connectors, such as GitHub, Google Drive, and Slack, stop working in Claude Desktop after you connect it to the
+appliance. Claude Desktop also no longer shows the chats, artifacts, and projects in your Anthropic account. Your
+account's connectors, chats, artifacts, and projects stay available at [claude.ai](https://claude.ai) in a web browser.
 
 :::
 
