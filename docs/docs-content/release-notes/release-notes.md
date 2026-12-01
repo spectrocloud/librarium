@@ -84,6 +84,16 @@ tags: ["release-notes"]
   version. Refer to [Cluster Profiles](../profiles/cluster-profiles/cluster-profiles.md#profile-layers) for more
   information about pack versions.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12565 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12775 -->
+
+- You can now pause agent upgrades again on all clusters in a tenant or project in a single action, including clusters
+  that override the tenant or project setting. While **Pause Agent Upgrades** is enabled, select **Re-pause agent
+  upgrades on all clusters** in the tenant or project **Platform Settings**. Unlike disabling and re-enabling **Pause
+  Agent Upgrades**, the re-pause does not resume agent upgrades at any point. Refer to
+  [Re-Pause Agent Upgrades on All Clusters](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md#re-pause-agent-upgrades-on-all-clusters)
+  for more information.
+
 #### Bug Fixes
 
 #### Deprecations and Removals
