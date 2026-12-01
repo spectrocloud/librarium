@@ -177,11 +177,11 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   help.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1425 -->
-<!-- layout: GAP The fix is AIL-1310 in the Palette Edge agent. Confirm that the drop 9 appliance build includes it before publishing. -->
 
 - Fixed an issue that could fill the disk of the node that receives a content bundle upload, causing pod evictions and
-  making the local registry unavailable. The upload now checks the disk space that extraction requires before it writes
-  to disk, no longer writes a second full copy of the bundle, and removes the staged copy of the bundle after import.
+  making the local registry unavailable. After you upgrade to this version, uploads check the disk space that extraction
+  requires before they write to disk, no longer write a second full copy of the bundle, and remove the staged copy of
+  the bundle after import.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1565 -->
 
@@ -189,14 +189,6 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   which left less memory for VMs. VMs and live migration target pods might not be scheduled, with an
   `Insufficient memory` message. Each SeaweedFS pod now requests 1 GiB of memory, the same as on FIPS appliances, which
   frees about 4 GiB of memory on each node.
-
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1579 -->
-<!-- layout: GAP Confirm that the shipped 4.10.25 ISO had Ubuntu kernel 7.0.0-38. If it did not, this was a pre-release regression and the entry comes out. Also confirm whether an existing StorageCluster recovers after the upgrade. -->
-
-- Fixed an issue that prevented Portworx storage clusters from starting on air-gapped non-FIPS PaletteAI VM Launchpad
-  appliances. The storage cluster remained in the **Initializing** phase because Portworx could not load its kernel
-  module for the newer Ubuntu kernel without internet access. The appliance now uses an updated Portworx pack that
-  includes the kernel module for this kernel.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1549 -->
 
@@ -258,14 +250,6 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   The fix does not change existing VMs. Before you drain a node, change the eviction strategy of existing VMs that use
   these devices. Refer to
   [Drain and Reboot or Shut Down a Host](../vm-management/vm-launchpad/infrastructure/host-maintenance.md#drain-and-reboot-or-shut-down-a-host).
-
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1586 -->
-<!-- layout: GAP The fix is in VM Migration Assistant pack 4.10.10, but the current drop 9 appliance build uses pack 4.10.9. Keep this entry only if the drop 9 appliance moves to 4.10.10 (same question as DOC 3546). -->
-
-- Fixed an issue that allowed users of the VM Migration Assistant service console to open every pod in the cluster from
-  a migration pod page. After a user selected **All Projects**, the **Pods** breadcrumb on a migration pod page listed
-  the pods in all namespaces, and users could view and edit their YAML. Migration pod pages now show only a **Pod
-  details** breadcrumb, with no link to a list of pods.
 
 ## November 27, 2026 - Component Updates {#component-updates-2026-48}
 
