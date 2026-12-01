@@ -169,7 +169,7 @@ deploy a VM.
     | **Memory**           | **Hugepages**                 | Enable large memory pages and set the page size to 2Mi or 1Gi.                                                                                                                                                                           |
     | **Memory**           | **Overcommit Guest Overhead** | Exclude per-VM overhead from the memory request.                                                                                                                                                                                         |
     | **Security**         | **Confidential Computing**    | Select AMD SEV, SEV-SNP, or Intel TDX when supported by the cluster.                                                                                                                                                                     |
-    | **Host Devices**     | **PCI or GPU passthrough**    | Attach PCI or GPU devices discovered and registered in KubeVirt. Users with `vmo:system:write` can register devices in **Cluster Device Management** or on the [KubeVirt Configuration](../kubevirt-configuration.md#host-devices) page. |
+    | **Host Devices**     | **PCI or GPU passthrough**    | Attach PCI or GPU devices discovered and registered in KubeVirt. To register devices, use **Cluster Device Management** or the [Host Devices](../kubevirt-configuration.md#host-devices) section of the **KubeVirt Configuration** page. |
 
     </details>
 

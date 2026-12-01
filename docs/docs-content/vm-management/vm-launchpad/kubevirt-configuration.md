@@ -22,8 +22,8 @@ own fields on it.
 
 :::warning
 
-This page edits the live configuration of your cluster. Changes take effect when you apply them and affect every VM that
-runs on the appliance.
+This page edits the live configuration of your cluster. Changes affect every VM that runs on the appliance and take
+effect when you apply them, except in the [Host Devices](#host-devices) section, where they take effect immediately.
 
 :::
 
@@ -58,7 +58,8 @@ The page is organized into the following sections, each of which maps to a part 
 
 4. Adjust the fields you want to change in any section. To reach fields that the form does not display, select **Open
    YAML** and edit the resource spec directly. VMO validates your YAML and merges it into the same draft as the form
-   fields. Changes in the **Host Devices** section do not use the draft. Refer to [Host Devices](#host-devices).
+   fields. Registering or unregistering a device in the **Host Devices** section takes effect immediately, without
+   **Apply**. Refer to [Host Devices](#host-devices).
 
 5. Select **Apply**. VMO makes **Apply** available only when your draft differs from the version stored in the cluster
    and every field passes validation.
@@ -125,10 +126,10 @@ on an airgapped or FIPS appliance, removing `Template` leaves the `virt-template
 
 ### Host Devices
 
-The **Host Devices** section registers PCI and GPU devices on the cluster nodes for passthrough to VMs. VMO adds each
-registered device to the `permittedHostDevices` list of the `KubeVirt` resource, which allows VMs to request it. For
-more information about passthrough, refer to [Host Devices](https://kubevirt.io/user-guide/compute/host-devices/) in the
-KubeVirt user guide.
+Use the **Host Devices** section to register PCI and GPU devices on the cluster nodes for passthrough to VMs. VMO adds
+each registered device to `spec.configuration.permittedHostDevices` in the `KubeVirt` resource, which allows VMs to
+request it. For more information about passthrough, refer to
+[Host Devices](https://kubevirt.io/user-guide/compute/host-devices/) in the KubeVirt user guide.
 
 The section contains the same **Cluster Device Management** table as the **Hardware** step of the **Create Virtual
 Machine** wizard, so you can register devices before anyone creates a VM. The section is displayed only to users who
@@ -144,10 +145,18 @@ Expand **Cluster Device Management** to scan the cluster nodes for devices. To s
 | **Status**    | **Registered**, **Not Registered**, or **In Use by Host**. You cannot register a device that is in use by the host.                                                                                                                                                                  |
 | **Action**    | **Register** or **Unregister**. USB devices display **Not registerable**, because VMO does not register USB devices for passthrough.                                                                                                                                                 |
 
-To register a discovered device, select **Register** on its row. VMO reads the PCI vendor and device ID from the node
-agent's hardware scan. If VMO cannot determine the ID, registration fails with an error. This happens when the device is
-still bound to its host driver, or when a node has several device models from the same vendor. Bind the device to the
-`vfio-pci` driver on the node, or register the device manually.
+Registering or unregistering a device changes the `KubeVirt` resource immediately, without **Apply**. VMO then updates
+the device list in your draft and keeps **Apply** unavailable until the update finishes. If the update fails, select
+**Reload** to discard your draft and fetch the current resource. **Apply** stays unavailable until you do, because
+applying the earlier draft undoes the registration.
+
+To register a discovered device, select **Register** on its row. If VMO cannot determine the PCI vendor and device ID
+from the hardware scan of the node, registration fails with an error. Resolve the error based on its cause.
+
+- If the device is still bound to its host driver, bind it to the `vfio-pci` driver on the node. For more information,
+  refer to [Host Devices](https://kubevirt.io/user-guide/compute/host-devices/) in the KubeVirt user guide.
+
+- If a node has several device models from the same vendor, register the device manually.
 
 To register a device manually, select **Register New Device Manually**, complete the following fields, and select
 **Register Device**.
@@ -159,12 +168,7 @@ To register a device manually, select **Register New Device Manually**, complete
 | **PCI Vendor:Device ID**       | The PCI vendor and device ID, such as `10DE:1DB6`. Required for PCI devices.                                                                                                                       |
 | **Common Presets**             | Fills in the PCI vendor and device ID for a common device, such as an NVIDIA Tesla T4 or an NVIDIA A100. If **Resource Name** is empty, the preset fills it in as well. Available for PCI devices. |
 | **Mediated Device Name**       | The name of the mediated device type, such as `GRID V100-1Q`. Required for mediated devices.                                                                                                       |
-| **External Resource Provider** | Select this option when an external device plugin, such as the NVIDIA GPU Operator, manages the device. Selected by default.                                                                       |
-
-Registering and unregistering a device changes the `KubeVirt` resource immediately, without **Apply**. VMO then reloads
-the device list into your draft, and **Apply** remains unavailable until the reload finishes. If the reload fails,
-**Apply** remains unavailable until you select **Reload**, which discards your draft. Applying the earlier draft would
-undo the registration.
+| **External Resource Provider** | Indicates that an external device plugin, such as the NVIDIA GPU Operator, manages the device. Selected by default. Clear this option if no external device plugin manages the device.             |
 
 ### Strategies
 
@@ -250,12 +254,11 @@ The following permissions control this page.
 - `vmo:system:write` - Displays the [Host Devices](#host-devices) section and allows you to register and unregister
   devices. Listing the discovered devices also requires `vmo:system:read`.
 
-Only the built-in **Platform Admin** role holds the `vmo:kubevirt:read`, `vmo:kubevirt:write`, and `vmo:system:write`
-permissions. Because the `KubeVirt` resource is cluster-scoped, the **Configuration** group is available only to users
-whose access is not restricted to specific namespaces.
+Among the built-in roles, only **Platform Admin** holds the `vmo:kubevirt:read`, `vmo:kubevirt:write`, and
+`vmo:system:write` permissions. Because the `KubeVirt` resource is cluster-scoped, the **Configuration** group is
+available only to users whose access is not restricted to specific namespaces.
 
-To review the permissions that each built-in role holds, refer to
-[VM User Roles and Permissions](../rbac/vm-roles-permissions.md).
+To review the permissions that each built-in role holds, refer to [VMO Roles](./access-management/vmo-roles.md).
 
 ## Feature Gate Considerations
 

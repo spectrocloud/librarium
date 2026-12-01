@@ -215,7 +215,7 @@ templates, use a sealed and generalized golden image as the source.
 
     | **Setting**                | **Description**                                                                                                                                                                                                                          |
     | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | **PCI or GPU passthrough** | Attach PCI or GPU devices discovered and registered in KubeVirt. Users with `vmo:system:write` can register devices in **Cluster Device Management** or on the [KubeVirt Configuration](../kubevirt-configuration.md#host-devices) page. |
+    | **PCI or GPU passthrough** | Attach PCI or GPU devices discovered and registered in KubeVirt. To register devices, use **Cluster Device Management** or the [Host Devices](../kubevirt-configuration.md#host-devices) section of the **KubeVirt Configuration** page. |
 
     </TabItem>
 
