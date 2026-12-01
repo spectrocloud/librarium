@@ -61,10 +61,11 @@ settings. Note that only the settings at the cluster level determines whether th
 ### Re-Pause Agent Upgrades on All Clusters
 
 While **Pause Agent Upgrades** is enabled for a tenant or project, the **Re-pause agent upgrades on all clusters**
-button appears below it in **Platform Settings**. Use it to pause agent upgrades again on all clusters in that scope,
-including clusters and projects where you resumed agent upgrades after you enabled the setting. Like other changes in a
-higher-level scope, the re-pause also applies to Private Cloud Gateways (PCGs) and idle Edge hosts in that scope, as
-described in [Agent Upgrades for PCG and Edge Hosts](#agent-upgrades-for-pcg-and-edge-hosts).
+button appears below the setting in **Platform Settings**. Use the button to pause agent upgrades again on all clusters
+in that scope, including clusters and projects where you resumed agent upgrades after you enabled the setting. Like
+other changes in a higher-level scope, the re-pause also applies to Private Cloud Gateways (PCGs) and Edge hosts in that
+scope that are not part of a cluster. Refer to
+[Agent Upgrades for PCG and Edge Hosts](#agent-upgrades-for-pcg-and-edge-hosts) for more information.
 
 Palette applies the re-pause in a single action. If you disable and re-enable **Pause Agent Upgrades** instead, agent
 upgrades resume on all clusters in the scope until you enable the setting again. Palette can start upgrading agents
@@ -89,8 +90,8 @@ Use the following steps to re-pause agent upgrades on all clusters in a project 
 
 5. In the confirmation dialog, select **Confirm**.
 
-6. Open the **Cluster Settings** of a cluster that overrode the project setting, as described in the **Single Cluster**
-   tab of [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
+6. To verify the re-pause, open the **Cluster Settings** of a cluster where you resumed agent upgrades, as described in
+   the **Single Cluster** tab in [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
 
 </TabItem>
 
@@ -106,8 +107,8 @@ Use the following steps to re-pause agent upgrades on all clusters in a project 
 
 5. In the confirmation dialog, select **Confirm**.
 
-6. Open the **Cluster Settings** of a cluster that overrode the tenant setting, as described in the **Single Cluster**
-   tab of [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
+6. To verify the re-pause, open the **Cluster Settings** of a cluster where you resumed agent upgrades, as described in
+   the **Single Cluster** tab in [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
 
 </TabItem>
 
@@ -115,8 +116,8 @@ Use the following steps to re-pause agent upgrades on all clusters in a project 
 
 ## Agent Upgrades for PCG and Edge Hosts
 
-Aside from clusters, you can also pause the agent upgrades on Private Cloud Gateways (PCG) and Edge hosts that are
-registered with Palette but are not part of a cluster.
+Aside from clusters, you can also pause the agent upgrades on PCGs and Edge hosts that are registered with Palette but
+are not part of a cluster.
 
 Since PCGs are scoped to tenants, you can pause the agent upgrades on a PCG by pausing agent upgrades on the tenant to
 which the PCG is associated. You can also pause or resume upgrades for a PCG in the PCG details page through **Cluster
