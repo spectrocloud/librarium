@@ -40,16 +40,6 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
   - `PATCH /api/v1/system/storage/resize`
 
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1416 -->
-
-- VMs can now clone disks from another namespace without extra setup only when the source is in the shared golden images
-  namespace, `vmo-golden-images` by default, and the VM uses the `default` service account of a namespace enabled for
-  VMs. Previously, every service account in the cluster could clone volumes from every namespace that PaletteAI VM
-  Launchpad manages. To create a VM that clones a disk from any other namespace, or a VM that uses a custom service
-  account, create a RoleBinding in the source namespace that grants the VM's service account `create` on
-  `datavolumes/source` in the `cdi.kubevirt.io` API group. Clones within the same namespace are not affected. This
-  applies to the PaletteAI VM Launchpad appliance and to the VMO pack.
-
 ### Features
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-451 -->
@@ -79,14 +69,6 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   devices for PCI and GPU passthrough from the **Host Devices** section of the **Settings** > **KubeVirt** page.
   Previously, you could manage host devices only from the **Hardware** step of the **Create Virtual Machine** wizard.
   Refer to [KubeVirt Configuration](../vm-management/vm-launchpad/kubevirt-configuration.md).
-
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1551 -->
-
-- The **Compute** step of the **Create Virtual Machine** wizard now includes the **CPU Sockets** and **Threads per
-  Core** fields when you select **Custom**, so you can set the CPU topology of a VM. The **CPU Cores** field is now
-  **CPU Cores (per socket)**. The step also includes a **VM Instance Annotations** section, which applies annotations to
-  the running VM instance and its `virt-launcher` pod. VM templates keep these values, and selecting **Apply YAML** in
-  the YAML view no longer resets CPU sockets and threads to `1`.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1520 -->
 
@@ -139,22 +121,13 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
 - Fixed a security issue that allowed every service account in the cluster to create pods and clone volumes in the
   `default` namespace, the golden images namespace, and every namespace enabled for VMs. Only the PaletteAI VM Launchpad
-  service account now holds this access. Refer to [Breaking Changes](#breaking-changes-vm-launchpad-4.10.TBD) for the
-  effect on clones across namespaces.
+  service account now holds this access.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1419 -->
 
 - Fixed a security issue that bound the Headlamp service account on PaletteAI VM Launchpad appliances to the
   `cluster-admin` role. The service account now uses the read-only Kubernetes `view` role, and Headlamp users can do
   only what their own role allows.
-
-<!-- https://spectrocloud.atlassian.net/browse/PVM-1461 -->
-
-- Fixed an issue that caused clones of some Portworx volumes to never finish, with the `sharedv4 does not match` error,
-  when their StorageClass was created from the built-in **Portworx VM Workload Defaults** storage policy. The policy no
-  longer includes the **Shared v4 (RWX)** parameter. StorageClasses that you created from the policy in an earlier
-  version keep the parameter, so recreate them without `sharedv4`. This applies to the PaletteAI VM Launchpad appliance
-  and to the VMO pack.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1425 -->
 
