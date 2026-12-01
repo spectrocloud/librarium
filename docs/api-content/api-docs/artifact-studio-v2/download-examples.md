@@ -24,8 +24,9 @@ Each download takes two requests.
 Do not store a signed URL for later use. Request the download path again each time that you download a file. To receive
 the signed URL in a JSON response instead of a redirect, refer to [Downloads](../1-introduction.md#downloads).
 
-Each catalog item also lists the artifact classes that grant access to it in its `entitledClasses` field. Refer to
-[Artifact Classes](#artifact-classes) to match these values with the scope of your token.
+Each catalog item and each of its versions also lists the artifact classes that grant access to it in an
+`entitledClasses` field. Refer to [Artifact Classes](#artifact-classes) to match these values with the scope of your
+token.
 
 ## Prerequisites
 
@@ -69,8 +70,10 @@ query parameter selects the product.
 | `vm-launchpad-appliance` | PaletteAI VM Launchpad        |
 | `ai-launchpad-appliance` | PaletteAI Inference Launchpad |
 
-The following steps download the Palette VerteX appliance ISO. To download a different product, change the `product`
-value in each command.
+The following steps download the Palette VerteX appliance ISO. To download Palette, PaletteAI, or PaletteAI VerteX,
+change the `product` value in each command. PaletteAI VM Launchpad and PaletteAI Inference Launchpad require extra query
+parameters. Refer to [PaletteAI VM Launchpad](#paletteai-vm-launchpad) and
+[PaletteAI Inference Launchpad](#paletteai-inference-launchpad).
 
 1. List the available versions of the product.
 
@@ -87,8 +90,9 @@ value in each command.
    4.10.44	vertex-ubuntu-22.04-calico-piraeus-4.10.44
    ```
 
-   The response contains up to 50 versions per page. To request more versions, add the `page` query parameter, such as
-   `page=2`. The latest version has its `is_latest` field set to `true`.
+   The response contains 25 versions per page, and its `totalCount` field contains the number of versions. To return up
+   to 50 versions per page, add the `limit` query parameter, such as `limit=50`. To request the next page, add the
+   `page` query parameter, such as `page=2`. The latest version has its `is_latest` field set to `true`.
 
 2. List the components of the version that you want to download.
 
@@ -117,6 +121,10 @@ value in each command.
    | `helm`              | Helm chart, delivered as a ZIP file.                    |
    | `secureBootMockDer` | Machine Owner Key (MOK) for Secure Boot, in DER format. |
 
+   PaletteAI Inference Launchpad versions also include the `palette-cli` component, which is the Palette CLI binary for
+   Linux, and one component for each [model recipe](/paletteai-inference-launchpad/explanation/model-recipes), such as
+   `model-recipe-glm-5.3`.
+
 3. Save the download path of the component in a variable. The following command selects the appliance ISO.
 
    ```shell
@@ -130,8 +138,6 @@ value in each command.
    with the component name, such as `helm` for the Helm chart.
 
 4. Download the file to the current directory.
-
-   <!-- layout: GAP Run this download with a production token, and confirm the redirect and the saved file name. -->
 
    ```shell
    curl --fail --location --remote-name \
@@ -147,8 +153,6 @@ of its binary signature, and the `signatureUrl` field contains the download path
 
 The following commands download the binary signature of the appliance ISO. The second command removes the query string
 from the download path to build the filename.
-
-<!-- layout: GAP Run the signature download with a production token, and confirm the file name and both signature types. -->
 
 ```shell
 SIGNATURE_PATH=$(curl --silent --show-error --fail \
@@ -214,10 +218,9 @@ in step 4 of [Download an Installer](#download-an-installer).
 
 ### Example Script
 
-The following script downloads the Helm chart of the latest Palette VerteX version. To download a different product or
-component, change the `PRODUCT` and `COMPONENT` values.
-
-<!-- layout: GAP Run the script end to end with a production token. -->
+The following script downloads the Helm chart of the latest Palette VerteX version. To download a different component,
+change the `COMPONENT` value. To download Palette, PaletteAI, or PaletteAI VerteX, change the `PRODUCT` value. The
+script does not support PaletteAI VM Launchpad or PaletteAI Inference Launchpad, which require extra query parameters.
 
 ```shell
 #!/usr/bin/env bash
@@ -266,7 +269,8 @@ echo "Downloaded $(basename "$DOWNLOAD_PATH") for $PRODUCT $VERSION"
    ```
 
    The FIPS and non-FIPS builds of a pack share a version number, so each build has its own `id`. The second column of
-   the output displays `true` for a FIPS build.
+   the output displays `true` for a FIPS build. Both builds also download with the same filename, so save each build in
+   a separate directory.
 
 2. Save the download path of the pack version in a variable.
 
@@ -281,8 +285,6 @@ echo "Downloaded $(basename "$DOWNLOAD_PATH") for $PRODUCT $VERSION"
    To download the signature of the pack instead, replace `download_url` with `signature_bin_url`.
 
 3. Download the file to the current directory.
-
-   <!-- layout: GAP Run the pack and pack signature downloads with a production token. -->
 
    ```shell
    curl --fail --location --remote-name \
@@ -326,8 +328,6 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
 
 3. Download the file to the current directory. Artifact Studio delivers the profile as a `.tar.gz` archive.
 
-   <!-- layout: GAP Run the Profiles Hub download with a production token. -->
-
    ```shell
    curl --fail --location --remote-name \
      --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
@@ -352,17 +352,25 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
    vLLM Prod Stack	1341128424677211653
    ```
 
-2. List the versions of the profile.
+2. List the variants and versions of the profile.
 
    ```shell
    curl --silent --show-error --fail \
      --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
      "$ARTIFACT_STUDIO_API/v2/profiles/ai/<profile-id>" \
-     | jq --raw-output '.variants[].versions[] | "\(.version)\t\(.paletteVersion)\t\(.profileVersionId)"'
+     | jq --raw-output '.variants[] | .label as $variant | .versions[] | "\($variant)\t\(.version)\t\(.paletteVersion)\t\(.profileVersionId)"'
    ```
 
-   Replace `<profile-id>` with the `id` from the previous step. The output displays the profile version, the Palette
-   version, and the `profileVersionId` of each version.
+   Replace `<profile-id>` with the `id` from the previous step. A PaletteAI profile has variants for different
+   environments, such as `Airgap` and `Proxy FIPS`, and each variant has its own versions. The output displays the
+   variant, the profile version, the Palette version, and the `profileVersionId` of each version.
+
+   ```text hideClipboard title="Example Output"
+   Connected	4.2.1	4.10.33	7dfacb43ecfe3668e0209794
+   Connected	3.2.17	4.10.16	35bbfac3029be31c7b65d163
+   Airgap FIPS	4.2.0	4.10.33	b4a48176f56f9612887ab3d1
+   Airgap FIPS	3.3.18	4.10.16	84331de10d36ef6b8b9130c3
+   ```
 
 3. Save the download path of the profile version in a variable.
 
@@ -374,12 +382,10 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
    ```
 
    Replace `<profile-id>` with the `id` of the profile, and replace `<profile-version-id>` with the `profileVersionId`
-   from the previous step. To download the signature of the profile instead, replace `.artifact.url` with
-   `.artifact.signatureBinUrl`.
+   of the variant and version that you want to download. To download the signature of the profile instead, replace
+   `.artifact.url` with `.artifact.signatureBinUrl`.
 
 4. Download the file to the current directory.
-
-   <!-- layout: GAP Run the PaletteAI profile download with a production token. -->
 
    ```shell
    curl --fail --location --remote-name \
@@ -395,10 +401,7 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
    ls -l
    ```
 
-2. For a pack, compare the SHA-256 checksum of the downloaded file with the `sha256` field of the pack version in the
-   catalog response.
-
-   <!-- layout: GAP Confirm with real downloads that the pack sha256 field and the installer checksum field match the SHA-256 checksum of the files. -->
+2. Calculate the SHA-256 checksum of the downloaded file.
 
    ```shell
    sha256sum <file-name>
@@ -406,7 +409,18 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
 
    Replace `<file-name>` with the name of the downloaded file. On macOS, use `shasum --algorithm 256 <file-name>`.
 
-3. Verify the signature of the artifact. Refer to [Verify Downloads](/downloads/artifact-studio-v2#verify-downloads) for
+3. Compare the output with the checksum in the catalog response. The field that contains the checksum depends on the
+   artifact.
+
+   | **Artifact**      | **Checksum Field**                                    |
+   | ----------------- | ----------------------------------------------------- |
+   | Installer         | The `checksum` field of the component.                |
+   | Pack              | The `sha256` field of the pack version.               |
+   | PaletteAI profile | The `artifact.checksum` field of the profile version. |
+
+   The Profiles Hub catalog does not include checksums. To check a Profiles Hub profile, verify its signature.
+
+4. Verify the signature of the artifact. Refer to [Verify Downloads](/downloads/artifact-studio-v2#verify-downloads) for
    more information.
 
 ## Error Responses
@@ -425,20 +439,22 @@ The catalog endpoints return errors as JSON. The download endpoints return error
 }
 ```
 
-| **Status** | **Cause**                                                                                                                                    |
-| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------- |
-| `400`      | A query parameter is missing or not valid, such as an unknown `product` value, or a PaletteAI VM Launchpad request without `fips` and `csi`. |
-| `401`      | The request to a download endpoint has no token, or the token is not valid.                                                                  |
-| `403`      | Your organization or your token is not entitled to the artifact. Compare the `entitledClasses` of the item with the scope of your token.     |
-| `404`      | The version, variant, or component does not exist.                                                                                           |
+| **Status** | **Cause**                                                                                                                                                                        |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `400`      | A query parameter is missing or not valid, such as an unknown `product` value, or a PaletteAI VM Launchpad request without `fips` and `csi`.                                     |
+| `401`      | The request to a download endpoint has no token, or the token is not valid.                                                                                                      |
+| `403`      | Your organization or your token is not entitled to the artifact. The `required_entitlements` field of the error `details` lists the artifact classes that the download requires. |
+| `404`      | The version, variant, or component does not exist.                                                                                                                               |
 
 Include the `request_id` value when you report a problem to Spectro Cloud support.
 
 ## Artifact Classes
 
-The `entitledClasses` field of a catalog item lists the artifact classes that grant access to the item. Your token must
-include at least one of them in its scope. The following table lists the name that Artifact Studio displays for each
-artifact class when you create a token.
+The `entitledClasses` field of a catalog item lists the artifact classes that grant access to any of its versions. Each
+version has its own `entitledClasses` field, which can be narrower. For example, a FIPS build of a pack requires
+`artifact:packs.vertex`, and the non-FIPS build of the same pack requires `artifact:packs`. To download a version, your
+token must include at least one of the artifact classes of that version in its scope. The following table lists the name
+that Artifact Studio displays for each artifact class when you create a token.
 
 | **`entitledClasses` Value**               | **Artifact Class in Artifact Studio** |
 | ----------------------------------------- | ------------------------------------- |
