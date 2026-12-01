@@ -177,7 +177,6 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   Launchpad appliance and to the VMO pack.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1586 -->
-<!-- layout: GAP The VMO team confirmed on 12-01 that the drop 9 appliance moves to VM Migration Assistant 4.10.10 or later, which has this fix, but the current drop 9 build still uses 4.10.9. Before merging, confirm that the final drop 9 build includes 4.10.10 or later (same check as DOC 3546). -->
 
 - Fixed an issue that allowed users of the VM Migration Assistant service console to open every pod in the cluster from
   a migration pod page. After a user selected **All Projects**, the **Pods** breadcrumb on a migration pod page listed
