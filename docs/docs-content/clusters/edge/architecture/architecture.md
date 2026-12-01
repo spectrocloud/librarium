@@ -125,8 +125,9 @@ cluster:
 
 ### K3s Network Configuration
 
-Because the Palette Optimized K3s pack disables the built-in Flannel, exactly one component in your cluster profile must
-provide the Container Network Interface (CNI). You can enable the built-in Flannel or use a separate CNI.
+The Palette Optimized K3s pack disables the built-in Flannel, so you must configure the Container Network Interface
+(CNI) in your cluster profile. Exactly one component must provide the CNI. You can enable the built-in Flannel or use a
+separate CNI.
 
 The <VersionedLink text="Custom CNI" url="/integrations/packs/?pack=cni-custom" /> pack applies the Kubernetes manifests
 that you add to the pack YAML. With its default values, the pack is a placeholder that does not install a CNI.

@@ -57,7 +57,7 @@ change the number of nodes.
 Two-node clusters use the Palette Optimized K3s pack, which disables the Flannel Container Network Interface (CNI) that
 is built into K3s. Ensure that exactly one component in your cluster profile provides the CNI. If no component provides
 the CNI, the cluster's virtual IP address never becomes available, and both nodes repeatedly promote themselves to
-leader and restart K3s. For the supported configurations, refer to
+leader and restart K3s. To configure the CNI, refer to
 [K3s Network Configuration](./architecture.md#k3s-network-configuration).
 
 ## Use Cases
