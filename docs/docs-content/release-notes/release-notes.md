@@ -78,16 +78,16 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
 - Users with the `vmo:system:write` permission, such as Platform Admins, can now discover, register, and unregister host
   devices for PCI and GPU passthrough from the **Host Devices** section of the **Settings** > **KubeVirt** page.
-  Previously, you could manage host devices only from the **Hardware** step of the **Create VM** wizard. Refer to
-  [KubeVirt Configuration](../vm-management/vm-launchpad/kubevirt-configuration.md).
+  Previously, you could manage host devices only from the **Hardware** step of the **Create Virtual Machine** wizard.
+  Refer to [KubeVirt Configuration](../vm-management/vm-launchpad/kubevirt-configuration.md).
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1551 -->
 
-- The **Compute** step of the **Create VM** wizard now includes the **CPU Sockets** and **Threads per Core** fields when
-  you select **Custom**, so you can set the CPU topology of a VM. The **CPU Cores** field is now **CPU Cores (per
-  socket)**. The step also includes a **VM Instance Annotations** section, which applies annotations to the running VM
-  instance and its `virt-launcher` pod. VM templates keep these values, and selecting **Apply YAML** in the YAML view no
-  longer resets CPU sockets and threads to `1`.
+- The **Compute** step of the **Create Virtual Machine** wizard now includes the **CPU Sockets** and **Threads per
+  Core** fields when you select **Custom**, so you can set the CPU topology of a VM. The **CPU Cores** field is now
+  **CPU Cores (per socket)**. The step also includes a **VM Instance Annotations** section, which applies annotations to
+  the running VM instance and its `virt-launcher` pod. VM templates keep these values, and selecting **Apply YAML** in
+  the YAML view no longer resets CPU sockets and threads to `1`.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1520 -->
 
@@ -252,11 +252,11 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1501 -->
 
 - Fixed an issue that caused node drains, such as those during operating system or Kubernetes upgrades, to never finish
-  on nodes that run VMs with a GPU or PCI host device. The **Create VM** wizard set the eviction strategy of these VMs
-  to **LiveMigrate**, but VMs with passthrough devices cannot live migrate. The wizard now sets the eviction strategy to
-  **None** when you attach a GPU or PCI host device, so KubeVirt shuts the VM down during a drain. The fix does not
-  change existing VMs. Before you drain a node, change the eviction strategy of existing VMs that use these devices.
-  Refer to
+  on nodes that run VMs with a GPU or PCI host device. The **Create Virtual Machine** wizard set the eviction strategy
+  of these VMs to **LiveMigrate**, but VMs with passthrough devices cannot live migrate. The wizard now sets the
+  eviction strategy to **None** when you attach a GPU or PCI host device, so KubeVirt shuts the VM down during a drain.
+  The fix does not change existing VMs. Before you drain a node, change the eviction strategy of existing VMs that use
+  these devices. Refer to
   [Drain and Reboot or Shut Down a Host](../vm-management/vm-launchpad/infrastructure/host-maintenance.md#drain-and-reboot-or-shut-down-a-host).
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1586 -->
