@@ -169,6 +169,21 @@ tags: ["release-notes"]
   not deprecated. Remove any calls to the `GET` endpoint from your automation, scripts, and integrations. Refer to the
   [Deprecations](./announcements.md#deprecations) table for the removal timeline.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-7335 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12768 -->
+
+- The `GET /v1/spectroclusters/{uid}/assets/kubeconfig` Palette [API endpoint](/api/introduction) is now deprecated. It
+  returns either the admin kubeconfig file or the OIDC-based kubeconfig file, depending on the cluster's OIDC
+  configuration and your Palette permissions, so choose its replacement by the file you need. Use
+  `GET /v1/spectroclusters/{uid}/assets/adminKubeconfig` for the admin kubeconfig file, which is the file intended for
+  automation. This endpoint also replaces calls that set the `frp` query parameter, because it returns a kubeconfig file
+  that connects through Spectro Proxy when the cluster uses Spectro Proxy. Use
+  `GET /v1/spectroclusters/{uid}/assets/kubeconfigclient` for the OIDC-based kubeconfig file. This endpoint returns an
+  HTTP 404 error when the OIDC-based kubeconfig file is not available for the cluster, such as when OIDC is not
+  configured, instead of falling back to the admin kubeconfig file. Refer to
+  [Kubeconfig](../clusters/cluster-management/kubeconfig.md) for the permissions each file requires, and to the
+  [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+
 ### Edge
 
 <!-- release-notes-edge-callout-4.10.c-start -->
