@@ -169,6 +169,14 @@ tags: ["release-notes"]
   not deprecated. Remove any calls to the `GET` endpoint from your automation, scripts, and integrations. Refer to the
   [Deprecations](./announcements.md#deprecations) table for the removal timeline.
 
+<!-- https://spectrocloud.atlassian.net/browse/PFR-1173 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12931 -->
+
+- Paying for Palette SaaS by card through the **Monthly On Demand** plan is now deprecated. Trial, annual, and AWS
+  Marketplace subscriptions are not affected. If your tenant uses the **Monthly On Demand** plan, contact your Spectro
+  Cloud representative to move to a different plan. Refer to the [Deprecations](./announcements.md#deprecations) table
+  for the removal timeline.
+
 ### Edge
 
 <!-- release-notes-edge-callout-4.10.c-start -->
