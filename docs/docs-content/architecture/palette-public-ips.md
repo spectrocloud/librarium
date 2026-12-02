@@ -10,10 +10,10 @@ sidebar_position: 40
 In this section, you can find the public IP addresses that support Spectro Cloud SaaS operations. These IP addresses are
 essential to ensure seamless communication between your infrastructure and our platform.
 
-## IP Address Ranges
+## Outbound IP Addresses
 
-Allow the following IP address ranges in your network configuration to enable traffic to and from the Spectro Cloud SaaS
-platform.
+Palette SaaS uses the following IP addresses as the source of the traffic that it sends to your environments. If your
+firewall restricts incoming traffic, allow these IP addresses so that Palette can reach your infrastructure.
 
 | **IP Address** | **Region**      |
 | -------------- | --------------- |
@@ -22,9 +22,33 @@ platform.
 | 44.232.106.120 | North West U.S. |
 | 44.233.247.65  | North West U.S. |
 | 52.35.163.177  | North West U.S. |
-| 52.6.49.233    | North East U.S. |
-| 54.158.209.13  | North East U.S. |
-| 54.80.29.137   | North East U.S. |
+| 54.208.1.133   | North East U.S. |
+| 54.173.234.18  | North East U.S. |
+| 34.197.200.30  | North East U.S. |
+
+## API IP Addresses
+
+DNS routes requests for `api.spectrocloud.com` to one of the following regional endpoints. If your firewall cannot allow
+traffic by domain, allow every IP address in the following table so that traffic from your environment can reach the
+Palette API.
+
+:::warning
+
+These IP addresses belong to AWS load balancers, and AWS can change them without notice. If your firewall supports
+domain-based rules, allow the domains listed in [Palette Domains](#palette-domains) instead.
+
+:::
+
+| **IP Address** | **Region**      | **Endpoint**            |
+| -------------- | --------------- | ----------------------- |
+| 100.48.167.31  | North East U.S. | `api1.spectrocloud.com` |
+| 100.51.122.248 | North East U.S. | `api1.spectrocloud.com` |
+| 107.20.107.168 | North East U.S. | `api1.spectrocloud.com` |
+| 13.52.4.242    | South West U.S. | `api2.spectrocloud.com` |
+| 52.53.66.131   | South West U.S. | `api2.spectrocloud.com` |
+| 52.36.127.104  | North West U.S. | `api3.spectrocloud.com` |
+| 52.43.138.216  | North West U.S. | `api3.spectrocloud.com` |
+| 52.88.148.205  | North West U.S. | `api3.spectrocloud.com` |
 
 ## Palette Domains
 
