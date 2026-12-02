@@ -37,9 +37,11 @@ The following symptoms point to this issue:
 
 - The Zot volume does not attach, and the LINSTOR CSI driver reports `could not determine device path`.
 
-To resolve this issue, close the plain TCP connection of the Zot volume, and let LINSTOR reopen it with TLS. The steps
-stop only Zot and change only the Zot volume, so other volumes, such as the MongoDB volumes, stay connected throughout.
-Use the [Debug Steps](#debug-steps-drbd-tls) in the following cases:
+To resolve this issue, close the plain TCP connection of the Zot volume, and let LINSTOR reopen it with TLS. Zot is the
+only appliance volume with replicas on more than one node. Other volumes, such as the MongoDB volumes, have a single
+replica and no DRBD connections, so this issue does not affect them. The steps change only the Zot volume, and they stop
+only Zot, so the registry is unavailable for a few minutes. Use the [Debug Steps](#debug-steps-drbd-tls) in the
+following cases:
 
 - If your upgrade stalled, complete the debug steps, and then [resume the stalled upgrade](#resume-the-stalled-upgrade)
   one node at a time. Each node reboots during its upgrade, so Local UI and the management plane can be briefly
@@ -286,7 +288,8 @@ upgrades one node at a time.
    ```
 
    Continue only when the MongoDB check passes, every `disk:` and `peer-disk:` value is `UpToDate`, and every connection
-   shows `tls:yes`. Right after a reboot, some disks can briefly show `Inconsistent` or `Outdated`, with
+   shows `tls:yes`. Only the Zot volume has connections between nodes, so every `tls:` value in the output belongs to
+   the Zot volume. Right after a reboot, some disks can briefly show `Inconsistent` or `Outdated`, with
    `replication:SyncSource` or `replication:SyncTarget`, while they resynchronize. Wait until they return to `UpToDate`.
 
 6. Repeat steps 4 and 5 for each remaining node whose `TASK` value starts with `failed-`. If a node starts its retry on
