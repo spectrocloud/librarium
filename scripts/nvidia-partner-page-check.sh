@@ -24,13 +24,16 @@
 #
 # Required environment variables:
 #   JIRA_EMAIL, JIRA_API_TOKEN  Basic auth for the Jira REST API. The account must be able to
-#                               create and link issues in the DOC project.
+#                               create, link, and schedule (set the due date of) issues in the DOC
+#                               project.
 #   SLACK_WEBHOOK_URL           The incoming webhook that receives the post. Not needed with
 #                               DRY_RUN=1.
 #
 # Optional environment variables:
 #   GITHUB_TOKEN         Raises the GitHub API rate limit. A local run works without it.
-#   LOOKBACK_DAYS        How many days back to list upstream commits. Default: 92, about a quarter.
+#   LOOKBACK_DAYS        How many days back to list upstream commits. Default: 95, a quarter plus a
+#                        few days of overlap, so that a delayed run misses no commits. A commit in
+#                        the overlap appears in two tickets.
 #   ASSIGNEE_ACCOUNT_ID  The Jira account ID to assign the ticket to. Default: unassigned.
 #   TEST_TICKET          Set to 1 to prefix the summary with [Test], so that the ticket does not
 #                        count as the quarter's review.
@@ -65,7 +68,7 @@ JIRA_LABEL="docs:maintenance"
 JIRA_PRIORITY="Medium (P3)"
 DUE_DAYS=30
 
-LOOKBACK_DAYS="${LOOKBACK_DAYS:-92}"
+LOOKBACK_DAYS="${LOOKBACK_DAYS:-95}"
 ASSIGNEE_ACCOUNT_ID="${ASSIGNEE_ACCOUNT_ID:-}"
 TEST_TICKET="${TEST_TICKET:-0}"
 DRY_RUN="${DRY_RUN:-0}"
@@ -119,16 +122,25 @@ if [[ "$DRY_RUN" != "1" ]]; then
   printf 'url = %s\n' "$(curlrc_quote "$SLACK_WEBHOOK_URL")" >"$WORKDIR/slack.curlrc"
 fi
 
-# Every request gives up after about a minute, so the whole run stays inside the workflow's step
-# timeout.
+# A request makes up to three tries of 20 seconds each, and gives up after about 70 seconds. A run
+# makes about a dozen requests, so even if every one of them times out, the run ends in about 13
+# minutes, inside the workflow's 15-minute step timeout.
 CURL_LIMITS=(--max-time 20 --retry 2 --retry-delay 5 --retry-max-time 45)
+# curl retries a timed-out or 5xx POST even when the server acted on it, so a request that creates
+# something gets one try.
+CURL_ONCE=(--max-time 30)
 
-# jira_request <method> <path> [body-file]
-# Writes the response body to $WORKDIR/response.json and the status code to HTTP_STATUS.
+# jira_request <method> <path> [body-file] [once]
+# Writes the response body to $WORKDIR/response.json and the status code to HTTP_STATUS. Pass "once"
+# to send the request without retries.
 jira_request() {
   local method=$1 path=$2 body=${3:-}
+  local limits=("${CURL_LIMITS[@]}")
+  if [[ "${4:-}" == "once" ]]; then
+    limits=("${CURL_ONCE[@]}")
+  fi
   local args=(-sS -K "$WORKDIR/jira.curlrc" -X "$method" -o "$WORKDIR/response.json" -w '%{http_code}'
-    "${CURL_LIMITS[@]}" -H "Accept: application/json")
+    "${limits[@]}" -H "Accept: application/json")
   if [[ -n "$body" ]]; then
     args+=(-H "Content-Type: application/json" --data "@${body}")
   fi
@@ -148,7 +160,11 @@ check_jira() {
     hint="Jira returned HTTP ${HTTP_STATUS} for the ${what}. The JIRA_API_TOKEN secret has likely expired or been rotated, or the JIRA_EMAIL account lost access to the ${JIRA_PROJECT} project."
     ;;
   404)
-    hint="Jira returned HTTP 404 for the ${what}. Check that ${PARENT_KEY} exists and that the JIRA_EMAIL account can see it."
+    if [[ "$what" == "${PARENT_KEY} lookup" ]]; then
+      hint="Jira returned HTTP 404 for the ${what}. Check that ${PARENT_KEY} exists and that the JIRA_EMAIL account can see it."
+    else
+      hint="Jira returned HTTP 404 for the ${what}. Jira might have moved or retired the REST API endpoint that scripts/nvidia-partner-page-check.sh calls."
+    fi
     ;;
   000)
     hint="The Jira ${what} got no response: it timed out or could not connect."
@@ -225,7 +241,8 @@ jira_request GET /rest/api/3/myself
 check_jira "token check"
 echo "Jira token check: HTTP 200."
 
-PERMISSIONS="CREATE_ISSUES,LINK_ISSUES"
+# SCHEDULE_ISSUES covers the due date.
+PERMISSIONS="CREATE_ISSUES,LINK_ISSUES,SCHEDULE_ISSUES"
 if [[ -n "$ASSIGNEE_ACCOUNT_ID" ]]; then
   PERMISSIONS+=",ASSIGN_ISSUES"
 fi
@@ -237,7 +254,7 @@ if [[ -n "$MISSING_PERMISSIONS" ]]; then
   fail "The JIRA_EMAIL account is missing these ${JIRA_PROJECT} permissions: ${MISSING_PERMISSIONS}." \
     "The JIRA_EMAIL account is missing these ${JIRA_PROJECT} permissions: ${MISSING_PERMISSIONS}. Ask a Jira admin to grant them, or store another account's credentials in the JIRA_EMAIL and JIRA_API_TOKEN secrets."
 fi
-echo "Jira permission check: HTTP 200. The account can create and link ${JIRA_PROJECT} issues$([[ -n "$ASSIGNEE_ACCOUNT_ID" ]] && echo ", and assign them")."
+echo "Jira permission check: HTTP 200. The account can create, link, $([[ -n "$ASSIGNEE_ACCOUNT_ID" ]] && echo "schedule, and assign" || echo "and schedule") ${JIRA_PROJECT} issues."
 
 jira_request GET "/rest/api/3/issue/${PARENT_KEY}?fields=summary"
 check_jira "${PARENT_KEY} lookup"
@@ -302,6 +319,7 @@ echo "GPU Operator releases: HTTP 200. The page validates ${VALIDATED}."
 github_get "/repos/${UPSTREAM_REPO}/contents/${UPSTREAM_PAGE}?ref=${UPSTREAM_BRANCH}" "$WORKDIR/upstream-page.rst" \
   "application/vnd.github.raw+json"
 : >"$WORKDIR/diff.txt"
+DIFF_TRUNCATED=0
 if [[ "$HTTP_STATUS" == "404" ]]; then
   PAGE_STATE="missing"
 else
@@ -312,8 +330,14 @@ else
     PAGE_STATE="differs"
     diff -u -L "librarium: ${REPO_PAGE_PATH}" -L "NVIDIA: ${UPSTREAM_PAGE}" "$PAGE_PATH" "$WORKDIR/upstream-page.rst" \
       >"$WORKDIR/diff-full.txt" || true
-    # Keep the ticket readable. The full diff is one command away.
-    head -c 4000 "$WORKDIR/diff-full.txt" >"$WORKDIR/diff.txt"
+    # Keep the ticket readable: cut a long diff at the last full line before 4000 bytes, and give the
+    # command for the full diff.
+    if (($(wc -c <"$WORKDIR/diff-full.txt") > 4000)); then
+      head -c 4000 "$WORKDIR/diff-full.txt" | sed '$d' >"$WORKDIR/diff.txt"
+      DIFF_TRUNCATED=1
+    else
+      cp "$WORKDIR/diff-full.txt" "$WORKDIR/diff.txt"
+    fi
   fi
 fi
 echo "NVIDIA's copy of the page: ${PAGE_STATE}."
@@ -476,6 +500,10 @@ def series:
       heading("NVIDIA's Copy of the Page"),
       para([text($page_sentence)]),
       (if $page_state == "differs" then codeblock($diff) else empty end),
+      (if $diff_truncated == "1" then
+        para([text("The diff is cut short. For the full diff, run this from the root of librarium: "),
+          code("curl -sSL https://raw.githubusercontent.com/\($upstream_repo)/\($upstream_branch)/\($upstream_page) | diff -u \($repo_page_path) -")])
+      else empty end),
       heading("Upstream Changes Since \($since)"),
       para([text($commits_sentence)]),
       ($changed[] | (para([text($labels[.path] + " ("), code(.path), text("):")]),
@@ -513,6 +541,7 @@ jq -n -f "$WORKDIR/report.jq" \
   --rawfile diff "$WORKDIR/diff.txt" \
   --arg validated "$VALIDATED" \
   --arg page_state "$PAGE_STATE" \
+  --arg diff_truncated "$DIFF_TRUNCATED" \
   --arg since "${SINCE:0:10}" \
   --arg live_status "$LIVE_STATUS" \
   --arg live_url "$LIVE_URL" \
@@ -588,7 +617,12 @@ if [[ -n "$EXISTING_KEY" ]]; then
   REUSED=1
   echo "Reusing ${TICKET_KEY}."
 else
-  jira_request POST /rest/api/3/issue "$WORKDIR/create.json"
+  jira_request POST /rest/api/3/issue "$WORKDIR/create.json" once
+  # With no response or a server error, Jira might have created the ticket anyway.
+  if [[ "$HTTP_STATUS" == "000" || "$HTTP_STATUS" == 5?? ]]; then
+    fail "Jira ticket creation failed with HTTP ${HTTP_STATUS}." \
+      "Jira returned HTTP ${HTTP_STATUS} for the ticket creation (000 means no response), so it might have created the ticket anyway. Search ${JIRA_PROJECT} for \"${SUMMARY}\" before you rerun. A rerun reuses an open ticket with that summary."
+  fi
   check_jira "ticket creation" 201
   TICKET_KEY=$(jq -r '.key // ""' "$WORKDIR/response.json")
   [[ -n "$TICKET_KEY" ]] || fail "Jira created the ticket but returned no key." \
@@ -608,8 +642,11 @@ if [[ "$SLACK_STATUS" == "000" ]]; then
   fail "The Slack post got no response: it timed out or could not connect." \
     "The Slack post about ${TICKET_KEY} got no response, so it might have posted anyway. Check the channel before you rerun the workflow. A rerun reuses ${TICKET_KEY}."
 elif [[ "$SLACK_STATUS" != "200" ]]; then
-  # Slack answers with a short error code, such as invalid_token or channel_not_found.
-  SLACK_ERROR=$(tr -cd 'a-z_' <"$WORKDIR/slack-response.txt" | head -c 60)
+  # Slack answers with a short error code, such as invalid_token or channel_not_found. A proxy might
+  # answer with a long HTML page instead, so read only its start. head comes first in the pipe, so
+  # the pipe cannot fail with SIGPIPE under pipefail.
+  SLACK_ERROR=$(head -c 2000 "$WORKDIR/slack-response.txt" | tr -cd 'a-z_')
+  SLACK_ERROR=${SLACK_ERROR:0:60}
   fail "Slack rejected the post with HTTP ${SLACK_STATUS} (${SLACK_ERROR:-no error code})." \
     "Slack rejected the post about ${TICKET_KEY} with HTTP ${SLACK_STATUS} (${SLACK_ERROR:-no error code}). Check the webhook secret. A rerun reuses ${TICKET_KEY}."
 fi
