@@ -155,7 +155,7 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12767 -->
 
 - The Quickstart installation mode for self-hosted Palette and the migration from a Quickstart installation to an
-  Enterprise Cluster are no longer available. Use the [EC command](../automation/palette-cli/commands/ec.md) of the
+  Enterprise Cluster are no longer available. Use the [`ec` command](../automation/palette-cli/commands/ec.md) of the
   [Palette CLI](../automation/palette-cli/palette-cli.md) or the
   [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) to install
   self-hosted Palette.
