@@ -18,8 +18,9 @@ Access in VM Launchpad is composed of two planes that the platform keeps in sync
 - **VMO IAM** controls what a user can view and do in the platform UI. It uses four built-in roles: **Platform Admin**,
   **Editor**, **Operator**, and **Viewer**. Refer to [VMO Roles](./vmo-roles.md) for the permission set of each role.
 
-- **Kubernetes RBAC** controls direct `kubectl` and KubeVirt API access. VM Launchpad pairs each VMO role with a fixed
-  Kubernetes ClusterRole that grants the matching Kubernetes access.
+- **Kubernetes RBAC** controls direct `kubectl` and KubeVirt API access. It also controls what users can view and do in
+  Headlamp. VM Launchpad pairs each VMO role with a fixed Kubernetes ClusterRole that grants the matching Kubernetes
+  access.
 
 When you grant access on the [Users](./users.md) or [Groups](./groups.md) pages, VM Launchpad creates both the VMO IAM
 mapping and the matching Kubernetes ClusterRoleBinding or RoleBinding in a single action, scoped to the namespaces you
