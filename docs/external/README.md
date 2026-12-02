@@ -26,17 +26,27 @@ and the `<repo>` folder is the repository name.
 3. If the upstream file changes, during the upstream review or afterward, copy the changes back to this directory so
    that the two copies stay identical. Start every later change from the copy in this directory.
 
-## Quarterly Review
-
-The [NVIDIA Partner Page Check](../../.github/workflows/nvidia-partner-page-check.yaml) workflow checks the NVIDIA page
-once a quarter. It compares the validated GPU Operator version with NVIDIA's releases, compares NVIDIA's copy of the
-page with the copy in this directory, and lists upstream changes to the page, the partner-validated template, and
-`index.rst`. It then opens a DOC ticket with the findings and posts it to #private-team-docs. If you move or rename the
-page, update the paths in `scripts/nvidia-partner-page-check.sh` and in the workflow's sparse checkout.
-
 ## Checks
 
 CI does not check the reStructuredText files in this directory. Vale lints only Markdown, and Prettier has no
 reStructuredText parser. Review reStructuredText files by hand against the upstream project's contribution guide. If the
 upstream repository has a `.pre-commit-config.yaml` file, run its hooks on your file before you open the upstream pull
 request.
+
+## Quarterly Review
+
+The [NVIDIA Partner Page Check](../../.github/workflows/nvidia-partner-page-check.yaml) GitHub Actions workflow checks
+the NVIDIA page once a quarter. Each run does the following:
+
+- Compares the validated GPU Operator version with NVIDIA's GPU Operator releases.
+
+- Compares NVIDIA's copy of the page with the copy in this directory.
+
+- Lists upstream changes to the page, the partner-validated template, and the section's `index.rst`.
+
+- Checks that the published page loads.
+
+- Opens a DOC ticket with the findings and posts it to #private-team-docs.
+
+If you move or rename the copy in this directory, update `REPO_PAGE_PATH` in `scripts/nvidia-partner-page-check.sh` and
+the path in the workflow's sparse checkout.

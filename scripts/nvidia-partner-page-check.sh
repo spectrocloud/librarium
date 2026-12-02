@@ -98,7 +98,7 @@ fi
 
 [[ "$LOOKBACK_DAYS" =~ ^[1-9][0-9]*$ ]] || fail "LOOKBACK_DAYS must be a positive whole number."
 [[ -z "$ASSIGNEE_ACCOUNT_ID" || "$ASSIGNEE_ACCOUNT_ID" =~ ^[A-Za-z0-9:-]+$ ]] || fail "ASSIGNEE_ACCOUNT_ID must be a Jira account ID."
-[[ -f "$PAGE_PATH" ]] || fail "The page is not at ${PAGE_PATH}." "The page is not at ${PAGE_PATH}. If it moved, update PAGE_PATH in scripts/nvidia-partner-page-check.sh and the workflow's sparse checkout."
+[[ -f "$PAGE_PATH" ]] || fail "The page is not at ${PAGE_PATH}." "The page is not at ${PAGE_PATH}. If it moved, update REPO_PAGE_PATH in scripts/nvidia-partner-page-check.sh and the workflow's sparse checkout."
 
 WORKDIR=$(mktemp -d)
 trap 'rm -rf "$WORKDIR"' EXIT
@@ -167,7 +167,7 @@ check_jira() {
     fi
     ;;
   000)
-    hint="The Jira ${what} got no response: it timed out or could not connect."
+    hint="The Jira ${what} got no response. It timed out or could not connect."
     ;;
   *)
     hint="Jira returned HTTP ${HTTP_STATUS} for the ${what}."
@@ -223,7 +223,7 @@ check_github() {
     hint="GitHub returned HTTP ${HTTP_STATUS} for the ${what}, likely a rate limit. Rerun the workflow later."
     ;;
   000)
-    hint="The GitHub ${what} got no response: it timed out or could not connect."
+    hint="The GitHub ${what} got no response. It timed out or could not connect."
     ;;
   *)
     hint="GitHub returned HTTP ${HTTP_STATUS} for the ${what}."
@@ -483,9 +483,9 @@ def series:
     version: 1,
     content: ([
       para([
-        text("This ticket is the quarterly review of Spectro Cloud's page in the partner-validated section of NVIDIA's GPU Operator documentation. Links: "),
-        link("published page"; $live_url), text(", "),
-        link("librarium copy"; "https://github.com/\($repository)/blob/master/\($repo_page_path)"), text(", "),
+        text("This ticket is the quarterly review of Spectro Cloud's page in the partner-validated section of NVIDIA's GPU Operator documentation. Refer to the "),
+        link("published page"; $live_url), text(", the "),
+        link("librarium copy"; "https://github.com/\($repository)/blob/master/\($repo_page_path)"), text(", and "),
         link("NVIDIA's copy"; "\($upstream_blob)/\($upstream_page)"), text(".")
       ]),
       heading("What to Do"),
@@ -501,8 +501,9 @@ def series:
       para([text($page_sentence)]),
       (if $page_state == "differs" then codeblock($diff) else empty end),
       (if $diff_truncated == "1" then
-        para([text("The diff is cut short. For the full diff, run this from the root of librarium: "),
-          code("curl -sSL https://raw.githubusercontent.com/\($upstream_repo)/\($upstream_branch)/\($upstream_page) | diff -u \($repo_page_path) -")])
+        para([text("The diff is cut short. For the full diff, run "),
+          code("curl -sSL https://raw.githubusercontent.com/\($upstream_repo)/\($upstream_branch)/\($upstream_page) | diff -u \($repo_page_path) -"),
+          text(" from the root of librarium.")])
       else empty end),
       heading("Upstream Changes Since \($since)"),
       para([text($commits_sentence)]),
@@ -639,7 +640,7 @@ slack_payload "$TICKET_KEY" "$REUSED" >"$WORKDIR/payload.json"
 SLACK_STATUS=$(curl -sS -K "$WORKDIR/slack.curlrc" -X POST -o "$WORKDIR/slack-response.txt" -w '%{http_code}' \
   --max-time 30 -H "Content-Type: application/json" --data "@${WORKDIR}/payload.json") || SLACK_STATUS="000"
 if [[ "$SLACK_STATUS" == "000" ]]; then
-  fail "The Slack post got no response: it timed out or could not connect." \
+  fail "The Slack post got no response. It timed out or could not connect." \
     "The Slack post about ${TICKET_KEY} got no response, so it might have posted anyway. Check the channel before you rerun the workflow. A rerun reuses ${TICKET_KEY}."
 elif [[ "$SLACK_STATUS" != "200" ]]; then
   # Slack answers with a short error code, such as invalid_token or channel_not_found. A proxy might
