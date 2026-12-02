@@ -384,8 +384,7 @@ After the Palette CLI reports that the content is ready, log in to the leader ho
    | **Cluster name** | Name of the cluster.                                    |
    | **Tags**         | Key-value pairs to provide metadata about your cluster. |
 
-4. The default **VMO Appliance full stack** profile loads. The following table describes each pack in the profile and
-   the [appliance variants](#install) that include it. After you review the cluster profile, select **Next**.
+4. The default **VMO Appliance full stack** profile loads.
 
    :::info
 
@@ -393,6 +392,9 @@ After the Palette CLI reports that the content is ready, log in to the leader ho
    step. Refer to [Upload the Content Bundle](#upload-content-bundle).
 
    :::
+
+   Expand the following section for a description of each pack in the profile and the [appliance variants](#install)
+   that include it.
 
    <details>
 
@@ -440,6 +442,8 @@ After the Palette CLI reports that the content is ready, log in to the leader ho
    | **cert-manager** | `virtual-machine-orchestrator` | Issues and renews TLS certificates. Single platform CA for all components.                         |
    | **KubeVirt**     | `virtual-machine-orchestrator` | Virtual machine runtime. Manages VirtualMachine, VirtualMachineInstance, and DataVolume resources. |
    | **CDI**          | `virtual-machine-orchestrator` | Containerized Data Importer. Handles disk image uploads, imports, and clones.                      |
+
+   After you review the cluster profile, select **Next**.
 
 5. On the **Profile Config** wizard step, complete the following fields for each section. Select **Next** when finished.
 
