@@ -192,7 +192,7 @@ tags: ["release-notes"]
   OIDC-based kubeconfig file, such as when OIDC is not configured. Refer to
   [Kubeconfig](../clusters/cluster-management/kubeconfig.md#cluster-admin) for the permissions each file requires, and
   to the [Deprecations](./announcements.md#deprecations) table for the removal timeline.
-  
+
 <!-- https://spectrocloud.atlassian.net/browse/PFR-1173 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12931 -->
 
