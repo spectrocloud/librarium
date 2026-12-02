@@ -172,10 +172,10 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PFR-1173 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12931 -->
 
-- The **Monthly On Demand** plan, which lets Palette SaaS tenants pay monthly by card, is now deprecated. Trial, annual,
-  and AWS Marketplace plans are not affected. If your tenant uses the **Monthly On Demand** plan, contact your Spectro
-  Cloud representative to move to a different plan. Refer to the [Deprecations](./announcements.md#deprecations) table
-  for the removal timeline.
+- The **Monthly On Demand** plan, which lets Palette SaaS tenants pay monthly by card, is now deprecated. The **Free
+  Tier**, **Annual Subscription**, and **AWS Marketplace** plans are not affected. If your tenant uses the **Monthly On
+  Demand** plan, contact your Spectro Cloud representative to move to a different plan. Refer to the
+  [Deprecations](./announcements.md#deprecations) table for the removal timeline.
 
 ### Edge
 
