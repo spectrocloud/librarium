@@ -146,9 +146,9 @@ Expand **Cluster Device Management** to scan the cluster nodes for devices. To s
 | **Action**    | **Register** or **Unregister**. USB devices display **Not registerable**, because VMO does not register USB devices for passthrough.                                                                                                                                                 |
 
 Registering or unregistering a device changes the `KubeVirt` resource immediately, without **Apply**. VMO then updates
-the device list in your draft and keeps **Apply** unavailable until the update finishes. If the update fails, select
-**Reload** to discard your draft and fetch the current resource. **Apply** stays unavailable until you do, because
-applying the earlier draft undoes the registration.
+the device list in your draft and keeps **Apply** unavailable until the update finishes. If the update fails, **Apply**
+stays unavailable, because applying the earlier draft would undo the registration. Select **Reload** to discard your
+draft and fetch the current resource.
 
 To register a discovered device, select **Register** on its row. If VMO cannot determine the PCI vendor and device ID
 from the hardware scan of the node, registration fails with an error. Resolve the error based on its cause.
@@ -158,7 +158,7 @@ from the hardware scan of the node, registration fails with an error. Resolve th
 
 - If a node has several device models from the same vendor, register the device manually.
 
-To register a device manually, select **Register New Device Manually**, complete the following fields, and select
+To register a device manually, select **Register New Device Manually**, complete the following fields, and then select
 **Register Device**.
 
 | **Field**                      | **Description**                                                                                                                                                                                    |
