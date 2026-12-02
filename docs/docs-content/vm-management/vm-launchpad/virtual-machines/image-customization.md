@@ -80,7 +80,7 @@ When you select **Finalize** on a builder VM, VM Launchpad applies the template 
    For more information, refer to [Template Selection Priority](#template-selection-priority).
 4. The system stops the VM and ejects the install media. If you selected a template, the system then starts the VM,
    waits for the guest agent, and runs the template's script inside the VM.
-5. When the script completes, the system stops the VM and cleans up the builder. The DataVolume is the sealed golden
+5. The system stops the VM, if it is still running, and cleans up the builder. The DataVolume is the sealed golden
    image.
 
 ## Template Selection Priority
@@ -93,10 +93,10 @@ When you open the finalization page, the system picks a default template in this
 3. **First built-in**: The first built-in template.
 4. **First available**: The first template in the list.
 
-For a Windows builder VM, only the first rule applies. If the builder VM has no pre-selected template, the system
-selects **None**. Both built-in Windows auto-install scripts run `sysprep` with `/generalize /oobe /shutdown` at the end
-of the installation, so the disk is already generalized. Select the **Windows** template only if your own
-`Autounattend.xml` does not run `sysprep`.
+For a Windows builder VM, only **Pre-selected from builder** applies. If the builder VM has no pre-selected template,
+the system selects **None**. The [built-in Windows auto-install scripts](#built-in-auto-install-scripts) run `sysprep`
+with `/generalize /oobe /shutdown` at the end of the installation, so the disk is already generalized. Select the
+**Windows** template only if your own `Autounattend.xml` does not run `sysprep`.
 
 You can override the selection before starting finalization.
 

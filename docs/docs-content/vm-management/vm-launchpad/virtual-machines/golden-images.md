@@ -35,9 +35,10 @@ The following diagram illustrates this workflow.
 - Required [packages](./packages.md) uploaded under **Image Catalog** > **Packages**. For airgap Windows builds, upload
   `virtio-win.iso` before you build the image. Refer to
   [Windows virtio drivers](https://kubevirt.io/user-guide/user_workloads/windows_virtio_drivers/) for more information.
-- An auto-install script and a seal script. **Image Catalog** includes built-in scripts, but you can provide your own
-  scripts for custom operating system versions or hardening requirements. Refer to
-  [Finalize Templates](./image-customization.md) for more information about auto-install and seal scripts.
+- An auto-install script and a seal script. Windows builds that use a built-in auto-install script do not need a seal
+  script. **Image Catalog** includes built-in scripts, but you can provide your own scripts for custom operating system
+  versions or hardening requirements. Refer to [Finalize Templates](./image-customization.md) for more information about
+  auto-install and seal scripts.
 
 ## Network Considerations
 
@@ -206,23 +207,19 @@ Create an empty DataVolume from **Infrastructure** > **Storage**.
    - A finalization template runs its seal script inside the VM to generalize the image. For Linux, select a template
      such as **Ubuntu / Debian** or **RHEL / CentOS / Fedora**.
 
-   For a Windows builder VM, keep the default selection, **None**. Both built-in Windows auto-install scripts run
-   `sysprep` with `/generalize /oobe /shutdown` at the end of the installation, so the disk is already generalized.
-   Select the **Windows** template only if your own `Autounattend.xml` does not run `sysprep`.
+   For a Windows builder VM, keep the default selection, **None**. The
+   [built-in Windows auto-install scripts](./image-customization.md#built-in-auto-install-scripts) run `sysprep` with
+   `/generalize /oobe /shutdown` at the end of the installation, so the disk is already generalized. Select the
+   **Windows** template only if your own `Autounattend.xml` does not run `sysprep`.
 
 3. Select **Finalize**. VM Launchpad completes the following actions:
 
-   - Stops the VM.
+   - Stops the VM and ejects the install media.
 
-   - Ejects the install media.
+   - If you selected a template, starts the VM, waits for the guest agent, runs the template's seal script inside the
+     VM, and then stops the VM again.
 
-   - Starts the VM to run the seal script, if you selected one.
-
-   - Waits for the guest agent.
-
-   - Runs the finalization template script with cloud-init or a similar mechanism.
-
-   - Stops the VM again and removes the builder VM.
+   - Removes the builder VM.
 
    For more information on using finalization scripts to seal the golden image, refer to
    [finalization templates](./image-customization.md).
