@@ -99,8 +99,7 @@ If the invitation link has expired or was already used, ask your organization ad
    For PaletteAI Inference Launchpad, Artifact Studio groups the artifacts by GPU build. Select **Show artifacts** for
    the build that you need.
 
-To verify an appliance ISO or content bundle, refer to [Verify Signatures](./artifact-studio.md#verify-signatures) on
-the Artifact Studio v1 page.
+To verify the artifacts that you downloaded, refer to [Verify an Appliance](#verify-an-appliance).
 
 ## Download Packs and Profiles
 
@@ -181,9 +180,39 @@ The bundle builder assembles the packs for a cluster profile into a single bundl
 
 ## Verify Downloads
 
-Artifact Studio v2 shows verification instructions for packs, cluster profiles, and profile bundles, but not for
-appliance downloads. To verify an appliance ISO or content bundle, refer to
-[Verify Signatures](./artifact-studio.md#verify-signatures) on the Artifact Studio v1 page.
+Artifact Studio v2 shows verification instructions for appliances, packs, cluster profiles, and profile bundles. For
+more information about how Spectro Cloud signs artifacts, refer to
+[Artifact Signatures](../security/artifact-signatures/artifact-signatures.md).
+
+### Verify an Appliance
+
+<!-- TODO(DOC-3380): Engineering plans to add verification instructions to the appliance drawer on dev on Thu Dec 3. Check them on dev and bold the drawer labels in steps 1 and 2. If the change misses GA, restore the link to Verify Signatures on the v1 page here, at the end of Download an Appliance, and in the FAQ. -->
+
+The **Download Options** drawer shows the verification instructions for appliance artifacts.
+
+1. In the **Download Options** drawer, download the public key file `spectro_public_key.pem`.
+
+2. Copy the verification command from the drawer, and then run it in the directory that contains the artifact, its
+   signature file, and the public key file. Replace the file names in the command with the names of the files that you
+   downloaded. Each signed artifact has its own signature file.
+
+   | **Artifact**       | **Artifact file** | **Signature file**   |
+   | ------------------ | ----------------- | -------------------- |
+   | **Appliance ISO**  | `<name>.iso`      | `<name>.iso.sig.bin` |
+   | **Content Bundle** | `<name>.tar.zst`  | `<name>.tar.sig.bin` |
+   | **Helm Chart**     | `<name>.zip`      | `<name>.zip.sig.bin` |
+
+   The signature file of a content bundle omits the `.zst` extension. The **Machine Owner Key** has no signature file.
+
+   The following example verifies the Helm chart.
+
+   ```shell
+   openssl dgst -sha256 -verify spectro_public_key.pem -signature palette-charts.zip.sig.bin palette-charts.zip
+   ```
+
+3. Confirm that the command output is `Verified OK`.
+
+### Verify Packs and Profiles
 
 After a bundle download starts, Artifact Studio displays **Post-download verification instructions**.
 
@@ -195,8 +224,7 @@ After a bundle download starts, Artifact Studio displays **Post-download verific
 
 3. Confirm that the command output is `Verified OK`.
 
-You can also open the **Bundle verification instructions** from the bundle builder. For more information about how
-Spectro Cloud signs artifacts, refer to [Artifact Signatures](../security/artifact-signatures/artifact-signatures.md).
+You can also open the **Bundle verification instructions** from the bundle builder.
 
 ## Manage Your Organization
 
@@ -386,5 +414,5 @@ organization's entitlements. Refer to [Access to Artifacts](#access-to-artifacts
 
 ### How Do You Verify What You Downloaded?
 
-Artifact Studio v2 shows verification instructions for packs, cluster profiles, and profile bundles, but not for
-appliances. Refer to [Verify Downloads](#verify-downloads).
+Artifact Studio v2 shows verification instructions for appliances, packs, cluster profiles, and profile bundles. Refer
+to [Verify Downloads](#verify-downloads).
