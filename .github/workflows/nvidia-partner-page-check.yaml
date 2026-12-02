@@ -7,8 +7,8 @@ name: "NVIDIA Partner Page Check"
 
 on:
   schedule:
-    # 13:15 UTC on the first day of January, April, July, and October: 9:15 AST, or 10:15 ADT during daylight saving time. Not on the hour, because GitHub delays top-of-hour schedules under load.
-    - cron: "15 13 1 1,4,7,10 *"
+    # 09:15 UTC on the first day of January, April, July, and October: 9:15 GMT in January, and 10:15 BST in April, July, and October, so the ticket arrives during the UK team's morning. Not on the hour, because GitHub delays top-of-hour schedules under load.
+    - cron: "15 9 1 1,4,7,10 *"
   workflow_dispatch:
     inputs:
       dry_run:
