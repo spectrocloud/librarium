@@ -178,6 +178,20 @@ tags: ["release-notes"]
   not deprecated. Remove any calls to the `GET` endpoint from your automation, scripts, and integrations. Refer to the
   [Deprecations](./announcements.md#deprecations) table for the removal timeline.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-7335 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12768 -->
+
+- The `GET /v1/spectroclusters/{uid}/assets/kubeconfig` Palette [API endpoint](/api/introduction) is now deprecated. The
+  `PUT` operation on the same path is not deprecated. Depending on the cluster's OIDC configuration and your Palette
+  permissions, the deprecated endpoint returns either the admin kubeconfig file or the OIDC-based kubeconfig file. Use
+  `GET /v1/spectroclusters/{uid}/assets/adminKubeconfig` for the admin kubeconfig file, which is intended for
+  automation. This endpoint also replaces calls that set the `frp` query parameter. Use
+  `GET /v1/spectroclusters/{uid}/assets/kubeconfigclient` for the OIDC-based kubeconfig file. Unlike the deprecated
+  endpoint, it does not fall back to the admin kubeconfig file. It returns an HTTP 404 error when the cluster has no
+  OIDC-based kubeconfig file, such as when OIDC is not configured. Refer to
+  [Kubeconfig](../clusters/cluster-management/kubeconfig.md#cluster-admin) for the permissions each file requires, and
+  to the [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+
 <!-- https://spectrocloud.atlassian.net/browse/PFR-1173 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12931 -->
 
