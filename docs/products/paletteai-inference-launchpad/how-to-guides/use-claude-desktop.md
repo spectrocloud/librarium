@@ -11,7 +11,10 @@ keywords:
   ["launchpad", "ai", "claude desktop", "developer mode", "third-party inference", "gateway", "keychain", "api token"]
 ---
 
-This guide explains how to connect the Claude Desktop app to a PaletteAI Inference Launchpad appliance.
+This guide explains how to connect the Claude Desktop app on macOS to a PaletteAI Inference Launchpad appliance so that
+a model running on the appliance answers your conversations instead of Anthropic's hosted API. Claude Desktop does not
+read the Claude Code environment variables. Instead, you trust the appliance certificate in the macOS keychain, enable
+Developer Mode, point Claude Desktop at the appliance, and confirm the connection.
 
 To connect Claude Code instead, refer to [Use PaletteAI Inference Launchpad with Claude Code](./use-claude-code.md).
 
