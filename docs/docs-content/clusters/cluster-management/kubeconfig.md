@@ -100,7 +100,7 @@ determined by your Palette permissions. Refer to the [Palette API](/api/introduc
 information.
 
 - **Kubeconfig** -
-  [`https://api.spectrocloud.com/v1/spectroclusters/{clusterId}/assets/kubeconfigclient`](https://docs.spectrocloud.com/api/v1/v-1-spectro-clusters-uid-kube-config-client-get/).
+  [`https://api.spectrocloud.com/v1/spectroclusters/{uid}/assets/kubeconfigclient`](https://docs.spectrocloud.com/api/v1/v-1-spectro-clusters-uid-kube-config-client-get/).
   Returns the kubeconfig file that authenticates you through OIDC as a specific user.
 
 - **Admin Kubeconfig** -
