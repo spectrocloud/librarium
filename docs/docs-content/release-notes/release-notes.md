@@ -77,8 +77,8 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1520 -->
 
-- PaletteAI VM Launchpad appliances now include version 1.4.23 of the Reloader pack, which version 0.1.128 of the Zot
-  registry pack requires.
+- PaletteAI VM Launchpad appliances now include version 1.4.23 of the Reloader pack, because version 0.1.128 of the Zot
+  registry pack requires it.
 
 ### Bug Fixes
 
@@ -167,9 +167,10 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
 - Fixed an issue with finalization of Windows golden images built with the built-in **Windows 11 / Server 2022+
   Autounattend** auto-install script. Finalization could fail, or capture an image that had already gone through Windows
-  setup, because it restarted a builder VM that the script had already generalized with `sysprep`. The **Finalize**
-  dialog now selects **None** by default for Windows builder VMs, so finalization captures the generalized disk without
-  restarting the VM. This applies to the PaletteAI VM Launchpad appliance and to the VMO pack.
+  setup, because it restarted a builder VM that the script had already generalized with `sysprep`. For Windows builder
+  VMs, the **Finalize Template** drop-down menu in the **Finalize** dialog now defaults to **None**, so finalization
+  captures the generalized disk without restarting the VM. This applies to the PaletteAI VM Launchpad appliance and to
+  the VMO pack.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1126 -->
 
