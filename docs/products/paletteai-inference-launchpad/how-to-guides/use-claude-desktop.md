@@ -130,5 +130,7 @@ account's connectors, chats, artifacts, and projects stay available at [claude.a
 
 ## Next Steps
 
-To deploy another model to the appliance, refer to [Deploy a Model](./deploy-a-model.md). To understand how the
-appliance picks a model for each request, refer to [Routing Behavior](../explanation/routing-behavior.md).
+- To deploy another model to the appliance, refer to [Deploy a Model](./deploy-a-model.md).
+
+- To understand how the appliance picks a model for each request, refer to
+  [Routing Behavior](../explanation/routing-behavior.md).

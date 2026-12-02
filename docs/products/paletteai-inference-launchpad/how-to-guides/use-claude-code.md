@@ -93,10 +93,18 @@ the steps and generates an environment block for `bash`, `zsh`, or PowerShell. F
 
 ## Next Steps
 
-To keep Claude Code connected in new terminals and IDEs, refer to
-[Persist Claude Code Configuration](./persist-claude-code-configuration.md). To connect the Claude Desktop app, refer to
-[Use PaletteAI Inference Launchpad with Claude Desktop](./use-claude-desktop.md). To look up any configuration value,
-refer to [Claude Code Configuration](../reference/claude-code-reference.md). To deploy another model to the appliance,
-refer to [Deploy a Model](./deploy-a-model.md). To let the appliance answer questions about pasted screenshots, refer to
-[Enable Vision Preprocessing](./enable-vision-preprocessing.md). To understand how the Tier map and the semantic router
-pick a model for each request, refer to [Routing Behavior](../explanation/routing-behavior.md).
+- To keep Claude Code connected in new terminals and IDEs, refer to
+  [Persist Claude Code Configuration](./persist-claude-code-configuration.md).
+
+- To connect the Claude Desktop app, refer to
+  [Use PaletteAI Inference Launchpad with Claude Desktop](./use-claude-desktop.md).
+
+- To look up any configuration value, refer to [Claude Code Configuration](../reference/claude-code-reference.md).
+
+- To deploy another model to the appliance, refer to [Deploy a Model](./deploy-a-model.md).
+
+- To let the appliance answer questions about pasted screenshots, refer to
+  [Enable Vision Preprocessing](./enable-vision-preprocessing.md).
+
+- To understand how the Tier map and the semantic router pick a model for each request, refer to
+  [Routing Behavior](../explanation/routing-behavior.md).
