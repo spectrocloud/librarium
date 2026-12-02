@@ -199,16 +199,16 @@ Create an empty DataVolume from **Infrastructure** > **Storage**.
 
 1. When the OS is installed and ready, select **Finalize** on the builder VM.
 
-2. In the **Finalize** dialog, select a finalization template for the seal script.
+2. In the **Finalize** dialog, select a template from the **Finalize Template** drop-down menu.
 
-   - **None** stops the VM and keeps the image as-is. The image is not generalized.
+   - **None** stops the VM and keeps the disk as it is, without running a seal script.
 
-   - **With Script** runs the selected finalization template's seal script to generalize the image. Select the template
-     for your operating system:
+   - A finalization template runs its seal script inside the VM to generalize the image. For Linux, select a template
+     such as **Ubuntu / Debian** or **RHEL / CentOS / Fedora**.
 
-     - For Linux, select a template such as **Ubuntu / Debian** or **RHEL / CentOS / Fedora**.
-
-     - For Windows, select **Windows**. This runs `sysprep` with `/generalize /oobe /shutdown`.
+   For a Windows builder VM, keep the default selection, **None**. Both built-in Windows auto-install scripts run
+   `sysprep` with `/generalize /oobe /shutdown` at the end of the installation, so the disk is already generalized.
+   Select the **Windows** template only if your own `Autounattend.xml` does not run `sysprep`.
 
 3. Select **Finalize**. VM Launchpad completes the following actions:
 
