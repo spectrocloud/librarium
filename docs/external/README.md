@@ -20,10 +20,19 @@ and the `<repo>` folder is the repository name.
 2. Copy the reviewed file into a pull request to the upstream repository. Follow that project's contribution rules, not
    the Spectro Cloud style guide. For NVIDIA, refer to the
    [NVIDIA contribution guide](https://github.com/NVIDIA/cloud-native-docs/blob/main/CONTRIBUTING.md), which requires a
-   Developer Certificate of Origin sign-off on every commit.
+   Developer Certificate of Origin sign-off on every commit. Partners cannot request reviewers on NVIDIA's repository,
+   so mention a maintainer, such as `@mikemckiernan`, in the pull request description.
 
 3. If the upstream file changes, during the upstream review or afterward, copy the changes back to this directory so
    that the two copies stay identical. Start every later change from the copy in this directory.
+
+## Quarterly Review
+
+The [NVIDIA Partner Page Check](../../.github/workflows/nvidia-partner-page-check.yaml) workflow checks the NVIDIA page
+once a quarter. It compares the validated GPU Operator version with NVIDIA's releases, compares NVIDIA's copy of the
+page with the copy in this directory, and lists upstream changes to the page, the partner-validated template, and
+`index.rst`. It then opens a DOC ticket with the findings and posts it to #private-team-docs. If you move or rename the
+page, update the paths in `scripts/nvidia-partner-page-check.sh` and in the workflow's sparse checkout.
 
 ## Checks
 
