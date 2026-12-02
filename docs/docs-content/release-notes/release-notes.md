@@ -69,7 +69,7 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   host devices for Peripheral Component Interconnect (PCI) and GPU passthrough from the **Host Devices** section of the
   **KubeVirt Configuration** page. Previously, you could manage host devices only from the **Hardware** step of the
   **Create Virtual Machine** wizard. Refer to
-  [KubeVirt Configuration](../vm-management/vm-launchpad/kubevirt-configuration.md).
+  [Host Devices](../vm-management/vm-launchpad/kubevirt-configuration.md#host-devices).
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1520 -->
 
