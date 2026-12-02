@@ -42,9 +42,9 @@ account's connectors, chats, artifacts, and projects stay available at [claude.a
 1. In the PaletteAI Inference Launchpad console, select **Connect Coding Agent** on the homepage. The **Connect a coding
    agent** panel opens.
 
-2. Select the **Claude Code CLI** tab. If the tab shows no **CA certificate** step, skip to
-   [Enable Developer Mode](#enable-developer-mode). Otherwise, select **CA certificate**. The browser saves
-   `palette-ai-inference-launchpad-ca.crt` to your `Downloads` folder.
+2. The panel has no Claude Desktop tab, so select the **Claude Code CLI** tab. If the tab shows no **CA certificate**
+   step, skip to [Enable Developer Mode](#enable-developer-mode). Otherwise, select **CA certificate**. The browser
+   saves `palette-ai-inference-launchpad-ca.crt` to your `Downloads` folder.
 
 3. In a terminal, add the platform Certificate Authority (CA) certificate to your login keychain. If macOS asks you to
    authenticate, approve the prompt.
@@ -73,7 +73,8 @@ account's connectors, chats, artifacts, and projects stay available at [claude.a
    macOS trusts the appliance.
    ```
 
-   If the command prints a certificate error instead, repeat step 3.
+   If the command prints a certificate error instead, confirm that the certificate path in step 3 points to the file
+   that you downloaded, and then run step 3 again.
 
 ## Enable Developer Mode
 
@@ -124,8 +125,8 @@ account's connectors, chats, artifacts, and projects stay available at [claude.a
    ```
 
 2. Confirm that Claude Desktop displays the reply `DESKTOP_OK`. If Claude Desktop shows an error instead, select
-   **Developer** > **Configure Third-Party Inference**, and then select **Test connection**. Then fix the error that the
-   test reports, as described in [Configure Claude Desktop](#configure-claude-desktop).
+   **Developer** > **Configure Third-Party Inference**, and select **Test connection**. Fix the error that the test
+   reports by following step 3 of [Configure Claude Desktop](#configure-claude-desktop).
 
 ## Next Steps
 
