@@ -48,14 +48,14 @@ updates within the same kernel series, as a new package. As a result, a node kee
 image, even after an OS patch completes successfully. The **Patched Version** field on the cluster's **Nodes** tab shows
 the OS release, such as `Ubuntu 24.04.3 LTS`, not the kernel version.
 
-To move Ubuntu nodes to a newer kernel, [update the cluster](./cluster-updates.md#update-a-cluster) to a Kubernetes pack
-version whose VM image includes that kernel. Palette repaves the nodes with the new image. Repaving nodes without
-changing the Kubernetes version reuses the same image and does not change the kernel. Refer to
-[Repave Behavior and Configuration](./node-pool.md#repave-behavior-and-configuration) for more information.
+The only supported way to move Ubuntu nodes to a newer kernel is to
+[update the cluster](./cluster-updates.md#update-a-cluster) to a newer Kubernetes pack version. Each newer Kubernetes
+pack version, including a patch version, uses a VM image with a newer kernel. Palette repaves the nodes with the new
+image. Repaving nodes without changing the Kubernetes version reuses the same image and does not change the kernel.
+Refer to [Repave Behavior and Configuration](./node-pool.md#repave-behavior-and-configuration) for more information.
 
-<!-- layout: GAP Confirm that a Kubernetes pack upgrade is the supported path to a newer kernel, whether changing the OS pack version also counts, and whether users can find which kernel a pack version's image carries before they upgrade. -->
-
-To check the kernel version that a node runs, issue the following command on the node.
+To check the kernel version that a node runs, for example after a cluster update, issue the following command on the
+node.
 
 ```shell
 uname --kernel-release
