@@ -151,6 +151,15 @@ tags: ["release-notes"]
   `/v1/spectroclusters/{uid}/assets` endpoints continue to work. Update any automation, script, or integration that
   calls `GET /v1/spectroclusters/{uid}/assets` before you upgrade, because those calls fail after the upgrade.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-5289 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12767 -->
+
+- The Quickstart installation mode for self-hosted Palette and the migration from a Quickstart installation to an
+  Enterprise Cluster are no longer available. Use the [`ec` command](../automation/palette-cli/commands/ec.md) of the
+  [Palette CLI](../automation/palette-cli/palette-cli.md) or the
+  [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) to install
+  self-hosted Palette.
+
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12353 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12357 -->
 
@@ -183,6 +192,14 @@ tags: ["release-notes"]
   OIDC-based kubeconfig file, such as when OIDC is not configured. Refer to
   [Kubeconfig](../clusters/cluster-management/kubeconfig.md#cluster-admin) for the permissions each file requires, and
   to the [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+  
+<!-- https://spectrocloud.atlassian.net/browse/PFR-1173 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12931 -->
+
+- The **Monthly On Demand** plan, which lets Palette SaaS tenants pay monthly by card, is now deprecated. The **Free
+  Tier**, **Annual Subscription**, and **AWS Marketplace** plans are not affected. If your tenant uses the **Monthly On
+  Demand** plan, contact your Spectro Cloud representative to move to a different plan. Refer to the
+  [Deprecations](./announcements.md#deprecations) table for the removal timeline.
 
 ### Edge
 
@@ -238,6 +255,17 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
   [Palette section](#palette-enterprise-4.10.c) for more details.
 
 #### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12359 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12773 -->
+
+- Palette VerteX now supports several hundred additional Amazon EC2 instance types for AWS IaaS and Amazon EKS clusters
+  deployed to the AWS GovCloud `us-gov-west-1` and `us-gov-east-1` regions. The additions include seventh-generation
+  instance types, such as M7i, M7i-flex, C7i, and R7i. They also include eighth-generation instance types and AWS
+  Graviton (ARM64) instance types, such as C8gn, M8g, and R8g. Previously, these instance types did not appear in the
+  instance type list for these regions, and cluster create and update requests that used them failed. On self-hosted
+  Palette VerteX installations, including airgap installations, the new instance types become available after the first
+  daily instance type sync that follows the upgrade. The sync runs at 11:00 UTC.
 
 #### Bug Fixes
 
