@@ -1,0 +1,88 @@
+# Once a month, checks the API IP addresses on the Palette public IPs page against DNS. When they differ, it opens a DOC ticket with the changes and posts the ticket to #private-team-docs.
+# The logic lives in scripts/palette-api-ip-check.sh, which you can run locally with DRY_RUN=1.
+# The page is docs/docs-content/architecture/palette-public-ips.md. DOC-3560 explains why the check exists.
+# Scheduled and dispatched runs read this file from master, so it needs no backport.
+
+name: "Palette API IP Check"
+
+on:
+  schedule:
+    # 09:45 UTC on the first day of each month, during the UK team's morning. Not on the hour, because GitHub delays top-of-hour schedules under load, and not at 09:15, when the quarterly NVIDIA Partner Page Check runs.
+    - cron: "45 9 1 * *"
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Run every check, including Jira access, and print the ticket and the Slack message without creating or posting them."
+        type: boolean
+        default: false
+      test_ticket:
+        description: "Prefix the ticket summary with [Test]. Resolve the test ticket afterward."
+        type: boolean
+        default: false
+      use_test_webhook:
+        description: "Post to the test channel (SLACK_PRIVATE_TEAM_TEST_WEBHOOK) instead of #private-team-docs."
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  check-ips:
+    name: Check the Palette API IP Addresses
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+
+    steps:
+      # The repository is large, so check out only the script and the page.
+      - name: Check Out the Script and the Page
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          sparse-checkout: |
+            scripts/palette-api-ip-check.sh
+            docs/docs-content/architecture/palette-public-ips.md
+          sparse-checkout-cone-mode: false
+          persist-credentials: false
+
+      # A step timeout fails the step, so the notice below still runs. A job timeout would cancel the job instead. The script's worst case, with every request timing out, is about 9 minutes.
+      - name: Check the IP Addresses and Open the Ticket
+        id: check
+        timeout-minutes: 10
+        env:
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          DRY_RUN: ${{ inputs.dry_run == true && '1' || '0' }}
+          TEST_TICKET: ${{ inputs.test_ticket == true && '1' || '0' }}
+          USE_TEST_WEBHOOK: ${{ inputs.use_test_webhook == true }}
+          TEAM_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
+          TEST_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_TEST_WEBHOOK }}
+        run: |
+          # A test run must never post its ticket to the team channel, so stop if the test secret is empty. A dry run posts no ticket, so it needs no webhook.
+          if [[ "$USE_TEST_WEBHOOK" == "true" && "$DRY_RUN" != "1" ]]; then
+            if [[ -z "$TEST_WEBHOOK" ]]; then
+              echo "failure_hint=The SLACK_PRIVATE_TEAM_TEST_WEBHOOK secret is empty, so the test run did not post." >> "$GITHUB_OUTPUT"
+              exit 1
+            fi
+            export SLACK_WEBHOOK_URL="$TEST_WEBHOOK"
+          else
+            export SLACK_WEBHOOK_URL="$TEAM_WEBHOOK"
+          fi
+          bash scripts/palette-api-ip-check.sh
+
+      # This notice holds no ticket data, so it can use the same action as the other workflows.
+      # A dry run or a test run sends its notice to the test channel. If the test secret is empty, the notice falls back to the team channel.
+      - name: Slack Notification on Failure
+        if: ${{ failure() || cancelled() }}
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_WEBHOOK: ${{ (inputs.use_test_webhook || inputs.dry_run) && secrets.SLACK_PRIVATE_TEAM_TEST_WEBHOOK || secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
+          SLACK_USERNAME: "spectromate"
+          SLACK_ICON_EMOJI: ":robot_panic:"
+          SLACK_COLOR: "danger"
+          SLACKIFY_MARKDOWN: true
+          ENABLE_ESCAPES: true
+          SLACK_MESSAGE: "The monthly Palette API IP check from `${{ github.workflow }}` in `${{ github.repository }}` failed. ${{ steps.check.outputs.failure_hint }} [View details](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
