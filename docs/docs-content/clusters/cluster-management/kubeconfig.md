@@ -104,5 +104,5 @@ information.
   Returns the kubeconfig file that authenticates you through OIDC as a specific user.
 
 - **Admin Kubeconfig** -
-  [`https://api.spectrocloud.com/v1/spectroclusters/{clusterId}/assets/adminKubeconfig`](https://docs.spectrocloud.com/api/v1/v-1-spectro-clusters-uid-admin-kube-config/).
+  [`https://api.spectrocloud.com/v1/spectroclusters/{uid}/assets/adminKubeconfig`](https://docs.spectrocloud.com/api/v1/v-1-spectro-clusters-uid-admin-kube-config/).
   Returns the kubeconfig file that authenticates with the shared cluster administrator certificate.
