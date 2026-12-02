@@ -384,8 +384,7 @@ After the Palette CLI reports that the content is ready, log in to the leader ho
    | **Cluster name** | Name of the cluster.                                    |
    | **Tags**         | Key-value pairs to provide metadata about your cluster. |
 
-4. The default **VMO Appliance full stack** profile loads. The following table describes each pack in the profile. After
-   you review the cluster profile, select **Next**.
+4. The default **VMO Appliance full stack** profile loads.
 
    :::info
 
@@ -394,30 +393,43 @@ After the Palette CLI reports that the content is ready, log in to the leader ho
 
    :::
 
+   Expand the following section for a description of each pack in the profile and the [appliance variants](#install)
+   that include it.
+
    <details>
 
    <summary>Components list of a VM Launchpad cluster</summary>
 
    <!-- vale off -->
 
-   | **Component**              | **Pack Name**                  | **Purpose**                                                                                                                                       |
-   | -------------------------- | ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | **Edge Native BYOI**       | `edge-native-byoi`             | Native Ubuntu OS.                                                                                                                                 |
-   | **Kubernetes**             | `edge-k8s`                     | Kubernetes platform.                                                                                                                              |
-   | **Cilium**                 | `cni-cilium-fips`              | CNI and network policy. Multus support for VM networking.                                                                                         |
-   | **Piraeus**                | `piraeus-operator`             | Storage backend. Provides StorageClass for VM disks.                                                                                              |
-   | **Zot**                    | `zot-registry-fips`            | OCI registry. Stores container images for air-gapped deployments.                                                                                 |
-   | **Registry Connect**       | `registry-connect`             | Enables integration with OCI-compliant registries.                                                                                                |
-   | **Required config**        | `required-config-1`            | Initial configuration before continuing.                                                                                                          |
-   | **MetalLB**                | `lb-metallb-helm`              | Load balancer implementation for bare metal. Assigns the platform IP address.                                                                     |
-   | **Traefik**                | `traefik`                      | Single ingress controller. Provides TLS termination, path-based routing, and the load balancer IP address.                                        |
-   | **Required config**        | `required-config-2`            | Second configuration before continuing.                                                                                                           |
-   | **Keycloak**               | `keycloak`                     | OIDC identity provider. Handles login, user, and group management, and token issuance. Shared `k8s-oidc` client with Kubernetes API and Headlamp. |
-   | **Headlamp**               | `headlamp`                     | Kubernetes cluster explorer. Alternative UI for raw Kubernetes resources.                                                                         |
-   | **Victoria Metrics**       | `victoria-metrics-cluster`     | Optional long-term metrics storage. Supports PromQL queries when `EXTERNAL_METRICS_URL` is configured.                                            |
-   | **OTel Collector**         | `opentelemetry`                | Metrics pipeline. Receives OTLP from node-agent and forwards metrics to VMO Manager, or Victoria Metrics.                                         |
-   | **VMO**                    | `virtual-machine-orchestrator` | Primary UI and API gateway. Manages VMs, templates, golden images, access policies, configuration, and dashboards.                                |
-   | **VM Migration Assistant** | `vm-migration-assistant`       | Migrates VMs from VMware vSphere to VMO.                                                                                                          |
+   | **Component**                         | **Pack Name**                   | **Variants**                        | **Purpose**                                                                                                                                                                             |
+   | ------------------------------------- | ------------------------------- | ----------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Edge Native BYOI**                  | `edge-native-byoi`              | All                                 | Native Ubuntu OS.                                                                                                                                                                       |
+   | **Kubernetes**                        | `edge-k8s`                      | All                                 | Kubernetes platform.                                                                                                                                                                    |
+   | **Cilium**                            | `cni-cilium-fips`               | FIPS Piraeus                        | CNI and network policy. Multus support for VM networking.                                                                                                                               |
+   | **Cilium**                            | `cni-cilium-oss`                | Non-FIPS Piraeus, Non-FIPS Portworx | CNI and network policy. Multus support for VM networking.                                                                                                                               |
+   | **Local Path Provisioner**            | `csi-local-path-provisioner`    | Non-FIPS Piraeus, Non-FIPS Portworx | Node-local storage. Provides the `spectro-storage-class` StorageClass for appliance services, such as SeaweedFS and the Keycloak database.                                              |
+   | **Piraeus**                           | `piraeus-operator`              | FIPS Piraeus                        | Storage backend. Provides StorageClass for VM disks.                                                                                                                                    |
+   | **Piraeus**                           | `piraeus-operator-addon`        | Non-FIPS Piraeus                    | Storage backend. Provides StorageClass for VM disks.                                                                                                                                    |
+   | **Piraeus Network Interface Builder** | `piraeus-netiface-builder`      | FIPS Piraeus, Non-FIPS Piraeus      | Keeps DRBD replication traffic between nodes on the interface that you select in the [Storage](#storage) section.                                                                       |
+   | **Portworx**                          | `portworx-generic-addon`        | Non-FIPS Portworx                   | Storage backend. Installs the Portworx operator without a storage cluster. To create one after installation, refer to [Storage Clusters](./infrastructure/storage.md#storage-clusters). |
+   | **Portworx Configuration**            | `vmo-portworx-config-manifests` | Non-FIPS Portworx                   | Adds the **Portworx Storage Clusters** tab to the **Storage** page. Also adds the **Portworx Cluster Overview** and **Portworx VM Storage** dashboards.                                 |
+   | **SeaweedFS**                         | `seaweedfs`                     | All                                 | S3-compatible object store where Zot and VM Launchpad keep their data.                                                                                                                  |
+   | **Zot**                               | `zot-registry-fips`             | FIPS Piraeus                        | OCI registry. Stores container images for air-gapped deployments.                                                                                                                       |
+   | **Zot**                               | `zot-registry`                  | Non-FIPS Piraeus, Non-FIPS Portworx | OCI registry. Stores container images for air-gapped deployments.                                                                                                                       |
+   | **Registry Connect**                  | `registry-connect`              | All                                 | Enables integration with OCI-compliant registries.                                                                                                                                      |
+   | **Reloader**                          | `reloader`                      | All                                 | Configuration reload controller. Restarts opted-in workloads when their ConfigMaps or Secrets change. The Zot pack requires it.                                                         |
+   | **Required config**                   | `required-config-1`             | All                                 | Initial configuration before continuing.                                                                                                                                                |
+   | **CloudNativePG**                     | `cloudnative-pg`                | All                                 | PostgreSQL operator. Runs the Keycloak database.                                                                                                                                        |
+   | **MetalLB**                           | `lb-metallb-helm`               | All                                 | Load balancer implementation for bare metal. Assigns the platform IP address.                                                                                                           |
+   | **Traefik**                           | `traefik`                       | All                                 | Single ingress controller. Provides TLS termination, path-based routing, and the load balancer IP address.                                                                              |
+   | **Required config**                   | `required-config-2`             | All                                 | Second configuration before continuing.                                                                                                                                                 |
+   | **Keycloak**                          | `keycloakx`                     | All                                 | OIDC identity provider. Handles login, user, and group management, and token issuance. Shared `k8s-oidc` client with Kubernetes API and Headlamp.                                       |
+   | **Headlamp**                          | `headlamp`                      | All                                 | Kubernetes cluster explorer. Alternative UI for raw Kubernetes resources. Uses each signed-in user's own Kubernetes permissions, so users can do only what their VMO role allows.       |
+   | **Victoria Metrics**                  | `victoria-metrics`              | All                                 | Optional long-term metrics storage. Supports PromQL queries when `EXTERNAL_METRICS_URL` is configured.                                                                                  |
+   | **OTel Collector**                    | `opentelemetry`                 | All                                 | Metrics pipeline. Receives OTLP from node-agent and forwards metrics to VMO Manager, or Victoria Metrics.                                                                               |
+   | **VMO**                               | `virtual-machine-orchestrator`  | All                                 | Primary UI and API gateway. Manages VMs, templates, golden images, access policies, configuration, and dashboards.                                                                      |
+   | **VM Migration Assistant**            | `vm-migration-assistant`        | All                                 | Migrates VMs from VMware vSphere to VMO.                                                                                                                                                |
 
    <!-- vale on -->
 
@@ -430,6 +442,8 @@ After the Palette CLI reports that the content is ready, log in to the leader ho
    | **cert-manager** | `virtual-machine-orchestrator` | Issues and renews TLS certificates. Single platform CA for all components.                         |
    | **KubeVirt**     | `virtual-machine-orchestrator` | Virtual machine runtime. Manages VirtualMachine, VirtualMachineInstance, and DataVolume resources. |
    | **CDI**          | `virtual-machine-orchestrator` | Containerized Data Importer. Handles disk image uploads, imports, and clones.                      |
+
+   After you review the cluster profile, select **Next**.
 
 5. On the **Profile Config** wizard step, complete the following fields for each section. Select **Next** when finished.
 

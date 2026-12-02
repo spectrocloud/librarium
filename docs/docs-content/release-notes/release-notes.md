@@ -61,8 +61,25 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1292 -->
 
-- FIPS PaletteAI VM Launchpad appliances now run the Keycloak database as a CloudNativePG cluster. The upgrade moves the
-  database automatically, with no extra steps.
+- FIPS PaletteAI VM Launchpad appliances now run the Keycloak database as a CloudNativePG cluster. The upgrade migrates
+  the data to the new cluster automatically and leaves the previous database in place. After you confirm that you can
+  sign in to Keycloak, you can optionally delete the `postgres` StatefulSet and Service, the `pgdata-postgres-0`
+  PersistentVolumeClaim, and the `keycloak-db-credentials` Secret from the `keycloak` namespace. The PersistentVolume
+  bound to `pgdata-postgres-0` uses the `Retain` reclaim policy, so it keeps the previous database after you delete the
+  claim. When you no longer need the previous database for a rollback, you can also delete the PersistentVolume.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1547 -->
+
+- If you hold the `vmo:system:read` and `vmo:system:write` permissions, you can now discover, register, and unregister
+  host devices for Peripheral Component Interconnect (PCI) and GPU passthrough from the **Host Devices** section of the
+  **KubeVirt Configuration** page. Previously, you could manage host devices only from the **Hardware** step of the
+  **Create Virtual Machine** wizard. Refer to
+  [Host Devices](../vm-management/vm-launchpad/kubevirt-configuration.md#host-devices).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1520 -->
+
+- PaletteAI VM Launchpad appliances now include version 1.4.23 of the Reloader pack, because version 0.1.128 of the Zot
+  registry pack requires it.
 
 ### Bug Fixes
 
@@ -106,7 +123,202 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   API keys without waiting for the user to sign in again. Refer to
   [Edit a Group](../vm-management/vm-launchpad/access-management/groups.md#edit-a-group).
 
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1397 -->
+
+- Fixed a security issue that allowed every service account in the cluster to create pods and clone volumes in the
+  `default` namespace, the golden images namespace (`vmo-golden-images` by default), and every namespace enabled for
+  VMs. Only the PaletteAI VM Launchpad service account now holds this access.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1419 -->
+
+- Fixed a security issue that bound the Headlamp service account on PaletteAI VM Launchpad appliances to the
+  `cluster-admin` role. The service account now uses the read-only Kubernetes `view` role, and Headlamp users can do
+  only what their own role allows.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1425 -->
+
+- Fixed an issue that could fill the disk of the node that receives a content bundle upload, causing pod evictions and
+  making the local registry unavailable. Uploads now confirm that the node has enough disk space for extraction before
+  they write to disk. They also use less disk space during and after the import. The fix applies to content bundles that
+  you upload after the upgrade, not to the bundle that you upload for this upgrade.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1565 -->
+
+- Fixed an issue that caused each SeaweedFS pod on non-FIPS PaletteAI VM Launchpad appliances to request 5 GiB of
+  memory, which left less memory for VMs. As a result, VMs and live migration target pods could fail to schedule with an
+  `Insufficient memory` message. Each SeaweedFS pod now requests 1 GiB of memory, the same as on FIPS appliances, which
+  frees about 4 GiB of memory on each node.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1549 -->
+
+- Fixed an issue that caused package uploads from **Image Catalog** > **Packages** to fail with the
+  `Upload failed: 504: Gateway Timeout` error when an upload took longer than 10 minutes. For example, the upload of a
+  large ISO over a slow Virtual Private Network (VPN) connection could fail. PaletteAI VM Launchpad appliances now allow
+  each upload to take up to 30 minutes.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1522 -->
+
+- Fixed an issue that caused finalization of Ubuntu golden images to fail in airgap environments with the
+  `the agent is not running in the installed image` error. The airgap variant of the built-in Ubuntu auto-install script
+  no longer makes the builder VM wait for a cloud metadata service when it boots. Finalization now waits up to 6 minutes
+  for the guest agent. If finalization fails, **Finalize** remains available so that you can try again. This applies to
+  the PaletteAI VM Launchpad appliance and to the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1527 -->
+
+- Fixed an issue with finalization of Windows golden images built with the built-in **Windows 11 / Server 2022+
+  Autounattend** auto-install script. Finalization could fail, or capture an image that had already gone through Windows
+  setup, because it restarted a builder VM that the script had already generalized with `sysprep`. For Windows builder
+  VMs, the **Finalize Template** drop-down menu in the **Finalize** dialog now defaults to **None**, so finalization
+  captures the generalized disk without restarting the VM. This applies to the PaletteAI VM Launchpad appliance and to
+  the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1126 -->
+
+- Fixed an issue that caused PaletteAI VM Launchpad to reset two KubeVirt settings each time the `vmo-manager` pod
+  restarted, such as during an upgrade. It added **LiveMigrate** back to the **Workload update methods** field and set
+  the **VM rollout strategy** field to **Live update**. As a result, VMs could start live migrating after an upgrade
+  even though you had removed **LiveMigrate** on the **KubeVirt Configuration** page. Your **Workload update methods**
+  and **VM rollout strategy** settings now persist across restarts and upgrades. This applies to the PaletteAI VM
+  Launchpad appliance and to the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1586 -->
+
+- Fixed an issue that allowed users of the VM Migration Assistant service console to open every pod in the cluster from
+  a migration pod page. After a user selected **All Projects**, the **Pods** breadcrumb on a migration pod page listed
+  the pods in all namespaces, and users could view and edit the YAML of those pods. Migration pod pages now show only a
+  **Pod details** breadcrumb, with no link to a list of pods.
+
+## November 27, 2026 - Component Updates {#component-updates-2026-48}
+
+<!-- COMPONENT UPDATES TICKET: DOC-3496 -->
+<!-- RELEASE DATE: November 27, 2026 -->
+<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE ARTIFACT STUDIO: 4.10.10 -->
+<!-- RELEASE TERRAFORM VERSION:  -->
+
+The following components have been updated for Palette version 4.10.13 - 4.10.48.
+
+| Component                                          | Version |
+| -------------------------------------------------- | ------- |
+| [Artifact Studio](../downloads/artifact-studio.md) | 4.10.10 |
+
+<!-- BEGIN COMPONENT UPDATES BODY: DOC-3496. DO NOT DELETE. -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PAC-5334 -->
+
+- Added Canonical Kubernetes 1.34.12 and 1.35.10 to the non-FIPS variant of the `edge-canonical` pack for Edge clusters.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1283 -->
+
+- Fixed an issue in Artifact Studio where the **Content Bundle** helper text in the **Download Options** drawer for
+  Palette Enterprise referred to an ISO with content, which the drawer does not offer.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1284 -->
+
+- Fixed an issue in Artifact Studio where some pages labeled the organization admin role **Org admin** and others
+  labeled it **Admin**. All pages now label the role **Admin**.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1385 -->
+
+- Fixed an issue in Artifact Studio where the profile bundle details drawer and details page made the app version and
+  profile bundle version hard to find. Both now show these two versions for the selected build as labeled fields.
+
+<!-- END COMPONENT UPDATES BODY: DOC-3496. DO NOT DELETE. -->
+
+### Packs
+
+<!-- BEGIN PACKS LIST BODY: DOC-3496. DO NOT DELETE. -->
+<!-- prettier-ignore-start -->
+
+| Pack Name | Layer | Non-FIPS | FIPS | New Version |
+| --------- | ----- | -------- | ---- | ----------- |
+| <VersionedLink text="argo-cd" url="/integrations/packs/?pack=argo-cd" /> | `addon` | :white_check_mark: | :x: | 10.18.3 |
+| <VersionedLink text="cni-aws-vpc-eks-helm" url="/integrations/packs/?pack=cni-aws-vpc-eks-helm" /> | `cni` | :white_check_mark: | :white_check_mark: | 1.23.3 |
+| <VersionedLink text="cni-cilium-oss" url="/integrations/packs/?pack=cni-cilium-oss" /> | `cni` | :white_check_mark: | :x: | 1.20.5 |
+| <VersionedLink text="cni-flannel" url="/integrations/packs/?pack=cni-flannel" /> | `cni` | :white_check_mark: | :x: | 0.28.11 |
+| <VersionedLink text="csi-aws-ebs" url="/integrations/packs/?pack=csi-aws-ebs" /> | `csi` | :white_check_mark: | :white_check_mark: | 1.68.1 |
+| <VersionedLink text="csi-gcp-driver" url="/integrations/packs/?pack=csi-gcp-driver" /> | `csi` | :white_check_mark: | :x: | 1.29.1 |
+| <VersionedLink text="csi-portworx-generic" url="/integrations/packs/?pack=csi-portworx-generic" /> | `csi` | :white_check_mark: | :x: | 3.7.2 |
+| <VersionedLink text="edge-canonical" url="/integrations/packs/?pack=edge-canonical" /> | `k8s` | :white_check_mark: | :x: | 1.34.12 |
+| <VersionedLink text="edge-canonical" url="/integrations/packs/?pack=edge-canonical" /> | `k8s` | :white_check_mark: | :x: | 1.35.10 |
+| <VersionedLink text="external-dns" url="/integrations/packs/?pack=external-dns" /> | `addon` | :white_check_mark: | :x: | 0.24.0 |
+| <VersionedLink text="headlamp" url="/integrations/packs/?pack=headlamp" /> | `addon` | :white_check_mark: | :x: | 0.46.0 |
+| <VersionedLink text="karpenter" url="/integrations/packs/?pack=karpenter" /> | `addon` | :white_check_mark: | :white_check_mark: | 1.15.3 |
+| <VersionedLink text="kgateway" url="/integrations/packs/?pack=kgateway" /> | `addon` | :x: | :white_check_mark: | 2.5.2 |
+| <VersionedLink text="portworx-add-on" url="/integrations/packs/?pack=portworx-add-on" /> | `addon` | :white_check_mark: | :x: | 3.7.2 |
+| <VersionedLink text="prometheus-agent" url="/integrations/packs/?pack=prometheus-agent" /> | `addon` | :white_check_mark: | :x: | 30.0.0 |
+| <VersionedLink text="prometheus-operator" url="/integrations/packs/?pack=prometheus-operator" /> | `addon` | :white_check_mark: | :x: | 93.9.0 |
+| <VersionedLink text="reloader" url="/integrations/packs/?pack=reloader" /> | `addon` | :x: | :white_check_mark: | 1.4.24 |
+| <VersionedLink text="reloader" url="/integrations/packs/?pack=reloader" /> | `addon` | :white_check_mark: | :x: | 1.4.25 |
+| <VersionedLink text="traefik" url="/integrations/packs/?pack=traefik" /> | `addon` | :white_check_mark: | :x: | 42.4.1 |
+| <VersionedLink text="zot-registry" url="/integrations/packs/?pack=zot-registry" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.1.133 |
+
+<!-- prettier-ignore-end -->
+
+<!-- END PACKS LIST BODY: DOC-3496. DO NOT DELETE. -->
+
+## November 26, 2026 - Release 4.10.48
+
+The following component updates are applicable to this release:
+
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
+
+<!-- PATCH RELEASE TICKET: DOC-3512 -->
+<!-- PATCH RELEASE VERSION: 4.10.48 -->
+<!-- PATCH RELEASE CANDIDATES: PEM-12761 PEM-12813 PE-10295 PE-10267 PE-10239 PEM-12724 PEM-12730 PEM-12478 -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12761 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12813 -->
+<!-- https://spectrocloud.atlassian.net/browse/PE-10295 -->
+
+- Applied security fixes to improve the platform's security posture.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12724 -->
+
+- Reduced MongoDB memory usage during the scheduled cleanup of cluster metrics. Palette now runs each cleanup job on one
+  replica of its management services instead of on every replica.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12730 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12478 -->
+
+- Fixed an issue that caused [Headlamp](../clusters/cluster-management/headlamp.md) to stay on its loading screen when
+  you opened it from a cluster's **Connect** link through Spectro Proxy. This occurred when Palette took longer than 15
+  seconds to respond, for example, over a slow network connection.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10239 -->
+
+- Fixed an issue that caused Palette to report an [Edge](../clusters/edge/edge.md) host as upgraded when its operating
+  system and Kubernetes upgrade did not complete. For example, if the upgrade rolled back to the previous image, the
+  host stayed on the previous Kubernetes version, and Palette did not retry the upgrade.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10267 -->
+
+- Fixed an issue that caused pods on airgapped Edge clusters to enter the `ImagePullBackOff` state during a cluster
+  profile upgrade. This occurred when a pod that used an image from the previous profile version restarted before its
+  add-on pack finished upgrading.
+
+### Edge
+
+:::info
+
+The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.48 Palette release is 4.10.17.
+
+:::
+
 ## November 23, 2026 - Release 4.10.47
+
+The following component updates are applicable to this release:
+
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
 
 <!-- PATCH RELEASE TICKET: DOC-3490 -->
 <!-- PATCH RELEASE VERSION: 4.10.47 -->
@@ -142,6 +354,10 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 :::
 
 ## November 20, 2026 - Release 4.10.45
+
+The following component updates are applicable to this release:
+
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
 
 <!-- PATCH RELEASE TICKET: DOC-3466 -->
 <!-- PATCH RELEASE VERSION: 4.10.45 -->
@@ -335,6 +551,11 @@ The following components have been updated for Palette version 4.10.13 - 4.10.44
 
 ## November 15, 2026 - Release 4.10.44 {#release-notes-4.10.b}
 
+The following component updates are applicable to this release:
+
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
+
 ### Security Notices
 
 - Review the [Security Bulletins](../security-bulletins/reports/reports.mdx) page for the latest security advisories.
@@ -396,6 +617,46 @@ The following components have been updated for Palette version 4.10.13 - 4.10.44
   the system APIs must take it from its source instead, such as the identity provider, cloud storage account, or
   registry. To keep a stored secret when you update a system configuration, send `********` in that field of the `PUT`
   request.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12229 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12207 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3525 -->
+
+- To improve security, the following system API endpoints on self-hosted Palette and Palette VerteX now require a root
+  administrator or an operations administrator. Requests from an account administrator fail with the
+  `RestrictedToOperationAdmin` error code. For `PUT` and `DELETE` requests to
+  `/v1/system/config/registries/{registryName}` and `PUT` requests to `/v1/system/config/registries/oci/image`,
+  `RestrictedToOperationAdmin` replaces the `RestrictedToSysAdmin` error code. If you manage these settings only in the
+  system console, no action is required. Update any automation that calls these endpoints as an account administrator to
+  use an operations administrator instead. Refer to Account Management for
+  [self-hosted Palette](../enterprise-version/system-management/account-management/account-management.md#operations-administrator)
+  or [Palette VerteX](../vertex/system-management/account-management/account-management.md#operations-administrator).
+
+  | Area                        | Endpoints                                                                                                                                                                                                                                                                                            | Methods              |
+  | --------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------- |
+  | System settings             | `/v1/system/config/auth`, `/v1/system/config/domain/certificates`, `/v1/system/config/kubectl`, `/v1/system/config/logger`, `/v1/system/config/proxy`, `/v1/system/config/reverseproxy`, `/v1/system/config/scar`, `/v1/system/config/smtp`, `/v1/system/config/sso`, `/v1/system/config/timeseries` | `GET`, `PUT`         |
+  | Preferences                 | `/v1/system/config/preferences/billing`, `/v1/system/config/preferences/cluster`                                                                                                                                                                                                                     | `GET`, `PUT`         |
+  | Cloud accounts              | `/v1/system/config/aws/account`, `/v1/system/config/aws/marketplace/account`, `/v1/system/config/aws/sts/account`, `/v1/system/config/azure/account`, `/v1/system/config/gcp/account`                                                                                                                | `GET`, `PUT`         |
+  | Cloud accounts              | `/v1/system/config/awsgov/sts/account`                                                                                                                                                                                                                                                               | `GET`, `POST`, `PUT` |
+  | Images                      | `/v1/system/config/apache-cloudstack/image`, `/v1/system/config/aws/image`, `/v1/system/config/edgeNative/image`, `/v1/system/config/gcp/image`, `/v1/system/config/maas/image`, `/v1/system/config/vsphere/image`                                                                                   | `GET`, `PUT`         |
+  | Storage and backup          | `/v1/system/config/azure/storage`, `/v1/system/config/storage/s3`, `/v1/system/config/database/backup/ftp`, `/v1/system/config/database/backup/s3`                                                                                                                                                   | `GET`, `PUT`         |
+  | Registries                  | `/v1/system/config/registries/oci/image`                                                                                                                                                                                                                                                             | `GET`, `PUT`         |
+  | Registries                  | `/v1/system/config/registries/{registryName}`                                                                                                                                                                                                                                                        | `PUT`, `DELETE`      |
+  | Key-value store             | `/v1/system/config/keyValueStore`                                                                                                                                                                                                                                                                    | `PUT`                |
+  | Key-value store             | `/v1/system/config/keyValueStore/{key}`                                                                                                                                                                                                                                                              | `GET`, `DELETE`      |
+  | Database backup and restore | `/v1/system/database/backup`, `/v1/system/database/restore/{backupUid}`                                                                                                                                                                                                                              | `PATCH`              |
+  | Database backup and restore | `/v1/system/database/backups/{backupUid}`                                                                                                                                                                                                                                                            | `DELETE`             |
+  | Alerts                      | `/v1/system/alerts/{component}`                                                                                                                                                                                                                                                                      | `PUT`, `DELETE`      |
+  | Encryption                  | `/v1/system/encrypt`                                                                                                                                                                                                                                                                                 | `POST`               |
+  | Security                    | `/v1/system/password/policy/default`, `/v1/system/security/mode`                                                                                                                                                                                                                                     | `PUT`                |
+  | Rate limits                 | `/v1/system/ratelimit`                                                                                                                                                                                                                                                                               | `PATCH`              |
+  | Users                       | `/v1/system/users/email/verify/resend`                                                                                                                                                                                                                                                               | `PATCH`              |
+  | Plans and billing           | `/v1/system/config/paymentsecrets`                                                                                                                                                                                                                                                                   | `PUT`                |
+  | Plans and billing           | `/v1/system/plan`                                                                                                                                                                                                                                                                                    | `GET`                |
+  | Plans and billing           | `/v1/system/plan/credits/{creditUid}`                                                                                                                                                                                                                                                                | `PUT`, `DELETE`      |
+  | Plans and billing           | `/v1/system/plan/freeCredit`, `/v1/system/plan/slaCredit`                                                                                                                                                                                                                                            | `POST`               |
+  | Plans and billing           | `/v1/system/plan/planLimit`                                                                                                                                                                                                                                                                          | `PUT`                |
+  | Plans and billing           | `/v1/system/plan/startDate`                                                                                                                                                                                                                                                                          | `PATCH`              |
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12231 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12378 -->
@@ -929,6 +1190,11 @@ The following components have been updated for Palette version 4.10.44.
 
 ## November 15, 2026 - Release 4.10.34-rev.1
 
+The following component updates are applicable to this release:
+
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
+
 <!-- PATCH RELEASE TICKET: DOC-3446 -->
 <!-- PATCH RELEASE VERSION: 4.10.34-rev.1 -->
 <!-- PATCH RELEASE CANDIDATES: PE-10161 -->
@@ -1177,6 +1443,13 @@ This release delivers version 4.10.25 of the PaletteAI VM Launchpad appliance, w
 
 ## October 28, 2026 - Release 4.10.34
 
+The following component updates are applicable to this release:
+
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
+
 <!-- PATCH RELEASE TICKET: DOC-3363 -->
 <!-- PATCH RELEASE VERSION: 4.10.34 -->
 <!-- PATCH RELEASE CANDIDATES: PE-9913 PE-9875 PEM-12433 -->
@@ -1218,6 +1491,13 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
 :::
 
 ## October 24, 2026 - Release 4.10.33
+
+The following component updates are applicable to this release:
+
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
 
 <!-- PATCH RELEASE TICKET: DOC-3358 -->
 <!-- PATCH RELEASE VERSION: 4.10.33 -->
@@ -1340,6 +1620,14 @@ The following components have been updated for Palette version 4.10.13 - 4.10.32
 
 ## October 22, 2026 - Release 4.10.32
 
+The following component updates are applicable to this release:
+
+- [October 23, 2026 - Component Updates](#component-updates-2026-43) <!-- omit in toc -->
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
+
 <!-- PATCH RELEASE TICKET: DOC-3340 -->
 <!-- PATCH RELEASE VERSION: 4.10.32 -->
 <!-- PATCH RELEASE CANDIDATES: PEM-12317 PEM-12387 -->
@@ -1411,6 +1699,15 @@ The following components have been updated for Palette version 4.10.13 - 4.10.27
 <!-- END PACKS LIST BODY: DOC-3304. DO NOT DELETE. -->
 
 ## October 15, 2026 - Release 4.10.27
+
+The following component updates are applicable to this release:
+
+- [October 16, 2026 - Component Updates](#component-updates-2026-42) <!-- omit in toc -->
+- [October 23, 2026 - Component Updates](#component-updates-2026-43) <!-- omit in toc -->
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
 
 <!-- PATCH RELEASE TICKET: DOC-3303 -->
 <!-- PATCH RELEASE VERSION: 4.10.27 -->
@@ -1646,6 +1943,15 @@ This release delivers version 4.10.20 of the PaletteAI VM Launchpad appliance, w
   provisioned.
 
 ## October 9, 2026 - Release 4.10.25 {#release-notes-4.10.a}
+
+The following component updates are applicable to this release:
+
+- [October 16, 2026 - Component Updates](#component-updates-2026-42) <!-- omit in toc -->
+- [October 23, 2026 - Component Updates](#component-updates-2026-43) <!-- omit in toc -->
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
 
 ### Security Notices
 
@@ -2257,6 +2563,15 @@ The following components have been updated for Palette version 4.10.25.
 
 ## October 6, 2026 - Release 4.10.17-patch.5
 
+The following component updates are applicable to this release:
+
+- [October 16, 2026 - Component Updates](#component-updates-2026-42) <!-- omit in toc -->
+- [October 23, 2026 - Component Updates](#component-updates-2026-43) <!-- omit in toc -->
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
+
 <!-- PATCH RELEASE TICKET: DOC-3275 -->
 <!-- PATCH RELEASE VERSION: 4.10.17-patch.5 -->
 <!-- PATCH RELEASE CANDIDATES: PEM-12176 PEM-12175 PEM-12174 -->
@@ -2605,6 +2920,17 @@ The following components have been updated for Palette versions 4.10.16 - 4.10.1
 
 ## September 17, 2026 - Release 4.10.17
 
+The following component updates are applicable to this release:
+
+- [September 18, 2026 - Component Updates](#component-updates-2026-38) <!-- omit in toc -->
+- [September 24, 2026 - Component Updates](#component-updates-2026-39) <!-- omit in toc -->
+- [October 16, 2026 - Component Updates](#component-updates-2026-42) <!-- omit in toc -->
+- [October 23, 2026 - Component Updates](#component-updates-2026-43) <!-- omit in toc -->
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
+
 <!-- PATCH RELEASE TICKET: DOC-3224 -->
 <!-- PATCH RELEASE VERSION: 4.10.17 -->
 <!-- PATCH RELEASE CANDIDATES: OPS-11308 PCOM-1071 PLT-2408 PLT-2409 -->
@@ -2713,6 +3039,18 @@ The following components have been updated for Palette version 4.10.13 - 4.10.16
 
 ## September 10, 2026 - Release 4.10.16
 
+The following component updates are applicable to this release:
+
+- [September 11, 2026 - Component Updates](#component-updates-2026-37) <!-- omit in toc -->
+- [September 18, 2026 - Component Updates](#component-updates-2026-38) <!-- omit in toc -->
+- [September 24, 2026 - Component Updates](#component-updates-2026-39) <!-- omit in toc -->
+- [October 16, 2026 - Component Updates](#component-updates-2026-42) <!-- omit in toc -->
+- [October 23, 2026 - Component Updates](#component-updates-2026-43) <!-- omit in toc -->
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
+
 <!-- PATCH RELEASE TICKET: DOC-3205 -->
 <!-- PATCH RELEASE VERSION: 4.10.16 -->
 
@@ -2762,6 +3100,17 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 ## September 8, 2026 - Release 4.10.14
 
+The following component updates are applicable to this release:
+
+- [September 11, 2026 - Component Updates](#component-updates-2026-37) <!-- omit in toc -->
+- [September 18, 2026 - Component Updates](#component-updates-2026-38) <!-- omit in toc -->
+- [October 16, 2026 - Component Updates](#component-updates-2026-42) <!-- omit in toc -->
+- [October 23, 2026 - Component Updates](#component-updates-2026-43) <!-- omit in toc -->
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
+
 <!-- PATCH RELEASE TICKET: DOC-3193 -->
 <!-- PATCH RELEASE VERSION: 4.10.14 -->
 
@@ -2773,6 +3122,17 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
   `kubectl oidc-login` authentication from headless hosts and access to the Virtual Machine Orchestrator (VMO) console.
 
 ## September 6, 2026 - Release 4.10.13 {#release-notes-4.10.0}
+
+The following component updates are applicable to this release:
+
+- [September 11, 2026 - Component Updates](#component-updates-2026-37) <!-- omit in toc -->
+- [September 18, 2026 - Component Updates](#component-updates-2026-38) <!-- omit in toc -->
+- [October 16, 2026 - Component Updates](#component-updates-2026-42) <!-- omit in toc -->
+- [October 23, 2026 - Component Updates](#component-updates-2026-43) <!-- omit in toc -->
+- [October 30, 2026 - Component Updates](#component-updates-2026-44) <!-- omit in toc -->
+- [November 6, 2026 - Component Updates](#component-updates-2026-45) <!-- omit in toc -->
+- [November 20, 2026 - Component Updates](#component-updates-2026-47) <!-- omit in toc -->
+- [November 27, 2026 - Component Updates](#component-updates-2026-48) <!-- omit in toc -->
 
 <!-- COMPONENT UPDATES TICKET: DOC-3171 -->
 <!-- RELEASE DATE: September 6, 2026 -->
