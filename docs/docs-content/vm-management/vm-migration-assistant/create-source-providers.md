@@ -54,11 +54,15 @@ Machines (VMs) that need to be migrated.
 
   - When you create a provider and select **Manually specify the VDDK image URL**, the VM Migration Assistant fills in
     the OpenVDDK image. [OpenVDDK](https://github.com/openvddk/openvddk) is an open source, read-only implementation of
-    the VMware VDDK library, so you do not need a Broadcom account or your own VDDK image.
+    the VMware VDDK library, so you do not need a Broadcom account or your own VDDK image. OpenVDDK supports migrating
+    source VMs from VMware vSphere 7.0 and 8.0.
 
     :::preview
 
-    The OpenVDDK image is a Tech Preview feature and is subject to change. Do not use it in production workloads.
+    The OpenVDDK image is a Tech Preview feature and is subject to change. Spectro Cloud testing found no issues, but
+    because OpenVDDK is a new open source project, it might have unknown issues. We recommend that you migrate a
+    non-critical VM first to confirm that OpenVDDK works in your environment. If you encounter issues, use your own
+    VMware VDDK image instead.
 
     :::
 
