@@ -99,9 +99,9 @@ information.
 
 - **Kubeconfig** -
   [`https://api.spectrocloud.com/v1/spectroclusters/{uid}/assets/kubeconfigclient`](https://docs.spectrocloud.com/api/v1/v-1-spectro-clusters-uid-kube-config-client-get/).
-  Returns the kubeconfig file that authenticates you through OIDC as a specific user. This endpoint returns an HTTP 404
-  error instead of the admin kubeconfig file when the cluster has no OIDC-based kubeconfig file, such as when OIDC is
-  not configured.
+  Returns the kubeconfig file that authenticates you through OIDC as a specific user. If the cluster has no
+  **Kubeconfig** file, such as when OIDC is not configured, this endpoint returns an HTTP 404 error. It does not return
+  the **Admin Kubeconfig** file in its place.
 
 - **Admin Kubeconfig** -
   [`https://api.spectrocloud.com/v1/spectroclusters/{uid}/assets/adminKubeconfig`](https://docs.spectrocloud.com/api/v1/v-1-spectro-clusters-uid-admin-kube-config/).
