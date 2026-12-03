@@ -144,7 +144,7 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
 
    ![Workspace Settings pane displaying Workspace Quota section with values within quota](/workspace-management_workspace-within-quota_4-7.webp)
 
-9. Select **Confirm**.
+9. If you edited a namespace, select **Confirm** in the **Edit Namespace** dialog box.
 
 10. Select **Save Changes**.
 
