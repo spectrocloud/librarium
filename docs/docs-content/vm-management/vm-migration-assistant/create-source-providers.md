@@ -335,7 +335,9 @@ workloads.
   Element cluster that hosts the VMs you want to migrate. Disk transfers go directly to the Prism Element clusters, even
   when you connect through Prism Central.
 
-- If you connect through Prism Central, it must support the Nutanix v4 APIs.
+- If you connect through Prism Central, Prism Central must run version pc.2024 or later, and the clusters that it
+  manages must run AOS 6.8 or later. Earlier versions do not support the Nutanix v4 APIs that the VM Migration Assistant
+  uses. Spectro Cloud has not verified migrations through Prism Central.
 
 - A Prism Element or Prism Central user account. The VM Migration Assistant uses it to read the VM inventory and to
   stage each VM disk as a temporary image in the Prism image catalog. The VM Migration Assistant deletes these images
