@@ -36,7 +36,8 @@ request.
 ## Quarterly Review
 
 The [NVIDIA Partner Page Check](../../.github/workflows/nvidia-partner-page-check.yaml) GitHub Actions workflow checks
-the NVIDIA page once a quarter. Each run does the following:
+Spectro Cloud's page in NVIDIA's partner-validated documentation for upstream changes once a quarter. Each run does the
+following:
 
 - Compares the validated GPU Operator version with NVIDIA's GPU Operator releases.
 
