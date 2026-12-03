@@ -83,9 +83,8 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
 
 <!-- vale off -->
 
-7. Under **Workspace Quota**, use **Maximum CPU**, **Maximum Memory**, and **Maximum GPU** to set the total number of
-   CPUs, memory in GB, and number of GPUs that the entire workspace can consume. The default value is 0, which imposes
-   no limit.
+7. Under **Workspace Quota**, use **Maximum CPU**, **Maximum Memory**, and **Maximum GPU** to set the total CPUs, memory
+   in GB, and GPUs that the entire workspace can consume. The default value is 0, which imposes no limit.
 
    ![Workspace Settings pane displaying Workspace Quota section of Namespaces tab](/workspace-management_resource-management_4-7.webp)
 
