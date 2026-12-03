@@ -35,7 +35,7 @@ to a cluster profile and verify that GPU workloads can run on your nodes.
 - At least one node equipped with a dedicated NVIDIA GPU. Embedded products such as NVIDIA Jetson are not supported.
 - A supported OS and Kubernetes version. Refer to the
   [NVIDIA GPU Operator Platform Support](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/platform-support.html)
-  page for details. For the configuration that NVIDIA validated on a Spectro Cloud cluster, refer to the
+  page for details. For the configuration that NVIDIA validated with PaletteAI, refer to the
   [Spectro Cloud PaletteAI with the NVIDIA GPU Operator](https://docs.nvidia.com/datacenter/cloud-native/partner-validated/latest/spectro-cloud-paletteai.html)
   page.
 
