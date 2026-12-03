@@ -36,8 +36,8 @@ Deleting the workspace will not automatically delete any backup files you create
 
    :::danger
 
-   If Palette created a namespace when you added it to the workspace, deleting the workspace also deletes that namespace
-   and all the resources in it from the cluster.
+   Deleting the workspace also deletes each namespace that Palette created for the workspace, along with all its
+   resources. If a namespace existed in a cluster before you added it to the workspace, it remains in that cluster.
 
    :::
 
