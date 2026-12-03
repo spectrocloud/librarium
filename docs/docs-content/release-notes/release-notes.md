@@ -233,9 +233,9 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 <!-- https://spectrocloud.atlassian.net/browse/PE-10271 -->
 
 - When a cluster profile update changes the OS, Kubernetes, network, or storage layer of an Edge cluster, the Palette
-  agent now holds the add-on layers until the infrastructure layers finish upgrading. The add-on packs then deploy
-  against the upgraded infrastructure. The agent also waits for the network layer to finish rolling out before it
-  upgrades the storage layer. Updates that change only add-on layers do not wait. Refer to
+  agent now holds the add-on layers until the infrastructure layers finish upgrading, so that add-on packs deploy on the
+  upgraded infrastructure. The agent also waits for the network layer to finish rolling out before it upgrades the
+  storage layer. Updates that change only add-on layers do not wait. Refer to
   [Edge Cluster Upgrade Behavior](../clusters/edge/cluster-management/upgrade-behavior.md#upgrade-order) for more
   information.
 
