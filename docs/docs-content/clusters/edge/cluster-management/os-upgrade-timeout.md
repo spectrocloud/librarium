@@ -45,6 +45,10 @@ parameter applies to both appliance mode and agent mode deployments.
 - Changing only `system.upgradeTimeoutMinutes` does not trigger a repave, reboot, or service restart. Refer to
   [Edge Cluster Upgrade Behavior](./upgrade-behavior.md#os-layer).
 
+- If you set the limit to more than 120 minutes, the Palette agent also holds the add-on layers for that long while the
+  infrastructure layers upgrade. Refer to [Edge Cluster Upgrade Behavior](./upgrade-behavior.md#add-on-layers) for more
+  information.
+
 ## Prerequisites
 
 - A Palette account with permission to update cluster profiles and clusters.
