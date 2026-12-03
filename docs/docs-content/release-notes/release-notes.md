@@ -229,6 +229,16 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 #### Improvements
 
+<!-- https://spectrocloud.atlassian.net/browse/PE-9462 -->
+<!-- https://spectrocloud.atlassian.net/browse/PE-10271 -->
+
+- When a cluster profile update changes the OS, Kubernetes, network, or storage layer of an Edge cluster, the Palette
+  agent now holds the add-on layers until the infrastructure layers finish upgrading, so that add-on packs deploy on the
+  upgraded infrastructure. The agent also waits for the network layer to finish rolling out before it upgrades the
+  storage layer. Updates that change only add-on layers do not wait. Refer to
+  [Edge Cluster Upgrade Behavior](../clusters/edge/cluster-management/upgrade-behavior.md#upgrade-order) for more
+  information.
+
 #### Bug Fixes
 
 #### Deprecations and Removals
@@ -1157,6 +1167,14 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 - The mTLS certificates that Edge hosts use to secure communication with each other are now valid for 10 years instead
   of 5 years. Refer to
   [Renew Certificates for Local Clusters](../clusters/edge/cluster-management/certificate-renewal.md) for more
+  information.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-9403 -->
+<!-- https://spectrocloud.atlassian.net/browse/PE-10270 -->
+
+- During Edge cluster upgrades, the Palette agent now waits for each upgraded node to report a `Ready` status before it
+  upgrades the next node. Upgrades take at least 2 minutes longer for each node in the cluster. Refer to
+  [Edge Cluster Upgrade Behavior](../clusters/edge/cluster-management/upgrade-behavior.md#node-upgrades) for more
   information.
 
 #### Bug Fixes
