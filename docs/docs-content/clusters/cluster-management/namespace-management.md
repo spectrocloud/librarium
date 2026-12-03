@@ -126,7 +126,7 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
 
 7. In the **Edit Namespace** dialog box, specify the resources to allocate to the namespace.
 
-   | Field                 | Description                                                          |
+   | **Field**             | **Description**                                                      |
    | --------------------- | -------------------------------------------------------------------- |
    | **CPU Allocation**    | The total CPU limit, in CPUs, for all containers in the namespace.   |
    | **Memory Allocation** | The total memory limit, in GB, for all containers in the namespace.  |
