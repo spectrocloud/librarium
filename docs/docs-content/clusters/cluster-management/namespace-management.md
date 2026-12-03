@@ -120,7 +120,7 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
 
 5. The **Settings** pane displays with **RBAC** > **Namespaces** preselected.
 
-6. In the **Namespace Quota** table, click the three-dot menu on the namespace and select **Edit**.
+6. In the **Namespace Quota** table, select the three-dot menu on the namespace, and then select **Edit**.
 
 <!-- vale off -->
 
