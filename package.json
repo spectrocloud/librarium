@@ -80,7 +80,7 @@
   "devDependencies": {
     "@argos-ci/cli": "^6.11.0",
     "@argos-ci/playwright": "^7.10.3",
-    "@playwright/test": "^1.61.1",
+    "@playwright/test": "^1.65.1",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
     "@semantic-release/git": "latest",
