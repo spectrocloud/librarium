@@ -135,8 +135,8 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
 
    Set **CPU Allocation** and **Memory Allocation** together, or leave both empty.
 
-   You must ensure that the appropriate GPU device plugin is installed and compatible with your nodes to enforce the GPU
-   quota, as Palette does not verify GPU vendor selection.
+   To enforce the GPU quota, ensure that a compatible GPU device plugin is installed on your nodes. Palette does not
+   verify the GPU vendor that you select.
 
    :::info
 
