@@ -28,7 +28,7 @@ Follow this guide to create migration plans using the VM Migration Assistant.
 - A healthy Virtual Machine Orchestrator (VMO) cluster. Refer to the [Create a VMO Profile](../vmo-pack/create-vmo-profile.md)
   for further guidance.
 
-  - The VMO cluster must have network connectivity to the VMs you want to migrate and to their source environment. For
+  - The VMO cluster must have network connectivity to the VMs that you want to migrate and to their source environment. For
     VMware vSphere, this is vCenter and the ESXi hosts. For Nutanix AHV, this is your Prism endpoint and every Prism
     Element cluster that hosts the VMs.
 
@@ -84,8 +84,9 @@ Follow this guide to create migration plans using the VM Migration Assistant.
   - For warm migrations, your VMs must not have any snapshots in vSphere. Delete all snapshots of each VM before you
     start the migration. You can delete the snapshots while the VM is running. A warm migration of a VM that still has
     snapshots fails.
-  - To preserve the static IPs of a Nutanix AHV VM, install Nutanix Guest Tools on the VM. Keep the VM running when you
-    create the migration plan, so that Prism reports its IP addresses.
+  - To preserve the static IPs of a Nutanix AHV VM, install Nutanix Guest Tools on the VM and leave **Convert disk**
+    turned on for the source provider. Keep the VM running when you create the migration plan, so that Prism reports its
+    IP addresses.
 
 - We recommend using a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) to uninstall [VMware Tools](https://docs.vmware.com/en/VMware-Tools/index.html), and install the [QEMU Guest Agent](https://wiki.qemu.org/Features/GuestAgent) and [VirtiIO drivers](https://github.com/virtio-win/kvm-guest-drivers-windows) on your migrated VMs. Installing the QEMU agent and Virtio drivers enhances compatibility with VMO, and enables advanced features like live migration and accurate reporting of guest status.
   

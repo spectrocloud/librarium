@@ -332,8 +332,8 @@ The remaining prerequisites depend on your source provider type.
 - The VM Migration Assistant pack must be version 4.10.9 or later.
 
 - The VMO cluster must have network connectivity to your Prism Element or Prism Central endpoint, and to every Prism
-  Element cluster that hosts the VMs you want to migrate. Disk transfers go directly to the Prism Element clusters, even
-  when you connect through Prism Central.
+  Element cluster that hosts the VMs that you want to migrate. Disk transfers go directly to the Prism Element clusters,
+  even when you connect through Prism Central.
 
 - If you connect through Prism Central, Prism Central must run version pc.2024 or later, and the clusters that it
   manages must run AOS 6.8 or later. Earlier versions do not support the Nutanix v4 APIs that the VM Migration Assistant
@@ -346,8 +346,9 @@ The remaining prerequisites depend on your source provider type.
 - One or more VMs hosted in Nutanix AHV. The VM's OS must be present in the
   [virt-v2v supported guest systems](https://libguestfs.org/virt-v2v-support.1.html) list.
 
-  - To preserve the static IPs of a VM, install Nutanix Guest Tools on the VM. Keep the VM running when you create the
-    migration plan, so that Prism reports its IP addresses.
+  - To preserve the static IPs of a VM, install Nutanix Guest Tools on the VM and leave **Convert disk** turned on when
+    you create the provider. Keep the VM running when you create the migration plan, so that Prism reports its IP
+    addresses.
 
 - A certificate authority (CA) certificate bundle to validate your Prism certificates, unless you skip certificate
   validation.
