@@ -40,7 +40,8 @@ token.
 
 ## Set Up Your Environment
 
-The examples on this page read the base URL and your token from environment variables.
+The examples on this page read the base URL and your token from environment variables. Run every command on this page in
+the same terminal session, because later steps use the variables that earlier steps set.
 
 1. Open a terminal session and set the base URL of the Artifact Studio API.
 
@@ -121,10 +122,6 @@ parameters. Refer to [PaletteAI VM Launchpad](#paletteai-vm-launchpad) and
    | `helm`              | Helm chart, delivered as a ZIP file.                    |
    | `secureBootMockDer` | Machine Owner Key (MOK) for Secure Boot, in DER format. |
 
-   PaletteAI Inference Launchpad versions also include the `palette-cli` component, which is the Palette CLI binary for
-   Linux, and one component for each [model recipe](/paletteai-inference-launchpad/explanation/model-recipes), such as
-   `model-recipe-glm-5.3`.
-
 3. Save the download path of the component in a variable. The following command selects the appliance ISO.
 
    ```shell
@@ -197,14 +194,29 @@ curl --silent --show-error --fail \
 ```
 
 Replace `<version>`, `<fips>`, and `<csi>` with the values of a variant from the version list, such as `4.10.25`,
-`false`, and `piraeus`. Then download a component as described in steps 3 and 4 of
-[Download an Installer](#download-an-installer).
+`false`, and `piraeus`.
+
+Save the download path of a component with the same query parameters. The following command selects the appliance ISO.
+
+```shell
+DOWNLOAD_PATH=$(curl --silent --show-error --fail \
+  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vm-launchpad-appliance&fips=<fips>&csi=<csi>" \
+  | jq --raw-output '.components.slimiso.url')
+```
+
+To select a different component, replace `slimiso` with the component name, such as `zst` for the content bundle. Then
+download the file as described in step 4 of [Download an Installer](#download-an-installer).
 
 ### PaletteAI Inference Launchpad
 
 PaletteAI Inference Launchpad versions have one build for each GPU vendor. The response that lists the components groups
 the builds under the `binaries` field, with one key for each vendor. To return a single build, add the `gpu` query
 parameter with the value `amd` or `nvidia`.
+
+To list the versions, run the command in step 1 of [Download an Installer](#download-an-installer) with
+`product=ai-launchpad-appliance`. Then save the download path of a component. The following command selects the
+appliance ISO of the NVIDIA build.
 
 ```shell
 DOWNLOAD_PATH=$(curl --silent --show-error --fail \
@@ -215,6 +227,10 @@ DOWNLOAD_PATH=$(curl --silent --show-error --fail \
 
 Replace `<version>` with the PaletteAI Inference Launchpad version, such as `1.3.0`. Then download the file as described
 in step 4 of [Download an Installer](#download-an-installer).
+
+To select a different component, replace `slimiso` with the component name. PaletteAI Inference Launchpad versions also
+include the `palette-cli` component, which is the Palette CLI binary for Linux, and one component for each
+[model recipe](/paletteai-inference-launchpad/explanation/model-recipes), such as `model-recipe-glm-5.3`.
 
 ### Example Script
 
@@ -362,7 +378,7 @@ Cluster profiles and PaletteAI profile bundles have separate catalog endpoints.
    ```
 
    Replace `<profile-id>` with the `id` from the previous step. A PaletteAI profile bundle has variants for different
-   environments, such as `Airgap` and `Proxy FIPS`, and each variant has its own versions. The output displays the
+   environments, such as `Connected` and `Airgap FIPS`, and each variant has its own versions. The output displays the
    variant, the profile bundle version, the Palette version, and the `profileVersionId` of each version.
 
    ```text hideClipboard title="Example Output"
@@ -420,8 +436,15 @@ Cluster profiles and PaletteAI profile bundles have separate catalog endpoints.
 
    The cluster profile catalog does not include checksums. To check a cluster profile, verify its signature.
 
-4. Verify the signature of the artifact. Refer to [Verify Downloads](/downloads/artifact-studio-v2#verify-downloads) for
-   more information.
+4. Verify the signature of the artifact with OpenSSL and the Spectro Cloud public key file, `spectro_public_key.pem`.
+
+   ```shell
+   openssl dgst -sha256 -verify spectro_public_key.pem -signature <signature-file> <file-name>
+   ```
+
+   Replace `<signature-file>` with the binary signature (`.sig.bin`) that you downloaded, and replace `<file-name>` with
+   the name of the artifact. A valid signature returns `Verified OK`. To download the public key file, refer to
+   [Verify Downloads](/downloads/artifact-studio-v2#verify-downloads).
 
 ## Error Responses
 
@@ -454,7 +477,9 @@ The `entitledClasses` field of a catalog item lists the artifact classes that gr
 version has its own `entitledClasses` field, which can be narrower. For example, a FIPS build of a pack requires
 `artifact:packs.vertex`, and the non-FIPS build of the same pack requires `artifact:packs`. To download a version, your
 token must include at least one of the artifact classes of that version in its scope. The following table lists the name
-that Artifact Studio displays for each artifact class when you create a token.
+that Artifact Studio displays for each artifact class when you create a token. The profile class names differ from the
+terms on this page. The `artifact:profiles.hub` classes grant access to cluster profiles, and the `artifact:profiles.ai`
+classes grant access to PaletteAI profile bundles.
 
 | **`entitledClasses` Value**               | **Artifact Class in Artifact Studio** |
 | ----------------------------------------- | ------------------------------------- |
