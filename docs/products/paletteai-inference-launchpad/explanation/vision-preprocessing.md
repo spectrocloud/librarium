@@ -61,7 +61,7 @@ room for a second model and client images may leave the appliance. With an exter
 
 ## Why a Second Model
 
-A text-only model such as GLM 5.2 cannot accept image input. Replacing it with a vision-capable model of similar quality
+A text-only model such as GLM 5.3 cannot accept image input. Replacing it with a vision-capable model of similar quality
 is not always an option: the models you already certified for coding work remain text-only.
 
 The alternative is a small vision model that runs alongside the text model on the same appliance. Its only job is to
