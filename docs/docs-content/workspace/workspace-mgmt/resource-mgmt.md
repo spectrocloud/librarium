@@ -40,9 +40,7 @@ workspace.
 
 ## Implement Resource Quotas
 
-You can implement resource quotas on an entire workspace or implement them on individual namespaces. For more
-information about resource quotas in Kubernetes, refer to
-[Kubernetes documentation](https://kubernetes.io/docs/concepts/policy/resource-quotas/).
+You can implement resource quotas on an entire workspace or on individual namespaces.
 
 Palette enforces namespace resource quotas with the following Kubernetes objects in each namespace, on every cluster in
 the workspace.
