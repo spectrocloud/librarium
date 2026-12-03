@@ -170,7 +170,17 @@ Replace `<path-to-kubeconfig>` with the path to the kubeconfig file.
    kubectl get resourcequota spectro-clusterrbac --namespace <namespace-name> --output yaml
    ```
 
-   Replace `<namespace-name>` with the name of the namespace.
+   Replace `<namespace-name>` with the name of the namespace. The following example output shows a namespace with a
+   **CPU Allocation** of 2 and a **Memory Allocation** of 4.
+
+   ```text hideClipboard title="Example Output"
+   ...
+   spec:
+     hard:
+       limits.cpu: "2"
+       limits.memory: 4Gi
+   ...
+   ```
 
 2. If you set a CPU or memory allocation, issue the following command to view the default container limits and requests.
 
@@ -179,6 +189,19 @@ Replace `<path-to-kubeconfig>` with the path to the kubeconfig file.
    ```
 
    Replace `<namespace-name>` with the name of the namespace.
+
+   ```text hideClipboard title="Example Output"
+   ...
+   spec:
+     limits:
+     - default:
+         cpu: 500m
+         memory: 512Mi
+       defaultRequest:
+         cpu: 100m
+         memory: 64Mi
+       type: Container
+   ```
 
 ## Delete a Namespace
 
