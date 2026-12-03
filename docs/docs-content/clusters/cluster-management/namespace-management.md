@@ -96,7 +96,7 @@ Validate that the namespace was successfully created.
 You can assign resource quotas for resource sharing among multiple users who have access to a namespace. Palette
 enforces each resource quota with the following Kubernetes objects in the namespace.
 
-| Object        | Name                          | Description                                                                                                                                                                                                                                               |
+| **Object**    | **Name**                      | **Description**                                                                                                                                                                                                                                           |
 | ------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | ResourceQuota | `spectro-clusterrbac`         | Sets the `limits.cpu`, `limits.memory`, and `nvidia.com/gpu` hard limits from the **CPU Allocation**, **Memory Allocation**, and **GPU Allocation** values. Palette applies it when you set at least one value and sets only the limits that you specify. |
 | LimitRange    | `spectro-default-limit-range` | Assigns a default limit of 0.5 CPU and 512 Mi memory, and a default request of 0.1 CPU and 64 Mi memory, to each container that does not set its own. Palette applies it when you set a CPU or memory allocation.                                         |
