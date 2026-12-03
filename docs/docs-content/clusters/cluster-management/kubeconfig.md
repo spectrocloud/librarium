@@ -72,7 +72,7 @@ the [Project Roles](../../user-management/palette-rbac/project-scope-roles-permi
   :::warning
 
   When enabling OIDC, ensure the `oidc-issuer-url` parameter and the `clientConfig` block are both properly configured
-  in the Kubernetes pack YAML. Both parameters are required for the **Kubeconfig** file to be available.
+  in the Kubernetes pack YAML. Without both, the **Kubeconfig** file does not appear on the cluster **Overview** tab.
 
   :::
 
