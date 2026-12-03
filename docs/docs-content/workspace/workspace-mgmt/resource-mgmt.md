@@ -89,10 +89,10 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
 
    ![Workspace Settings pane displaying Workspace Quota section of Namespaces tab](/workspace-management_resource-management_4-7.webp)
 
-8. If you want to limit resource use based on namespaces, click the three-dot menu on the namespace and select **Edit**.
-   In the **Edit Namespace** dialog box, enter the desired CPU, memory, and GPU limits in the **CPU Allocation**,
-   **Memory Allocation**, and **GPU Allocation** fields. The **Cluster quota** table shows the same values for each
-   cluster in the workspace.
+8. _(Optional)_ To limit resource use per namespace, select the three-dot menu on the namespace, and then select
+   **Edit**. In the **Edit Namespace** dialog box, enter the CPU, memory, and GPU limits in the **CPU Allocation**,
+   **Memory Allocation**, and **GPU Allocation** fields. Set **CPU Allocation** and **Memory Allocation** together, or
+   leave both empty. The **Cluster quota** table shows the same values for each cluster in the workspace.
 
    :::danger
 
