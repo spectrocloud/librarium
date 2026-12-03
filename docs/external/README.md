@@ -43,7 +43,7 @@ following:
 
 - Compares NVIDIA's copy of the page with the copy in this directory.
 
-- Lists upstream changes to the page, the partner-validated template, and the section's `index.rst`.
+- Lists upstream changes to the page, `PARTNER-VALIDATED-TEMPLATE.rst`, and `partner-validated/index.rst`.
 
 - Checks that the published page loads.
 
