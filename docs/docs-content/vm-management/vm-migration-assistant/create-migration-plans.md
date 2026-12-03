@@ -28,7 +28,9 @@ Follow this guide to create migration plans using the VM Migration Assistant.
 - A healthy Virtual Machine Orchestrator (VMO) cluster. Refer to the [Create a VMO Profile](../vmo-pack/create-vmo-profile.md)
   for further guidance.
 
-  - The VMO cluster must have network connectivity to vCenter and ESXi hosts, and the VMs you want to migrate.
+  - The VMO cluster must have network connectivity to the VMs you want to migrate and to their source environment. For
+    VMware vSphere, this is vCenter and the ESXi hosts. For Nutanix AHV, this is your Prism endpoint and every Prism
+    Element cluster that hosts the VMs.
 
   :::warning
 
@@ -73,7 +75,7 @@ Follow this guide to create migration plans using the VM Migration Assistant.
 - A target provider for your VMO cluster in the namespace of your source provider. If your source provider is in a
   namespace other than `konveyor-forklift`, refer to [Create Target Provider](#create-target-provider).
 
-- One or more VMs hosted in VMware vSphere.
+- One or more VMs hosted in VMware vSphere or Nutanix AHV.
 
   - For cold migrations, ensure that VMs operating Windows are shut down at the guest OS level.
   - For warm migrations,
@@ -82,6 +84,8 @@ Follow this guide to create migration plans using the VM Migration Assistant.
   - For warm migrations, your VMs must not have any snapshots in vSphere. Delete all snapshots of each VM before you
     start the migration. You can delete the snapshots while the VM is running. A warm migration of a VM that still has
     snapshots fails.
+  - To preserve the static IPs of a Nutanix AHV VM, install Nutanix Guest Tools on the VM. Keep the VM running when you
+    create the migration plan, so that Prism reports its IP addresses.
 
 - We recommend using a [ConfigMap](https://kubernetes.io/docs/concepts/configuration/configmap/) to uninstall [VMware Tools](https://docs.vmware.com/en/VMware-Tools/index.html), and install the [QEMU Guest Agent](https://wiki.qemu.org/Features/GuestAgent) and [VirtiIO drivers](https://github.com/virtio-win/kvm-guest-drivers-windows) on your migrated VMs. Installing the QEMU agent and Virtio drivers enhances compatibility with VMO, and enables advanced features like live migration and accurate reporting of guest status.
   
@@ -671,12 +675,12 @@ Ensure that your terminal is configured to access your VMO cluster using
 
 10. Click **Next**.
 
-11. For the **Migration type** step, choose whether this will be a warm or cold migration. Refer to
+11. _(VMware vSphere only)_ For the **Migration type** step, choose whether this is a warm or cold migration. Refer to
     [Verified Migrations](./vm-migration-assistant.md#verified-migrations) for a list of verified migration
     combinations.
 
-    If your source provider is Nutanix AHV, the wizard skips this step, because Nutanix AHV providers support only cold
-    migrations. Go to step 13.
+    The wizard does not show this step for Nutanix AHV source providers, which support only cold migrations. Go to
+    step 13.
 
     #### Migration Types
 
@@ -685,16 +689,11 @@ Ensure that your terminal is configured to access your VMO cluster using
     | **Cold migration** | VMs are shut down prior to migration.                                                                                                                                                                                                                                                                                             |
     | **Warm migration** | Active VMs are migrated while they are running and are shut down during the final switchover. Ensure that [Changed Block Tracking](https://knowledge.broadcom.com/external/article/315370/enabling-or-disabling-changed-block-trac.html) is enabled on your VMs and that they have no snapshots before starting a warm migration. |
 
-12. Select **Next** to configure the optional **Additional setup** steps, or select **Skip to review** to keep their
-    default settings and go to step 17.
+12. _(VMware vSphere only)_ Select **Next** to configure the optional **Additional setup** steps, or select **Skip to
+    review** to keep their default settings and go to step 17.
 
 13. For the **Other settings (optional)** step, review and adjust the optional settings for your migration plan. The
     following table describes the available settings.
-
-    The **Use NBDE/Clevis**, **Disk decryption passphrases**, **Preserve static IPs**, and **Migrate shared disks**
-    settings appear only for VMware vSphere source providers. Plans with a Nutanix AHV source provider always try to
-    preserve static IPs, and you cannot turn this off. The migration preserves the static IPs only if Nutanix Guest
-    Tools reports them and **Convert disk** is turned on for the source provider.
 
     #### Other Settings (Optional)
 
@@ -706,6 +705,11 @@ Ensure that your terminal is configured to access your VMO cluster using
     | **Preserve static IPs**         | Choose whether to preserve the static IPs of the VMs migrated from vSphere. By default, network interfaces and their linked IPs are not preserved, so this option allows you to maintain the existing IP configuration.                                                          |
     | **Root device**                 | Choose the root filesystem for the VM. By default, the first root device is chosen in multi-boot systems. You can specify a root device (for example, `/dev/sda1` for multi-boot systems), but if it is not detected as a root device, the migration will fail.                  |
     | **Migrate shared disks**        | Choose whether to migrate shared disks. If you enable this option, ensure that your VMO cluster has access to the shared storage from the storage maps configured for the migration.                                                                                             |
+
+    The **Use NBDE/Clevis**, **Disk decryption passphrases**, **Preserve static IPs**, and **Migrate shared disks**
+    settings appear only for VMware vSphere source providers. Plans with a Nutanix AHV source provider always try to
+    preserve static IPs, and you cannot turn this off. The migration preserves the static IPs only if Nutanix Guest
+    Tools reports them and **Convert disk** is turned on for the source provider.
 
 14. Select **Next** to configure the **Hooks (optional)** step, or select **Skip to review** to keep the default hook
     settings and go to step 17.

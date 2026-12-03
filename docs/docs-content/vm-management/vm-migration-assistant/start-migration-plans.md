@@ -33,7 +33,7 @@ for detailed instructions.
 
   - VMs operating Windows must be shut down at the virtualized OS level.
 
-  - For Nutanix AHV, the migration shuts down running VMs with an ACPI shutdown request and does not force them off. If
+  - For Nutanix AHV, the migration shuts down running VMs with an Advanced Configuration and Power Interface (ACPI) shutdown request and does not force them off. If
     a VM does not respond to ACPI shutdown requests, shut it down yourself before you start the migration.
 
 - In airgap environments, we recommend installing the `qemu-guest-agent` package on each Linux VM before you migrate it.

@@ -41,7 +41,8 @@ The following are general limitations of the VM Migration Assistant.
 - You can migrate only VMs hosted in VMware vSphere 7.0 or 8.0, or in Nutanix AHV.
 
 - Nutanix AHV migrations require version 4.10.9 or later of the VM Migration Assistant pack. They support only cold
-  migrations. Shared disks, Nutanix Volume Groups, and LUKS-encrypted disks are not supported.
+  migrations. Shared disks, Nutanix Volume Groups, and disks encrypted with Linux Unified Key Setup (LUKS) are not
+  supported.
 
 - Nutanix AHV migrations through Prism Central require Prism Central version pc.2024 or later and AOS 6.8 or later.
   Spectro Cloud has not verified migrations through Prism Central.

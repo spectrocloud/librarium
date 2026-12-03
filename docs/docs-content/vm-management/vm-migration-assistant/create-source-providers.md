@@ -11,6 +11,13 @@ tags: ["vmo", "vm migration assistant"]
 Follow this guide to create source providers using the VM Migration Assistant. Source providers host the Virtual
 Machines (VMs) that need to be migrated.
 
+:::preview
+
+Migrating VMs from Nutanix AHV is a Tech Preview feature and is subject to change. Do not use it in production
+workloads.
+
+:::
+
 ## Prerequisites
 
 <!-- prettier-ignore-start -->
@@ -321,13 +328,6 @@ The remaining prerequisites depend on your source provider type.
 </TabItem>
 
 <TabItem label="Nutanix AHV" value="nutanix">
-
-:::preview
-
-Migrating VMs from Nutanix AHV is a Tech Preview feature and is subject to change. Do not use it in production
-workloads.
-
-:::
 
 - The VM Migration Assistant pack must be version 4.10.9 or later.
 
