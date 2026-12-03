@@ -17,8 +17,6 @@ packs, and profiles that you use to install and operate self-hosted
 version. It provides self-service accounts, organizations that control which artifacts you can download, access keys for
 automated downloads, and a single bundle builder for pack bundles.
 
-<!-- TODO(DOC-3380): On release day, compare the next paragraph with the live banner (link label and retirement date). -->
-
 The previous version of Artifact Studio (v1) is available until it is retired. To return to it, select **Switch to the
 previous version** in the banner at the top of the page. The banner displays the retirement date. Artifact Studio stores
 your choice in a browser cookie, so allow cookies for the site. For the previous version, refer to
@@ -31,7 +29,7 @@ your choice in a browser cookie, so allow cookies for the site. For the previous
 | Access        | You create your own account or sign in with Google. Your organization's entitlements determine which artifacts you can download. Organization entitlements replace the **Unlock with access key** option of the previous version. |
 | Downloads     | You can browse the catalog without an account, but you must sign in to download an artifact, add it to a bundle, or copy its URL. The reCAPTCHA check is removed.                                                                 |
 | Pack bundles  | A single bundle builder replaces the multi-step wizard. The builder supports agent mode and controller mode.                                                                                                                      |
-| Profiles      | A single profiles catalog replaces **Profiles Hub** and **PaletteAI Studio**. It lists PaletteAI profile bundles alongside Palette and Palette VerteX cluster profiles. To open it, select **Profile bundles** in the header.     |
+| Profiles      | A single profiles catalog replaces **Profiles Hub** and **PaletteAI Studio**. To open it, select **Cluster Profiles** for Palette and Palette VerteX cluster profiles or **Profile Bundles** for PaletteAI profile bundles.       |
 | Organizations | Organization admins invite members, create access tokens for the Artifact Studio API, and review the organization's download history.                                                                                             |
 | Automation    | Personal access keys authenticate requests to the Artifact Studio API.                                                                                                                                                            |
 
@@ -129,10 +127,10 @@ If you download more than one item, allow pop-ups for Artifact Studio so that yo
 
 ### Download a Profile
 
-1. In the header, select **Profile bundles**. The profiles catalog opens.
+1. In the header, select **Cluster Profiles** for Palette and Palette VerteX cluster profiles, or select **Profile
+   Bundles** for PaletteAI profile bundles. The profiles catalog opens with the matching **Artifact type** selected.
 
-2. Under **Artifact type**, select **Cluster profiles** for Palette and Palette VerteX cluster profiles or **Profile
-   bundles** for PaletteAI profile bundles. Use the remaining filters and the search bar to narrow the results.
+2. Use the remaining filters and the search bar to narrow the results.
 
 3. Select a profile, and then select **Full details**.
 
@@ -186,15 +184,14 @@ more information about how Spectro Cloud signs artifacts, refer to
 
 ### Verify an Appliance
 
-<!-- TODO(DOC-3380): Engineering plans to add verification instructions to the appliance drawer on dev on Thu Dec 3. Check them on dev and bold the drawer labels in steps 1 and 2. If the change misses GA, restore the link to Verify Signatures on the v1 page here, at the end of Download an Appliance, and in the FAQ. -->
+The **Download Options** drawer displays **Appliance verification instructions** below the list of artifacts.
 
-The **Download Options** drawer shows the verification instructions for appliance artifacts.
+1. Under **Download the public key file**, select `spectro_public_key.pem`.
 
-1. In the **Download Options** drawer, download the public key file `spectro_public_key.pem`.
-
-2. Copy the verification command from the drawer, and then run it in the directory that contains the artifact, its
-   signature file, and the public key file. Replace the file names in the command with the names of the files that you
-   downloaded. Each signed artifact has its own signature file.
+2. Under **Verify the appliance integrity**, select the artifact that you downloaded, such as **Appliance ISO**, and
+   then copy the verification command. Run the command in the directory that contains the artifact, its signature file,
+   and the public key file. If the command contains the `artifact` placeholder, replace it with the name of the file
+   that you downloaded. Each signed artifact has its own signature file.
 
    | **Artifact**       | **Artifact file** | **Signature file**   |
    | ------------------ | ----------------- | -------------------- |
@@ -214,17 +211,15 @@ The **Download Options** drawer shows the verification instructions for applianc
 
 ### Verify Packs and Profiles
 
-After a bundle download starts, Artifact Studio displays **Post-download verification instructions**.
+After a download starts, Artifact Studio displays **Bundle verification instructions**.
 
-1. Select **Download the public key file**.
+1. Under **Download the public key file**, select `spectro_public_key.pem`.
 
-2. Select **Copy verification command**, and then run the command in the directory that contains the downloaded
-   artifact, its signature file, and the public key file. If the command contains a placeholder, such as `pack-name`,
-   replace it with the name of the file that you downloaded.
+2. Under **Verify the bundle integrity**, copy the verification command, and then run it in the directory that contains
+   the downloaded artifact, its signature file, and the public key file. If the command contains a placeholder, such as
+   `pack-name`, replace it with the name of the file that you downloaded.
 
 3. Confirm that the command output is `Verified OK`.
-
-You can also open the **Bundle verification instructions** from the bundle builder.
 
 ## Manage Your Organization
 
