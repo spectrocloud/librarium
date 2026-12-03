@@ -11,7 +11,7 @@ keywords: ["launchpad", "ai", "vision", "multimodal", "preprocessing", "images",
 ---
 
 This guide explains how to enable vision preprocessing on a running PaletteAI Inference Launchpad appliance. After you
-finish, a text-only model such as GLM 5.2 can answer questions about screenshots and other images. Coding assistants
+finish, a text-only model such as GLM 5.3 can answer questions about screenshots and other images. Coding assistants
 keep calling the text model they already use. For what the feature does and what clients receive, refer to
 [Vision Preprocessing](../explanation/vision-preprocessing.md). To have a model on an external inference endpoint read
 the images instead, refer to [Read Images with an External Model](./read-images-with-an-external-model.md).
@@ -55,10 +55,9 @@ whose per-hardware variants carry the tuned deploy configuration.
 2. If the text model is not already serving, select **Deploy Model**, choose the text model, and complete the deploy
    flow with **GPU sharing** turned on. Refer to [Share a GPU Between Models](./share-a-gpu-between-models.md).
 
-3. Wait until the text model health reads `N/N healthy` and its state reaches `ready` or `serving`. A large text model
-   such as GLM 5.2 can take **5 to 10 minutes on the first-ever cold start** while it loads weights, compiles kernels,
-   and captures CUDA graphs. Do not cancel the deploy during this window. Subsequent restarts reuse the compiled kernels
-   from the on-appliance cache and start faster.
+3. Wait until the text model health reads `N/N healthy` and its state reaches `ready` or `serving`. Do not cancel the
+   deployment while the text model starts. The appliance waits up to the model's startup timeout, 30 minutes by default,
+   for the model to report healthy.
 
 4. Select **Deploy Model** again, choose the vision model, and complete the deploy flow with **GPU sharing** turned on.
 

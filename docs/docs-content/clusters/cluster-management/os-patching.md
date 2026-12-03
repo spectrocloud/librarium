@@ -17,14 +17,13 @@ clusters, where you supply the host and own the operating system, refer to
 
 Palette deploys Kubernetes clusters using pre-built VM images. The operating system (OS) on these images is the latest
 patch version when building the image for the supported major-minor streams. For example, if Ubuntu 18.04 is selected
-for the OS layer during provisioning, the OS on the cluster nodes might be using 18.04.3 LTE, assuming that was the
+for the OS layer during provisioning, the OS on the cluster nodes might be using 18.04.3 LTS, assuming that was the
 latest version available at the time the VM image was built. However, newer versions continue to be published in the
 upstream repositories as improvements, bug fixes, and security patches are released.
 
-OS Patching allows the operating system on the running cluster nodes to be updated to the latest patch version so that
-it is up-to-date with the latest fixes. Assume Ubuntu 18.04.4 LTE and 18.04.5 LTE are released over time to fix
-important security issues. The OS Patching operation will identify 18.04.5 as the latest version and upgrade it on the
-cluster nodes.
+OS patching updates the packages installed on the running cluster nodes to their latest available versions, so that the
+nodes have the latest fixes. On Ubuntu nodes, OS patching does not upgrade the kernel. Refer to
+[Scope of OS Patching](#scope-of-os-patching) for more information.
 
 The following options are available for OS patching:
 
@@ -38,6 +37,28 @@ patch OS on boot, set up scheduled patching every month, and also perform on-dem
 Palette offers the option to provide custom node drain configuration, which gives you fine-grained control of drain
 behaviour during updates. Refer to the [Configure OS Patching Drain Policy](#configure-os-patching-drain-policy) for
 further information.
+
+## Scope of OS Patching
+
+OS patching upgrades the packages that are already installed on a node to their latest available versions.
+
+On Ubuntu nodes, OS patching does not install new packages, so it does not install a new kernel version. Ubuntu delivers
+each kernel update, including updates within the same kernel series, as a new package. As a result, a node keeps its
+current kernel, even after an OS patch completes successfully.
+
+Within the same Ubuntu release, the only supported way to move nodes to a newer kernel is to
+[update the cluster](./cluster-updates.md#update-a-cluster) to a newer Kubernetes version. Each newer Kubernetes
+version, including a patch version, comes with a newer kernel, and Palette repaves the nodes to apply it. Repaving nodes
+without changing the Kubernetes version or the OS pack version does not change the kernel. Refer to
+[Repave Behavior and Configuration](./node-pool.md#repave-behavior-and-configuration) for more information.
+
+The **Patched Version** field on the cluster's **Nodes** tab shows the OS release, such as `Ubuntu 24.04.3 LTS`, not the
+kernel version. To check the kernel version that a node runs, for example before and after a cluster update, connect to
+the node over [SSH](./ssh/ssh.md) and issue the following command.
+
+```shell
+uname --kernel-release
+```
 
 ## Patch OS on Boot
 
