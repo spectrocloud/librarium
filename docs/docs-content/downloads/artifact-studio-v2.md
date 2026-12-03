@@ -18,8 +18,8 @@ version. It provides self-service accounts, organizations that control which art
 automated downloads, and a single bundle builder for pack bundles.
 
 The previous version of Artifact Studio (v1) is available until it is retired. To return to it, select **Switch to the
-previous version** in the banner at the top of the page. The banner displays the retirement date. Artifact Studio stores
-your choice in a browser cookie, so allow cookies for the site. For the previous version, refer to
+previous version** in the banner at the top of Artifact Studio. The banner displays the retirement date. Artifact Studio
+stores your choice in a browser cookie, so allow cookies for the site. For the previous version, refer to
 [Artifact Studio v1](./artifact-studio.md).
 
 ## Differences from the Previous Version
@@ -189,9 +189,11 @@ The **Download Options** drawer displays **Appliance verification instructions**
 1. Under **Download the public key file**, select `spectro_public_key.pem`.
 
 2. Under **Verify the appliance integrity**, select the artifact that you downloaded, such as **Appliance ISO**, and
-   then copy the verification command. Run the command in the directory that contains the artifact, its signature file,
-   and the public key file. If the command contains the `artifact` placeholder, replace it with the name of the file
-   that you downloaded. Each signed artifact has its own signature file.
+   then copy the verification command. If the command contains the `artifact` placeholder, replace it with the name of
+   the file that you downloaded.
+
+3. Run the command in the directory that contains the artifact, its signature file, and the public key file. Each signed
+   artifact has its own signature file.
 
    | **Artifact**       | **Artifact file** | **Signature file**   |
    | ------------------ | ----------------- | -------------------- |
@@ -207,7 +209,7 @@ The **Download Options** drawer displays **Appliance verification instructions**
    openssl dgst -sha256 -verify spectro_public_key.pem -signature palette-charts.zip.sig.bin palette-charts.zip
    ```
 
-3. Confirm that the command output is `Verified OK`.
+4. Confirm that the command output is `Verified OK`.
 
 ### Verify Packs and Profiles
 
@@ -215,11 +217,12 @@ After a download starts, Artifact Studio displays **Bundle verification instruct
 
 1. Under **Download the public key file**, select `spectro_public_key.pem`.
 
-2. Under **Verify the bundle integrity**, copy the verification command, and then run it in the directory that contains
-   the downloaded artifact, its signature file, and the public key file. If the command contains a placeholder, such as
+2. Under **Verify the bundle integrity**, copy the verification command. If the command contains a placeholder, such as
    `pack-name`, replace it with the name of the file that you downloaded.
 
-3. Confirm that the command output is `Verified OK`.
+3. Run the command in the directory that contains the downloaded artifact, its signature file, and the public key file.
+
+4. Confirm that the command output is `Verified OK`.
 
 ## Manage Your Organization
 
@@ -227,13 +230,13 @@ Organization admins manage members, access tokens, and download history on the *
 members have a read-only view of the page. To open the page, select **Org settings** in the **User Menu**. If you are
 not an organization admin, the menu item is **View org**.
 
-| **Tab**          | **Purpose**                                                                                                                                                                               |
-| ---------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Overview**     | Organization details and shortcuts to common admin tasks.                                                                                                                                 |
-| **Members**      | Members of the organization, their roles, and pending invitations.                                                                                                                        |
-| **Tokens**       | Organization access tokens for use in CI/CD pipelines and other automation.                                                                                                               |
-| **Downloads**    | Downloads by members of the organization, including the download method.                                                                                                                  |
-| **Entitlements** | The products and content that your organization can access, such as **Palette Enterprise** or **Palette VerteX**, and the status of each entitlement. Only Spectro Cloud can change them. |
+| **Tab**          | **Purpose**                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Overview**     | Organization details and shortcuts to common admin tasks.                                                                                                                                              |
+| **Members**      | Members of the organization, their roles, and pending invitations.                                                                                                                                     |
+| **Tokens**       | Organization access tokens for use in CI/CD pipelines and other automation.                                                                                                                            |
+| **Downloads**    | Downloads by members of the organization, including the download method.                                                                                                                               |
+| **Entitlements** | The products and content that your organization can access, such as **Palette Enterprise** or **Palette VerteX**, and the status of each entitlement. Only Spectro Cloud can change your entitlements. |
 
 ### Add a Member
 

@@ -19,7 +19,7 @@ management.
 
 This page describes the previous version of Artifact Studio (v1), which is available until it is retired.
 [Artifact Studio v2](./artifact-studio-v2.md) is the default version. To use the previous version, select **Switch to
-the previous version** in the banner at the top of Artifact Studio.
+the previous version** in the banner at the top of Artifact Studio. The banner displays the retirement date.
 
 :::
 
@@ -49,10 +49,6 @@ Following are the main use cases:
   started immediately.
 - Download Software Bill of Materials (SBOMs) for appliances and packs. Each image contains attestations that can be
   viewed once the pack is uploaded to a registry.
-
-:::preview
-
-:::
 
 ## Access Artifact Studio
 
