@@ -294,11 +294,11 @@ echo "Downloaded $(basename "$DOWNLOAD_PATH") for $PRODUCT $VERSION"
 
 ## Download a Profile
 
-Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
+Cluster profiles and PaletteAI profile bundles have separate catalog endpoints.
 
-### Profiles Hub Profile
+### Cluster Profile
 
-1. Search the Profiles Hub catalog, and list the versions of each matching profile.
+1. Search the cluster profile catalog, and list the versions of each matching profile.
 
    ```shell
    curl --silent --show-error --fail \
@@ -334,9 +334,9 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
      "$ARTIFACT_STUDIO_API$DOWNLOAD_PATH"
    ```
 
-### PaletteAI Profile
+### PaletteAI Profile Bundle
 
-1. Search the PaletteAI profile catalog to find the `id` of the profile.
+1. Search the PaletteAI profile bundle catalog to find the `id` of the profile bundle.
 
    ```shell
    curl --silent --show-error --fail \
@@ -345,14 +345,14 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
      | jq --raw-output '.data[] | "\(.displayName)\t\(.id)"'
    ```
 
-   Replace `<search-term>` with part of the profile name, such as `vllm`.
+   Replace `<search-term>` with part of the profile bundle name, such as `vllm`.
 
    ```text hideClipboard title="Example Output"
    vLLM Prod Stack (Airgap FIPS)	2338878944348059895
    vLLM Prod Stack	1341128424677211653
    ```
 
-2. List the variants and versions of the profile.
+2. List the variants and versions of the profile bundle.
 
    ```shell
    curl --silent --show-error --fail \
@@ -361,9 +361,9 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
      | jq --raw-output '.variants[] | .label as $variant | .versions[] | "\($variant)\t\(.version)\t\(.paletteVersion)\t\(.profileVersionId)"'
    ```
 
-   Replace `<profile-id>` with the `id` from the previous step. A PaletteAI profile has variants for different
+   Replace `<profile-id>` with the `id` from the previous step. A PaletteAI profile bundle has variants for different
    environments, such as `Airgap` and `Proxy FIPS`, and each variant has its own versions. The output displays the
-   variant, the profile version, the Palette version, and the `profileVersionId` of each version.
+   variant, the profile bundle version, the Palette version, and the `profileVersionId` of each version.
 
    ```text hideClipboard title="Example Output"
    Connected	4.2.1	4.10.33	7dfacb43ecfe3668e0209794
@@ -372,7 +372,7 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
    Airgap FIPS	3.3.18	4.10.16	84331de10d36ef6b8b9130c3
    ```
 
-3. Save the download path of the profile version in a variable.
+3. Save the download path of the profile bundle version in a variable.
 
    ```shell
    DOWNLOAD_PATH=$(curl --silent --show-error --fail \
@@ -381,9 +381,9 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
      | jq --raw-output '.variants[].versions[] | select(.profileVersionId == "<profile-version-id>") | .artifact.url')
    ```
 
-   Replace `<profile-id>` with the `id` of the profile, and replace `<profile-version-id>` with the `profileVersionId`
-   of the variant and version that you want to download. To download the signature of the profile instead, replace
-   `.artifact.url` with `.artifact.signatureBinUrl`.
+   Replace `<profile-id>` with the `id` of the profile bundle, and replace `<profile-version-id>` with the
+   `profileVersionId` of the variant and version that you want to download. To download the signature of the profile
+   bundle instead, replace `.artifact.url` with `.artifact.signatureBinUrl`.
 
 4. Download the file to the current directory.
 
@@ -412,13 +412,13 @@ Profiles Hub profiles and PaletteAI profiles have separate catalog endpoints.
 3. Compare the output with the checksum in the catalog response. The field that contains the checksum depends on the
    artifact.
 
-   | **Artifact**      | **Checksum Field**                                    |
-   | ----------------- | ----------------------------------------------------- |
-   | Installer         | The `checksum` field of the component.                |
-   | Pack              | The `sha256` field of the pack version.               |
-   | PaletteAI profile | The `artifact.checksum` field of the profile version. |
+   | **Artifact**             | **Checksum Field**                                           |
+   | ------------------------ | ------------------------------------------------------------ |
+   | Installer                | The `checksum` field of the component.                       |
+   | Pack                     | The `sha256` field of the pack version.                      |
+   | PaletteAI profile bundle | The `artifact.checksum` field of the profile bundle version. |
 
-   The Profiles Hub catalog does not include checksums. To check a Profiles Hub profile, verify its signature.
+   The cluster profile catalog does not include checksums. To check a cluster profile, verify its signature.
 
 4. Verify the signature of the artifact. Refer to [Verify Downloads](/downloads/artifact-studio-v2#verify-downloads) for
    more information.
