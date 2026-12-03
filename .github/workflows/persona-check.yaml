@@ -15,23 +15,29 @@ name: "Persona Check"
 #   /persona-check files=all
 #   /persona-check files="docs/docs-content/a.md,docs/docs-content/b.mdx" threshold=0
 #
-# SECURITY: uses pull_request_target / issue_comment so API-key secrets are
-# available (they are withheld from fork-triggered `pull_request` runs). We
-# check out PR head content but only ever read it as text for the LLM — no
-# PR-supplied code is executed. Our own scripts run from the trusted base ref.
+# SECURITY, label path: uses `pull_request`, not `pull_request_target`. GitHub
+# blocks `pull_request_target` on public repositories by default (enforced
+# 2026-12-02, DOC-3569). The label path does not need it: it stays in "prompt"
+# mode, which posts a preview comment, pulls no Vault or API secrets, and runs
+# no LLM.
 #
-# zizmor flags `pull_request_target` via the `dangerous-triggers` rule (a
-# blanket rule that can't infer our mode-gating). The classic footgun —
-# checking out and executing untrusted PR head under a privileged token — is
-# not present here: the `pull_request_target` (labeled) path stays in "prompt"
-# mode, which never checks out PR head, never pulls Vault/API secrets, and
-# only runs base-ref scripts to post a preview comment. The `issue_comment`
-# path is additionally gated by an OWNER/MEMBER/COLLABORATOR author_association
-# check before it runs. The ignore directive below reflects this — bump or
-# revisit if the labeled path ever needs PR-head content or extra secrets.
+# A `pull_request` run checks out the PR merge commit, so the preview imports
+# and runs `.github/persona-check/config.mjs` from the PR. The job skips fork
+# PRs, so only authors with write access reach that code. A fork PR also gets
+# a read-only token that cannot post the comment. On a fork PR, comment
+# `/persona-check` instead. Never add secrets to the label path.
+#
+# GitHub does not run `pull_request` workflows on PRs with merge conflicts, so
+# the label posts no preview until the conflict is resolved.
+#
+# SECURITY, comment path: `issue_comment` runs the review with Vault and
+# API-key secrets. It reads this workflow and our scripts from the default
+# branch, checks out PR head content only as text for the LLM (no PR-supplied
+# code is executed), and is gated by an OWNER/MEMBER/COLLABORATOR
+# `author_association` check before it runs.
 
 on:
-  pull_request_target: # zizmor: ignore[dangerous-triggers]
+  pull_request:
     types: [labeled]
   issue_comment:
     types: [created]
@@ -46,17 +52,24 @@ env:
   # Pinned Impersonaid commit (private repo, no tags). Bump deliberately.
   IMPERSONAID_REF: "5266e349e38aadf235159d34dccc6be282322a9b" # spectrocloud/impersonaid main, last bumped 2026-11-02
 
+# Every label and comment event starts a run, even when the job is skipped, and
+# a run joins its concurrency group before the job `if` is evaluated. Only
+# `persona-check` label and `/persona-check` comment runs share the PR's group;
+# every other run gets a group of its own (its run ID), so an unrelated label
+# or comment cannot cancel an in-progress review.
 concurrency:
-  group: persona-check-${{ github.event.pull_request.number || github.event.issue.number }}
+  group: persona-check-${{ github.event.pull_request.number || github.event.issue.number }}-${{ ((github.event_name == 'pull_request' && github.event.label.name == 'persona-check') || (github.event_name == 'issue_comment' && startsWith(github.event.comment.body, '/persona-check'))) && 'active' || github.run_id }}
   cancel-in-progress: true
 
 jobs:
   persona-check:
-    # Run when: the `persona-check` label is applied (prompt mode — preview only),
-    # OR a trusted author posts a `/persona-check` comment (run mode — executes the
-    # review; arbitrary users must not burn API budget).
+    # Run when: the `persona-check` label is applied to a same-repo PR (prompt
+    # mode: preview only), OR a trusted author posts a `/persona-check` comment
+    # (run mode: executes the review; arbitrary users must not burn API budget).
     if: >
-      (github.event_name == 'pull_request_target' && github.event.label.name == 'persona-check') ||
+      (github.event_name == 'pull_request' &&
+        github.event.label.name == 'persona-check' &&
+        github.event.pull_request.head.repo.full_name == github.repository) ||
       (github.event_name == 'issue_comment' &&
         github.event.issue.pull_request &&
         startsWith(github.event.comment.body, '/persona-check') &&
@@ -73,7 +86,7 @@ jobs:
             const event = context.eventName;
             let prNumber, trigger, body = "";
 
-            if (event === "pull_request_target") {
+            if (event === "pull_request") {
               prNumber = context.payload.pull_request.number;
               trigger = `the \`${context.payload.label?.name}\` label`;
             } else {
@@ -124,9 +137,14 @@ jobs:
           secretId: ${{ secrets.VAULT_SECRET_ID }}
           secrets: /providers/github/organizations/spectrocloud/token?org_name=spectrocloud token | VAULT_GITHUB_TOKEN
 
-      # Trusted base-ref checkout: provides .github/persona-check/* (our scripts).
-      - name: Checkout base (trusted scripts)
+      # Provides .github/persona-check/* (our scripts). On the comment path this is
+      # the default branch (trusted). On the label path it is the PR merge commit,
+      # whose config.mjs the preview step imports and runs (same-repo PRs only).
+      # No later step uses git credentials, so the token stays out of .git/config.
+      - name: Checkout workflow scripts
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
 
       # Untrusted PR head content — read only as data, never executed.
       - name: Checkout PR head
