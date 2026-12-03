@@ -152,9 +152,10 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
 
 ### Validate {#validate-assign-resource-quotas}
 
-Use kubectl to confirm that Palette applied the resource quota to the namespace. Download the kubeconfig file of the
-cluster and set the `KUBECONFIG` environment variable. Refer to [Access Cluster with kubectl](palette-webctl.md) to
-learn how to download the kubeconfig file.
+Use `kubectl` to confirm that Palette applied the resource quota to the namespace. Download the kubeconfig file of the
+cluster and set the `KUBECONFIG` environment variable. Refer to
+[Access Cluster Using Kubeconfig](palette-webctl.md#access-cluster-with-cli) to learn how to download the kubeconfig
+file.
 
 ```shell
 export KUBECONFIG=<path-to-kubeconfig>
