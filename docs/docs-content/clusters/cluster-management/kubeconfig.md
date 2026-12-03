@@ -72,9 +72,7 @@ the [Project Roles](../../user-management/palette-rbac/project-scope-roles-permi
   :::warning
 
   When enabling OIDC, ensure the `oidc-issuer-url` parameter and the `clientConfig` block are both properly configured
-  in the Kubernetes pack YAML. Both parameters are required for the kubeconfig file to be available to all project
-  users. If either is missing, the kubeconfig file is only available to users with the Cluster Admin role or a custom
-  role that has the `cluster.adminKubeconfigDownload` permission.
+  in the Kubernetes pack YAML. Both parameters are required for the **Kubeconfig** file to be available.
 
   :::
 
@@ -95,14 +93,20 @@ configuration.
 
 ### API Access
 
-Palette exposes two API endpoints for downloading kubeconfig files, which return the files as text strings. Access is
-determined by your Palette permissions. Refer to the [Palette API](/api/introduction) documentation for more
+Palette exposes the following API endpoints for downloading kubeconfig files, which return the files as text strings.
+Access is determined by your Palette permissions. Refer to the [Palette API](/api/introduction) documentation for more
 information.
 
 - **Kubeconfig** -
   [`https://api.spectrocloud.com/v1/spectroclusters/{uid}/assets/kubeconfigclient`](https://docs.spectrocloud.com/api/v1/v-1-spectro-clusters-uid-kube-config-client-get/).
-  Returns the kubeconfig file that authenticates you through OIDC as a specific user.
+  Returns the kubeconfig file that authenticates you through OIDC as a specific user. This endpoint returns an HTTP 404
+  error instead of the admin kubeconfig file when the cluster has no OIDC-based kubeconfig file, such as when OIDC is
+  not configured.
 
 - **Admin Kubeconfig** -
   [`https://api.spectrocloud.com/v1/spectroclusters/{uid}/assets/adminKubeconfig`](https://docs.spectrocloud.com/api/v1/v-1-spectro-clusters-uid-admin-kube-config/).
   Returns the kubeconfig file that authenticates with the shared cluster administrator certificate.
+
+- **Legacy Kubeconfig (Deprecated)** - `https://api.spectrocloud.com/v1/spectroclusters/{uid}/assets/kubeconfig`. Use
+  the **Kubeconfig** or **Admin Kubeconfig** endpoint instead. Refer to the
+  [Deprecations](../../release-notes/announcements.md#deprecations) table for the removal timeline.
