@@ -124,6 +124,45 @@ pack, but if you want to use a different storage pack altogether, we recommend y
 
 :::
 
+## Upgrade Order
+
+When a cluster profile update changes the OS, Kubernetes, network, or storage layer of an Edge cluster, the Palette
+agent upgrades the infrastructure layers before the add-on layers. The upgrade proceeds in the following order. Each
+step applies only if the update changes that layer.
+
+1. The Palette agent applies OS and Kubernetes changes to one node at a time, starting with the control plane nodes,
+   followed by the worker nodes. Refer to [Node Upgrades](#node-upgrades) for more information.
+
+2. After every node finishes, the Palette agent upgrades the network layer and waits for its workloads to roll out.
+
+3. The Palette agent upgrades the storage layer and waits for its workloads to roll out.
+
+4. The Palette agent upgrades the add-on layers of the cluster profile. Refer to [Add-on Layers](#add-on-layers) for
+   more information.
+
+### Node Upgrades
+
+The Palette agent upgrades one node at a time. After a node finishes its upgrade, the agent waits for the node to report
+a `Ready` status before it upgrades the next node. The agent also waits at least 2 minutes after each node finishes,
+which gives a node that reboots time to go offline before the agent checks its status. This prevents a second control
+plane node from starting its upgrade while the previous one is still restarting, and adds at least 2 minutes to the
+upgrade for each node in the cluster.
+
+If a node does not report a `Ready` status within 30 minutes of finishing its upgrade, the Palette agent continues with
+the next node.
+
+### Add-on Layers
+
+While the infrastructure layers upgrade, the Palette agent holds the add-on layers, so that it does not deploy add-on
+packs against the previous infrastructure. Once the storage layer finishes rolling out, the agent upgrades the add-on
+layers.
+
+If the infrastructure layers have not finished 2 hours after the upgrade starts, the Palette agent releases the add-on
+layers. If you set the OS upgrade timeout to more than 2 hours, the agent waits for that timeout instead. Refer to
+[Configure the OS Upgrade Timeout](./os-upgrade-timeout.md) for more information.
+
+The Palette agent applies updates that change only add-on layers without waiting.
+
 ## Decoupled Control Plane and Worker Node Upgrades
 
 Edge Native clusters that use Palette eXtended Kubernetes Edge (PXK-E) or Canonical Kubernetes support upgrading the
