@@ -24,8 +24,6 @@ Palette does not provide dedicated fields for access entries. You configure them
 
 - The pack values of the Kubernetes layer in your cluster profile, for every cluster that uses the profile.
 
-<!-- layout: GAP Confirm that the override and the pack values are the only ways to configure access entries in this release, with no dedicated UI fields. -->
-
 ## How Access Entries Work
 
 The authentication mode of an EKS cluster determines where Amazon EKS looks up the Kubernetes identity of an IAM
@@ -39,9 +37,13 @@ principal.
 
 Keep the following behaviors in mind when you configure access entries.
 
-- The authentication mode can only move toward `api`, in the order `config_map`, `api_and_config_map`, `api`. Palette
-  rejects any change that moves the mode back, and you cannot remove `accessConfig` once the mode is
-  `api_and_config_map` or `api`.
+- The authentication mode can only move toward `api`. You can change `config_map` to `api_and_config_map` or directly to
+  `api`, and `api_and_config_map` to `api`. Palette rejects any change that moves the mode back, and you cannot remove
+  `accessConfig` once the mode is `api_and_config_map` or `api`.
+
+- If you changed the authentication mode of a cluster outside Palette, for example with the AWS CLI, set
+  `accessConfig.authenticationMode` to the mode that the cluster already uses, or to `api`. Amazon EKS rejects a change
+  back toward `config_map`, and the cluster displays an error.
 
 - Amazon EKS creates a cluster admin access entry for the IAM principal of your Palette cloud account when it creates
   the cluster, or when you switch an existing cluster to `api_and_config_map` or `api`. Palette uses this entry to
@@ -85,12 +87,14 @@ Keep the following behaviors in mind when you configure access entries.
 - An EKS cluster, or the prerequisites to deploy one. Refer to
   [Create and Manage AWS EKS Cluster](./eks.md#prerequisites).
 
-- The IAM policy of your Palette cloud account must allow the access entry actions in the
-  [Controllers EKS Policy](./required-iam-policies/additional-iam-policies-specific-use-cases.md#controllers-eks-policy),
-  as well as `eks:UpdateClusterConfig` and `eks:TagResource`. If you add access entries of type `ec2_linux` or
-  `ec2_windows`, the policy must also allow `iam:PassRole` on the IAM role of the nodes.
+- The IAM policy of your Palette cloud account must allow the access entry actions, `eks:UpdateClusterConfig`, and
+  `eks:TagResource`. The
+  [Controllers EKS Policy](./required-iam-policies/additional-iam-policies-specific-use-cases.md#controllers-eks-policy)
+  and the [minimum EKS permissions policies](./required-iam-policies/minimum-permissions-policies.md) include these
+  actions. If you add access entries of type `ec2_linux` or `ec2_windows`, the policy must also allow `iam:PassRole` on
+  the IAM role of the nodes.
 
-  <!-- layout: GAP Confirm whether the access entry actions belong in the minimum permissions EKS policies. -->
+  <!-- layout: GAP The minimum EKS permissions policies must include the access entry actions and eks:UpdateClusterConfig before release. -->
 
 - The Amazon Resource Name (ARN) of each IAM role or IAM user that needs access to the cluster.
 
@@ -162,8 +166,6 @@ Palette validates the configuration when you save it, and rejects it in the foll
 
 - The authentication mode moves back toward `config_map`, or `accessConfig` is removed or set to `null` after the mode
   is `api_and_config_map` or `api`.
-
-<!-- layout: GAP Confirm whether a running cluster can move directly from config_map to api, or must use api_and_config_map first. -->
 
 ## Configure Access Entries for a New Cluster
 
