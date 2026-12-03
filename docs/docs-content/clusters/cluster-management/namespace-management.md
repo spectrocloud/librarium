@@ -203,7 +203,7 @@ Palette, Palette deletes only the resource quota that it applied, and the namesp
 
 5. In the confirmation dialog box, select **OK**.
 
-6. Click **Save Changes**.
+6. Select **Save Changes**.
 
 ### Validate
 
