@@ -43,7 +43,7 @@ The following components have been updated for Palette version 4.10.13 - 4.10.48
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1359 -->
 
-- Artifact Studio now provides a copyable `curl` or `wget` command for downloads, so you can download an artifact
+- Artifact Studio now offers **Copy as curl** and **Copy as wget** for downloads, so you can download an artifact
   directly to a remote machine without building the URL by hand.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1363 -->
