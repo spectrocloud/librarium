@@ -476,10 +476,11 @@ Include the `request_id` value when you report a problem to Spectro Cloud suppor
 The `entitledClasses` field of a catalog item lists the artifact classes that grant access to any of its versions. Each
 version has its own `entitledClasses` field, which can be narrower. For example, a FIPS build of a pack requires
 `artifact:packs.vertex`, and the non-FIPS build of the same pack requires `artifact:packs`. To download a version, your
-token must include at least one of the artifact classes of that version in its scope. The following table lists the name
-that Artifact Studio displays for each artifact class when you create a token. The profile class names differ from the
-terms on this page. The `artifact:profiles.hub` classes grant access to cluster profiles, and the `artifact:profiles.ai`
-classes grant access to PaletteAI profile bundles.
+token must include at least one of the artifact classes of that version in its scope.
+
+The following table lists the name that Artifact Studio displays for each artifact class when you create a token. The
+profile class names differ from the terms on this page. The `artifact:profiles.hub` classes grant access to cluster
+profiles, and the `artifact:profiles.ai` classes grant access to PaletteAI profile bundles.
 
 | **`entitledClasses` Value**               | **Artifact Class in Artifact Studio** |
 | ----------------------------------------- | ------------------------------------- |
