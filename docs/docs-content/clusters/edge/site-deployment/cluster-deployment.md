@@ -64,10 +64,6 @@ makes Default gateway optional for VLANs in 4.10.c. If it does, remove the last 
 
 :::
 
-<!-- PENDING (PE-10272): The node configuration drawer for EKS hybrid node pools also shows the VLAN ID and Secondary
-IPs fields, but VLANs are not supported or tested on hybrid nodes. Confirm whether the UI hides the fields for hybrid
-node pools in 4.10.c. If it does not, add a note to the hybrid node pool documentation. -->
-
 The following limitations apply to VLAN sub-interfaces:
 
 - Only centrally managed Edge Native clusters support VLAN sub-interfaces. Locally managed clusters do not support them.
@@ -294,13 +290,10 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 
     :::
 
-13. (Optional) To connect an Edge host to the cluster network through a VLAN, select a NIC other than **Auto** from the
-    **NIC Name** drop-down menu and toggle on **Static IP**. Then, provide the following information. Before you
-    configure a VLAN, review [VLAN Sub-Interfaces](#vlan-sub-interfaces).
-
-    <!-- PENDING (PE-10272): The NIC Name list does not filter out existing VLANs. A host with VLANs shows the parent NIC
-    name once for the physical NIC and once for each VLAN. Confirm whether the UI filters these entries in 4.10.c. If it
-    does not, tell readers which entry to select. -->
+13. (Optional) To connect an Edge host to the cluster network through a VLAN, select a physical NIC from the **NIC
+    Name** drop-down menu and toggle on **Static IP**. The VLAN fields are not available if you select **Auto** or an
+    existing VLAN, such as `ens33.200`. Then, provide the following information. Before you configure a VLAN, review
+    [VLAN Sub-Interfaces](#vlan-sub-interfaces).
 
     <!-- PENDING (PE-10272): When a NIC carries a VLAN, confirm which interface name readers must use for
     `cluster.kubevipArgs.vip_interface` and the CNI settings in the previous step: the parent NIC or the sub-interface
@@ -310,9 +303,6 @@ Use the following steps to create a new host cluster so that you can add Edge ho
     | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
     | VLAN ID       | The ID of the VLAN that the Edge host uses to connect to the cluster network. Enter a value from 1 to 4094.                                                                                                                                           |
     | Secondary IPs | (Optional) More IP addresses for the VLAN sub-interface, in CIDR notation, such as `10.20.11.12/24`. Each address must be different from the other secondary IP addresses and from **IP Address**. This field is available after you enter a VLAN ID. |
-
-    <!-- PENDING (PE-10272): The Palette UI clears IP Address, Default gateway, and Subnet mask every time a VLAN ID is
-    entered. Confirm whether a fix is planned for 4.10.c. If it is, remove the first two sentences of this paragraph. -->
 
     When you enter a VLAN ID, Palette clears the **IP Address**, **Default gateway**, and **Subnet mask** fields. Enter
     the VLAN ID first, and then provide the IP address, default gateway, and subnet mask of the Edge host on the VLAN.
@@ -501,13 +491,10 @@ them back to the cluster.
 
 :::
 
-10. (Optional) To connect the Edge host to the cluster network through a VLAN, select a NIC other than **Auto** from the
-    **NIC Name** drop-down menu and toggle on **Static IP**. Then, provide the following information. Before you
-    configure a VLAN, review [VLAN Sub-Interfaces](#vlan-sub-interfaces).
-
-    <!-- PENDING (PE-10272): The NIC Name list does not filter out existing VLANs. A host with VLANs shows the parent NIC
-    name once for the physical NIC and once for each VLAN. Confirm whether the UI filters these entries in 4.10.c. If it
-    does not, tell readers which entry to select. -->
+10. (Optional) To connect the Edge host to the cluster network through a VLAN, select a physical NIC from the **NIC
+    Name** drop-down menu and toggle on **Static IP**. The VLAN fields are not available if you select **Auto** or an
+    existing VLAN, such as `ens33.200`. Then, provide the following information. Before you configure a VLAN, review
+    [VLAN Sub-Interfaces](#vlan-sub-interfaces).
 
     <!-- PENDING (PE-10272): When a NIC carries a VLAN, confirm which interface name readers must use for
     `cluster.kubevipArgs.vip_interface` and the CNI settings in the previous step: the parent NIC or the sub-interface
@@ -517,9 +504,6 @@ them back to the cluster.
     | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
     | VLAN ID       | The ID of the VLAN that the Edge host uses to connect to the cluster network. Enter a value from 1 to 4094.                                                                                                                                           |
     | Secondary IPs | (Optional) More IP addresses for the VLAN sub-interface, in CIDR notation, such as `10.20.11.12/24`. Each address must be different from the other secondary IP addresses and from **IP Address**. This field is available after you enter a VLAN ID. |
-
-    <!-- PENDING (PE-10272): The Palette UI clears IP Address, Default gateway, and Subnet mask every time a VLAN ID is
-    entered. Confirm whether a fix is planned for 4.10.c. If it is, remove the first two sentences of this paragraph. -->
 
     When you enter a VLAN ID, Palette clears the **IP Address**, **Default gateway**, and **Subnet mask** fields. Enter
     the VLAN ID first, and then provide the IP address, default gateway, and subnet mask of the Edge host on the VLAN.
