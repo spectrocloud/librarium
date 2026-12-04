@@ -11,10 +11,10 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
-## Dec 4, 2026 - Component Updates {#component-updates-2026-49}
+## December 4, 2026 - Component Updates {#component-updates-2026-49}
 
 <!-- COMPONENT UPDATES TICKET: DOC-3530 -->
-<!-- RELEASE DATE: Dec 4, 2026 -->
+<!-- RELEASE DATE: December 4, 2026 -->
 <!-- RELEASE MANAGEMENT APPLIANCE:  -->
 <!-- RELEASE ARTIFACT STUDIO: 4.10.11 -->
 <!-- RELEASE TERRAFORM VERSION: 0.30.8 -->
@@ -23,7 +23,7 @@ The following components have been updated for Palette version 4.10.13 - 4.10.48
 
 | Component                                                                                                         | Version |
 | ----------------------------------------------------------------------------------------------------------------- | ------- |
-| [Artifact Studio](../downloads/artifact-studio.md)                                                                | 4.10.11 |
+| [Artifact Studio](../downloads/artifact-studio-v2.md)                                                             | 4.10.11 |
 | [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) | 0.30.8  |
 | [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) | 0.30.8  |
 
@@ -33,35 +33,37 @@ The following components have been updated for Palette version 4.10.13 - 4.10.48
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1326 -->
 
-- The top navigation bar now organizes Cluster Profiles and Profile Bundles under a consolidated Profiles menu,
-  providing quick access to filtered catalog views while optimizing header space.
+- The Artifact Studio header now shows **Cluster Profiles** and **Profile Bundles** as separate items. Each item opens
+  the profiles catalog filtered to that profile type.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1358 -->
 
-- The application footer is now displayed consistently across all pages in Artifact Studio, ensuring persistent access
-  to documentation and resources regardless of authentication state.
+- Artifact Studio now shows its footer on every page, including the pages that you can open without signing in. The
+  footer links to the Artifact Studio documentation and the API reference.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1359 -->
 
-- Artifact Studio now provides copyable curl and wget commands for downloadable resources, allowing users to script and
-  download artifacts directly to remote environments without manually constructing URLs.
+- Artifact Studio now provides a copyable `curl` or `wget` command for downloads, so you can download an artifact
+  directly to a remote machine without building the URL by hand.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1363 -->
 
-- Documentation and API documentation are now directly discoverable from the Artifact Studio top navigation bar,
-  featuring context-sensitive help links that navigate to relevant documentation topics.
+- The Artifact Studio header now links to the Artifact Studio documentation and the API documentation.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1386 -->
 
-- Upgraded the Artifact Studio Keycloak pack to Keycloakx 7.4.0-shi, including theme updates and re-enabling the forgot
-  password workflow.
+- Artifact Studio supports password reset again. If you forget your password, select **Forgot Password?** on the sign-in
+  page to reset it.
 
 ### Bug Fixes
 
 <!-- https://spectrocloud.atlassian.net/browse/PLT-2566 -->
 
-- Fixed an issue in the Spectro Cloud Terraform provider where Day-2 modifications to AWS machine pool security groups
-  and disk size reported no changes during plan and apply.
+- Fixed an issue in the Spectro Cloud Terraform and Crossplane providers where the providers did not detect Day-2
+  changes to some machine pool fields, so `terraform plan` reported no changes and the update did not reach Palette. The
+  fix covers `additional_security_groups` and `disk_size_gb` for the `spectrocloud_cluster_aws` resource, `azs` and
+  `disk` for the `spectrocloud_cluster_azure` resource, and the `edge_host` fields `vlan_id`, `secondary_ips`,
+  `additional_labels`, and `taints` for the `spectrocloud_cluster_edge_native` resource.
 
 <!-- END COMPONENT UPDATES BODY: DOC-3530. DO NOT DELETE. -->
 
@@ -96,10 +98,6 @@ The following components have been updated for Palette version 4.10.13 - 4.10.48
 <!-- prettier-ignore-end -->
 
 <!-- END PACKS LIST BODY: DOC-3530. DO NOT DELETE. -->
-
-#### Pack Notes
-
-#### Deprecations and Removals
 
 ## November 27, 2026 - Component Updates {#component-updates-2026-48}
 
