@@ -154,6 +154,11 @@ previous one is still restarting, and add at least 2 minutes to the upgrade for 
 If a node does not report a `Ready` status within 30 minutes of finishing its upgrade, the Palette agent continues with
 the next node.
 
+If the control plane node that upgrades holds the cluster's virtual IP (VIP) address, kube-vip moves the VIP to another
+control plane node. Requests to the Kubernetes API server through the VIP can briefly fail while the VIP moves. How long
+the move takes depends on the kube-vip leader election settings. Refer to
+[Publish Cluster Services with Kube-vip](../networking/kubevip.md#default-values) for the default values.
+
 ### Add-on Layers
 
 While the infrastructure layers upgrade, the Palette agent holds the add-on layers, so that it does not deploy add-on
