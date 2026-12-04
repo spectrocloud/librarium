@@ -11,6 +11,96 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## Dec 4, 2026 - Component Updates {#component-updates-2026-49}
+
+<!-- COMPONENT UPDATES TICKET: DOC-3530 -->
+<!-- RELEASE DATE: Dec 4, 2026 -->
+<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE ARTIFACT STUDIO: 4.10.11 -->
+<!-- RELEASE TERRAFORM VERSION: 0.30.8 -->
+
+The following components have been updated for Palette version 4.10.13 - 4.10.48.
+
+| Component                                                                                                         | Version |
+| ----------------------------------------------------------------------------------------------------------------- | ------- |
+| [Artifact Studio](../downloads/artifact-studio.md)                                                                | 4.10.11 |
+| [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) | 0.30.8  |
+| [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) | 0.30.8  |
+
+<!-- BEGIN COMPONENT UPDATES BODY: DOC-3530. DO NOT DELETE. -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1326 -->
+
+- The top navigation bar now organizes Cluster Profiles and Profile Bundles under a consolidated Profiles menu,
+  providing quick access to filtered catalog views while optimizing header space.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1358 -->
+
+- The application footer is now displayed consistently across all pages in Artifact Studio, ensuring persistent access
+  to documentation and resources regardless of authentication state.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1359 -->
+
+- Artifact Studio now provides copyable curl and wget commands for downloadable resources, allowing users to script and
+  download artifacts directly to remote environments without manually constructing URLs.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1363 -->
+
+- Documentation and API documentation are now directly discoverable from the Artifact Studio top navigation bar,
+  featuring context-sensitive help links that navigate to relevant documentation topics.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1386 -->
+
+- Upgraded the Artifact Studio Keycloak pack to Keycloakx 7.4.0-shi, including theme updates and re-enabling the forgot
+  password workflow.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PLT-2566 -->
+
+- Fixed an issue in the Spectro Cloud Terraform provider where Day-2 modifications to AWS machine pool security groups
+  and disk size reported no changes during plan and apply.
+
+<!-- END COMPONENT UPDATES BODY: DOC-3530. DO NOT DELETE. -->
+
+### Packs
+
+<!-- BEGIN PACKS LIST BODY: DOC-3530. DO NOT DELETE. -->
+<!-- prettier-ignore-start -->
+
+| Pack Name | Layer | Non-FIPS | FIPS | New Version |
+| --------- | ----- | -------- | ---- | ----------- |
+| <VersionedLink text="argo-cd" url="/integrations/packs/?pack=argo-cd" /> | `addon` | :white_check_mark: | :x: | 10.20.2 |
+| <VersionedLink text="aws-alb" url="/integrations/packs/?pack=aws-alb" /> | `addon` | :white_check_mark: | :x: | 3.7.0 |
+| <VersionedLink text="aws-efs" url="/integrations/packs/?pack=aws-efs" /> | `addon` | :white_check_mark: | :x: | 4.0.0 |
+| <VersionedLink text="cni-flannel" url="/integrations/packs/?pack=cni-flannel" /> | `cni` | :x: | :white_check_mark: | 0.28.11 |
+| <VersionedLink text="csi-aws-efs" url="/integrations/packs/?pack=csi-aws-efs" /> | `csi` | :white_check_mark: | :x: | 4.0.0 |
+| <VersionedLink text="csi-rook-ceph-helm" url="/integrations/packs/?pack=csi-rook-ceph-helm" /> | `csi` | :white_check_mark: | :x: | 1.21.3 |
+| <VersionedLink text="csi-rook-ceph-helm-addon" url="/integrations/packs/?pack=csi-rook-ceph-helm-addon" /> | `addon` | :white_check_mark: | :x: | 1.21.3 |
+| <VersionedLink text="csi-vsphere-csi" url="/integrations/packs/?pack=csi-vsphere-csi" /> | `csi` | :white_check_mark: | :white_check_mark: | 3.8.1 |
+| <VersionedLink text="lb-metallb-helm" url="/integrations/packs/?pack=lb-metallb-helm" /> | `addon` | :x: | :white_check_mark: | 0.16.2 |
+| <VersionedLink text="nvidia-gpu-operator-ai" url="/integrations/packs/?pack=nvidia-gpu-operator-ai" /> | `addon` | :white_check_mark: | :x: | 26.7.3 |
+| `piraeus-netiface-builder` | `addon` | :x: | :white_check_mark: | 0.1.3-rev1 |
+| <VersionedLink text="piraeus-operator" url="/integrations/packs/?pack=piraeus-operator" /> | `csi` | :white_check_mark: | :white_check_mark: | 2.12.1-rev1 |
+| <VersionedLink text="piraeus-operator-addon" url="/integrations/packs/?pack=piraeus-operator-addon" /> | `addon` | :white_check_mark: | :white_check_mark: | 2.12.1-rev1 |
+| <VersionedLink text="prometheus-agent" url="/integrations/packs/?pack=prometheus-agent" /> | `addon` | :white_check_mark: | :x: | 31.0.0 |
+| <VersionedLink text="prometheus-operator" url="/integrations/packs/?pack=prometheus-operator" /> | `addon` | :white_check_mark: | :x: | 94.3.0 |
+| <VersionedLink text="reloader" url="/integrations/packs/?pack=reloader" /> | `addon` | :x: | :white_check_mark: | 1.4.25 |
+| <VersionedLink text="traefik" url="/integrations/packs/?pack=traefik" /> | `addon` | :white_check_mark: | :x: | 43.0.0 |
+| <VersionedLink text="vault" url="/integrations/packs/?pack=vault" /> | `addon` | :white_check_mark: | :x: | 0.35.0 |
+| <VersionedLink text="volume-snapshot-controller" url="/integrations/packs/?pack=volume-snapshot-controller" /> | `addon` | :white_check_mark: | :x: | 8.7.1 |
+| <VersionedLink text="zot-registry" url="/integrations/packs/?pack=zot-registry" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.1.135 |
+
+<!-- prettier-ignore-end -->
+
+<!-- END PACKS LIST BODY: DOC-3530. DO NOT DELETE. -->
+
+#### Pack Notes
+
+#### Deprecations and Removals
+
 ## November 27, 2026 - Component Updates {#component-updates-2026-48}
 
 <!-- COMPONENT UPDATES TICKET: DOC-3496 -->
