@@ -55,13 +55,14 @@ policy, or one client. For the order in which the appliance checks these levels,
 2. From the left main menu, select **Access Management**, and then select the **Policies** tab.
 
 3. Select **Create Policy** to start a new policy, or open the three-dot menu on a policy's row and select **Edit**. For
-   a new policy, complete the **Overview**, **Quotas**, **External access**, **Cache sharing**, and **Routing** steps.
+   a new policy, complete the **Overview**, **Quotas**, **External access**, and **Cache sharing** steps.
 
 4. On the **Model management** step of the wizard, or in the **Model management** section of the policy's page, select
    the model in the **Default model** drop-down menu. To use the system default, select **Automatic: the largest running
    local model**.
 
-5. Select **Create policy**, or **Save changes** if you are editing a policy.
+5. For a new policy, select **Next**, complete the **Routing** step, and then select **Create policy**. For an existing
+   policy, select **Save changes**.
 
 ## Set a Client's Default Model
 
