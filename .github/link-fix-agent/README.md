@@ -1,0 +1,175 @@
+# Link Fix Agent
+
+Every Monday, the link fix agent checks the docs' external links and researches each broken one. Each broken URL gets
+its own researcher, a headless Claude Code session that can only search and fetch web pages. The findings go to the
+summary page of the workflow run. A person on the docs team reads them and makes the edits. Nothing in the agent writes
+to the repository.
+
+The workflow is `.github/workflows/link-fix-agent.yaml`. Jira epic DOC-3537 tracks the agent.
+
+## How It Works
+
+```mermaid
+%%{init: {"flowchart": {"wrappingWidth": 320}}}%%
+flowchart TD
+  trigger["Monday schedule, a manual run, or a pull request"] --> job
+
+  subgraph job ["GitHub job, stopped after 90 minutes"]
+    report["Build the report from the docs, or copy a recorded report"] --> count{"Any broken URLs?"}
+    count -- "No" --> nothing["Summary page says nothing is broken"]
+    count -- "Yes" --> script
+
+    subgraph script ["research-links.mjs"]
+      start["Start one researcher per URL"] --> researcher["Each researcher works in an empty folder, with only WebFetch and WebSearch, and stops after 10 minutes"]
+      researcher --> wait["Wait for every researcher to finish"]
+      wait --> tools{"Any researcher started with other tools?"}
+      tools -- "Yes" --> halt["Stop the whole run"]
+      tools -- "No" --> valid{"Is each answer valid?"}
+      valid -- "Yes" --> answer["Record the answer"]
+      valid -- "No" --> fallback["Record needs-human"]
+      answer --> save["Save research.json"]
+      fallback --> save
+    end
+
+    save --> summary["job-summary.mjs writes the findings to the summary page"]
+    summary --> slack["Post the counts and the run link to Slack, on scheduled and manual runs"]
+    nothing --> slack
+    slack --> movedcase{"moved-links case?"}
+    movedcase -- "Yes" --> key["check-answer-key.mjs compares the findings with the hand fix"]
+  end
+```
+
+<!-- vale Vale.Spelling = NO -->
+<!-- Vale.Spelling does not know "eval", the software term for a test with known-good answers. -->
+
+1. The workflow starts on Mondays at 14:00 UTC. Its report replaces the broken-link list that the URL checks workflow
+   used to post. It also starts when someone runs it by hand, or when a pull request changes the agent.
+2. A scheduled run builds the report from the docs, with the three external link checks from the `Makefile`. A pull
+   request run uses the recorded reports in `test-cases/` for the `moved-links` eval and the `empty` smoke test. A
+   manual run uses the case that you pick.
+3. `research-links.mjs` gives each broken URL to its own researcher. Each researcher runs in an empty folder, so it
+   cannot read or change the repository.
+4. The script checks each researcher's tools and answer. A researcher with other tools stops the whole run. A missing or
+   malformed answer becomes `needs-human`.
+5. `job-summary.mjs` writes the findings to the summary page of the run.
+6. A scheduled run posts the counts and the run link to #private-team-docs. A manual run is a test, so it posts to
+   #private-docs-bot-test. Pull request runs never post. When a scheduled run fails, a notice with the run link goes to
+   #private-team-docs.
+7. In the `moved-links` eval, `check-answer-key.mjs` compares the findings with the URLs that a person chose when they
+   fixed that report by hand.
+
+<!-- vale Vale.Spelling = YES -->
+
+## Read the Weekly Report
+
+The report is on the **Summary** tab of each workflow run, and the Monday Slack message links to it. Nothing in the docs
+changes until someone on the docs team makes the edits.
+
+The top of the report says what to do. Below it, each link that needs action shows its outcome, the old URL, the new URL
+for a moved link, the pages that use it, and the agent's evidence. False positives sit in a collapsed block at the end.
+
+| Outcome        | What it means                                                                                                                                                                                                                                                                                                                                                     | What to do                                                                                                                                     |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
+| Needs a person | The content is gone, the site blocked every fetch, or the researcher could not find where the content went. A URL that looks like a sign-in or support portal but never loaded counts here too. The evidence lists where the researcher looked. A researcher that stalls or fails also ends up here, with the evidence "The researcher returned no valid answer." | Research the link yourself. Replace it, point to a different source, or remove it and reword the sentence around it.                           |
+| Moved          | The same content exists at a new address. The new URL ends in a section anchor when the content fills one section of a larger page.                                                                                                                                                                                                                               | Check the new URL, as the next section describes, then replace the old URL with it on every page under **Used on**.                            |
+| False positive | The link works for a person. A later fetch loaded the real page, or landed on a sign-in or console page that a person would use.                                                                                                                                                                                                                                  | No edit. If the same link shows up every week, consider adding it to the link checker's `skip` list in `linkinator/linkinator-ci.config.json`. |
+
+### Check a Finding Before You Edit
+
+The researcher is an AI agent, so it can be wrong. Before you change a link, take the following steps.
+
+1. Open the new URL and confirm that it covers the same topic as the old one. The evidence names the page title that the
+   researcher saw.
+
+2. If the new URL ends in an anchor, such as `#configure-a-proxy`, confirm that the page has that section.
+
+3. Make the edit on every page under **Used on**. A file in `_partials/` appears on every page that includes it.
+
+4. If older docs versions use the same page, add the backport labels to your pull request, as for any docs fix.
+
+## Limits and Guards
+
+<!-- vale alex.ProfanityUnlikely = NO -->
+
+| Guard                      | Where                                    | What happens                                                                                                                                                                                                                            |
+| -------------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 90-minute job limit        | `timeout-minutes` in the workflow        | GitHub stops the job. The run loses every finding, because the script saves the findings only after every researcher finishes. Research takes about 10 minutes at most, because each researcher stops after 10 minutes.                 |
+| 10-minute researcher limit | `runResearcher` in `research-links.mjs`  | The researcher stops, and its URL becomes `needs-human`. The other researchers keep going.                                                                                                                                              |
+| $1 budget per researcher   | `RESEARCH_BUDGET_USD` in the workflow    | The researcher stops, and its URL becomes `needs-human`.                                                                                                                                                                                |
+| Tool check                 | `hasExactTools` in `research-links.mjs`  | A researcher that starts with any tool besides WebFetch and WebSearch stops the whole run.                                                                                                                                              |
+| Answer check               | `acceptAnswer` in `research-links.mjs`   | An answer that breaks the schema becomes `needs-human`. A `moved` answer needs an `http` or `https` URL. Only the answer's three fields go on, with the URL as parsed, so no other field and no hidden line break reaches the findings. |
+| No answers at all          | `main` in `research-links.mjs`           | When no researcher returns a valid answer, the run fails. The cause is then the Claude key or the API, so a scheduled run posts the failure notice instead of a report.                                                                 |
+| Safe summary               | `jobSummary` in `job-summary.mjs`        | The new URL shows as one link and the evidence as plain text, so text planted on a web page cannot add links or formatting.                                                                                                             |
+| Safe log                   | `findingLog` in `research-links.mjs`     | The new URL and the evidence appear in the log only as one line after a label, so text planted on a web page cannot start a line that GitHub runs as a workflow command.                                                                |
+| Safe Slack message         | `slackMessage` in `slack-message.mjs`    | Only counts and the run link go to Slack, so no text from a web page reaches the channel. A manual run stops when the test channel's secret is empty, rather than post to the team channel.                                             |
+| Secrets                    | The `if` condition of the `research` job | Pull requests from forks and from Dependabot skip research, because GitHub does not give them the API key.                                                                                                                              |
+
+<!-- vale alex.ProfanityUnlikely = YES -->
+
+## Files
+
+<!-- vale Vale.Spelling = NO -->
+
+| Path                           | What it does                                                                                          |
+| ------------------------------ | ----------------------------------------------------------------------------------------------------- |
+| `research-links.mjs`           | Groups the report by URL, runs one researcher per URL, and checks each answer                         |
+| `job-summary.mjs`              | Writes the findings to the summary page of the run                                                    |
+| `slack-message.mjs`            | Builds the Slack message from the findings: the counts and the run link                               |
+| `check-answer-key.mjs`         | Grades the `moved-links` eval against the hand fix in commit 516ac87b5                                |
+| `prompts/research.md`          | The instructions for each researcher                                                                  |
+| `prompts/research.schema.json` | The shape of the answer that each researcher returns                                                  |
+| `test-cases/`                  | The recorded reports for the `moved-links` eval and the `empty` smoke test, and the eval's answer key |
+| `test/`                        | The unit tests for the scripts                                                                        |
+
+<!-- vale Vale.Spelling = YES -->
+
+## Run and Test
+
+The agent has three kinds of tests.
+
+<!-- vale Vale.Spelling = NO -->
+<!-- vale alex.ProfanityUnlikely = NO -->
+
+| Test               | What it checks                                                                                                                                                          | Why it matters                                                                                                                                                                                                                                   |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Unit tests         | Each exported function in the scripts, with inputs that the test files define. They run first in every workflow run, finish in under a second, and cost nothing.        | They catch a code change that breaks the grouping, the prompt text, the tool check, the answer check, or the summary format. They cannot show how a change to the prompt or the model changes the answers, because no researcher runs.           |
+| `moved-links` eval | A recorded weekly report goes to real researchers on the live web. `check-answer-key.mjs` needs an exact match with each new URL from the hand fix in commit 516ac87b5. | It shows whether the researchers find the right new URLs. It can fail when no code changed, because the model can answer differently, or a page can move again and make the answer key stale. A failure is a reason to look, not proof of a bug. |
+| `empty` smoke test | A recorded report with no broken URLs. The test passes when no step fails. Nothing checks the summary text.                                                             | A week with no broken links must pass without starting a researcher.                                                                                                                                                                             |
+
+A pull request that changes the agent runs all three. Pull requests from forks and from Dependabot run only the unit
+tests, because they do not get the API key. A scheduled run has the unit tests and the `live` case.
+
+To run the agent by hand, open the **Actions** tab of the repository, select **Link Fix Agent**, and select **Run
+workflow**. Pick a case. The `live` case checks the docs as they are. The `moved-links` case runs the eval, and the
+`empty` case runs the smoke test.
+
+<!-- vale alex.ProfanityUnlikely = YES -->
+<!-- vale Vale.Spelling = YES -->
+
+<!-- vale Vale.Spelling = NO -->
+
+To follow a run, open the job and expand its steps. The log shows the following:
+
+- **Count the broken links:** how many broken links the report lists, with the status, URL, and page of each.
+- **Research the broken links:** each finding as soon as its researcher finishes, with its outcome, new URL, and
+  evidence.
+- **Write the findings to the summary:** how many findings went to the job summary file, the count for each outcome, and
+  the link to the Summary tab of the run, where the findings appear in full.
+- **Post the findings to Slack:** on scheduled and manual runs, the channel and the message that went to it.
+- **Compare with the answer key:** in the `moved-links` eval, how many new URLs match the hand fix.
+
+<!-- vale Vale.Spelling = YES -->
+
+To run the unit tests, issue the following command from the repository root.
+
+```shell
+node --test ".github/link-fix-agent/test/*.test.mjs"
+```
+
+```bash hideClipboard title="Example Output"
+✔ slackMessage says so when the report lists no broken links (0.035833ms)
+ℹ tests 17
+ℹ suites 0
+ℹ pass 17
+ℹ fail 0
+```

@@ -1,0 +1,56 @@
+[
+  {
+    "url": "https://linbit.com/drbd-user-guide/drbd-guide-9_0-en/",
+    "status": 403,
+    "state": "BROKEN",
+    "parent": "docs/docs-content/troubleshooting/enterprise-install.md"
+  },
+  {
+    "url": "https://facebook.github.io/zstd/",
+    "status": 404,
+    "state": "BROKEN",
+    "parent": "docs/docs-content/ai-workloads/edge-ai/prepare-jetson-host.md"
+  },
+  {
+    "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration-guide-8-0/deploying-ovf-templatesvsphere-vm-admin.html",
+    "status": 404,
+    "state": "BROKEN",
+    "parent": "docs/docs-content/clusters/data-center/vmware/create-manage-vmware-clusters.md"
+  },
+  {
+    "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management-8-0/vsphere-tags-and-attributes-host-management/vsphere-tags-host-management.html",
+    "status": 404,
+    "state": "BROKEN",
+    "parent": "docs/docs-content/clusters/data-center/vmware/architecture.md"
+  },
+  {
+    "url": "https://www.ibm.com/docs/en/kubecost/self-hosted/3.x?topic=navigating-kubecost-ui",
+    "status": 403,
+    "state": "BROKEN",
+    "parent": "docs/docs-content/tutorials/clusters/cluster-templates/standardize-clusters-with-cluster-templates-ui.md"
+  },
+  {
+    "url": "https://www.ibm.com/docs/en/linux-on-systems?topic=recommendations-bonding-modes",
+    "status": 403,
+    "state": "BROKEN",
+    "parent": "docs/docs-content/clusters/edge/local-ui/host-management/configure-network-interfaces.md"
+  },
+  {
+    "url": "https://support.broadcom.com/",
+    "status": 403,
+    "state": "BROKEN",
+    "parent": "docs/docs-content/vertex/install-palette-vertex/install-on-vmware/airgap-install/environment-setup/vmware-vsphere-airgap-instructions.md"
+  },
+  {
+    "url": "https://www.ibm.com/docs/en/kubecost",
+    "status": 403,
+    "state": "BROKEN",
+    "parent": "docs/docs-content/tutorials/getting-started/palette/azure/deploy-manage-k8s-cluster-tf.md"
+  },
+  {
+    "url": "https://docs.kubecost.com/architecture/pricing-sources-matrix",
+    "status": 403,
+    "state": "BROKEN",
+    "parent": "docs/docs-content/tutorials/getting-started/palette/vmware/deploy-manage-k8s-cluster-tf.md"
+  }
+]
