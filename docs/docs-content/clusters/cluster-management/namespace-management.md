@@ -145,7 +145,7 @@ workload needs more than 0.5 CPU or 512 Mi memory per container, set resource li
 
 8. Select **Confirm**.
 
-9. Once you have made all needed changes, select **Save Changes**.
+9. Select **Save Changes**.
 
 <!-- vale on -->
 
