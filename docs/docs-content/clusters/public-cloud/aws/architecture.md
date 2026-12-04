@@ -187,6 +187,43 @@ use your existing server-bound software licenses. To use Dedicated Hosts, select
 Resource Group** when configuring your nodes during the cluster creation process. This option allows you to specify the
 host resource group and any license configurations required for your deployment.
 
+## ARM64 Instance Types
+
+Palette supports AWS Graviton instance types for AWS IaaS clusters and Amazon EKS clusters. Graviton instance types use
+the ARM64 architecture and appear in the **Instance Type** drop-down menu with the x86-64 instance types when you
+configure a node pool. Palette determines the architecture of each node pool from the instance type that you select.
+
+<!-- GAP: confirm which operating system and Kubernetes versions have ARM64 images for AWS IaaS clusters, whether they are available in every region, including AWS GovCloud, and whether Palette VerteX supports ARM64 AWS IaaS clusters. -->
+
+The following table describes how ARM64 node pools work for each cluster type.
+
+| Cluster Type | Node Pools That Must Share an Architecture        | Image Selection                                                                                                                                                                                                                                                                              |
+| ------------ | ------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| AWS IaaS     | All node pools, including the control plane pool. | Palette selects the ARM64 Amazon Machine Image (AMI) that matches the operating system and Kubernetes versions in your cluster profile. If your cluster profile specifies a custom AMI, Palette uses that AMI without changes, so the AMI must match the architecture of the instance type.  |
+| Amazon EKS   | All worker node pools.                            | Select an ARM64 **Amazon Machine Image (AMI) Type** for each node pool, either **AL2023_ARM_64_STANDARD** or **AL2023_ARM_64_NVIDIA**. The AMI type must target the same architecture as the instance type. The default AMI type, **AL2023_x86_64_STANDARD**, targets x86-64 instance types. |
+
+Palette rejects a cluster configuration that mixes architectures when you create the cluster, add a node pool, or change
+a node pool's instance type. On Amazon EKS clusters, Palette also rejects a node pool whose AMI type targets a different
+architecture than its instance type.
+
+### Limitations {#arm64-limitations}
+
+- AWS IaaS clusters with ARM64 node pools must use Palette eXtended Kubernetes (PXK) for the Kubernetes layer of the
+  cluster profile.
+
+- You cannot change the architecture of a deployed cluster. To run your workloads on another architecture, deploy a new
+  cluster with instance types of that architecture.
+
+  <!-- GAP: confirm that changing the instance type of a single-pool AWS IaaS cluster to another architecture is not supported, because Palette does not select a new image for the node pool. -->
+
+- Backups fail on clusters with ARM64 nodes. Refer to [Known Issues](../../../release-notes/known-issues.md) for more
+  information.
+
+- Some packs do not provide ARM64 images. Before you deploy a cluster with ARM64 node pools, confirm that every pack in
+  your cluster profile supports ARM64.
+
+  <!-- GAP: list the packs without ARM64 images, or link to where readers can check pack architecture support. -->
+
 ## Tags
 
 You can assign tags to clusters deployed to AWS. Tags can help you with user access control management and more
