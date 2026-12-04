@@ -227,6 +227,16 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 #### Features
 
+<!-- https://spectrocloud.atlassian.net/browse/PE-9878 -->
+<!-- https://spectrocloud.atlassian.net/browse/PE-10272 -->
+
+- Edge hosts in centrally managed Edge Native clusters can now connect to the cluster network through a VLAN. When you
+  assign an Edge host to a node pool in the Palette UI or through the [Palette API](/api/introduction), you can set a
+  VLAN ID and secondary IP addresses for its NIC. The Edge host creates the VLAN sub-interface when it joins the cluster
+  and removes it when it leaves the cluster. Refer to
+  [VLAN Sub-Interfaces](../clusters/edge/site-deployment/cluster-deployment.md#vlan-sub-interfaces) for more
+  information.
+
 #### Improvements
 
 <!-- https://spectrocloud.atlassian.net/browse/PE-9462 -->
