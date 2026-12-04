@@ -152,8 +152,8 @@ name** for a user.
 
 | **Control**       | **Action**                                                                                                                                                                                                      |
 | ----------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Create Policy** | Opens the **Create policy** wizard, with the **Overview**, **Quotas**, **External access**, **Cache sharing**, **Routing**, and **Model management** steps.                                                     |
-| **Edit**          | Opens the policy's own page, titled with the policy name. The page has the **Quotas**, **External access**, **Cache sharing**, **Routing**, and **Model management** sections, and saves with **Save changes**. |
+| **Create Policy** | Opens the **Create policy** wizard, with the **Overview**, **Quotas**, **External access**, **Cache sharing**, **Model management**, and **Routing** steps.                                                     |
+| **Edit**          | Opens the policy's own page, titled with the policy name. The page has the **Quotas**, **External access**, **Cache sharing**, **Model management**, and **Routing** sections, and saves with **Save changes**. |
 | **Clone**         | Opens a dialog with the **Name for the new policy** field.                                                                                                                                                      |
 | **Delete**        | Removes the policy. The appliance refuses it while a workspace follows the policy.                                                                                                                              |
 
