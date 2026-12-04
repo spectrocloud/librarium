@@ -178,8 +178,9 @@ The bundle builder assembles the packs for a cluster profile into a single bundl
 
 ## Verify Downloads
 
-Artifact Studio v2 shows verification instructions for appliances, packs, cluster profiles, and profile bundles. For
-more information about how Spectro Cloud signs artifacts, refer to
+Artifact Studio v2 shows verification instructions for appliances, packs, cluster profiles, and profile bundles. The
+verification commands require [OpenSSL](https://www.openssl.org/) on the machine that contains the downloaded artifacts.
+For more information about how Spectro Cloud signs artifacts, refer to
 [Artifact Signatures](../security/artifact-signatures/artifact-signatures.md).
 
 ### Verify an Appliance
@@ -193,7 +194,8 @@ The **Download Options** drawer displays **Appliance verification instructions**
    the file that you downloaded.
 
 3. Run the command in the directory that contains the artifact, its signature file, and the public key file. Each signed
-   artifact has its own signature file.
+   artifact has its own signature file, which Artifact Studio downloads together with the artifact when you select
+   **Download** in the **Download Options** drawer.
 
    | **Artifact**       | **Artifact file** | **Signature file**   |
    | ------------------ | ----------------- | -------------------- |
@@ -321,7 +323,7 @@ working immediately.
 
 ## Manage Your Account
 
-To open the **Account** page, open the **User Menu**, and then select your name at the top of the menu.
+To open the **Account** page, select your name at the top of the **User Menu**.
 
 | **Tab**                | **Purpose**                                                        |
 | ---------------------- | ------------------------------------------------------------------ |
@@ -345,9 +347,8 @@ organization** to change the active organization.
 
 ### When Is the Previous Version Retired?
 
-Artifact Studio v2 is the default version. The previous version is available until the retirement date that the banner
-at the top of Artifact Studio displays. Until then, you can select **Switch to the previous version** in the banner to
-return to the previous version.
+The banner at the top of Artifact Studio displays the retirement date of the previous version. Until that date, you can
+select **Switch to the previous version** in the banner to return to it.
 
 ### Do You Need to Migrate Anything?
 
