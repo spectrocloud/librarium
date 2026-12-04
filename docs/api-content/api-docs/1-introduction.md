@@ -423,12 +423,6 @@ Use the Artifact Studio API to browse the Spectro Cloud artifact catalog and to 
 organization is entitled to from your own scripts and CI pipelines. The API includes packs, cluster profiles, PaletteAI
 profiles, Palette installers, and your saved profile bundles.
 
-:::preview
-
-Artifact Studio v2 and the Artifact Studio API are a Tech Preview feature and are subject to change.
-
-:::
-
 <!-- prettier-ignore-start -->
 
 You can find the OpenAPI specification for the Artifact Studio API at the following location: <FullUrlLink path="/apis/artifact-studio-v2/artifact-studio-api.json" />
@@ -443,10 +437,9 @@ The base URL of the Artifact Studio API is `https://artifact-studio.spectrocloud
 ### Authentication
 
 Send an Artifact Studio personal access key or an organization access token as a bearer token in the `Authorization`
-header. In Artifact Studio, you create personal access keys on the **API access keys** tab, which you open from the
-**User Menu**. Organization admins create organization access tokens on the **Tokens** tab of the **Organization
-settings** page. For the steps, refer to
-[Create a Personal Access Key](/downloads/artifact-studio-v2#create-a-personal-access-key) and
+header. In Artifact Studio, you create personal access keys on the **API access keys** tab of the **Account** page.
+Organization admins create organization access tokens on the **Tokens** tab of the **Organization settings** page. For
+the steps, refer to [Create a Personal Access Key](/downloads/artifact-studio-v2#create-a-personal-access-key) and
 [Create an Organization Access Token](/downloads/artifact-studio-v2#create-an-organization-access-token).
 
 The catalog and search operations do not require a token. Without one, they return public and gated artifacts only.
@@ -474,10 +467,13 @@ curl --header "Authorization: Bearer <access-key>" \
   "https://artifact-studio.spectrocloud.com/v2/download/pack/<version-id>/download_url"
 ```
 
-Replace `<version-id>` with the `id` of a pack version from the `versions` list of a pack catalog entry.
+Replace `<version-id>` with the `id` of a pack version from the `versions` list of a pack catalog entry. For examples
+that download installers, packs, and profiles, refer to
+[Download Artifacts with the Artifact Studio API](./artifact-studio-v2/download-examples.md).
 
 ### Pagination
 
-List endpoints use cursor-based pagination. Use the `limit` query parameter to set the page size. The `pagination`
+Most list endpoints use cursor-based pagination. Use the `limit` query parameter to set the page size. The `pagination`
 object in each response contains a `next_cursor` and a `prev_cursor` value. To request the next or previous page, pass
-that value in the `next` or `prev` query parameter.
+that value in the `next` or `prev` query parameter. The endpoint that lists installer versions uses page numbers
+instead. To request a specific page, pass its number in the `page` query parameter.
