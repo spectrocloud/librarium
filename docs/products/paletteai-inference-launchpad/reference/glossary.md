@@ -68,8 +68,10 @@ bandwidth of the data NICs, using dynamic Link Aggregation (802.3ad) and LACP. R
 
 ### Box Default Model
 
-The model that answers a request when routing does not choose a model for it. The appliance chooses it automatically.
-Refer to [The Box Default Model](../explanation/routing-behavior.md#the-box-default-model).
+The model that answers a request when routing does not choose a model for it. The appliance checks the client's own
+default, the policy default, and the system default in **Settings**, in that order. It uses the first one that names a
+model. If none names a model, it uses the largest running local model. Refer to
+[The Box Default Model](../explanation/routing-behavior.md#the-box-default-model).
 
 ## C
 
@@ -181,7 +183,8 @@ running. Only a platform administrator can set it or read the recorded requests.
 
 ### Default Model
 
-Another name for the [box default model](#box-default-model). The console shows it as `Default model: <model>`.
+Another name for the [box default model](#box-default-model). The console shows the system default as
+`Default model: <model>`.
 
 ## E
 

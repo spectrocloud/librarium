@@ -114,7 +114,7 @@ Authorize the endpoint on a policy so that every client in the workspaces that f
 
 12. Go to the **Routing** step to route requests to the endpoint, as described in
     [Route Requests to the Endpoint](#route-requests-to-the-endpoint). To save the policy without changing its routing,
-    select **Create policy**, or **Save changes** if you are editing a policy.
+    select **Create policy** on the **Model management** step, or **Save changes** if you are editing a policy.
 
 To give one client its own endpoint settings instead of its policy's, override the policy when you create the client.
 Refer to
@@ -131,7 +131,7 @@ Continue in the same policy, on the **Routing** step of the wizard or the **Rout
    `<endpoint> / <model>`, with a marker that shows the request leaves the appliance. For example, `gemini` serving
    `gemini-2.5-pro` appears as `gemini / gemini-2.5-pro`. Select the model you want.
 
-3. Select **Create policy**, or **Save changes** if you are editing a policy.
+3. On the **Model management** step, select **Create policy**, or select **Save changes** if you are editing a policy.
 
 4. Select the **Workspaces** tab.
 

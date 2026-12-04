@@ -69,7 +69,7 @@ cache reads, refer to
 5. On the **Cache sharing** step, in the **Prompt cache sharing** drop-down menu, select **Share within the workspace**
    or **Each client is isolated**, and then select **Next**.
 
-6. Complete the **Routing** step, and then select **Create policy**.
+6. Complete the **Routing** step. On the **Model management** step, select **Create policy**.
 
 7. Select the **Workspaces** tab.
 
