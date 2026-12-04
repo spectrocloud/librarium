@@ -188,7 +188,7 @@ Another name for the [box default model](#box-default-model). The console shows 
 A client's ability to send requests off the appliance to an [external inference endpoint](#external-inference-endpoint).
 Egress denies by default: a new client cannot reach any endpoint until an operator enables
 [external inferencing](#external-inferencing) on the client's policy, or on the client itself when it overrides its
-policy. Usage labels this traffic **Egress**. Refer to
+policy. The console names this capability **External access**. Refer to
 [Manage a Client's Model Access](../how-to-guides/manage-client-model-access.md).
 
 ### Embedding
@@ -202,6 +202,14 @@ inputs by meaning rather than by exact wording. The appliance uses embeddings in
 The network location, expressed as a URL path, at which the appliance exposes a served model or an API. Each loaded
 model is exposed as an [OpenAI-compatible endpoint](#openai-compatible-api) at paths such as `/v1/chat/completions`.
 
+### Endpoint Default
+
+A [quota](#quota) stored on an [external inference endpoint](#external-inference-endpoint). It applies to a client only
+when neither the client nor its policy states a budget for that endpoint. A platform administrator sets the endpoint
+default in the endpoint editor under **Limits**, across requests, tokens, and cost over hour and day windows. The
+endpoint row states the result as **endpoint default**. Refer to
+[Set Endpoint Default Limits](../how-to-guides/register-an-external-inference-endpoint.md#set-endpoint-default-limits).
+
 ### External Inference Endpoint
 
 An [egress](#egress) target outside the appliance, which a platform administrator sets up once for the whole appliance
@@ -209,7 +217,7 @@ under **Settings** > **External access** > **Ext. Inference Endpoints**. Three e
 OpenAI, and Gemini, and are not available until they are set up. Any other OpenAI-compatible host can be registered as
 an endpoint, such as a hosted router, a partner API, a second appliance, or an in-house inference server. A
 [policy](#policy) or a [client](#client) selects an endpoint that is already set up and never defines one. Its models
-appear in the routing picker as `<endpoint> / <model>`, and traffic to it is metered as egress. The host can
+appear in the routing picker as `<endpoint> / <model>`, and traffic to it is metered as external usage. The host can
 authenticate the appliance with a key, custom headers, or both, and can present a self-signed or private-CA certificate
 the appliance trusts individually. Refer to
 [Register an External Inference Endpoint](../how-to-guides/register-an-external-inference-endpoint.md).
@@ -586,8 +594,9 @@ tokens (the number of tokens processed), and cost (the computed dollar spend). N
 Day windows reset at midnight UTC, and hour windows reset at the top of each UTC hour. Existing per-second and
 per-minute limits remain enforced until you remove them. There is no monthly window. When a client reaches a limit, the
 appliance rejects further requests with HTTP `429 Too Many Requests` until the window resets or an operator raises the
-ceiling. **Quota Usage** shows point-in-time utilization. **By Client** shows consumption over a selected data window.
-Refer to [Manage Client Quotas](../how-to-guides/manage-client-quotas.md) and
+ceiling. For an external endpoint, the appliance applies the client budget first, then the policy budget, then the
+[endpoint default](#endpoint-default). **Quota Usage** shows point-in-time utilization. **By Client** shows consumption
+over a selected data window. Refer to [Manage Client Quotas](../how-to-guides/manage-client-quotas.md) and
 [View Client Usage](../how-to-guides/view-client-usage.md).
 
 ## R

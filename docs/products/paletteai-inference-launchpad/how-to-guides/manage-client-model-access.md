@@ -7,7 +7,18 @@ description:
 hide_table_of_contents: false
 sidebar_position: 6
 tags: ["paletteai-inference-launchpad", "clients", "models", "how-to"]
-keywords: ["launchpad", "ai", "clients", "model access", "routing", "tier map", "egress", "external inferencing"]
+keywords:
+  [
+    "launchpad",
+    "ai",
+    "clients",
+    "model access",
+    "routing",
+    "tier map",
+    "external access",
+    "external inferencing",
+    "quota",
+  ]
 ---
 
 This guide explains how a platform administrator controls which models a client uses on a PaletteAI Inference Launchpad
@@ -77,7 +88,7 @@ endpoint settings instead, override the policy when you create the client.
 
 4. On the **Overview** step, enter a **Client name**, and then turn on **Override policy settings**.
 
-5. Go to the **Egress** step, and turn on **Enable external inferencing**.
+5. Go to the **External access** step, and turn on **Enable external inferencing**.
 
    If no endpoint is set up, the step shows the message `No endpoints are set up yet.` instead of the endpoint table. A
    platform administrator must add an endpoint first. Refer to
@@ -96,10 +107,12 @@ endpoint settings instead, override the policy when you create the client.
 
    The client does not need a key of its own when its policy or the endpoint already holds one.
 
-9. Set a positive **Daily limit**. Egress is fail-closed on the cap, so a limit of `$0` blocks that endpoint for the
-   client.
+9. Repeat steps 6 through 8 for each endpoint the client can use.
 
-10. Repeat steps 6 through 9 for each endpoint the client can use.
+10. Select **Next step** to leave **External access**. On the **Quotas** step, select **Add Limit**. Set **Model** to
+    the endpoint, and then choose a **Dimension**, a **Window**, and a **Limit**. Set **On exceed** to **Serve locally**
+    to fall back to a local model when the limit is reached, or to **Refuse the request** to reject the request. For the
+    dimensions and windows, refer to [Set and Manage Client Quotas](./manage-client-quotas.md).
 
 11. Complete the remaining steps of the wizard, and then select **Create client**.
 
@@ -116,9 +129,10 @@ mental model behind each choice, refer to [External Inferencing](../explanation/
 2. Set the tier map so `claude-opus-*` routes to an `anthropic / <model>` target and `claude-sonnet-*` and
    `claude-haiku-*` route to a local model. This captures most of the intended traffic mix because Claude Code defaults
    to Sonnet for cheap-tier turns and reserves Opus for hard work.
-3. Set the Daily limit to the monthly cap you agreed with finance, divided by the days in the billing period.
-4. Configure `on_exceed=local` so the client falls back to a local model when the budget runs out, instead of returning
-   HTTP 429.
+3. On the client's **Quotas** step, set a **Cost** limit over **Day** for the endpoint. Divide the monthly cap you
+   agreed with finance by the days in the billing period.
+4. Set **On exceed** to **Serve locally** so the client falls back to a local model when the budget runs out, instead of
+   returning HTTP 429.
 5. Leave **Enable external inferencing** on for the policies and clients that need external access, and off for every
    other one.
 6. Skip bursting for now. Enable it later only if local capacity becomes the recurring bottleneck.

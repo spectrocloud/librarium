@@ -86,8 +86,8 @@ client itself.
 
 - **Suspend** blocks a client's requests but keeps its API tokens, quotas, and routing settings in place. A suspended
   client can be resumed at any time, so suspension is reversible.
-- **Delete** permanently retires a client and removes its quota, egress, and routing settings. It revokes every API
-  token the client owns. The client's audit history is preserved, and a delete cannot be undone.
+- **Delete** permanently retires a client and removes its quota, external access, and routing settings. It revokes every
+  API token the client owns. The client's audit history is preserved, and a delete cannot be undone.
 
 An API token has its own state. Every token created in the console carries an expiration date, up to 366 days ahead, and
 a token stays active until it is revoked or passes that date. The appliance rejects any request that presents a revoked
@@ -109,6 +109,21 @@ or per-minute limit still has that window enforced until you remove the row.
 All active limits apply together. When a client reaches a limit, the appliance rejects further requests with HTTP
 `429 Too Many Requests` and names the dimension and window that tripped. It does not queue or slow the requests. It
 blocks them until the window resets and the client is back under the limit.
+
+### Quota Precedence {#quota-precedence}
+
+A quota can cap the models that the appliance serves locally, or one external endpoint. For one client and one external
+endpoint, the appliance applies the first budget it finds:
+
+1. The client's own budget for the endpoint.
+2. The policy budget for the endpoint, from the policy that the client's workspace follows.
+3. The endpoint default, from **Settings** > **External access** > **Ext. Inference Endpoints**.
+4. Unlimited.
+
+A client budget wins over a policy budget, even when the client budget is higher. The endpoint default is the
+appliance-wide fallback for clients whose policy states no budget for that endpoint. A policy or a client sets an **On
+exceed** answer for each endpoint: **Serve locally** or **Refuse the request**. Refer to
+[Set Endpoint Default Limits](../how-to-guides/register-an-external-inference-endpoint.md#set-endpoint-default-limits).
 
 Above the per-client limits sits a single switch, quota enforcement, that covers the whole appliance. It decides whether
 a limit refuses a request or the appliance ignores it. A new appliance starts with enforcement on. While enforcement is
@@ -164,11 +179,11 @@ Access to models depends on whether a model runs locally on the appliance or is 
   registered endpoint, or model only when that provider, endpoint, or model is explicitly allowed for it. To register a
   host, refer to [Register an External Inference Endpoint](../how-to-guides/register-an-external-inference-endpoint.md).
 
-### Sovereignty and Egress {#sovereignty-and-egress}
+### Sovereignty and External Access {#sovereignty-and-egress}
 
-Sovereignty is a separate switch that overrides every client's egress. When it is armed for the appliance, no request
-leaves the box regardless of any client's permission, and a client's egress chip reads **Blocked by sovereignty** until
-an operator disarms it under **Access Management** > **Sovereignty**.
+Sovereignty is a separate switch that overrides every client's external access. When it is armed for the appliance, no
+request leaves the box regardless of any client's permission, and a client's external access status reads **Blocked by
+sovereignty** until an operator disarms it under **Access Management** > **Sovereignty**.
 
 ## Workspaces and Access {#workspaces-and-access}
 
