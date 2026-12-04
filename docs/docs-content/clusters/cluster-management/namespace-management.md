@@ -74,8 +74,7 @@ The following steps will guide you on how to create a namespace.
 
 8. Select **Confirm**. The namespace appears in the **Namespace Quota** table.
 
-9. Once you have made all needed changes, select **Save Changes**. If the namespace does not exist in the cluster,
-   Palette creates it.
+9. Select **Save Changes**. If the namespace does not exist in the cluster, Palette creates it.
 
 ### Validate
 
