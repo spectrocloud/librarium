@@ -40,10 +40,10 @@ nodes use the previous configuration.
 
 1. Contact Spectro Cloud support and ask them to switch the cluster to sequential worker node pool updates.
 
-2. If you manage the cluster with Terraform, set `update_worker_pools_in_parallel = false` in your configuration. If
-   your configuration still sets it to `true`, Palette rejects the next `terraform apply`, but Terraform still saves the
-   new pack values to its state, so the following plan shows no changes. In that case, refresh the state or change the
-   values again.
+2. _(Optional)_ If you manage the cluster with Terraform, set `update_worker_pools_in_parallel = false` in your
+   configuration. If your configuration still sets it to `true`, Palette rejects the next `terraform apply`, but
+   Terraform still saves the new pack values to its state, so your next `terraform plan` shows no changes. In that case,
+   refresh the state or change the values again.
 
 3. Apply the cluster profile change again.
 
@@ -52,6 +52,13 @@ nodes use the previous configuration.
 
    ```bash
    kubectl get nodes
+   ```
+
+   ```text hideClipboard title="Example Output"
+   NAME                                 STATUS   ROLES           AGE   VERSION
+   my-cluster-cp-7h2kq                  Ready    control-plane   38m   v1.33.5
+   my-cluster-worker-pool-6d8f9-4xkzp   Ready    <none>          21m   v1.33.5
+   my-cluster-worker-pool-6d8f9-9tmwb   Ready    <none>          14m   v1.33.5
    ```
 
    Verify that the `AGE` column shows that every worker node, in every zone, joined the cluster after you applied the

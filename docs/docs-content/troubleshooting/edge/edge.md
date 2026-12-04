@@ -15,9 +15,9 @@ The following are common scenarios that you may encounter when using Edge.
 <!-- Release day: replace 4.10.c with the Palette agent version. -->
 
 After you upgrade the <VersionedLink text="Calico" url="/integrations/packs/?pack=cni-calico" /> pack from version 3.31
-or 3.32 to 3.33.0 through a cluster profile update, Edge clusters that run a Palette agent version earlier than 4.10.c,
-including clusters in appliance mode, lose pod networking. Edge clusters that you deploy directly with Calico 3.33.0 and
-clusters that are not Edge clusters are not affected.
+or 3.32 to 3.33.0 through a cluster profile update, Edge clusters, including clusters in appliance mode, lose pod
+networking. This affects only Edge clusters that run a Palette agent version earlier than 4.10.c. Edge clusters that you
+deploy directly with Calico 3.33.0 and clusters that are not Edge clusters are not affected.
 
 Calico 3.33.0 moved its CNI installer into a new image and no longer sets an explicit installer command. When you
 upgrade an Edge cluster, the upgrade keeps the command from the previous Calico version, and that command does not exist
