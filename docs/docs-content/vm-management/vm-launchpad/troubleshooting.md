@@ -11,6 +11,116 @@ tags: ["vmo", "vm launchpad", "troubleshooting"]
 This page provides troubleshooting guidance for common scenarios you may encounter when using the
 [PaletteAI VM Launchpad](./vm-launchpad.md).
 
+## Scenario - Appliance Installation or Upgrade Stalls on the SeaweedFS Pack
+
+During the installation or upgrade of a VM Launchpad appliance, one or more of the following symptoms occur.
+
+- In Local UI, the SeaweedFS application stays **In Progress**, and the applications that depend on it, such as Zot, do
+  not install.
+
+- The appliance installation or upgrade does not finish.
+
+- The `seaweedfs-bucket-init-v2` Job in the `seaweedfs` namespace shows the `Failed` status.
+
+Local UI reports the SeaweedFS pack as not ready with the reason `PackServiceNotReady`, and the cluster stays in the
+`AddOnDeploying` state.
+
+This occurs because the `seaweedfs-bucket-init-v2` Job failed. The SeaweedFS pack runs this Job to create the `zot` and
+`vmo-packages` buckets, where Zot and VM Launchpad keep their data. Palette waits for the Job to complete before it
+marks the SeaweedFS pack as ready and installs the packs that depend on it. A failed Job keeps its `Failed` status, and
+Palette does not run it again. When you delete the Job, Palette recreates it, and the new Job runs from the start.
+
+The Job fails in one of the following cases.
+
+- SeaweedFS does not respond in time. The Job waits for SeaweedFS for up to 2 hours on FIPS appliances and up to 30
+  minutes on non-FIPS appliances. Deleting the Job after SeaweedFS starts resolves this case.
+
+- The `seaweedfs-0` pod, which handles every S3 request from Zot and VM Launchpad, has no data in a bucket while another
+  SeaweedFS pod has data in it. The Job stops instead of creating the bucket, because Zot would otherwise serve an empty
+  registry. Deleting the Job does not resolve this case.
+
+Follow the steps in this section in both cases, because the logs of the new Job show which case applies. In the first
+case, the new Job completes, and the installation or upgrade resumes. In the second case, stop at step 3 of
+[Recreate the Job](#recreate-the-job), and contact your Spectro Cloud support representative.
+
+### Prerequisites {#prerequisites-seaweedfs-bucket-init}
+
+- You have `kubectl` access to the VM Launchpad cluster. From the cluster **Overview** tab, download the
+  [Kubeconfig](../../clusters/cluster-management/kubeconfig.md) file, and then set the `KUBECONFIG` environment variable
+  to point to it.
+
+### Confirm the Cause {#confirm-the-cause-seaweedfs-bucket-init}
+
+1. Check the conditions of the `seaweedfs-bucket-init-v2` Job.
+
+   ```bash
+   kubectl --namespace seaweedfs get job seaweedfs-bucket-init-v2 \
+     --output jsonpath='{range .status.conditions[*]}{.type}{"\t"}{.reason}{"\n"}{end}'
+   ```
+
+   Continue if the output includes a line that starts with `Failed`, followed by the reason `BackoffLimitExceeded` or
+   `DeadlineExceeded`.
+
+   - If the output is empty, the Job is still running. Wait for it to finish, and then check again.
+
+   - If the output includes `Complete`, the Job is not the cause, and this scenario does not apply. If the installation
+     or upgrade still does not finish, contact your Spectro Cloud support representative.
+
+   - If the command returns an error that starts with `Error from server (NotFound)`, wait a minute, and then check
+     again, because Palette recreates a deleted Job within a minute. If the Job still does not exist, contact your
+     Spectro Cloud support representative.
+
+2. List the SeaweedFS pods.
+
+   ```bash
+   kubectl --namespace seaweedfs get pods
+   ```
+
+   Continue when every `seaweedfs-<n>` pod shows `Running` in the `STATUS` column, and the two numbers in its `READY`
+   column match. If a SeaweedFS pod stays in another state, contact your Spectro Cloud support representative.
+
+### Recreate the Job
+
+1. Delete the `seaweedfs-bucket-init-v2` Job.
+
+   ```bash
+   kubectl --namespace seaweedfs delete job seaweedfs-bucket-init-v2
+   ```
+
+2. Wait for Palette to recreate the Job, which typically takes about 10 seconds and no more than a minute. Repeat the
+   following command until it lists the `seaweedfs-bucket-init-v2` Job.
+
+   ```bash
+   kubectl --namespace seaweedfs get job seaweedfs-bucket-init-v2
+   ```
+
+3. Follow the logs of the new Job. The logs of the failed Job are no longer available.
+
+   ```bash
+   kubectl --namespace seaweedfs logs job/seaweedfs-bucket-init-v2 --follow
+   ```
+
+   When the Job completes, the final output starts with `bucket-init complete; current buckets:` and lists the `zot` and
+   `vmo-packages` buckets.
+
+   If the output includes `zot would serve an empty registry` or `could not count entries`, stop here, and do not delete
+   the Job again. Contact your Spectro Cloud support representative.
+
+### Verify the SeaweedFS Pack
+
+1. Check the conditions of the `seaweedfs-bucket-init-v2` Job.
+
+   ```bash
+   kubectl --namespace seaweedfs get job seaweedfs-bucket-init-v2 \
+     --output jsonpath='{range .status.conditions[*]}{.type}{"\t"}{.reason}{"\n"}{end}'
+   ```
+
+   The output includes a line that starts with `Complete`.
+
+2. In Local UI, check the cluster **Overview** tab. The SeaweedFS application shows **Running**.
+
+The appliance installation or upgrade then resumes on its own, and Palette installs the packs that depend on SeaweedFS.
+
 ## Scenario - Image Pulls and Package Uploads Fail After a Registry Password Change
 
 After the registry password of a VM Launchpad appliance changes, one or more of the following symptoms occur.
