@@ -148,65 +148,78 @@ The appliance ISO, the content bundle, and the Helm chart each have two signatur
 [Download an Installer](#download-an-installer), the `signatureBinUrl` field of a component contains the download path
 of its binary signature, and the `signatureUrl` field contains the download path of its signature file.
 
-The following commands download the binary signature of the appliance ISO. The second command removes the query string
-from the download path to build the filename.
+1. Save the download path of the binary signature of the appliance ISO in a variable.
 
-```shell
-SIGNATURE_PATH=$(curl --silent --show-error --fail \
-  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
-  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vertex" \
-  | jq --raw-output '.components.slimiso.signatureBinUrl')
+   ```shell
+   SIGNATURE_PATH=$(curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vertex" \
+     | jq --raw-output '.components.slimiso.signatureBinUrl')
+   ```
 
-curl --fail --location \
-  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
-  --output "$(basename "${SIGNATURE_PATH%%\?*}")" \
-  "$ARTIFACT_STUDIO_API$SIGNATURE_PATH"
-```
+   Replace `<version>` with the version that you downloaded.
 
-Replace `<version>` with the version that you downloaded.
+2. Download the binary signature to the current directory. The command removes the query string from the download path
+   to build the filename.
+
+   ```shell
+   curl --fail --location \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     --output "$(basename "${SIGNATURE_PATH%%\?*}")" \
+     "$ARTIFACT_STUDIO_API$SIGNATURE_PATH"
+   ```
 
 ### PaletteAI VM Launchpad
 
-PaletteAI VM Launchpad versions have FIPS and storage variants. Each entry in the version list includes the variant in
-its `spec` field.
+PaletteAI VM Launchpad versions have FIPS and storage variants.
 
-```shell
-curl --silent --show-error --fail \
-  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
-  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions?product=vm-launchpad-appliance" \
-  | jq --raw-output '.versions[] | "\(.version)\t\(.spec.fips)\t\(.spec.csi)\t\(.id)"'
-```
+1. List the available versions. Each entry in the version list includes the variant in its `spec` field.
 
-```text hideClipboard title="Example Output"
-4.10.25	true	piraeus	vertex-vm-launchpad-ubuntu-22.04-cilium-piraeus-4.10.25
-4.10.25	false	portworx	palette-vm-launchpad-ubuntu-24.04-cilium-portworx-4.10.25
-4.10.25	false	piraeus	palette-vm-launchpad-ubuntu-24.04-cilium-piraeus-4.10.25
-```
+   ```shell
+   curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/installers/palette/versions?product=vm-launchpad-appliance" \
+     | jq --raw-output '.versions[] | "\(.version)\t\(.spec.fips)\t\(.spec.csi)\t\(.id)"'
+   ```
 
-When you list the components of a PaletteAI VM Launchpad version, you must add the `fips` and `csi` query parameters to
-select the variant. A request without them returns HTTP `400`.
+   ```text hideClipboard title="Example Output"
+   4.10.25	true	piraeus	vertex-vm-launchpad-ubuntu-22.04-cilium-piraeus-4.10.25
+   4.10.25	false	portworx	palette-vm-launchpad-ubuntu-24.04-cilium-portworx-4.10.25
+   4.10.25	false	piraeus	palette-vm-launchpad-ubuntu-24.04-cilium-piraeus-4.10.25
+   ```
 
-```shell
-curl --silent --show-error --fail \
-  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
-  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vm-launchpad-appliance&fips=<fips>&csi=<csi>" \
-  | jq --raw-output '.components | to_entries[] | "\(.key)\t\(.value.url)"'
-```
+2. List the components of the variant that you want to download. You must add the `fips` and `csi` query parameters to
+   select the variant. A request without them returns HTTP `400`.
 
-Replace `<version>`, `<fips>`, and `<csi>` with the values of a variant from the version list, such as `4.10.25`,
-`false`, and `piraeus`.
+   ```shell
+   curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vm-launchpad-appliance&fips=<fips>&csi=<csi>" \
+     | jq --raw-output '.components | to_entries[] | "\(.key)\t\(.value.url)"'
+   ```
 
-Save the download path of a component with the same query parameters. The following command selects the appliance ISO.
+   Replace `<version>`, `<fips>`, and `<csi>` with the values of a variant from step 1, such as `4.10.25`, `false`, and
+   `piraeus`.
 
-```shell
-DOWNLOAD_PATH=$(curl --silent --show-error --fail \
-  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
-  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vm-launchpad-appliance&fips=<fips>&csi=<csi>" \
-  | jq --raw-output '.components.slimiso.url')
-```
+3. Save the download path of the component in a variable. The following command selects the appliance ISO.
 
-To select a different component, replace `slimiso` with the component name, such as `zst` for the content bundle. Then
-download the file as described in step 4 of [Download an Installer](#download-an-installer).
+   ```shell
+   DOWNLOAD_PATH=$(curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=vm-launchpad-appliance&fips=<fips>&csi=<csi>" \
+     | jq --raw-output '.components.slimiso.url')
+   ```
+
+   Replace `<version>`, `<fips>`, and `<csi>` with the values that you used in step 2. To select a different component,
+   replace `slimiso` with the component name, such as `zst` for the content bundle.
+
+4. Download the file to the current directory.
+
+   ```shell
+   curl --fail --location --remote-name \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API$DOWNLOAD_PATH"
+   ```
 
 ### PaletteAI Inference Launchpad
 
@@ -214,23 +227,37 @@ PaletteAI Inference Launchpad versions have one build for each GPU vendor. The r
 the builds under the `binaries` field, with one key for each vendor. To return a single build, add the `gpu` query
 parameter with the value `amd` or `nvidia`.
 
-To list the versions, run the command in step 1 of [Download an Installer](#download-an-installer) with
-`product=ai-launchpad-appliance`. Then save the download path of a component. The following command selects the
-appliance ISO of the NVIDIA build.
+1. List the available versions of PaletteAI Inference Launchpad.
 
-```shell
-DOWNLOAD_PATH=$(curl --silent --show-error --fail \
-  --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
-  "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=ai-launchpad-appliance&gpu=nvidia" \
-  | jq --raw-output '.binaries.nvidia.spec.components.slimiso.url')
-```
+   ```shell
+   curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/installers/palette/versions?product=ai-launchpad-appliance" \
+     | jq --raw-output '.versions[].version'
+   ```
 
-Replace `<version>` with the PaletteAI Inference Launchpad version, such as `1.3.0`. Then download the file as described
-in step 4 of [Download an Installer](#download-an-installer).
+2. Save the download path of a component in a variable. The following command selects the appliance ISO of the NVIDIA
+   build.
 
-To select a different component, replace `slimiso` with the component name. PaletteAI Inference Launchpad versions also
-include the `palette-cli` component, which is the Palette CLI binary for Linux, and one component for each
-[model recipe](/paletteai-inference-launchpad/explanation/model-recipes), such as `model-recipe-glm-5.3`.
+   ```shell
+   DOWNLOAD_PATH=$(curl --silent --show-error --fail \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API/v2/installers/palette/versions/<version>/binaries?product=ai-launchpad-appliance&gpu=nvidia" \
+     | jq --raw-output '.binaries.nvidia.spec.components.slimiso.url')
+   ```
+
+   Replace `<version>` with the PaletteAI Inference Launchpad version, such as `1.3.0`. To select a different component,
+   replace `slimiso` with the component name. PaletteAI Inference Launchpad versions also include the `palette-cli`
+   component, which is the Palette CLI binary for Linux, and one component for each
+   [model recipe](/paletteai-inference-launchpad/explanation/model-recipes), such as `model-recipe-glm-5.3`.
+
+3. Download the file to the current directory.
+
+   ```shell
+   curl --fail --location --remote-name \
+     --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
+     "$ARTIFACT_STUDIO_API$DOWNLOAD_PATH"
+   ```
 
 ### Example Script
 
