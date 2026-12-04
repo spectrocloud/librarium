@@ -12,10 +12,12 @@ The following are common scenarios that you may encounter when using Edge.
 
 ## Scenario - Edge Clusters Lose Pod Networking after Calico Pack Upgrade
 
+<!-- Release day: replace 4.10.c with the Palette agent version. -->
+
 After you upgrade the <VersionedLink text="Calico" url="/integrations/packs/?pack=cni-calico" /> pack from version 3.31
-or 3.32 to 3.33.0 through a cluster profile update, Edge clusters, including clusters in appliance mode, lose pod
-networking. Edge clusters that you deploy directly with Calico 3.33.0 and clusters that are not Edge clusters are not
-affected.
+or 3.32 to 3.33.0 through a cluster profile update, Edge clusters that run a Palette agent version earlier than 4.10.c,
+including clusters in appliance mode, lose pod networking. Edge clusters that you deploy directly with Calico 3.33.0 and
+clusters that are not Edge clusters are not affected.
 
 Calico 3.33.0 moved its CNI installer into a new image and no longer sets an explicit installer command. When you
 upgrade an Edge cluster, the upgrade keeps the command from the previous Calico version, and that command does not exist
@@ -30,6 +32,10 @@ The node is marked network-unavailable, so new or rescheduled pods, including `c
 application workloads, remain in the `Pending` state. Pods that are already running continue to run until they are
 recreated. Palette might still show the Calico pack as installed. Rolling the cluster profile back to Calico 3.31 or
 3.32 does not recover the cluster.
+
+To avoid the issue on these clusters, upgrade the Calico pack to version 3.32.2 instead of 3.33.0. Upgrades from Calico
+3.31 to 3.32.2 do not have this issue. If a cluster has already lost pod networking, use the following steps to recover
+it.
 
 ### Debug Steps {#debug-steps-calico-pod-networking}
 
