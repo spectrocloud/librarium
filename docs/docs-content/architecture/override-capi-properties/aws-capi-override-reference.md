@@ -115,6 +115,24 @@ awsManagedControlPlane:
       audit: true
 ```
 
+```yaml title="Grant an IAM role read-only access with an EKS access entry"
+awsManagedControlPlane:
+  spec:
+    accessConfig:
+      authenticationMode: api_and_config_map
+    accessEntries:
+      - principalARN: arn:aws:iam::123456789012:role/Developer
+        accessPolicies:
+          - policyARN: arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy
+            accessScope:
+              type: cluster
+```
+
+Palette validates `accessConfig` and `accessEntries` when you save the override, and the authentication mode change is
+irreversible. Refer to
+[Grant Cluster Access with EKS Access Entries](../../clusters/public-cloud/aws/eks-access-entries.md) before you
+configure access entries.
+
 #### Pool-Level
 
 ```yaml title="Set additional tags on the node pool"
