@@ -50,11 +50,6 @@ The following components have been updated for Palette version 4.10.13 - 4.10.48
 
 - The Artifact Studio header now links to the Artifact Studio documentation and the API documentation.
 
-<!-- https://spectrocloud.atlassian.net/browse/PCOM-1386 -->
-
-- Artifact Studio supports password reset again. If you forget your password, select **Forgot Password?** on the sign-in
-  page to reset it.
-
 ### Bug Fixes
 
 <!-- https://spectrocloud.atlassian.net/browse/PLT-2566 -->
