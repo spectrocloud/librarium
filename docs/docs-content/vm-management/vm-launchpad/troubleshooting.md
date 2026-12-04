@@ -126,7 +126,7 @@ following steps only if the symptoms continue after that.
 
 ## Scenario - Appliance Upgrade Stalls When Keycloak Database Replicas Share a Node
 
-On non-FIPS VM Launchpad appliances, an upgrade to a version earlier than 4.10.TBD can stall while it drains a node. The
+On non-FIPS VM Launchpad appliances, an upgrade to a version earlier than 4.10.27 can stall while it drains a node. The
 node shows the `SchedulingDisabled` status, and one `keycloak-db-*` pod stays in the `Pending` state.
 
 This occurs because both replicas of the Keycloak database store their data on the drained node. The Keycloak database
@@ -135,7 +135,7 @@ volume ties that data to a single node. When the upgrade drains the node, one re
 node, because its volume is tied to the drained node. The PodDisruptionBudget of the database requires at least one
 healthy replica and does not count the primary. As a result, the upgrade cannot stop the second replica either.
 
-Starting with version 4.10.TBD, the replicas run on separate nodes, and the upgrade to version 4.10.TBD first moves
+Starting with version 4.10.27, the replicas run on separate nodes, and the upgrade to version 4.10.27 first moves
 replicas that share a node to separate nodes. If an upgrade to an earlier version stalls, use the following steps to
 rebuild the `Pending` replica on another node. The steps keep its old volume and leave the primary running.
 
@@ -481,7 +481,7 @@ This occurs because the DRBD resource path is missing or uses different network 
 suspends database I/O. Non-FIPS appliances, including the Non-FIPS Piraeus variant, are not affected, because they store
 the Keycloak database on node-local storage instead of DRBD replicas.
 
-Starting with version 4.10.TBD, FIPS appliances run the Keycloak database as the `keycloak-db` CloudNativePG cluster
+Starting with version 4.10.27, FIPS appliances run the Keycloak database as the `keycloak-db` CloudNativePG cluster
 instead of the `postgres` StatefulSet. The volumes of the new database also use DRBD replicas, so the same problem can
 occur. The steps differ by version only in the volume claims that you repair and in the database pod and Secret that you
 use to verify the fix. Use the following steps to restore the connection manually.
@@ -514,12 +514,12 @@ Find each PostgreSQL data PVC, resolve it to its LINSTOR resource, and confirm t
 
    The claims in the list depend on the appliance version.
 
-   - On FIPS appliances earlier than version 4.10.TBD, the list includes the `pgdata-postgres-0` claim.
+   - On FIPS appliances earlier than version 4.10.27, the list includes the `pgdata-postgres-0` claim.
 
-   - Starting with version 4.10.TBD, the list includes one `keycloak-db-<n>` claim for each database instance, such as
+   - Starting with version 4.10.27, the list includes one `keycloak-db-<n>` claim for each database instance, such as
      `keycloak-db-1`, `keycloak-db-2`, and `keycloak-db-3`.
 
-   - On appliances upgraded to version 4.10.TBD or later, the list might also include the `pgdata-postgres-0` claim of
+   - On appliances upgraded to version 4.10.27 or later, the list might also include the `pgdata-postgres-0` claim of
      the previous database. The previous database is no longer in use, so skip this claim.
 
 3. Assign the PostgreSQL data PVC to a variable.
@@ -530,9 +530,9 @@ Find each PostgreSQL data PVC, resolve it to its LINSTOR resource, and confirm t
 
    Replace `<data-pvc>` with the data claim for your appliance version.
 
-   - On FIPS appliances earlier than version 4.10.TBD, use `pgdata-postgres-0`.
+   - On FIPS appliances earlier than version 4.10.27, use `pgdata-postgres-0`.
 
-   - Starting with version 4.10.TBD, use one of the `keycloak-db-<n>` claims. You repeat the procedure for each claim in
+   - Starting with version 4.10.27, use one of the `keycloak-db-<n>` claims. You repeat the procedure for each claim in
      step 2 of [Verify PostgreSQL](#verify-postgresql).
 
 4. Resolve the claim to its persistent volume.
@@ -626,7 +626,7 @@ check only confirms that the database accepts connections, so run an actual quer
      linstor resource-connection list "$RESOURCE"
    ```
 
-2. _(Version 4.10.TBD and later only)_ Repeat steps 3 - 7 of
+2. _(Version 4.10.27 and later only)_ Repeat steps 3 - 7 of
    [Identify the LINSTOR Resource](#identify-the-linstor-resource), the steps in
    [Inspect the DRBD Connection Paths](#inspect-the-drbd-connection-paths) and
    [Restore the Connection Path](#restore-the-connection-path), and step 1 of this section for each remaining
@@ -636,7 +636,7 @@ check only confirms that the database accepts connections, so run an actual quer
 
    <Tabs groupId="fips-keycloak-db">
 
-   <TabItem label="4.10.TBD and Later" value="cnpg">
+   <TabItem label="4.10.27 and Later" value="cnpg">
 
    The database runs in the primary pod of the `keycloak-db` cluster.
 
@@ -649,7 +649,7 @@ check only confirms that the database accepts connections, so run an actual quer
 
    </TabItem>
 
-   <TabItem label="Earlier than 4.10.TBD" value="statefulset">
+   <TabItem label="Earlier than 4.10.27" value="statefulset">
 
    The database runs in the `postgres-0` pod.
 

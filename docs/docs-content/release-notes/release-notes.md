@@ -11,13 +11,13 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
-## November 13, 2026 - PaletteAI VM Launchpad 4.10.TBD {#vm-launchpad-4.10.TBD}
+## December 4, 2026 - PaletteAI VM Launchpad 4.10.27 {#vm-launchpad-4.10.27}
 
 <!-- VM LAUNCHPAD RELEASE NOTES TICKET: DOC-3411 -->
 
-This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, which runs on Palette 4.10.TBD.
+This release delivers version 4.10.27 of the PaletteAI VM Launchpad appliance, which runs on Palette 4.10.48.
 
-### Breaking Changes {#breaking-changes-vm-launchpad-4.10.TBD}
+### Breaking Changes {#breaking-changes-vm-launchpad-4.10.27}
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1016 -->
 
@@ -106,7 +106,7 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
 - Fixed an issue that could stall upgrades of non-FIPS PaletteAI VM Launchpad appliances when both replicas of the
   Keycloak database stored their data on the same node. The replicas now run on separate nodes, and the upgrade to
-  version 4.10.TBD first moves replicas that share a node to separate nodes.
+  version 4.10.27 first moves replicas that share a node to separate nodes.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1514 -->
 
