@@ -36,7 +36,7 @@ VMs on a single-node cluster restart when their node reboots. Refer to
 Review the following notes before you upgrade. Each note links to the steps for that change. For all changes in a
 release, refer to the VM Launchpad entries in the [Release Notes](../../release-notes/release-notes.md).
 
-<!-- TODO(DOC-3002): this page targets the default branch, which does not have the drop eight and drop nine content yet. Once #12833 merges, update this branch from the default branch and add, with the shipped version number: (1) the non-FIPS Keycloak replica stall note, linking ./troubleshooting.md#scenario---appliance-upgrade-stalls-when-keycloak-database-replicas-share-a-node (removed in the 2026-12-04 rebuild; text in this PR's earlier commit 05b4e25ed); (2) package files and branding images move to the package store, linking ./virtual-machines/packages.md#upgrade-considerations; (3) FIPS Zot moves onto SeaweedFS; (4) the Registry Password paragraph in step 7, linking ./troubleshooting.md#scenario---image-pulls-and-package-uploads-fail-after-a-registry-password-change; (5) drop nine, if they ship: the FIPS DRBD TLS migration (DOC-3577) and the SeaweedFS stall scenario (DOC-3576). -->
+<!-- TODO(DOC-3002): this page targets the default branch, which does not have the drop eight and drop nine content yet. Once #12833 merges, update this branch from the default branch and add, with the shipped version number: (1) the non-FIPS Keycloak replica stall note, linking ./troubleshooting.md#scenario---appliance-upgrade-stalls-when-keycloak-database-replicas-share-a-node (removed in the 2026-12-04 rebuild; text in this PR's earlier commit 05b4e25ed); (2) package files and branding images move to the package store, linking ./virtual-machines/packages.md#upgrade-considerations; (3) FIPS Zot moves onto SeaweedFS; (4) the Registry Password paragraph in step 5, linking ./troubleshooting.md#scenario---image-pulls-and-package-uploads-fail-after-a-registry-password-change; (5) drop nine, if they ship: the FIPS DRBD TLS migration (DOC-3577) and the SeaweedFS stall scenario (DOC-3576). -->
 
 - **(From a version earlier than 4.10.25)** Non-FIPS appliances reserve more memory and ephemeral storage on each node
   after the upgrade, and the Kubelet restarts once on each node. Check each node before you upgrade. Refer to
@@ -68,7 +68,8 @@ release, refer to the VM Launchpad entries in the [Release Notes](../../release-
 
   <!-- TODO(DOC-3002): Sumit (2026-11-07): no explicit variant indicator; a few packs show FIPS or non-FIPS, and the CSI pack is Piraeus or Portworx. Verify on an appliance where Local UI lists the packs and which packs show FIPS, then name the location here. Wrong-variant recovery (PVM 1472) answered 2026-11-09: "just reupload". -->
 
-- Access to [Artifact Studio](https://artifact-studio.spectrocloud.com/).
+- An [Artifact Studio](https://artifact-studio.spectrocloud.com/) account in an organization that is entitled to VM
+  Launchpad. Refer to [Sign In](../../downloads/artifact-studio-v2.md#sign-in).
 
 - An OS boot disk of at least 750 GB on each node, to hold the new content bundle. Refer to
   [Hardware Requirements](./install.md#hardware-requirements).
@@ -91,33 +92,33 @@ bundle from the appliance. Refer to
 
 :::
 
-1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/).
+1. In [Artifact Studio](https://artifact-studio.spectrocloud.com/), download the **Content Bundle** of the **PaletteAI
+   VM Launchpad** appliance for the new version and your variant. Refer to
+   [Download an Appliance](../../downloads/artifact-studio-v2.md#download-an-appliance).
 
-2. In the **VM Launchpad** section, use the drop-down menu to select the new version and your appliance variant, and
-   select **Show Artifacts**.
+   Each version lists its storage backend in parentheses, such as `(piraeus)` or `(portworx)`, and FIPS builds carry a
+   **FIPS** label. You do not need the **Appliance ISO** to upgrade.
 
-3. Download the **Content bundle (including Ubuntu)**. You do not need the **Appliance ISO** to upgrade.
-
-4. Upload the content bundle to the leader host with Local UI or the Palette CLI, the same way that you did during the
+2. Upload the content bundle to the leader host with Local UI or the Palette CLI, the same way that you did during the
    installation. Refer to [Upload the Content Bundle](./install.md#upload-content-bundle).
 
    For a multi-node cluster, the leader host syncs the bundle to the follower hosts. Wait until the **Content** page
    shows that the sync is complete.
 
-5. Log in to Local UI on the leader host.
+3. Log in to Local UI on the leader host.
 
-6. From the left main menu, select **Cluster**, and then select the **Configuration** tab.
+4. From the left main menu, select **Cluster**, and then select the **Configuration** tab.
 
    <!-- TODO(DOC-3002): verify the update controls on an appliance. Internal sources describe a green Update button; PaletteAI Inference Launchpad uses an Update drop-down with Review Changes, and its Overview tab shows Update available. -->
 
-7. Select **Update**, and review the incoming values in each section. Expand every section, and do not change any value.
+5. Select **Update**, and review the incoming values in each section. Expand every section, and do not change any value.
    The update keeps your existing settings, including passwords. Do not generate or upload new certificates.
 
    <!-- TODO(DOC-3002): Sumit (2026-11-09): "don't upload the certs". Once the update controls are verified on an appliance, name the platform CA setting and its Generate option here (PVM 1472). -->
 
-8. Select **Confirm Changes**, and then select **Update**.
+6. Select **Confirm Changes**, and then select **Update**.
 
-9. Monitor the progress on the **Overview** tab. Each node reboots in turn, and Local UI is unavailable while a node
+7. Monitor the progress on the **Overview** tab. Each node reboots in turn, and Local UI is unavailable while a node
    reboots. Log in again after each reboot.
 
    Rolling back an upgrade to the previous version is not supported. If the upgrade fails, contact Spectro Cloud support
