@@ -23,14 +23,19 @@ occur after a node restarts.
 
 This occurs because version 4.10.27 turns on TLS for DRBD replication traffic, and DRBD cannot switch a connected volume
 to TLS. Volumes that existed before the upgrade keep using plain TCP until a node restarts, and then LINSTOR cannot
-apply the TLS setting to them. To prevent this issue, prepare the existing volumes before you upgrade, and migrate them
-to TLS after the upgrade. Refer to [Migrate Existing DRBD Volumes to TLS](./infrastructure/drbd-tls-migration.md).
+apply the TLS setting to them. To recover, set the affected volumes to plain TCP. To prevent this issue, set the
+existing volumes to plain TCP before you upgrade. Refer to
+[Prepare Existing DRBD Volumes for an Upgrade](./infrastructure/drbd-upgrade-preparation.md).
 
 :::danger
 
-This issue does not affect the data on the replicas. Do not run `drbdadm invalidate` or any command with the
-`--discard-my-data` option, and do not delete the PersistentVolumeClaim (PVC), PersistentVolume (PV), or
-VolumeAttachment of an affected volume.
+This issue does not affect the data on the replicas. Do not take any of the following actions:
+
+- Run `drbdadm invalidate` or any command with the `--discard-my-data` option.
+
+- Delete the PersistentVolumeClaim (PVC), PersistentVolume (PV), or VolumeAttachment of an affected volume.
+
+- Use the `suspend-io`, `disconnect`, and `adjust` sequence from the upstream Piraeus TLS guide.
 
 :::
 
@@ -54,12 +59,29 @@ VolumeAttachment of an affected volume.
    kubectl --namespace piraeus-system exec deploy/linstor-controller -- linstor error-reports show <report-id>
    ```
 
-   Replace `<report-id>` with the ID of an error report from step 1.
+   Replace `<report-id>` with the ID of an error report from step 1. The `Failed to adjust DRBD resource` message names
+   the affected resource.
 
-3. If the error report contains `transport net_conf_change failed: -22`, contact your Spectro Cloud support
-   representative.
+3. Set the `DrbdOptions/Net/tls` property to `no` on the resource definition of the affected resource. LINSTOR applies
+   the change to the volume, which then reconnects over plain TCP.
 
-   <!-- layout: GAP confirm whether the migration script, for example with the all-plaintext option, recovers volumes that already fail to attach -->
+   ```shell
+   kubectl --namespace piraeus-system exec deploy/linstor-controller -- \
+     linstor resource-definition set-property <resource-name> DrbdOptions/Net/tls no
+   ```
+
+   Replace `<resource-name>` with the name of the resource from step 2. Repeat steps 2 and 3 for each error report that
+   contains `transport net_conf_change failed: -22`.
+
+4. Confirm that the volume attaches.
+
+   ```shell
+   kubectl --namespace piraeus-system exec deploy/linstor-controller -- linstor resource list --resources <resource-name>
+   ```
+
+   Replace `<resource-name>` with the name of the resource from step 2. The `State` column shows `UpToDate` for each
+   resource that stores data and `Diskless` for each resource that a node accesses over the network, and the VMs and
+   pods that use the volume start. If a volume still does not attach, contact your Spectro Cloud support representative.
 
 ## Scenario - Image Pulls and Package Uploads Fail After a Registry Password Change
 
