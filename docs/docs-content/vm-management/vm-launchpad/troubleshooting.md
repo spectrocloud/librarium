@@ -60,7 +60,8 @@ This issue does not affect the data on the replicas. Do not take any of the foll
    ```
 
    Replace `<report-id>` with the ID of an error report from step 1. The `Failed to adjust DRBD resource` message names
-   the affected resource.
+   the affected resource. If no error report contains `transport net_conf_change failed: -22`, this scenario does not
+   apply.
 
 3. Set the `DrbdOptions/Net/tls` property to `no` on the resource definition of the affected resource. LINSTOR applies
    the change to the volume, which then reconnects over plain TCP.
@@ -80,8 +81,8 @@ This issue does not affect the data on the replicas. Do not take any of the foll
    ```
 
    Replace `<resource-name>` with the name of the resource from step 2. The `State` column shows `UpToDate` for each
-   resource that stores data and `Diskless` for each resource that a node accesses over the network, and the VMs and
-   pods that use the volume start. If a volume still does not attach, contact your Spectro Cloud support representative.
+   resource that stores data and `Diskless` for each resource that a node accesses over the network. The VMs and pods
+   that use the volume start. If a volume still does not attach, contact your Spectro Cloud support representative.
 
 ## Scenario - Image Pulls and Package Uploads Fail After a Registry Password Change
 

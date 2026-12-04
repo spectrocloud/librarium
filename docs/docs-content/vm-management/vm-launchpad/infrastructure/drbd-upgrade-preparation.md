@@ -12,9 +12,9 @@ tags: ["vmo", "vm launchpad", "infrastructure", "storage"]
 
 Starting with version 4.10.27, FIPS PaletteAI VM Launchpad appliances encrypt the
 [Distributed Replicated Block Device (DRBD)](https://linbit.com/drbd-user-guide/drbd-guide-9_0-en/) replication traffic
-of their Piraeus volumes with TLS. Volumes that you create after the upgrade use TLS. Volumes that existed before the
-upgrade cannot switch to TLS, so you must set them to plain TCP before you upgrade. Use this page to prepare the
-existing volumes before you upgrade a FIPS appliance from an earlier version.
+of their Piraeus volumes with TLS. Volumes that you create after the upgrade use TLS. The upgrade does not switch
+existing volumes to TLS, and they can fail to attach after a node restarts. Use this page to set the existing volumes to
+plain TCP before you upgrade a FIPS appliance from an earlier version.
 
 Non-FIPS VM Launchpad appliances do not encrypt DRBD replication traffic, so this page does not apply to them.
 
@@ -26,13 +26,13 @@ The volume keeps replicating over plain TCP, so the upgrade appears to succeed. 
 fail to attach on every node, and the VMs and pods that use it cannot start.
 
 To prevent this, set the `DrbdOptions/Net/tls` property to `no` on each existing LINSTOR resource definition before you
-upgrade. A property on a resource definition applies only to that volume, so the existing volumes keep using plain TCP
-through the upgrade, and the volumes that you create after the upgrade use TLS.
+upgrade. The property applies only to the volume of that resource definition, so the volumes that you create after the
+upgrade still use TLS.
 
 :::warning
 
-After the upgrade, the volumes that existed before it keep replicating over plain TCP. Only the volumes that you create
-after the upgrade encrypt their replication traffic.
+The volumes that existed before the upgrade keep replicating over plain TCP after the upgrade, so their replication
+traffic is not encrypted.
 
 :::
 
@@ -47,17 +47,18 @@ after the upgrade encrypt their replication traffic.
 
 ## Prepare Existing Volumes
 
-Complete these steps shortly before you upgrade. They change the configuration of the existing volumes in LINSTOR, but
-the volumes keep replicating over plain TCP as they do today. If you create VMs or volumes after you complete these
-steps, repeat steps 9 through 11 before you upgrade.
+Complete these steps shortly before you upgrade. The steps set the `DrbdOptions/Net/tls` property to `no` on each
+resource definition, and the existing volumes keep replicating over plain TCP as before. Do not set the cluster-wide
+`DrbdOptions/Net/tls` property to `no`. If you create VMs or volumes after you complete these steps, repeat steps 9 - 11
+before you upgrade.
 
-Set the property on each resource definition. Do not set the cluster-wide `DrbdOptions/Net/tls` property to `no`.
-
-Set the `KUBECONFIG` environment variable to point to the kubeconfig file of your VM Launchpad cluster. Run every
-command on this page in the same terminal session, or set the variable again in a new one.
+Set the `KUBECONFIG` environment variable to point to the kubeconfig file of your VM Launchpad cluster. Run steps 1 - 11
+in the same terminal session and from the same directory, because later steps reuse the `RD` variable and the
+`resources-before.txt` file. If you open a new terminal session, for example to validate after the upgrade, set the
+`KUBECONFIG` variable again.
 
 ```shell
-export KUBECONFIG=<path-to-kubeconfig>
+export KUBECONFIG="<path-to-kubeconfig>"
 ```
 
 Replace `<path-to-kubeconfig>` with the path to the kubeconfig file.
@@ -96,7 +97,7 @@ Replace `<path-to-kubeconfig>` with the path to the kubeconfig file.
    confirm that LINSTOR accepts it before you change the others.
 
    ```shell
-   RD=<resource-definition-name>
+   RD="<resource-definition-name>"
    ```
 
    Replace `<resource-definition-name>` with the name of a resource definition from step 4.
@@ -108,8 +109,7 @@ Replace `<path-to-kubeconfig>` with the path to the kubeconfig file.
      linstor resource-definition set-property "$RD" DrbdOptions/Net/tls no
    ```
 
-   The command reports success. If it reports an error, do not continue, and contact your Spectro Cloud support
-   representative.
+   The command reports success. If it reports an error, stop and contact your Spectro Cloud support representative.
 
 7. Confirm that the resource definition carries the property.
 
@@ -127,7 +127,7 @@ Replace `<path-to-kubeconfig>` with the path to the kubeconfig file.
    ```
 
    Compare the `State` column with `resources-before.txt`. Each resource shows the same state as before. If a resource
-   changed state, do not continue, and contact your Spectro Cloud support representative.
+   changed state, stop and contact your Spectro Cloud support representative.
 
 9. Set the `DrbdOptions/Net/tls` property to `no` on every resource definition.
 
