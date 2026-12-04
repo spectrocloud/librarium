@@ -248,8 +248,8 @@ parameter with the value `amd` or `nvidia`.
 
    Replace `<version>` with the PaletteAI Inference Launchpad version, such as `1.3.0`. To select a different component,
    replace `slimiso` with the component name. PaletteAI Inference Launchpad versions also include the `palette-cli`
-   component, which is the Palette CLI binary for Linux, and one component for each
-   [model recipe](/paletteai-inference-launchpad/explanation/model-recipes), such as `model-recipe-glm-5.3`.
+   component, which is the Palette CLI binary for Linux, and one component for each model recipe, such as
+   `model-recipe-glm-5.3`.
 
 3. Download the file to the current directory.
 
