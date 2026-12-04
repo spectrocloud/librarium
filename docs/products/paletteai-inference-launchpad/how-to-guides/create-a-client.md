@@ -35,9 +35,9 @@ grants model access, and optionally issues the client's first API token.
 
 3. Select **Add client**. The **Add client** wizard opens on the **Overview** step.
 
-4. On the **Overview** step, enter a **Client name**. To give the client its own egress and routing settings instead of
-   its policy's, turn on **Override policy settings**. Then select **Next step**. The appliance assigns the client an
-   immutable identifier and registers it as active.
+4. On the **Overview** step, enter a **Client name**. To give the client its own egress, default model, and routing
+   settings instead of its policy's, turn on **Override policy settings**. Then select **Next step**. The appliance
+   assigns the client an immutable identifier and registers it as active.
 
 5. _(Optional)_ On the **Quotas** step, add usage limits for the client, and then select **Next step**. For details,
    refer to [Set and Manage Client Quotas](./manage-client-quotas.md).
@@ -48,18 +48,23 @@ grants model access, and optionally issues the client's first API token.
    and the **Daily limit**, refer to
    [Manage a Client's Model Access](./manage-client-model-access.md#allow-a-client-to-reach-external-models).
 
-7. _(Optional)_ On the **Routing** step, leave the **Tier map** unchanged to route the client with the appliance's
+7. _(Override policy settings only)_ On the **Model management** step, select the model in the **Default model**
+   drop-down menu. To use the policy default, select **Automatic: the largest running local model**. If the workspace
+   follows the default policy, the drop-down menu is locked. Then select **Next step**. For details, refer to
+   [Set the Default Model](./set-the-default-model.md).
+
+8. _(Optional)_ On the **Routing** step, leave the **Tier map** unchanged to route the client with the appliance's
    default model routing, or edit the **Tier map** to route the client's model aliases to specific models. Then select
    **Next step**. For details, refer to
    [Manage a Client's Model Access](./manage-client-model-access.md#route-a-client-to-specific-models).
 
-8. On the **API tokens** step, select **Add API Token**. In the **Add API token** dialog, optionally enter a **Label**,
+9. On the **API tokens** step, select **Add API Token**. In the **Add API token** dialog, optionally enter a **Label**,
    choose an **Expires** date, and then select **Add Token**. **Expires** is required, and the console accepts a date up
    to 366 days ahead. The token stops working at the end of the day you choose.
 
-9. Select **Create client**.
+10. Select **Create client**.
 
-10. When the console reveals the token, select **Copy**. The token begins with `lpai_`. To read the connection steps for
+11. When the console reveals the token, select **Copy**. The token begins with `lpai_`. To read the connection steps for
     a coding assistant without leaving the dialog, select **Connect Agent**.
 
 :::warning

@@ -114,7 +114,7 @@ policy, and then to make a workspace follow that policy.
    [Set a Client's Routing](#set-a-clients-routing). Every **Simple**, **Complex**, and **Fallback** rule needs a model
    before you can continue.
 
-5. Select **Create policy**, or **Save changes** if you are editing a policy.
+5. On the **Model management** step, select **Create policy**, or select **Save changes** if you are editing a policy.
 
 6. Select the **Workspaces** tab.
 
@@ -226,7 +226,7 @@ platform administrator can set recording, and it needs the semantic router runni
 4. _(Optional)_ In **Turns kept per client**, enter how many requests each client keeps. Leave it empty for the default
    of 1,000.
 
-5. Select **Create policy**, or **Save changes** if you are editing a policy.
+5. On the **Model management** step, select **Create policy**, or select **Save changes** if you are editing a policy.
 
 The **Recording** column on the **Policies** tab shows the setting, such as `Last 1,000 per client`. Every client in a
 workspace that follows the policy is now recorded, except a client you exclude.
