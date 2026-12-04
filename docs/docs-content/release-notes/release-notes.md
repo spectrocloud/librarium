@@ -52,9 +52,10 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1313 -->
 
 - <TpBadge /> The VM Migration Assistant can now migrate VMs from Nutanix AHV, as a Tech Preview. When you create a
-  source provider, select **Nutanix AHV** and connect to Prism Element or Prism Central. Nutanix migrations are cold
-  migrations only. **Fetch certificate from URL** does not work for Nutanix AHV providers, so upload the Prism CA
-  certificate to verify the Prism certificate.
+  source provider, select **Nutanix AHV** and connect to Prism Element or Prism Central. Spectro Cloud has not verified
+  migrations through Prism Central. Nutanix AHV migrations are cold migrations only. **Fetch certificate from URL** does
+  not work in the VM Migration Assistant service console, so paste or upload the Prism CA certificate bundle instead.
+  Refer to [Create Source Providers](../vm-management/vm-migration-assistant/create-source-providers.md).
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1630 -->
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1637 -->
@@ -70,8 +71,25 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1292 -->
 
-- FIPS PaletteAI VM Launchpad appliances now run the Keycloak database as a CloudNativePG cluster. The upgrade moves the
-  database automatically, with no extra steps.
+- FIPS PaletteAI VM Launchpad appliances now run the Keycloak database as a CloudNativePG cluster. The upgrade migrates
+  the data to the new cluster automatically and leaves the previous database in place. After you confirm that you can
+  sign in to Keycloak, you can optionally delete the `postgres` StatefulSet and Service, the `pgdata-postgres-0`
+  PersistentVolumeClaim, and the `keycloak-db-credentials` Secret from the `keycloak` namespace. The PersistentVolume
+  bound to `pgdata-postgres-0` uses the `Retain` reclaim policy, so it keeps the previous database after you delete the
+  claim. When you no longer need the previous database for a rollback, you can also delete the PersistentVolume.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1547 -->
+
+- If you hold the `vmo:system:read` and `vmo:system:write` permissions, you can now discover, register, and unregister
+  host devices for Peripheral Component Interconnect (PCI) and GPU passthrough from the **Host Devices** section of the
+  **KubeVirt Configuration** page. Previously, you could manage host devices only from the **Hardware** step of the
+  **Create Virtual Machine** wizard. Refer to
+  [Host Devices](../vm-management/vm-launchpad/kubevirt-configuration.md#host-devices).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1520 -->
+
+- PaletteAI VM Launchpad appliances now include version 1.4.23 of the Reloader pack, because version 0.1.128 of the Zot
+  registry pack requires it.
 
 ### Bug Fixes
 
@@ -114,6 +132,72 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
   key's creator from the group. Group membership changes that you make in PaletteAI VM Launchpad now reach that user's
   API keys without waiting for the user to sign in again. Refer to
   [Edit a Group](../vm-management/vm-launchpad/access-management/groups.md#edit-a-group).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1397 -->
+
+- Fixed a security issue that allowed every service account in the cluster to create pods and clone volumes in the
+  `default` namespace, the golden images namespace (`vmo-golden-images` by default), and every namespace enabled for
+  VMs. Only the PaletteAI VM Launchpad service account now holds this access.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1419 -->
+
+- Fixed a security issue that bound the Headlamp service account on PaletteAI VM Launchpad appliances to the
+  `cluster-admin` role. The service account now uses the read-only Kubernetes `view` role, and Headlamp users can do
+  only what their own role allows.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1425 -->
+
+- Fixed an issue that could fill the disk of the node that receives a content bundle upload, causing pod evictions and
+  making the local registry unavailable. Uploads now confirm that the node has enough disk space for extraction before
+  they write to disk. They also use less disk space during and after the import. The fix applies to content bundles that
+  you upload after the upgrade, not to the bundle that you upload for this upgrade.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1565 -->
+
+- Fixed an issue that caused each SeaweedFS pod on non-FIPS PaletteAI VM Launchpad appliances to request 5 GiB of
+  memory, which left less memory for VMs. As a result, VMs and live migration target pods could fail to schedule with an
+  `Insufficient memory` message. Each SeaweedFS pod now requests 1 GiB of memory, the same as on FIPS appliances, which
+  frees about 4 GiB of memory on each node.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1549 -->
+
+- Fixed an issue that caused package uploads from **Image Catalog** > **Packages** to fail with the
+  `Upload failed: 504: Gateway Timeout` error when an upload took longer than 10 minutes. For example, the upload of a
+  large ISO over a slow Virtual Private Network (VPN) connection could fail. PaletteAI VM Launchpad appliances now allow
+  each upload to take up to 30 minutes.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1522 -->
+
+- Fixed an issue that caused finalization of Ubuntu golden images to fail in airgap environments with the
+  `the agent is not running in the installed image` error. The airgap variant of the built-in Ubuntu auto-install script
+  no longer makes the builder VM wait for a cloud metadata service when it boots. Finalization now waits up to 6 minutes
+  for the guest agent. If finalization fails, **Finalize** remains available so that you can try again. This applies to
+  the PaletteAI VM Launchpad appliance and to the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1527 -->
+
+- Fixed an issue with finalization of Windows golden images built with the built-in **Windows 11 / Server 2022+
+  Autounattend** auto-install script. Finalization could fail, or capture an image that had already gone through Windows
+  setup, because it restarted a builder VM that the script had already generalized with `sysprep`. For Windows builder
+  VMs, the **Finalize Template** drop-down menu in the **Finalize** dialog now defaults to **None**, so finalization
+  captures the generalized disk without restarting the VM. This applies to the PaletteAI VM Launchpad appliance and to
+  the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1126 -->
+
+- Fixed an issue that caused PaletteAI VM Launchpad to reset two KubeVirt settings each time the `vmo-manager` pod
+  restarted, such as during an upgrade. It added **LiveMigrate** back to the **Workload update methods** field and set
+  the **VM rollout strategy** field to **Live update**. As a result, VMs could start live migrating after an upgrade
+  even though you had removed **LiveMigrate** on the **KubeVirt Configuration** page. Your **Workload update methods**
+  and **VM rollout strategy** settings now persist across restarts and upgrades. This applies to the PaletteAI VM
+  Launchpad appliance and to the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1586 -->
+
+- Fixed an issue that allowed users of the VM Migration Assistant service console to open every pod in the cluster from
+  a migration pod page. After a user selected **All Projects**, the **Pods** breadcrumb on a migration pod page listed
+  the pods in all namespaces, and users could view and edit the YAML of those pods. Migration pod pages now show only a
+  **Pod details** breadcrumb, with no link to a list of pods.
 
 ## November 27, 2026 - Component Updates {#component-updates-2026-48}
 
