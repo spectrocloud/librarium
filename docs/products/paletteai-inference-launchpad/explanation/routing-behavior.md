@@ -111,17 +111,17 @@ first three levels.
 
 3. The system default, set under **Settings** > **Model Management** > **Default model**.
 
-4. The automatic election, which chooses the largest running local model.
+4. The automatic selection, which chooses the largest running local model.
 
 A level set to **Automatic: the largest running local model** names no model, so the next level decides. A level can
 name a local model, or an external model while external inferencing is on. A client whose workspace follows the default
 policy cannot set its own default.
 
-If the model that a level names is unavailable, the appliance uses the automatic election instead. It does not try the
-levels below. The console shows a warning. To set each level, refer to
+If the model that a level names is unavailable, the appliance uses the automatic selection instead. It skips the
+remaining levels. The console shows a warning. To set each level, refer to
 [Set the Default Model](../how-to-guides/set-the-default-model.md).
 
-The automatic election chooses the serving model with the largest weights. If two models have weights of the same size,
+The automatic selection chooses the serving model with the largest weights. If two models have weights of the same size,
 it chooses the one that uses more GPUs. If no model is serving, it chooses the deployed model with the largest weights,
 even one that is still starting. Until that model is ready, requests that reach it fail.
 
@@ -129,9 +129,10 @@ Vision preprocessing adds one exception. While vision preprocessing is on, the a
 that has **Only use this model for vision processing** turned on. That toggle is on the **Multimodal preprocessing**
 card. The card is on **Settings** > **Model Management** > **Multimodal Preprocessing**.
 
-The appliance runs the election again each time a model is deployed, is removed, starts serving, or stops serving. While
-the automatic election picks the box default model, that model can change without any action from you. A default that
-you set stays in place when models are deployed or removed.
+The appliance runs the automatic selection again each time a model is deployed, is removed, starts serving, or stops
+serving. When no level names a model, the box default model can change without any action from you. A default that you
+set stays selected when you deploy or remove models. If its model becomes unavailable, the appliance uses the automatic
+selection instead.
 
 To find the system default, a platform administrator selects the heartbeat icon at the top right of the console. The
 console displays `Default model: <model>`. When that model is a local model, a **Default** badge marks it on the
