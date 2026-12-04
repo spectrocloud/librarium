@@ -62,18 +62,6 @@
 
 ##### Deprecations and Removals
 
-#### PaletteAI VM Launchpad {#paletteai-vm-launchpad-{{RELEASE_NAME}}}
-
-##### Breaking Changes {#breaking-changes-vm-launchpad-{{RELEASE_NAME}}}
-
-##### Features
-
-##### Improvements
-
-##### Bug Fixes
-
-##### Deprecations and Removals
-
 ### Automation
 
 {{AUTOMATION_CALLOUT}}
