@@ -22,6 +22,8 @@ the tools to clients.
 - Outbound internet access from the appliance to your search provider. SearXNG needs it too. It sends each query to
   public search engines.
 
+- _(Tavily or Brave Search only)_ A vendor account and its API key.
+
 ## Permit External Access
 
 Permit external access before you turn on the web tools.
