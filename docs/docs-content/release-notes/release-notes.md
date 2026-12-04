@@ -51,6 +51,7 @@ tags: ["release-notes"]
   your tenant. If you add these resources only through the Palette UI, no action is required.
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12440 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12443 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12774 -->
 
 - To improve security, the `GET /v1/cloudaccounts/aws/{uid}` Palette [API endpoint](/api/introduction) now ignores the
