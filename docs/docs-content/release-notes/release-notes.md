@@ -61,11 +61,11 @@ This release delivers version 4.10.TBD of the PaletteAI VM Launchpad appliance, 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1637 -->
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1644 -->
 
-- <TpBadge /> The VM Migration Assistant now fills in the OpenVDDK image for VMware vSphere source providers, as a Tech
-  Preview. OpenVDDK is an open source implementation of the VMware Virtual Disk Development Kit (VDDK) library, so you
-  no longer need a Broadcom account or your own VDDK image. PaletteAI VM Launchpad appliances include the OpenVDDK
-  image. You can still use your own VDDK image. Refer to [Create Source
-  Providers](../vm-management/vm-migration-assistant/create-source-providers.md#prerequisites).
+- <TpBadge /> When you create a VMware vSphere source provider, the VM Migration Assistant now fills in the **VDDK init
+  image** field with the OpenVDDK image, as a Tech Preview. OpenVDDK is an open source implementation of the VMware
+  Virtual Disk Development Kit (VDDK) library, so you no longer need a Broadcom account or your own VDDK image.
+  PaletteAI VM Launchpad appliances include the OpenVDDK image. You can still use your own VDDK image. Refer to [Create
+  Source Providers](../vm-management/vm-migration-assistant/create-source-providers.md#prerequisites).
 
 ### Improvements
 
