@@ -58,10 +58,66 @@ settings. Note that only the settings at the cluster level determines whether th
 | Upgrades paused  | Upgrades paused  | Upgrades enabled | Palette agent will upgrade automatically. |
 | Upgrades enabled | Upgrades enabled | Upgrade paused   | Palette agent upgrades are paused.        |
 
+### Re-Pause Agent Upgrades on All Clusters
+
+While **Pause Agent Upgrades** is enabled for a tenant or project, the **Re-pause agent upgrades on all clusters**
+button appears below the setting in **Platform Settings**. Use the button to pause agent upgrades again on all clusters
+in that scope, including clusters and projects where you resumed agent upgrades after you enabled the setting. Like
+other changes in a higher-level scope, the re-pause also applies to Private Cloud Gateways (PCGs) and Edge hosts in that
+scope that are not part of a cluster. Refer to
+[Agent Upgrades for PCG and Edge Hosts](#agent-upgrades-for-pcg-and-edge-hosts) for more information.
+
+Palette applies the re-pause in a single action. If you disable and re-enable **Pause Agent Upgrades** instead, agent
+upgrades resume on all clusters in the scope until you enable the setting again. Palette can start upgrading agents
+during that time.
+
+Palette does not restore the overrides that the re-pause replaces. To resume agent upgrades on a specific cluster or
+project afterward, change its setting again.
+
+Use the following steps to re-pause agent upgrades on all clusters in a project or tenant.
+
+<Tabs groupId="pauseUpgrades">
+
+<TabItem value="projectScope" label="All Clusters - Project Scope">
+
+1. Log in to [Palette](https://console.spectrocloud.com).
+
+2. From the left main menu, select **Project Settings**.
+
+3. Select **Platform Settings**.
+
+4. Select **Re-pause agent upgrades on all clusters**.
+
+5. In the confirmation dialog, select **Confirm**.
+
+6. To verify the re-pause, open the **Cluster Settings** of a cluster where you resumed agent upgrades, as described in
+   the **Single Cluster** tab in [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
+
+</TabItem>
+
+<TabItem value="tenantScope" label="All Clusters - Tenant Scope">
+
+1. Log in to [Palette](https://console.spectrocloud.com) as a tenant administrator.
+
+2. From the left main menu, select **Tenant Settings**.
+
+3. Select **Platform Settings**.
+
+4. Select **Re-pause agent upgrades on all clusters**.
+
+5. In the confirmation dialog, select **Confirm**.
+
+6. To verify the re-pause, open the **Cluster Settings** of a cluster where you resumed agent upgrades, as described in
+   the **Single Cluster** tab in [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
+
+</TabItem>
+
+</Tabs>
+
 ## Agent Upgrades for PCG and Edge Hosts
 
-Aside from clusters, you can also pause the agent upgrades on Private Cloud Gateways (PCG) and Edge hosts that are
-registered with Palette but are not part of a cluster.
+Aside from clusters, you can also pause the agent upgrades on PCGs and Edge hosts that are registered with Palette but
+are not part of a cluster.
 
 Since PCGs are scoped to tenants, you can pause the agent upgrades on a PCG by pausing agent upgrades on the tenant to
 which the PCG is associated. You can also pause or resume upgrades for a PCG in the PCG details page through **Cluster
@@ -72,7 +128,8 @@ Edge hosts that are part of a cluster have their agent upgrades managed by the s
 that are not part of a cluster have their agent upgrades managed at the project and tenant level. Similar to clusters,
 pausing or resuming agent upgrades at the tenant level will automatically pause or resume agent upgrades for all
 projects within that tenant. However, you can override the tenant level setting by manually changing the upgrade setting
-at the project level.
+at the project level. If you pause agent upgrades, a connected Edge host also keeps its current agent version when you
+add it to a cluster or use it to create one.
 
 The following is a table showing the scopes at which you can pause agent upgrades for different objects. The same
 relationship between the scopes applies: Changing the setting in a higher scope will trigger a one-time change to the
