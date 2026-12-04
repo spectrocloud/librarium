@@ -73,6 +73,13 @@ Refer to [The Box Default Model](../explanation/routing-behavior.md#the-box-defa
 
 ## C
 
+### Cache Read Share
+
+The share of a prompt that a model reads from its cache instead of computing it fresh. The estimated savings use a cache
+read share to price each prompt at [frontier model](#frontier-model) rates. By default, this is the share that the
+appliance measured. A platform administrator can set an assumed share instead. Refer to
+[Estimated Savings](../explanation/estimated-savings.md#frontier-cache-read-share).
+
 ### Cache Sharing
 
 The policy setting that decides which [clients](#client) share a [prompt cache](#prompt-cache). By default, the clients
