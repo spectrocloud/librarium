@@ -21,8 +21,8 @@ keywords:
   ]
 ---
 
-Set the model that answers requests that do not name a model. You can set it for the appliance, a policy, or one client.
-For the order in which the appliance checks these levels, refer to
+Set the model that answers a request when routing does not choose a model for it. You can set it for the appliance, a
+policy, or one client. For the order in which the appliance checks these levels, refer to
 [The Box Default Model](../explanation/routing-behavior.md#the-box-default-model).
 
 ## Prerequisites

@@ -100,7 +100,8 @@ for that one client. The console does not save a client's own Tier map until eve
 
 ## The Box Default Model
 
-The appliance checks the following four levels in order. It uses the first level that names a model. You can set the
+The box default model answers a request when routing does not choose a model for it. To choose the box default model,
+the appliance checks the following four levels in order. It uses the first level that names a model. You can set the
 first three levels.
 
 1. The client's own default, set on the **Model management** tab of the client's detail panel or in the **Model
