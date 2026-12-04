@@ -11,6 +11,18 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## DATE PENDING - Release 4.10.x
+
+<!-- PATCH RELEASE TICKET: DOC-3563 -->
+<!-- PATCH RELEASE VERSION: 4.10.x -->
+<!-- PATCH RELEASE CANDIDATES: PEM-12594 -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12594 -->
+
+- Applied security fixes to improve the platform's security posture.
+
 ## November 27, 2026 - Component Updates {#component-updates-2026-48}
 
 <!-- COMPONENT UPDATES TICKET: DOC-3496 -->
