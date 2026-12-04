@@ -11,6 +11,56 @@ tags: ["vmo", "vm launchpad", "troubleshooting"]
 This page provides troubleshooting guidance for common scenarios you may encounter when using the
 [PaletteAI VM Launchpad](./vm-launchpad.md).
 
+## Scenario - DRBD Volumes Fail to Attach After an Upgrade on FIPS Appliances
+
+After you upgrade a FIPS VM Launchpad appliance to version 4.10.27 or later, one or more of the following symptoms can
+occur after a node restarts.
+
+- VMs or pods that use Piraeus volumes do not start, because their volumes do not attach.
+
+- The LINSTOR error reports contain `Failed to adjust DRBD resource`, `Failure: (162) Invalid configuration request`,
+  and `transport net_conf_change failed: -22`.
+
+This occurs because version 4.10.27 turns on TLS for DRBD replication traffic, and DRBD cannot switch a connected volume
+to TLS. Volumes that existed before the upgrade keep using plain TCP until a node restarts, and then LINSTOR cannot
+apply the TLS setting to them. To prevent this issue, prepare the existing volumes before you upgrade, and migrate them
+to TLS after the upgrade. Refer to [Migrate Existing DRBD Volumes to TLS](./infrastructure/drbd-tls-migration.md).
+
+:::danger
+
+This issue does not affect the data on the replicas. Do not run `drbdadm invalidate` or any command with the
+`--discard-my-data` option, and do not delete the PersistentVolumeClaim (PVC), PersistentVolume (PV), or
+VolumeAttachment of an affected volume.
+
+:::
+
+### Prerequisites {#prerequisites-drbd-tls}
+
+- You have `kubectl` access to the VM Launchpad cluster. From the cluster **Overview** tab, download the
+  [Kubeconfig](../../clusters/cluster-management/kubeconfig.md) file, and then set the `KUBECONFIG` environment variable
+  to point to it.
+
+### Debug Steps {#debug-steps-drbd-tls}
+
+1. List the LINSTOR error reports.
+
+   ```shell
+   kubectl --namespace piraeus-system exec deploy/linstor-controller -- linstor error-reports list
+   ```
+
+2. Display an error report, and check whether it contains `transport net_conf_change failed: -22`.
+
+   ```shell
+   kubectl --namespace piraeus-system exec deploy/linstor-controller -- linstor error-reports show <report-id>
+   ```
+
+   Replace `<report-id>` with the ID of an error report from step 1.
+
+3. If the error report contains `transport net_conf_change failed: -22`, contact your Spectro Cloud support
+   representative.
+
+   <!-- layout: GAP confirm whether the migration script, for example with the all-plaintext option, recovers volumes that already fail to attach -->
+
 ## Scenario - Image Pulls and Package Uploads Fail After a Registry Password Change
 
 After the registry password of a VM Launchpad appliance changes, one or more of the following symptoms occur.
