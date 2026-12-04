@@ -279,29 +279,19 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 ### Virtual Machine Orchestrator (VMO)
 
-#### VMO Pack
+This section covers the [VMO pack](../vm-management/vmo-pack/vmo-pack.md).
+[PaletteAI VM Launchpad](../vm-management/vm-launchpad/vm-launchpad.md) follows its own release schedule, independent of
+Palette, so its release notes appear as separate entries on this page.
 
-##### Breaking Changes {#breaking-changes-vmo-pack-4.10.c}
+#### Breaking Changes {#breaking-changes-vmo-4.10.c}
 
-##### Features
+#### Features
 
-##### Improvements
+#### Improvements
 
-##### Bug Fixes
+#### Bug Fixes
 
-##### Deprecations and Removals
-
-#### PaletteAI VM Launchpad {#paletteai-vm-launchpad-4.10.c}
-
-##### Breaking Changes {#breaking-changes-vm-launchpad-4.10.c}
-
-##### Features
-
-##### Improvements
-
-##### Bug Fixes
-
-##### Deprecations and Removals
+#### Deprecations and Removals
 
 ### Automation
 
