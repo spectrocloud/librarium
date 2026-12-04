@@ -1,9 +1,9 @@
 ---
-sidebar_label: "Artifact Studio"
-title: "Artifact Studio"
-description: "Overview of the Artifact Studio"
+sidebar_label: "Artifact Studio v1"
+title: "Artifact Studio v1"
+description: "Overview of the previous version of Artifact Studio (v1)"
 hide_table_of_contents: false
-sidebar_position: 10
+sidebar_position: 11
 sidebar_custom_props:
   icon: "layer-group"
 tags: ["downloads", "artifact-studio"]
@@ -15,8 +15,13 @@ installers to be used with self-hosted [Palette](../enterprise-version/enterpris
 [Palette VerteX](../vertex/vertex.md). It provides a single location for packs and images, streamlining access and
 management.
 
-Artifact Studio v2 is available as a Tech Preview. For more information, refer to
-[Artifact Studio v2](./artifact-studio-v2.md).
+:::warning
+
+This page describes the previous version of Artifact Studio (v1), which is available until it is retired.
+[Artifact Studio v2](./artifact-studio-v2.md) is the default version. To use the previous version, select **Switch to
+the previous version** in the banner at the top of Artifact Studio. The banner displays the retirement date.
+
+:::
 
 ## Use Cases
 
@@ -33,10 +38,6 @@ There are four main artifact areas:
 - Install Palette VerteX (content bundle, ISO, or Helm chart).
 - Create a pack bundle to download.
 - Browse the pack catalog to download individual packs.
-
-:::preview
-
-:::
 
 ## Access Artifact Studio
 
