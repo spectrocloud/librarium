@@ -39,7 +39,9 @@ The Job fails in one of the following cases.
   SeaweedFS pod has data in it. The Job stops instead of creating the bucket, because Zot would otherwise serve an empty
   registry. Deleting the Job does not resolve this case.
 
-The logs of the new Job show which case applies. Refer to [Recreate the Job](#recreate-the-job).
+Follow the steps in this section in both cases, because the logs of the new Job show which case applies. In the first
+case, the new Job completes, and the installation or upgrade resumes. In the second case, stop at step 3 of
+[Recreate the Job](#recreate-the-job), and contact your Spectro Cloud support representative.
 
 ### Prerequisites {#prerequisites-seaweedfs-bucket-init}
 
@@ -61,8 +63,12 @@ The logs of the new Job show which case applies. Refer to [Recreate the Job](#re
 
    - If the output is empty, the Job is still running. Wait for it to finish, and then check again.
 
-   - If the output includes `Complete`, or the command returns an error that starts with `Error from server (NotFound)`,
-     this scenario does not apply.
+   - If the output includes `Complete`, the Job is not the cause, and this scenario does not apply. If the installation
+     or upgrade still does not finish, contact your Spectro Cloud support representative.
+
+   - If the command returns an error that starts with `Error from server (NotFound)`, wait a minute, and then check
+     again, because Palette recreates a deleted Job within a minute. If the Job still does not exist, contact your
+     Spectro Cloud support representative.
 
 2. List the SeaweedFS pods.
 
@@ -97,8 +103,8 @@ The logs of the new Job show which case applies. Refer to [Recreate the Job](#re
    When the Job completes, the final output starts with `bucket-init complete; current buckets:` and lists the `zot` and
    `vmo-packages` buckets.
 
-   If the output includes `zot would serve an empty registry` or `could not count entries`, do not delete the Job again.
-   Contact your Spectro Cloud support representative.
+   If the output includes `zot would serve an empty registry` or `could not count entries`, stop here, and do not delete
+   the Job again. Contact your Spectro Cloud support representative.
 
 ### Verify the SeaweedFS Pack
 
