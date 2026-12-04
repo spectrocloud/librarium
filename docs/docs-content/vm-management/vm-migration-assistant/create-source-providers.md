@@ -61,22 +61,47 @@ The remaining prerequisites depend on your source provider type.
     [Changed Block Tracking](https://knowledge.broadcom.com/external/article/315370/enabling-or-disabling-changed-block-trac.html)
     must be enabled on your VMs.
 
-- A VMware Virtual Disk Development Kit (VDDK) image is required for migrations. The migration engine uses VDDK on the
+- A Virtual Disk Development Kit (VDDK) image is required for migrations. The migration engine uses VDDK on the
   destination VMO cluster to read virtual disks from the source environment, transfer the data, and write it to the
-  target storage.
+  target storage. You can use the [OpenVDDK](https://github.com/openvddk/openvddk) image or your own VMware VDDK image.
 
-  :::warning
+  - When you create a provider and select **Manually specify the VDDK image URL**, the VM Migration Assistant fills in
+    the **VDDK init image** field with the OpenVDDK image. OpenVDDK is an open source, read-only implementation of the
+    VMware VDDK library, so you do not need a Broadcom account or your own VDDK image. OpenVDDK supports migrating
+    source VMs from VMware vSphere 7.0 and 8.0.
 
-  Broadcom no longer offers public VDDK downloads. Downloading VDDK requires a Broadcom account with the appropriate
-  product entitlements and an active vSphere subscription. If you cannot access the download, contact your Broadcom
-  account team or support representative.
+    :::preview
 
-  :::
+    The OpenVDDK image is a Tech Preview feature and is subject to change. Spectro Cloud testing found no issues.
+    Because OpenVDDK is a new open source project, it might still have issues that testing did not find. We recommend
+    that you migrate a non-critical VM first to confirm that OpenVDDK works in your environment. If you encounter
+    issues, use your own VMware VDDK image instead.
 
-  - Use VDDK 9. The migration engine supports VDDK 9 for migrating source VMs from VMware vSphere 7.0 and 8.0.
+    :::
 
-  - You must build and host the VDDK image in your own image registry, which must be accessible to the destination VMO
-    cluster for migrations.
+    The destination VMO cluster must be able to pull the following OpenVDDK image.
+
+    ```text
+    us-docker.pkg.dev/palette-images/third-party/vm-migration-assistant/openvddk-vddk:0.7.5
+    ```
+
+    PaletteAI VM Launchpad appliances include the image. In an airgap environment without a PaletteAI VM Launchpad
+    appliance, copy the image to a registry that the cluster can reach, and then enter the new image URL in the **VDDK
+    init image** field.
+
+  - If you use your own VMware VDDK image, use VDDK 9. The migration engine supports VDDK 9 for migrating source VMs
+    from VMware vSphere 7.0 and 8.0.
+
+    :::warning
+
+    Broadcom no longer offers public VDDK downloads. Downloading VDDK requires a Broadcom account with the appropriate
+    product entitlements and an active vSphere subscription. If you cannot access the download, contact your Broadcom
+    account team or support representative.
+
+    :::
+
+  - If you use your own VMware VDDK image, you must build and host it in an image registry that the destination VMO
+    cluster can access.
 
     <!-- prettier-ignore-start -->
 
@@ -402,7 +427,7 @@ Nutanix AHV migrations do not use a VDDK image.
    | **API endpoint URL**                                                     | Your vSphere / ESXi API endpoint for the software development kit (SDK). You can specify a Fully Qualified Domain Name (FQDN) or an IP address. For example, `https://vcenter.mycompany.com/sdk`.                                                                                                                                                                                                                  |
    | **Virtual Disk Development Kit (VDDK) setup**                            | Select the option to **Manually specify the VDDK image URL**. A VDDK image is required for VM migrations. Refer to the [Prerequisites](#prerequisites) for more information.                                                                                                                                                                                                                                       |
    | **Upload a VDDK archive to generate the image URL**                      | _Unsupported method_.                                                                                                                                                                                                                                                                                                                                                                                              |
-   | **Manually specify the VDDK image URL**                                  | Provide the registry URL to the VDDK image in the **VDDK init image** field. Specify the registry URL without the HTTP scheme `https://` or `http://`. For example, `docker.io/myorganization/vddk:v8.0.3`.                                                                                                                                                                                                        |
+   | **Manually specify the VDDK image URL**                                  | The **VDDK init image** field contains the OpenVDDK image. Keep it, or replace it with the registry URL of your own VMware VDDK image. Specify the registry URL without the HTTP scheme `https://` or `http://`. For example, `docker.io/myorganization/vddk:v9.0.0`.                                                                                                                                              |
    | **Use VMware Virtual Disk Development Kit (VDDK) async IO Optimization** | When enabled, this option uses asynchronous input/output operations to process multiple disk read/write requests simultaneously during VM migration, rather than sequentially. This can significantly improve disk transfer speeds, particularly for environments with high-latency storage or high-bandwidth networks, but increases memory usage on the VMware ESXi host's Network File Copy (NFC) server.       |
    | **Convert disk**                                                         | When enabled, disk conversion is handled using virt-v2v. For example, if you are migrating from VMware vSphere to VMO, virt-v2v can convert Virtual Machine Disk (VMDK) to raw or QEMU copy-on-write version 2 (qcow2) formats that are optimal for the target environment. When disabled, disks are transferred using raw copy mode. This option appears after the [Provider Credentials](#provider-credentials). |
 
