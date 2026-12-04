@@ -11,6 +11,89 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## December 4, 2026 - Component Updates {#component-updates-2026-49}
+
+<!-- COMPONENT UPDATES TICKET: DOC-3530 -->
+<!-- RELEASE DATE: December 4, 2026 -->
+<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE ARTIFACT STUDIO: 4.10.11 -->
+<!-- RELEASE TERRAFORM VERSION: 0.30.8 -->
+
+The following components have been updated for Palette version 4.10.13 - 4.10.48.
+
+| Component                                                                                                         | Version |
+| ----------------------------------------------------------------------------------------------------------------- | ------- |
+| [Artifact Studio](../downloads/artifact-studio-v2.md)                                                             | 4.10.11 |
+| [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) | 0.30.8  |
+| [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) | 0.30.8  |
+
+<!-- BEGIN COMPONENT UPDATES BODY: DOC-3530. DO NOT DELETE. -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1326 -->
+
+- The Artifact Studio header now shows **Cluster Profiles** and **Profile Bundles** as separate items. Each item opens
+  the profiles catalog filtered to that profile type.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1358 -->
+
+- Artifact Studio now shows its footer on every page, including the pages that you can open without signing in. The
+  footer links to the Artifact Studio documentation and the API reference.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1359 -->
+
+- Artifact Studio now offers **Copy as curl** and **Copy as wget** for downloads, so you can download an artifact
+  directly to a remote machine without building the URL by hand.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1363 -->
+
+- The Artifact Studio header now links to the Artifact Studio documentation and the API documentation.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PLT-2566 -->
+
+- Fixed an issue in the Spectro Cloud Terraform and Crossplane providers where the providers did not detect Day-2
+  changes to some machine pool fields, so `terraform plan` reported no changes and the update did not reach Palette. The
+  fix covers `additional_security_groups` and `disk_size_gb` for the `spectrocloud_cluster_aws` resource, `azs` and
+  `disk` for the `spectrocloud_cluster_azure` resource, and the `edge_host` fields `vlan_id`, `secondary_ips`,
+  `additional_labels`, and `taints` for the `spectrocloud_cluster_edge_native` resource.
+
+<!-- END COMPONENT UPDATES BODY: DOC-3530. DO NOT DELETE. -->
+
+### Packs
+
+<!-- BEGIN PACKS LIST BODY: DOC-3530. DO NOT DELETE. -->
+<!-- prettier-ignore-start -->
+
+| Pack Name | Layer | Non-FIPS | FIPS | New Version |
+| --------- | ----- | -------- | ---- | ----------- |
+| <VersionedLink text="argo-cd" url="/integrations/packs/?pack=argo-cd" /> | `addon` | :white_check_mark: | :x: | 10.20.2 |
+| <VersionedLink text="aws-alb" url="/integrations/packs/?pack=aws-alb" /> | `addon` | :white_check_mark: | :x: | 3.7.0 |
+| <VersionedLink text="aws-efs" url="/integrations/packs/?pack=aws-efs" /> | `addon` | :white_check_mark: | :x: | 4.0.0 |
+| <VersionedLink text="cni-flannel" url="/integrations/packs/?pack=cni-flannel" /> | `cni` | :x: | :white_check_mark: | 0.28.11 |
+| <VersionedLink text="csi-aws-efs" url="/integrations/packs/?pack=csi-aws-efs" /> | `csi` | :white_check_mark: | :x: | 4.0.0 |
+| <VersionedLink text="csi-rook-ceph-helm" url="/integrations/packs/?pack=csi-rook-ceph-helm" /> | `csi` | :white_check_mark: | :x: | 1.21.3 |
+| <VersionedLink text="csi-rook-ceph-helm-addon" url="/integrations/packs/?pack=csi-rook-ceph-helm-addon" /> | `addon` | :white_check_mark: | :x: | 1.21.3 |
+| <VersionedLink text="csi-vsphere-csi" url="/integrations/packs/?pack=csi-vsphere-csi" /> | `csi` | :white_check_mark: | :white_check_mark: | 3.8.1 |
+| <VersionedLink text="lb-metallb-helm" url="/integrations/packs/?pack=lb-metallb-helm" /> | `addon` | :x: | :white_check_mark: | 0.16.2 |
+| <VersionedLink text="nvidia-gpu-operator-ai" url="/integrations/packs/?pack=nvidia-gpu-operator-ai" /> | `addon` | :white_check_mark: | :x: | 26.7.3 |
+| `piraeus-netiface-builder` | `addon` | :x: | :white_check_mark: | 0.1.3-rev1 |
+| <VersionedLink text="piraeus-operator" url="/integrations/packs/?pack=piraeus-operator" /> | `csi` | :white_check_mark: | :white_check_mark: | 2.12.1-rev1 |
+| <VersionedLink text="piraeus-operator-addon" url="/integrations/packs/?pack=piraeus-operator-addon" /> | `addon` | :white_check_mark: | :white_check_mark: | 2.12.1-rev1 |
+| <VersionedLink text="prometheus-agent" url="/integrations/packs/?pack=prometheus-agent" /> | `addon` | :white_check_mark: | :x: | 31.0.0 |
+| <VersionedLink text="prometheus-operator" url="/integrations/packs/?pack=prometheus-operator" /> | `addon` | :white_check_mark: | :x: | 94.3.0 |
+| <VersionedLink text="reloader" url="/integrations/packs/?pack=reloader" /> | `addon` | :x: | :white_check_mark: | 1.4.25 |
+| <VersionedLink text="traefik" url="/integrations/packs/?pack=traefik" /> | `addon` | :white_check_mark: | :x: | 43.0.0 |
+| <VersionedLink text="vault" url="/integrations/packs/?pack=vault" /> | `addon` | :white_check_mark: | :x: | 0.35.0 |
+| <VersionedLink text="volume-snapshot-controller" url="/integrations/packs/?pack=volume-snapshot-controller" /> | `addon` | :white_check_mark: | :x: | 8.7.1 |
+| <VersionedLink text="zot-registry" url="/integrations/packs/?pack=zot-registry" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.1.135 |
+
+<!-- prettier-ignore-end -->
+
+<!-- END PACKS LIST BODY: DOC-3530. DO NOT DELETE. -->
+
 ## December 4, 2026 - PaletteAI VM Launchpad 4.10.27 {#vm-launchpad-4.10.27}
 
 <!-- VM LAUNCHPAD RELEASE NOTES TICKET: DOC-3411 -->
