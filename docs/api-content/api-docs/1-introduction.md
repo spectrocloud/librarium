@@ -467,10 +467,13 @@ curl --header "Authorization: Bearer <access-key>" \
   "https://artifact-studio.spectrocloud.com/v2/download/pack/<version-id>/download_url"
 ```
 
-Replace `<version-id>` with the `id` of a pack version from the `versions` list of a pack catalog entry.
+Replace `<version-id>` with the `id` of a pack version from the `versions` list of a pack catalog entry. For examples
+that download installers, packs, and profiles, refer to
+[Download Artifacts with the Artifact Studio API](./artifact-studio-v2/download-examples.md).
 
 ### Pagination
 
-List endpoints use cursor-based pagination. Use the `limit` query parameter to set the page size. The `pagination`
+Most list endpoints use cursor-based pagination. Use the `limit` query parameter to set the page size. The `pagination`
 object in each response contains a `next_cursor` and a `prev_cursor` value. To request the next or previous page, pass
-that value in the `next` or `prev` query parameter.
+that value in the `next` or `prev` query parameter. The endpoint that lists installer versions uses page numbers
+instead. To request a specific page, pass its number in the `page` query parameter.
