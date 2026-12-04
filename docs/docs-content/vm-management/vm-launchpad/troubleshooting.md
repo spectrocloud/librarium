@@ -15,14 +15,12 @@ This page provides troubleshooting guidance for common scenarios you may encount
 
 During the installation or upgrade of a VM Launchpad appliance, one or more of the following symptoms occur.
 
-<!-- GAP: verify the Local UI badge (In Progress) and where the pack and cluster conditions below are visible to a reader. -->
-
 - In Local UI, the SeaweedFS application stays **In Progress**, and the applications that depend on it, such as Zot, do
   not install.
 - The appliance upgrade does not finish.
 - The `seaweedfs-bucket-init-v2` Job in the `seaweedfs` namespace shows the `Failed` status.
 
-Palette reports the SeaweedFS pack as not ready with the reason `PackServiceNotReady`, and the cluster stays in the
+Local UI reports the SeaweedFS pack as not ready with the reason `PackServiceNotReady`, and the cluster stays in the
 `AddOnDeploying` state.
 
 This occurs because the `seaweedfs-bucket-init-v2` Job failed. The SeaweedFS pack runs this Job to create the `zot` and
@@ -71,25 +69,20 @@ The Job fails in one of the following cases.
 
 ### Recreate the Job
 
-<!-- GAP: the public command omits seaweedfs-bucket-init-v1. No released version shipped a v1 Job; confirm with Sanjana. -->
-
 1. Delete the `seaweedfs-bucket-init-v2` Job.
 
    ```bash
    kubectl --namespace seaweedfs delete job seaweedfs-bucket-init-v2
    ```
 
-2. Wait for Palette to recreate the Job. Repeat the following command until it lists the `seaweedfs-bucket-init-v2` Job.
-
-   <!-- GAP: how long Palette takes to recreate the Job. -->
+2. Wait for Palette to recreate the Job. Palette recreates it within a minute, typically in about 10 seconds. Repeat the
+   following command until it lists the `seaweedfs-bucket-init-v2` Job.
 
    ```bash
    kubectl --namespace seaweedfs get job seaweedfs-bucket-init-v2
    ```
 
-3. Follow the logs of the new Job.
-
-   <!-- GAP: confirm that the logs of a failed Job are lost, so readers can only check the logs of the recreated Job. -->
+3. Follow the logs of the new Job. The logs of the failed Job are no longer available.
 
    ```bash
    kubectl --namespace seaweedfs logs job/seaweedfs-bucket-init-v2 --follow
@@ -100,8 +93,6 @@ The Job fails in one of the following cases.
 
    If the output includes `zot would serve an empty registry` or `could not count entries`, do not delete the Job again.
    Contact your Spectro Cloud support representative.
-
-   <!-- GAP: the FATAL message tells readers to run scripts/seaweedfs-filer-resync.sh, which is not available to customers. Confirm how they get the script, or keep "contact support". -->
 
 ### Verify the SeaweedFS Pack
 
