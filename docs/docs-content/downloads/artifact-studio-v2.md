@@ -4,27 +4,23 @@ title: "Artifact Studio v2"
 description:
   "Use Artifact Studio v2 to download appliances, packs, and profiles, and to manage your organization and access keys."
 hide_table_of_contents: false
-sidebar_position: 11
+sidebar_position: 10
 sidebar_custom_props:
   icon: "layer-group"
 tags: ["downloads", "artifact-studio"]
 ---
 
-Artifact Studio v2 is the new version of [Artifact Studio](https://artifact-studio.spectrocloud.com/). It adds
-self-service accounts, organizations that control which artifacts you can download, and access keys for automated
-downloads. It also replaces the multi-step pack bundle wizard with a single bundle builder.
+[Artifact Studio](https://artifact-studio.spectrocloud.com/) is the Spectro Cloud portal for downloading the appliances,
+packs, and profiles that you use to install and operate self-hosted
+[Palette](../enterprise-version/enterprise-version.md), [Palette VerteX](../vertex/vertex.md), and
+[PaletteAI](https://docs.palette-ai.com/), including in airgapped environments. Artifact Studio v2 is the default
+version. It provides self-service accounts, organizations that control which artifacts you can download, access keys for
+automated downloads, and a single bundle builder for pack bundles.
 
-The previous version of Artifact Studio (v1) is the default. To try Artifact Studio v2, open
-[Artifact Studio](https://artifact-studio.spectrocloud.com/) and select **Switch to the new Artifact Studio** in the
-banner at the top of the page. To return to the previous version, select **Switch to previous version** in the header.
-Artifact Studio stores your choice in a browser cookie, so allow cookies for the site. For the previous version, refer
-to [Artifact Studio](./artifact-studio.md).
-
-:::preview
-
-Artifact Studio v2 is a Tech Preview feature and is subject to change.
-
-:::
+The previous version of Artifact Studio (v1) is available until it is retired. To return to it, select **Switch to the
+previous version** in the banner at the top of Artifact Studio. The banner displays the retirement date. Artifact Studio
+stores your choice in a browser cookie, so allow cookies for the site. For the previous version, refer to
+[Artifact Studio v1](./artifact-studio.md).
 
 ## Differences from the Previous Version
 
@@ -33,7 +29,7 @@ Artifact Studio v2 is a Tech Preview feature and is subject to change.
 | Access        | You create your own account or sign in with Google. Your organization's entitlements determine which artifacts you can download. Organization entitlements replace the **Unlock with access key** option of the previous version. |
 | Downloads     | You can browse the catalog without an account, but you must sign in to download an artifact, add it to a bundle, or copy its URL. The reCAPTCHA check is removed.                                                                 |
 | Pack bundles  | A single bundle builder replaces the multi-step wizard. The builder supports agent mode and controller mode.                                                                                                                      |
-| Profiles      | A single profiles catalog replaces **Profiles Hub** and **PaletteAI Studio**. It lists PaletteAI profile bundles alongside Palette and Palette VerteX cluster profiles. To open it, select **Profile bundles** in the header.     |
+| Profiles      | A single profiles catalog replaces **Profiles Hub** and **PaletteAI Studio**. To open it, select **Cluster Profiles** for Palette and Palette VerteX cluster profiles or **Profile Bundles** for PaletteAI profile bundles.       |
 | Organizations | Organization admins invite members, create access tokens for the Artifact Studio API, and review the organization's download history.                                                                                             |
 | Automation    | Personal access keys authenticate requests to the Artifact Studio API.                                                                                                                                                            |
 
@@ -101,8 +97,7 @@ If the invitation link has expired or was already used, ask your organization ad
    For PaletteAI Inference Launchpad, Artifact Studio groups the artifacts by GPU build. Select **Show artifacts** for
    the build that you need.
 
-To verify an appliance ISO or content bundle, refer to [Verify Signatures](./artifact-studio.md#verify-signatures) on
-the previous version's page.
+To verify the artifacts that you downloaded, refer to [Verify an Appliance](#verify-an-appliance).
 
 ## Download Packs and Profiles
 
@@ -132,10 +127,10 @@ If you download more than one item, allow pop-ups for Artifact Studio so that yo
 
 ### Download a Profile
 
-1. In the header, select **Profile bundles**. The profiles catalog opens.
+1. In the header, select **Cluster Profiles** for Palette and Palette VerteX cluster profiles, or select **Profile
+   Bundles** for PaletteAI profile bundles. The profiles catalog opens with the matching **Artifact type** selected.
 
-2. Under **Artifact type**, select **Cluster profiles** for Palette and Palette VerteX cluster profiles or **Profile
-   bundles** for PaletteAI profile bundles. Use the remaining filters and the search bar to narrow the results.
+2. Use the remaining filters and the search bar to narrow the results.
 
 3. Select a profile, and then select **Full details**.
 
@@ -183,42 +178,74 @@ The bundle builder assembles the packs for a cluster profile into a single bundl
 
 ## Verify Downloads
 
-Artifact Studio v2 shows verification instructions for packs, cluster profiles, and profile bundles, but not for
-appliance downloads. To verify an appliance ISO or content bundle, refer to
-[Verify Signatures](./artifact-studio.md#verify-signatures) on the previous version's page.
+Artifact Studio v2 shows verification instructions for appliances, packs, cluster profiles, and profile bundles. The
+verification commands require [OpenSSL](https://www.openssl.org/) on the machine that contains the downloaded artifacts.
+For more information about how Spectro Cloud signs artifacts, refer to
+[Artifact Signatures](../security/artifact-signatures/artifact-signatures.md).
 
-After a bundle download starts, Artifact Studio displays **Post-download verification instructions**.
+### Verify an Appliance
 
-1. Select **Download the public key file**.
+The **Download Options** drawer displays **Appliance verification instructions** below the list of artifacts.
 
-2. Select **Copy verification command**, and then run the command in the directory that contains the downloaded
-   artifact, its signature file, and the public key file. If the command contains a placeholder, such as `pack-name`,
-   replace it with the name of the file that you downloaded.
+1. Under **Download the public key file**, select `spectro_public_key.pem`.
 
-3. Confirm that the command output is `Verified OK`.
+2. Under **Verify the appliance integrity**, select the artifact that you downloaded, such as **Appliance ISO**, and
+   then copy the verification command. If the command contains the `artifact` placeholder, replace it with the name of
+   the file that you downloaded.
 
-You can also open the **Bundle verification instructions** from the bundle builder. For more information about how
-Spectro Cloud signs artifacts, refer to [Artifact Signatures](../security/artifact-signatures/artifact-signatures.md).
+3. Run the command in the directory that contains the artifact, its signature file, and the public key file. Each signed
+   artifact has its own signature file, which Artifact Studio downloads together with the artifact when you select
+   **Download** in the **Download Options** drawer.
+
+   | **Artifact**       | **Artifact file** | **Signature file**   |
+   | ------------------ | ----------------- | -------------------- |
+   | **Appliance ISO**  | `<name>.iso`      | `<name>.iso.sig.bin` |
+   | **Content Bundle** | `<name>.tar.zst`  | `<name>.tar.sig.bin` |
+   | **Helm Chart**     | `<name>.zip`      | `<name>.zip.sig.bin` |
+
+   The signature file of a content bundle omits the `.zst` extension. The **Machine Owner Key** has no signature file.
+
+   The following example verifies the Helm chart.
+
+   ```shell
+   openssl dgst -sha256 -verify spectro_public_key.pem -signature palette-charts.zip.sig.bin palette-charts.zip
+   ```
+
+4. Confirm that the command output is `Verified OK`.
+
+### Verify Packs and Profiles
+
+After a download starts, Artifact Studio displays **Bundle verification instructions**.
+
+1. Under **Download the public key file**, select `spectro_public_key.pem`.
+
+2. Under **Verify the bundle integrity**, copy the verification command. If the command contains a placeholder, such as
+   `pack-name`, replace it with the name of the file that you downloaded.
+
+3. Run the command in the directory that contains the downloaded artifact, its signature file, and the public key file.
+
+4. Confirm that the command output is `Verified OK`.
 
 ## Manage Your Organization
 
 Organization admins manage members, access tokens, and download history on the **Organization settings** page. Other
-members have a read-only view of the page. To open the page, select **Org settings** in the **User Menu**.
+members have a read-only view of the page. To open the page, select **Org settings** in the **User Menu**. If you are
+not an organization admin, the menu item is **View org**.
 
-| **Tab**          | **Purpose**                                                                                                                                                                                                               |
-| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Overview**     | Organization details and shortcuts to common admin tasks.                                                                                                                                                                 |
-| **Members**      | Members of the organization, their roles, and pending invitations.                                                                                                                                                        |
-| **Tokens**       | Organization access tokens for use in CI/CD pipelines and other automation.                                                                                                                                               |
-| **Downloads**    | Downloads by members of the organization, including the download method.                                                                                                                                                  |
-| **Entitlements** | The artifact classes that your organization can access. Artifact classes group artifacts by type and product, such as **Packs**, **Palette VerteX packs**, or **Palette installers**. Only Spectro Cloud can change them. |
+| **Tab**          | **Purpose**                                                                                                                                                                                            |
+| ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| **Overview**     | Organization details and shortcuts to common admin tasks.                                                                                                                                              |
+| **Members**      | Members of the organization, their roles, and pending invitations.                                                                                                                                     |
+| **Tokens**       | Organization access tokens for use in CI/CD pipelines and other automation.                                                                                                                            |
+| **Downloads**    | Downloads by members of the organization, including the download method.                                                                                                                               |
+| **Entitlements** | The products and content that your organization can access, such as **Palette Enterprise** or **Palette VerteX**, and the status of each entitlement. Only Spectro Cloud can change your entitlements. |
 
 ### Add a Member
 
 1. On the **Members** tab, select **Add member**.
 
 2. In the **Add a teammate** dialog, enter the **Work email** of the new member, and then select a **Role**. A
-   **Member** can download artifacts. An **Org admin** can also add members, manage tokens, and review downloads.
+   **Member** can download artifacts. An **Admin** can also add members, manage tokens, and review downloads.
 
 3. Select **Add member**. Artifact Studio emails the invitation, and the member is listed as **Invited** until they
    accept it.
@@ -239,16 +266,18 @@ An organization must always have at least one organization admin. You cannot cha
 ### Create an Organization Access Token
 
 Organization access tokens belong to the organization rather than to a member, so use them for automation, such as a
-service account in a CI pipeline. A token can access only the artifact classes that you select when you create it. Use
-an organization access token in API requests the same way as a personal access key. For more information, refer to
-[Create a Personal Access Key](#create-a-personal-access-key). Share each token through a secure channel.
+service account in a CI pipeline. A token can access only the artifact classes that you select when you create it.
+Artifact classes group artifacts by type and product, such as **Packs**, **Palette VerteX packs**, or **Palette
+installers**. Use an organization access token in API requests the same way as a personal access key. For more
+information, refer to [Create a Personal Access Key](#create-a-personal-access-key). Share each token through a secure
+channel.
 
 1. On the **Tokens** tab, select **Create token**.
 
 2. In the **Create access token** dialog, enter a **Token name**.
 
-3. Under **Scope (artifact classes)**, select the artifact classes that the token can access. The list includes only the
-   classes that your organization is entitled to.
+3. Under **Scope**, select the artifact classes that the token can access, or select **Select all**. The list includes
+   only the classes that your organization is entitled to.
 
 4. Select an **Expiry**, and then select **Create token**.
 
@@ -265,13 +294,13 @@ automation that must keep working when a member leaves, use an
 [organization access token](#create-an-organization-access-token). A key can access only the artifacts that your
 organization is entitled to. The key stays tied to the organization that is active when you create it.
 
-1. In the **User Menu**, select **API access keys**.
+1. Open the **User Menu**, and then select your name at the top of the menu. The **Account** page opens.
 
-2. Select **New access key**.
+2. Select the **API access keys** tab, and then select **New access key**.
 
 3. Enter a **Name** for the key.
 
-4. Under **Scope (artifact classes)**, select the artifact classes that the key can access, or select **Select all**.
+4. Under **Scope**, select the artifact classes that the key can access, or select **Select all**.
 
 5. Select an **Expiry**, and then select **Create access key**.
 
@@ -294,14 +323,13 @@ working immediately.
 
 ## Manage Your Account
 
-To open the **Account** page, select **My account** in the **User Menu**.
+To open the **Account** page, select your name at the top of the **User Menu**.
 
 | **Tab**                | **Purpose**                                                        |
 | ---------------------- | ------------------------------------------------------------------ |
 | **Profile**            | Your display name, email address, and the **Danger zone** actions. |
 | **Saved Pack Bundles** | Drafts that you saved in the bundle builder.                       |
 | **My downloads**       | Your download history.                                             |
-| **Sessions**           | Devices signed in to your account.                                 |
 | **API access keys**    | Your personal access keys.                                         |
 
 The **Danger zone** section of the **Profile** tab contains the following actions.
@@ -312,15 +340,15 @@ The **Danger zone** section of the **Profile** tab contains the following action
 | **Leave org**           | Removes you from the organization and revokes your personal access keys for it. You keep your account, but you lose the organization's entitlements. |
 | **Delete account**      | Deletes your login, clears your profile, and revokes your personal access keys. Artifact Studio keeps historical records.                            |
 
-If you belong to more than one organization, select **Switch organization** in the **User Menu** to change the active
-organization.
+If you belong to more than one organization, open the **User Menu**, and then select an organization under **Switch
+organization** to change the active organization.
 
 ## Frequently Asked Questions
 
-### When Does Artifact Studio v2 Become the Default?
+### When Is the Previous Version Retired?
 
-Artifact Studio v2 becomes the default before the previous version is retired on December 4, 2026. Until then, you can
-select **Switch to previous version** in the header to return to the previous version.
+The banner at the top of Artifact Studio displays the retirement date of the previous version. Until that date, you can
+select **Switch to the previous version** in the banner to return to it.
 
 ### Do You Need to Migrate Anything?
 
@@ -333,7 +361,8 @@ belong to your organization, because organization entitlements replace the **Unl
 
 Use a personal access key or an organization access token to authenticate requests to the Artifact Studio API. Refer to
 [Create a Personal Access Key](#create-a-personal-access-key) and
-[Create an Organization Access Token](#create-an-organization-access-token).
+[Create an Organization Access Token](#create-an-organization-access-token). For example commands, refer to
+[Download Artifacts with the Artifact Studio API](/api/artifact-studio-v2/download-examples).
 
 ### Can You Switch Versions Without an Account?
 
@@ -341,9 +370,9 @@ Yes. You can switch between versions without an account.
 
 ### Do Bookmarks Still Work?
 
-After Artifact Studio v2 becomes the default, links to `https://artifact-studio.spectrocloud.com` open Artifact Studio
-v2. Links to a specific pack, cluster profile, PaletteAI profile bundle, or appliance open the same item in Artifact
-Studio v2. Other links open the Artifact Studio v2 home page.
+Yes. Unless you switched to the previous version, links to `https://artifact-studio.spectrocloud.com` open Artifact
+Studio v2. Links to a specific pack, cluster profile, PaletteAI profile bundle, or appliance open the same item in
+Artifact Studio v2. Other links open the Artifact Studio v2 home page.
 
 ### What If Your Team Needs More Time Before the Previous Version Is Retired?
 
@@ -368,8 +397,8 @@ the **Organization settings** page. Refer to [Add a Member](#add-a-member).
 
 Check the following:
 
-- If you belong to more than one organization, select **Switch organization** in the **User Menu**, and then select your
-  company's organization.
+- If you belong to more than one organization, open the **User Menu**, and then select your company's organization under
+  **Switch organization**.
 
 - If you created your account without an invitation, you might not belong to your company's organization yet. Ask your
   organization admin to invite you. Refer to [Accept an Invitation](#accept-an-invitation).
@@ -381,9 +410,9 @@ If Artifact Studio still displays **Entitlement required**, contact your organiz
 
 An entitlement determines which artifacts your organization can download. Palette, Palette VerteX, PaletteAI, and the
 appliances each have their own entitlements. The **Entitlements** tab of the **Organization settings** page lists your
-organization's entitlements as artifact classes. Refer to [Access to Artifacts](#access-to-artifacts).
+organization's entitlements. Refer to [Access to Artifacts](#access-to-artifacts).
 
 ### How Do You Verify What You Downloaded?
 
-Artifact Studio v2 shows verification instructions for packs, cluster profiles, and profile bundles, but not for
-appliances. Refer to [Verify Downloads](#verify-downloads).
+Artifact Studio v2 shows verification instructions for appliances, packs, cluster profiles, and profile bundles. Refer
+to [Verify Downloads](#verify-downloads).
