@@ -53,9 +53,9 @@ grants model access, and optionally issues the client's first API token.
    follows the default policy, the drop-down menu is locked. Then select **Next step**. For details, refer to
    [Set the Default Model](./set-the-default-model.md).
 
-8. _(Optional)_ On the **Routing** step, leave the **Tier map** unchanged to route the client with the appliance's
-   default model routing, or edit the **Tier map** to route the client's model aliases to specific models. Then select
-   **Next step**. For details, refer to
+8. _(Optional)_ On the **Routing** step, leave the **Tier map** unchanged to keep the routing that the client inherits,
+   or edit the **Tier map** to route the client's model aliases to specific models. Then select **Next step**. For
+   details, refer to
    [Manage a Client's Model Access](./manage-client-model-access.md#route-a-client-to-specific-models).
 
 9. On the **API tokens** step, select **Add API Token**. In the **Add API token** dialog, optionally enter a **Label**,
