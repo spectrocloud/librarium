@@ -12,14 +12,15 @@ The following steps will help you troubleshoot errors in the event issues arise 
 
 ## Scenario - Parallel Worker Pool Updates Repave Only One Zone
 
-<!-- Release day: replace 4.10.c with the Palette version. -->
+<!-- Release day: replace 4.10.c with the Palette version in this scenario. -->
 
-In Palette 4.3 and later, but earlier than 4.10.c, IaaS clusters (AWS, Azure, GCP, VMware vSphere, MAAS, Apache
-CloudStack, and custom clouds) that have **Update worker pools in parallel** turned on do not fully apply a cluster
-profile change that modifies only pack values, such as commands or files added to the `kubeadmconfig` section of the OS
-or Kubernetes layer. Palette repaves the control plane nodes, but in each worker node pool that spans more than one
-availability zone or placement, it repaves the worker nodes in only one zone. The worker nodes in the other zones keep
-the previous configuration, the cluster status remains healthy, and the cluster events repeat the following warning.
+In Palette 4.3 and later, but earlier than 4.10.c, IaaS clusters that have **Update worker pools in parallel** turned on
+do not fully apply a cluster profile change that modifies only pack values. Such changes include commands or files added
+to the `kubeadmconfig` section of the OS or Kubernetes layer. This affects AWS, Azure, GCP, VMware vSphere, MAAS, Apache
+CloudStack, and custom cloud clusters. Palette repaves the control plane nodes, but in each worker node pool that spans
+more than one availability zone or placement, it repaves the worker nodes in only one zone. The worker nodes in the
+other zones keep the previous configuration, the cluster status remains healthy, and the cluster events repeat the
+following warning.
 
 ```text hideClipboard
 Pack values change detected but not performing an upgrade as hubble hash is not updated
@@ -28,6 +29,10 @@ Pack values change detected but not performing an upgrade as hubble hash is not 
 Kubernetes version and OS image upgrades are not affected. Clusters created from the Palette UI before Palette 4.10.44
 have **Update worker pools in parallel** turned on by default, and the Palette UI does not show the option for existing
 clusters.
+
+Starting with Palette 4.10.c, Palette repaves the worker nodes in every zone. Workload clusters remain affected until
+their Palette agent is upgraded. This includes clusters with
+[paused agent upgrades](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md).
 
 ### Debug Steps {#debug-steps-parallel-worker-pool-updates}
 
@@ -41,9 +46,9 @@ nodes use the previous configuration.
 1. Contact Spectro Cloud support and ask them to switch the cluster to sequential worker node pool updates.
 
 2. _(Optional)_ If you manage the cluster with Terraform, set `update_worker_pools_in_parallel = false` in your
-   configuration. If your configuration still sets it to `true`, Palette rejects the next `terraform apply`, but
-   Terraform still saves the new pack values to its state, so your next `terraform plan` shows no changes. In that case,
-   refresh the state or change the values again.
+   configuration. If your configuration still sets it to `true`, Palette rejects the next `terraform apply`. Terraform
+   still saves the new pack values to its state, so your next `terraform plan` shows no changes. In that case, refresh
+   the state or change the values again.
 
 3. Apply the cluster profile change again.
 

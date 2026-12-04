@@ -33,9 +33,9 @@ application workloads, remain in the `Pending` state. Pods that are already runn
 recreated. Palette might still show the Calico pack as installed. Rolling the cluster profile back to Calico 3.31 or
 3.32 does not recover the cluster.
 
-To avoid the issue on these clusters, upgrade the Calico pack to version 3.32.2 instead of 3.33.0. Upgrades from Calico
-3.31 to 3.32.2 do not have this issue. If a cluster has already lost pod networking, use the following steps to recover
-it.
+To avoid the issue on Edge clusters that run an earlier Palette agent version, upgrade the Calico pack to version 3.32.2
+instead of 3.33.0. Upgrades from Calico 3.31 to 3.32.2 do not have this issue. If a cluster has already lost pod
+networking, use the following steps to recover it.
 
 ### Debug Steps {#debug-steps-calico-pod-networking}
 
