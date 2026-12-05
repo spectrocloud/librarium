@@ -108,7 +108,7 @@ configuration.
 
    :::
 
-6. <PartialsComponent category="self-hosted" name="secure-boot-mokmanager" />
+6. <PartialsComponent category="self-hosted" name="secure-boot-mokmanager" edition="VM Launchpad" />
 
 7. From the **VM Launchpad Interactive Installer** screen, select the disk to install the appliance on. Press **ENTER**
    to proceed to the next screen.
