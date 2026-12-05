@@ -108,10 +108,10 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PCP-7390 -->
 <!-- https://spectrocloud.atlassian.net/browse/PCP-8109 -->
 
-- Upgrading Palette does not change LXD on the existing nodes of MAAS host clusters that host LXD-based control planes.
-  [CVE-2026-28384](https://nvd.nist.gov/vuln/detail/CVE-2026-28384) affects LXD versions earlier than 5.0.7. We
-  recommend that you check the LXD version of each host cluster node and turn on the LXD refresh for host clusters with
-  affected nodes. The refresh is one-way, so review its prerequisites before you turn it on. Refer to
+- Upgrading Palette does not change LXD on the existing nodes of MAAS host clusters with **Host LXD-Based Control
+  Planes** enabled. [CVE-2026-28384](https://nvd.nist.gov/vuln/detail/CVE-2026-28384) affects LXD versions earlier than
+  5.0.7. We recommend that you check the LXD version of each host cluster node and turn on the LXD refresh for host
+  clusters with affected nodes. The refresh is one-way, so review its prerequisites before you turn it on. Refer to
   [Refresh LXD on Host Cluster Nodes](../clusters/data-center/maas/create-manage-maas-lxd-clusters.md#refresh-lxd-on-host-cluster-nodes)
   for more information.
 
@@ -152,11 +152,12 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PCP-7390 -->
 <!-- https://spectrocloud.atlassian.net/browse/PCP-8109 -->
 
-- You can now refresh LXD in place on the existing nodes of MAAS host clusters that host LXD-based control planes. Set
-  `cloud.maas.lxd.autoRefresh` to `true` in the Kubernetes layer of the host cluster profile to refresh each node to LXD
-  5.0.10, or to the version that you set in `cloud.maas.lxd.targetVersion`. Palette refreshes one node at a time, and
-  the control plane LXD VMs on the node keep running. New host cluster nodes that can reach the Snap Store now receive
-  the target version, even if their OS image includes an earlier LXD version. Refer to
+- You can now refresh LXD in place on the existing nodes of MAAS host clusters with **Host LXD-Based Control Planes**
+  enabled. Set `cloud.maas.lxd.autoRefresh` to `true` in the Kubernetes layer of the host cluster profile to refresh
+  each node that runs an earlier LXD version to 5.0.10, or to the version that you set in
+  `cloud.maas.lxd.targetVersion`. Palette refreshes one node at a time, and the control plane LXD VMs on the node keep
+  running. New host cluster nodes that can reach the Snap Store now receive the target version, even if their OS image
+  includes an earlier LXD version. Refer to
   [Refresh LXD on Host Cluster Nodes](../clusters/data-center/maas/create-manage-maas-lxd-clusters.md#refresh-lxd-on-host-cluster-nodes)
   for more information.
 

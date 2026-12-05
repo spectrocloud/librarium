@@ -265,16 +265,24 @@ for additional information.
 Each host cluster node runs LXD, which hosts the control plane LXD VMs of your workload clusters.
 [CVE-2026-28384](https://nvd.nist.gov/vuln/detail/CVE-2026-28384) affects LXD versions earlier than 5.0.7.
 
-Palette installs the target LXD version, 5.0.10 by default, on each new host cluster node, even if the OS image of the
-node already includes an earlier LXD version. New nodes include the nodes that a repave adds. A new node downloads LXD
-from the Snap Store, unless its OS image already includes the target version or a later version. If a new node cannot
-install the target version, for example because it cannot reach the Snap Store, and its OS image already includes LXD,
-the node keeps that LXD version so that it can join the host cluster. To find the LXD version of each node, refer to
-[Check the LXD Refresh Status](#check-the-lxd-refresh-status).
+Palette sets up LXD on each new host cluster node, including the nodes that a repave adds. The LXD version that a new
+node runs depends on its OS image and on its access to the Snap Store.
+
+- If the OS image includes the target LXD version, 5.0.10 by default, or a later version, the node keeps that version.
+
+- If the OS image includes an earlier LXD version or no LXD, the node downloads the target version from the Snap Store.
+
+- If the OS image includes an earlier LXD version and the node cannot install the target version, for example because it
+  cannot reach the Snap Store, the node keeps the LXD version of its OS image so that it can join the host cluster.
+
+To find the LXD version of each node, refer to [Check the LXD Refresh Status](#check-the-lxd-refresh-status).
 
 Palette does not change LXD on existing host cluster nodes unless you turn on the LXD refresh in the cluster profile of
-the host cluster. When the refresh is on, Palette refreshes LXD in place on each existing node that runs a version
-earlier than the target version.
+the host cluster. While the refresh is off, the `LXDReady` condition of the host cluster reports the
+`LXDBelowSecurityMinimum` reason for nodes that run an LXD version earlier than 5.0.7 or have no recorded LXD version.
+
+When the refresh is on, Palette refreshes LXD in place on each existing node that runs a version earlier than the target
+version.
 
 - Palette refreshes one node at a time. During the refresh of a node, only the LXD daemon restarts, for about 10
   seconds. The control plane LXD VMs on the node keep running.
@@ -283,17 +291,10 @@ earlier than the target version.
 
 - Palette does not downgrade LXD. Nodes that already run the target version or a later version keep their version.
 
-- If you set a target version other than 5.0.10 or 5.0.11, Palette refreshes nodes only while the `5.0/stable` channel
-  of the Snap Store offers that exact version.
-
-- While the refresh is off, Palette reports a warning for each node that runs an LXD version earlier than 5.0.7 or whose
-  LXD version is not recorded. Refer to [Check the LXD Refresh Status](#check-the-lxd-refresh-status) to view the
-  warning.
-
-:::warning
+:::danger
 
 The LXD refresh is one-way. Do not use the `snap revert` command to roll back LXD on a host cluster node. LXD treats a
-revert as a host shutdown and stops all VMs on the node, and VMs that restarted on the later LXD version might fail to
+revert as a host shutdown and stops all VMs on the node. VMs that restarted on the later LXD version might also fail to
 start on the earlier version.
 
 :::
@@ -303,8 +304,8 @@ start on the earlier version.
 - A host cluster with **Host LXD-Based Control Planes** enabled.
 
 - Access to the Snap Store from each host cluster node, either directly or through the proxy server that containerd
-  uses, which is configured in `/etc/systemd/system/containerd.service.d/http-proxy.conf` on the node. The LXD refresh
-  is not available for airgap host clusters.
+  uses. The containerd proxy settings are in `/etc/systemd/system/containerd.service.d/http-proxy.conf` on each node.
+  The LXD refresh is not available for airgap host clusters.
 
 - At least 500 MB of free space on the root file system (`/`) of each host cluster node.
 
@@ -316,15 +317,16 @@ start on the earlier version.
 Set the following parameters in the `cloud.maas.lxd` section of the Kubernetes layer of the host cluster profile.
 Workload cluster profiles do not use these parameters.
 
-| **Parameter**                  | **Description**                                                                                                                                                                                                                                                 | **Default** |
-| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
-| `cloud.maas.lxd.autoRefresh`   | Set to `true` to refresh LXD on existing host cluster nodes that run a version earlier than the target version.                                                                                                                                                 | `false`     |
-| `cloud.maas.lxd.targetVersion` | The LXD version that Palette installs on new host cluster nodes and, when `autoRefresh` is `true`, refreshes existing nodes to. Use a 5.0 version that is 5.0.7 or later, such as `"5.0.11"`. If you set an unsupported version, Palette turns off the refresh. | `5.0.10`    |
+| **Parameter**                  | **Description**                                                                                                                                                                                                                                                                                                                                                                                                        | **Default** |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------- |
+| `cloud.maas.lxd.autoRefresh`   | Set to `true` to refresh LXD on existing host cluster nodes that run a version earlier than the target version.                                                                                                                                                                                                                                                                                                        | `false`     |
+| `cloud.maas.lxd.targetVersion` | The LXD version that Palette installs on new host cluster nodes. When `autoRefresh` is `true`, Palette also refreshes existing nodes to this version. Use `"5.0.10"` or `"5.0.11"`. You can set another 5.0 version that is 5.0.7 or later, but Palette installs it only while the `5.0/stable` channel of the Snap Store offers that exact version. If you set an unsupported version, Palette turns off the refresh. | `5.0.10`    |
 
 ### Turn On the LXD Refresh
 
 1. Update the Kubernetes layer of the cluster profile that your host cluster uses. Add `autoRefresh: true` to the
-   `cloud.maas.lxd` section. If the layer does not have a `cloud.maas.lxd` section, add the following block. Refer to
+   `cloud.maas.lxd` section, as shown in the following example. If the layer already has a `cloud` or `cloud.maas`
+   section, add the missing keys under the existing section instead of adding a second `cloud` key. Refer to
    [Update a Profile Layer](../../../profiles/cluster-profiles/modify-cluster-profiles/update-cluster-profile.md#update-a-profile-layer)
    for guidance on editing a profile layer.
 
@@ -335,7 +337,7 @@ Workload cluster profiles do not use these parameters.
          autoRefresh: true
    ```
 
-2. (Optional) To refresh LXD to a later 5.0 version than 5.0.10, add the `targetVersion` parameter to the same section.
+2. (Optional) To refresh LXD to a 5.0 version later than 5.0.10, add the `targetVersion` parameter to the same section.
 
    ```yaml title="Example LXD refresh configuration with a target version"
    cloud:
@@ -349,10 +351,9 @@ Workload cluster profiles do not use these parameters.
    [Apply Profile Updates to Clusters](../../../profiles/cluster-profiles/modify-cluster-profiles/update-cluster-profile.md#apply-profile-updates-to-clusters)
    for guidance.
 
-   Palette treats any change to the `cloud` section of the Kubernetes layer as a change that can repave the cluster, so
-   it displays a repave warning when you apply the update. Confirm the update. The LXD refresh parameters do not repave
-   the host cluster nodes or delete the control plane LXD VMs. Palette updates only the MAAS configuration of the host
-   cluster and refreshes LXD in place.
+   Palette displays a repave warning when you apply the update. Confirm the update. Changes to the LXD refresh
+   parameters do not repave the host cluster nodes or delete the control plane LXD VMs. Palette displays the warning for
+   any change to the `cloud` section of the Kubernetes layer.
 
 ### Check the LXD Refresh Status
 
@@ -398,10 +399,16 @@ Replace `<path-to-kubeconfig>` with the path to the kubeconfig file of the host 
    kubectl get nodes --label-columns lxdhost.cluster.com/lxd-version,lxdhost.cluster.com/upgrade-status
    ```
 
-   The `LXD-VERSION` column displays the LXD version of each node. The `UPGRADE-STATUS` column displays `queued` while a
-   node waits for its turn, `refreshing` during the refresh, and `ok` after LXD is installed or refreshed, or after a
-   new node keeps the LXD version of its OS image. A status that starts with `blocked-` matches the `LXDRefreshBlocked`
-   reason, and a status that starts with `failed-` matches the `LXDFailed` reason.
+   The `LXD-VERSION` column displays the LXD version of each node. The `UPGRADE-STATUS` column displays the refresh
+   status of each node.
+
+   | **Status**   | **Description**                                                                                                                                   |
+   | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `queued`     | The node waits for its turn to refresh.                                                                                                           |
+   | `refreshing` | Palette is refreshing LXD on the node.                                                                                                            |
+   | `ok`         | Palette installed or refreshed LXD, or a new node kept the LXD version of its OS image.                                                           |
+   | `blocked-*`  | The refresh is blocked. This status matches the `LXDRefreshBlocked` reason.                                                                       |
+   | `failed-*`   | The refresh failed. This status matches the `LXDFailed` reason. Refer to [Recover from a Failed LXD Refresh](#recover-from-a-failed-lxd-refresh). |
 
    The MAAS UI might display an earlier LXD version for the VM host of a node after the refresh. Use the
    `lxdhost.cluster.com/lxd-version` label to check the LXD version that the node runs.
@@ -409,22 +416,24 @@ Replace `<path-to-kubeconfig>` with the path to the kubeconfig file of the host 
 ### Recover from a Failed LXD Refresh
 
 When the refresh fails on a node, Palette sets the `lxdhost.cluster.com/upgrade-status` label of the node to a value
-that starts with `failed-`, and pauses the refresh on all nodes of the host cluster. Palette continues to manage the
-host cluster, but the refresh stays paused until you remove the label.
+that starts with `failed-` and pauses the refresh on all nodes of the host cluster. Palette continues to manage the host
+cluster, but the refresh stays paused until you remove the label.
 
-| **Status**             | **Description**                                                                                    | **Action**                     |
-| ---------------------- | -------------------------------------------------------------------------------------------------- | ------------------------------ |
-| `failed-refresh`       | The `snap refresh` command failed on the node.                                                     | Investigate and fix the cause. |
-| `failed-not-ready`     | LXD did not become ready within five minutes after the refresh.                                    | Investigate and fix the cause. |
-| `failed-version`       | After the refresh, the node runs a different LXD version or snap revision than the target.         | Investigate and fix the cause. |
-| `failed-interrupted`   | An earlier refresh did not finish, and its snap change for LXD did not complete within 15 minutes. | Investigate and fix the cause. |
-| `failed-host-shutdown` | LXD stopped the VMs on the node during the refresh.                                                | Contact Spectro Cloud support. |
-| `failed-stop-reason`   | The LXD daemon stopped for an unexpected reason during the refresh.                                | Contact Spectro Cloud support. |
-| `failed-vm-restarted`  | At least one VM on the node restarted during the refresh.                                          | Contact Spectro Cloud support. |
+| **Status**             | **Description**                                                                                                 | **Action**                                                     |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------- |
+| `failed-refresh`       | The `snap refresh` command failed on the node.                                                                  | [Investigate and resume the refresh](#resume-the-lxd-refresh). |
+| `failed-not-ready`     | LXD did not become ready within 5 minutes after the refresh.                                                    | [Investigate and resume the refresh](#resume-the-lxd-refresh). |
+| `failed-version`       | After the refresh, the node runs a different LXD version or snap revision than the target.                      | [Investigate and resume the refresh](#resume-the-lxd-refresh). |
+| `failed-interrupted`   | An earlier refresh did not finish, and the related `snap` operation for LXD did not complete within 15 minutes. | [Investigate and resume the refresh](#resume-the-lxd-refresh). |
+| `failed-host-shutdown` | LXD stopped the VMs on the node during the refresh.                                                             | Contact Spectro Cloud support.                                 |
+| `failed-stop-reason`   | The LXD daemon stopped for an unexpected reason during the refresh.                                             | Contact Spectro Cloud support.                                 |
+| `failed-vm-restarted`  | At least one VM on the node restarted during the refresh.                                                       | Contact Spectro Cloud support.                                 |
 
-Use the following steps to resume the refresh after you investigate a `failed-refresh`, `failed-not-ready`,
-`failed-version`, or `failed-interrupted` status. Set the `KUBECONFIG` environment variable to the kubeconfig file of
-the host cluster before you start.
+#### Resume the LXD Refresh
+
+Use the following steps to investigate a `failed-refresh`, `failed-not-ready`, `failed-version`, or `failed-interrupted`
+status and resume the refresh. Set the `KUBECONFIG` environment variable to the kubeconfig file of the host cluster
+before you start.
 
 1. View the details that Palette recorded for the failed node.
 
@@ -441,7 +450,8 @@ the host cluster before you start.
    ```
 
    Replace `<cluster-namespace>` and `<maascluster-name>` with the namespace and name of the `MaasCluster` resource of
-   your host cluster. The `NODE` column displays the node that each pod runs on.
+   your host cluster, which you found in step 1 of [Check the LXD Refresh Status](#check-the-lxd-refresh-status). The
+   `NODE` column displays the node that each pod runs on.
 
 3. Review the logs of the `ensure-lxd` container of the pod.
 
@@ -464,8 +474,8 @@ the host cluster before you start.
 
    Replace `<node-name>` with the name of the failed node.
 
-6. Palette resumes the refresh. Use the steps in [Check the LXD Refresh Status](#check-the-lxd-refresh-status) to
-   monitor it.
+6. Use the steps in [Check the LXD Refresh Status](#check-the-lxd-refresh-status) to monitor the refresh, which Palette
+   resumes after you remove the label.
 
 ## Manage LXD Host Maintenance
 
