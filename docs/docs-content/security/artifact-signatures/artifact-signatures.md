@@ -47,9 +47,10 @@ bundles that originate from a Spectro Cloud registry are also signed and can be 
 
 ### Prerequisites
 
-- ZST bundles or ISO files installed from [Artifact Studio](https://artifact-studio.spectrocloud.com/) with their
-  accompanying signature files. For more information, refer to our
-  [Artifact Studio guide](../../downloads/artifact-studio.md).
+- ZST bundles or ISO files downloaded from [Artifact Studio](https://artifact-studio.spectrocloud.com/) with their
+  accompanying signature files. For more information, refer to
+  [Download an Appliance](../../downloads/artifact-studio-v2.md#download-an-appliance) and
+  [Download Packs and Profiles](../../downloads/artifact-studio-v2.md#download-packs-and-profiles).
 
 - [OpenSSL](https://www.openssl.org/) installed on the machine where the downloaded artifacts are located.
 
@@ -57,4 +58,4 @@ bundles that originate from a Spectro Cloud registry are also signed and can be 
 
 To verify the integrity and authenticity of your artifacts, you can do a checksum verification of the files downloaded.
 
-<PartialsComponent category="security" name="artifact-studio-signature-verification" />
+<PartialsComponent category="security" name="artifact-studio-v2-signature-verification" />
