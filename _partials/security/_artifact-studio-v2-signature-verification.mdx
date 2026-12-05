@@ -1,0 +1,95 @@
+---
+partial_category: security
+partial_name: artifact-studio-v2-signature-verification
+---
+
+1. In [Artifact Studio](https://artifact-studio.spectrocloud.com/), open the verification instructions for your download.
+   The download drawer of each appliance displays **Appliance verification instructions**, and Artifact Studio displays
+   **Bundle verification instructions** for packs and profiles after a download starts. For more information, refer to
+   <VersionedLink text="Verify Downloads" url="/downloads/artifact-studio-v2#verify-downloads"/>.
+
+2. Under **Download the public key file**, select `spectro_public_key.pem`.
+
+3. In the directory that contains the downloaded file, its signature file, and `spectro_public_key.pem`, run the command
+   that matches your file type.
+
+   <Tabs>
+
+   <TabItem label="Content Bundle (TAR ZST)" value="tar">
+
+   ```bash
+   openssl dgst -sha256 -verify spectro_public_key.pem -signature <bundle-name>.tar.sig.bin <bundle-name>.tar.zst
+   ```
+
+   Replace `<bundle-name>` with the name of the bundle.
+
+   </TabItem>
+
+   <TabItem label="Appliance (ISO)" value="iso">
+
+   ```bash
+   openssl dgst -sha256 -verify spectro_public_key.pem -signature <appliance-name>.iso.sig.bin <appliance-name>.iso
+   ```
+
+   Replace `<appliance-name>` with the name of the appliance ISO file, without the `.iso` extension.
+
+   </TabItem>
+
+   <TabItem label="Pack Bundle (ZST)" value="zst">
+
+   ```bash
+   openssl dgst -sha256 -verify spectro_public_key.pem -signature <bundle-name>.sig.bin <bundle-name>.zst
+   ```
+
+   Replace `<bundle-name>` with the name of the bundle.
+
+   </TabItem>
+
+   </Tabs>
+
+4. Confirm that the command output is `Verified OK`.
+
+5. _(Optional)_ To verify every content bundle and pack bundle in the current directory at once, save the following
+   sample script as `verify-signatures.sh`.
+
+   ```shell title="Sample script" {7}
+   #!/bin/bash
+   # This script verifies the signatures of data files against a public key.
+   # It expects files named like `datafile.zst` and corresponding signatures `datafile.sig.bin`.
+   # Ensure you have OpenSSL installed to run this script and that the public key is in PEM format.
+   # Ensure the script has execute permissions: `chmod +x verify-signatures.sh`
+   # Usage: ./verify-signatures.sh
+   PUBKEY="<public-key-path>" # Enter path to public key file
+   for sigfile in *.sig.bin; do
+     # Strip `.sig.bin` to get base filename and corresponding data file
+     base="${sigfile%.sig.bin}"
+     datafile="${base}.zst"
+     if [[ ! -f "$datafile" ]]; then # Check if data file exists
+       echo "$datafile: ❌ Data file not found" # Skip to next iteration
+       continue
+     fi
+     # Run signature verification
+     if openssl dgst -sha256 -verify "$PUBKEY" -signature "$sigfile" "$datafile" > /dev/null 2>&1; then # Verify signature
+       echo "$datafile: ✅ Signature valid" # Print success message
+     else
+       echo "$datafile: ❌ Signature invalid" # Print failure message
+     fi
+   done
+   ```
+
+   Replace `<public-key-path>` with the path to `spectro_public_key.pem`.
+
+6. Grant the script execute permissions, and then run the script.
+
+   ```bash
+   chmod +x verify-signatures.sh
+   ./verify-signatures.sh
+   ```
+
+   ```shell title="Example output" hideClipboard
+   cni-calico-3.29.2.zst: ✅ Signature valid
+   csi-aws-ebs-1.41.0.zst: ✅ Signature valid
+   kubernetes-1.32.3.zst: ✅ Signature valid
+   spectro-k8s-dashboard-7.11.1.zst: ✅ Signature valid
+   ubuntu-aws-22.04.zst: ✅ Signature valid
+   ```
