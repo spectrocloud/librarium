@@ -268,8 +268,9 @@ Each host cluster node runs LXD, which hosts the control plane LXD VMs of your w
 Palette installs the target LXD version, 5.0.10 by default, on each new host cluster node, even if the OS image of the
 node already includes an earlier LXD version. New nodes include the nodes that a repave adds. A new node downloads LXD
 from the Snap Store, unless its OS image already includes the target version or a later version. If a new node cannot
-reach the Snap Store, its LXD setup does not finish. Refer to [Known Issues](../../../release-notes/known-issues.md) for
-a workaround.
+install the target version, for example because it cannot reach the Snap Store, and its OS image already includes LXD,
+the node keeps that LXD version so that it can join the host cluster. To find the LXD version of each node, refer to
+[Check the LXD Refresh Status](#check-the-lxd-refresh-status).
 
 Palette does not change LXD on existing host cluster nodes unless you turn on the LXD refresh in the cluster profile of
 the host cluster. When the refresh is on, Palette refreshes LXD in place on each existing node that runs a version
@@ -398,9 +399,9 @@ Replace `<path-to-kubeconfig>` with the path to the kubeconfig file of the host 
    ```
 
    The `LXD-VERSION` column displays the LXD version of each node. The `UPGRADE-STATUS` column displays `queued` while a
-   node waits for its turn, `refreshing` during the refresh, and `ok` after LXD is installed or refreshed. A status that
-   starts with `blocked-` matches the `LXDRefreshBlocked` reason, and a status that starts with `failed-` matches the
-   `LXDFailed` reason.
+   node waits for its turn, `refreshing` during the refresh, and `ok` after LXD is installed or refreshed, or after a
+   new node keeps the LXD version of its OS image. A status that starts with `blocked-` matches the `LXDRefreshBlocked`
+   reason, and a status that starts with `failed-` matches the `LXDFailed` reason.
 
    The MAAS UI might display an earlier LXD version for the VM host of a node after the refresh. Use the
    `lxdhost.cluster.com/lxd-version` label to check the LXD version that the node runs.
