@@ -177,15 +177,16 @@ alongside rows for built-in frontier providers. The tab does not split those two
 
 One row per registered client. Selecting a row opens the client's API tokens.
 
-| **Column**                  | **Definition**                                                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Client**                  | The client name. A client that has reached a quota limit also carries a blocked icon that names each limit reached.  |
-| **API Keys**                | The number of API tokens issued to the client, or `none`.                                                            |
-| **Local / Egress Requests** | Requests served on the appliance and requests routed externally, reported as a pair.                                 |
-| **Local / Egress Tokens**   | Tokens served on the appliance and tokens routed externally, reported as a pair.                                     |
-| **Total Local Quota**       | The client's total local token entitlement across the period, or `Unlimited` when the client carries no token limit. |
-| **Local Quota Used**        | The share of that entitlement the client has spent. Reads `—` when there is no entitlement to measure against.       |
-| **$ Cost Local / Egress**   | Local cost and external cost, reported as a pair.                                                                    |
+| **Column**                  | **Definition**                                                                                                                                                                                                                                                        |
+| --------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Client**                  | The client name. A client that has reached a quota limit also carries a blocked icon that names each limit reached.                                                                                                                                                   |
+| **API Keys**                | The number of API tokens issued to the client, or `none`.                                                                                                                                                                                                             |
+| **Local / Egress Requests** | Requests served on the appliance and requests routed externally, reported as a pair.                                                                                                                                                                                  |
+| **Local / Egress Tokens**   | Tokens served on the appliance and tokens routed externally, reported as a pair.                                                                                                                                                                                      |
+| **Total Local Quota**       | The client's total local token entitlement across the period, or `Unlimited` when the client carries no token limit.                                                                                                                                                  |
+| **Local Quota Used**        | The share of that entitlement the client has spent. Reads `—` when there is no entitlement to measure against.                                                                                                                                                        |
+| **$ Cost Local / Egress**   | Local cost and external cost, reported as a pair.                                                                                                                                                                                                                     |
+| **Savings**                 | The client's estimated savings in the period. An information mark beside the figure means the figure is a lower bound. Hold the pointer over the mark to display the reason. Refer to [Lower Bound Figures](../explanation/estimated-savings.md#lower-bound-figures). |
 
 Local and external figures are paired rather than summed, because a local quota and an external spend cap are separate
 budgets. Hold the pointer over a paired cell to display which figure is which. **Egress** covers traffic to built-in
@@ -309,19 +310,20 @@ different period from the table, the header names that period. A savings figure 
 reads `not measured`. For how the savings are calculated, refer to
 [Estimated Savings](../explanation/estimated-savings.md).
 
-| **Field**                | **Definition**                                                           |
-| ------------------------ | ------------------------------------------------------------------------ |
-| **Client**               | The client name.                                                         |
-| **API keys**             | The number of API tokens issued to the client.                           |
-| **Local requests**       | Requests served on the appliance.                                        |
-| **Frontier requests**    | Requests routed to an external provider.                                 |
-| **Local tokens**         | Tokens served on the appliance.                                          |
-| **Frontier tokens**      | Tokens routed to an external provider.                                   |
-| **Total local quota**    | The client's total local token entitlement, or `Unlimited`.              |
-| **Local quota used (%)** | The share of that entitlement spent. Empty when there is no entitlement. |
-| **Cost local (USD)**     | Cost of locally served traffic.                                          |
-| **Cost frontier (USD)**  | Cost of externally routed traffic.                                       |
-| **Limits reached**       | Whether the client has reached a quota limit.                            |
+| **Field**                | **Definition**                                                                                                                                                                |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Client**               | The client name.                                                                                                                                                              |
+| **API keys**             | The number of API tokens issued to the client.                                                                                                                                |
+| **Local requests**       | Requests served on the appliance.                                                                                                                                             |
+| **Frontier requests**    | Requests routed to an external provider.                                                                                                                                      |
+| **Local tokens**         | Tokens served on the appliance.                                                                                                                                               |
+| **Frontier tokens**      | Tokens routed to an external provider.                                                                                                                                        |
+| **Total local quota**    | The client's total local token entitlement, or `Unlimited`.                                                                                                                   |
+| **Local quota used (%)** | The share of that entitlement spent. Empty when there is no entitlement.                                                                                                      |
+| **Cost local (USD)**     | Cost of locally served traffic.                                                                                                                                               |
+| **Cost frontier (USD)**  | Cost of externally routed traffic.                                                                                                                                            |
+| **Savings note**         | Marks a client whose savings figures are a lower bound. Reads `lower bound` in the CSV and `Lower bound` in the PDF. Empty when the figures are exact or read `not measured`. |
+| **Limits reached**       | Whether the client has reached a quota limit.                                                                                                                                 |
 
 Local and external figures are separate columns because they are separate budgets. Adding them together is not
 meaningful.
