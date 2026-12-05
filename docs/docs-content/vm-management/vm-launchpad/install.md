@@ -54,6 +54,10 @@ configuration.
 - If you have an [Ubuntu Pro](https://ubuntu.com/pro) subscription, you can provide the Ubuntu Pro token during the VM
   Launchpad installation process. This is optional but recommended for security and compliance purposes.
 
+- An [Artifact Studio](https://artifact-studio.spectrocloud.com/) account in your organization to download the VM
+  Launchpad appliance artifacts. For more information, refer to
+  [Access to Artifacts](../../downloads/artifact-studio-v2.md#access-to-artifacts).
+
 - <PartialsComponent category="self-hosted" name="installation-steps-secure-boot" edition="VM Launchpad" />
 
 ## Install VM Launchpad {#install}
@@ -89,10 +93,10 @@ configuration.
    | --------------------------- | ------------------------------------------------------------------------------------------------------- |
    | **Content Bundle**          | Content bundle to pair with the slim **Appliance ISO**. Includes the OS content and VM Launchpad packs. |
    | **Appliance ISO**           | Slim ISO without an embedded content bundle. Upload the content bundle separately after installation.   |
-   | **MOK Key for Secure Boot** | Machine Owner Key (MOK) to use for secure boot with MokManager.                                         |
+   | **MOK Key for Secure Boot** | Machine Owner Key (MOK) to use for Secure Boot with MokManager.                                         |
 
-4. Under **Downloads**, select **Download** next to **Appliance ISO** and **Content Bundle**. If you use secure boot on
-   your host, also select **Download** next to **MOK Key for Secure Boot**.
+4. Under **Downloads**, select **Download** next to **Appliance ISO** and **Content Bundle**. If your host uses Secure
+   Boot, also select **Download** next to **MOK Key for Secure Boot**.
 
 5. Boot your device using the VM Launchpad ISO. On the Grand Unified Bootloader (GRUB) menu, allow the VM Launchpad to
    select the **Palette Edge Interactive Installer** boot option automatically
