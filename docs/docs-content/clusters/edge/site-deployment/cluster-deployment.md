@@ -43,24 +43,17 @@ seconds. The Edge host continues to appear healthy, so check its events if it do
 VIP is outside the network that the Edge host can reach, the cluster deployment can also stop, and the cluster stays in
 the **Provisioning** state.
 
+A default gateway on the VLAN does not replace the default route of the Edge host's management NIC. The VLAN route has a
+lower priority, so the management NIC keeps the default route while it has one. The Edge host uses the VLAN route only
+as a fallback, when no default route with a higher priority exists.
+
 :::warning
 
-Review the following network behavior before you configure a VLAN sub-interface.
-
-<!-- PENDING (PE-10272): The Palette UI currently requires a default gateway when a VLAN ID is set, so the advice to set a
-gateway only when the VLAN must carry the default route can be followed only through the API. Confirm whether the UI
-makes Default gateway optional for VLANs in 4.10.c. If it does, remove the last two sentences of this bullet and update the
-"Palette requires all three fields" sentence in both procedures. -->
-
-- A default gateway on the VLAN adds a second default route next to the default route of the Edge host's management NIC.
-  Traffic can then leave through the VLAN, and the management connection of the Edge host can break. Set a default
-  gateway only when the VLAN must carry the default route. The Palette UI requires a default gateway when you enter a
-  VLAN ID. To configure a VLAN without a default gateway, use the [Palette API](/api/introduction).
-
-- If the user data of the Edge host does not configure the NIC, the NIC carries only the VLAN and has no IP address of
-  its own. To keep the IP address and route of the NIC, configure the NIC in user data, for example, with `type: dhcp`.
-  For more information, refer to
-  [Site Network Parameters](../edge-configuration/installer-reference.md#site-network-parameters).
+If the user data of the Edge host does not configure the NIC, the NIC carries only the VLAN and has no IP address of its
+own. Without an IP address, the NIC has no default route, and the Edge host might use the VLAN route as its default
+route instead. To keep the IP address and route of the NIC, configure the NIC in user data, for example, with
+`type: dhcp`. For more information, refer to
+[Site Network Parameters](../edge-configuration/installer-reference.md#site-network-parameters).
 
 :::
 
@@ -216,7 +209,9 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 
     If you choose to change the default NIC used by your nodes in the control plane node pool, you need to make sure all
     the NICs in the control plane node pool share the same name. You also must make corresponding changes in the
-    Kubernetes layer and the Container Network Interface (CNI) layer.
+    Kubernetes layer and the Container Network Interface (CNI) layer. If you connect the Edge hosts to the cluster
+    network through a VLAN, you do not need to make these changes, because Palette sets
+    `cluster.kubevipArgs.vip_interface` and the CNI interface automatically.
 
     In the Kubernetes layer, enter a new parameter `cluster.kubevipArgs.vip_interface` and set its value to the name of
     the NIC used by your control plane nodes. For example, if the NIC used by the nodes in your control plane pool is
@@ -294,10 +289,6 @@ Use the following steps to create a new host cluster so that you can add Edge ho
     Name** drop-down menu and toggle on **Static IP**. The VLAN fields are not available if you select **Auto** or an
     existing VLAN, such as `ens33.200`. Then, provide the following information. Before you configure a VLAN, review
     [VLAN Sub-Interfaces](#vlan-sub-interfaces).
-
-    <!-- PENDING (PE-10272): When a NIC carries a VLAN, confirm which interface name readers must use for
-    `cluster.kubevipArgs.vip_interface` and the CNI settings in the previous step: the parent NIC or the sub-interface
-    (`<nic-name>.<vlan-id>`). -->
 
     | **Field**     | **Description**                                                                                                                                                                                                                                       |
     | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -419,7 +410,9 @@ avoid dropping below quorum while you swap a host. Refer to
    DNS server to configure it.
 
    If you choose to change the default NIC used by your nodes, you need to make sure all the NICs in the control plane
-   node pool share the same name. You also must make corresponding changes in the Kubernetes layer and the CNI layer.
+   node pool share the same name. You also must make corresponding changes in the Kubernetes layer and the CNI layer. If
+   you connect the Edge hosts to the cluster network through a VLAN, you do not need to make these changes, because
+   Palette sets `cluster.kubevipArgs.vip_interface` and the CNI interface automatically.
 
    In the Kubernetes layer, enter a new parameter `cluster.kubevipArgs.vip_interface` and set its value to the name of
    the NIC used by your control plane nodes. For example, if the NIC used by the nodes in your control plane pool is
@@ -495,10 +488,6 @@ them back to the cluster.
     Name** drop-down menu and toggle on **Static IP**. The VLAN fields are not available if you select **Auto** or an
     existing VLAN, such as `ens33.200`. Then, provide the following information. Before you configure a VLAN, review
     [VLAN Sub-Interfaces](#vlan-sub-interfaces).
-
-    <!-- PENDING (PE-10272): When a NIC carries a VLAN, confirm which interface name readers must use for
-    `cluster.kubevipArgs.vip_interface` and the CNI settings in the previous step: the parent NIC or the sub-interface
-    (`<nic-name>.<vlan-id>`). -->
 
     | **Field**     | **Description**                                                                                                                                                                                                                                       |
     | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
