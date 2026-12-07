@@ -14,6 +14,7 @@ keywords:
     "ai",
     "clients",
     "api token",
+    "default client",
     "quota",
     "rate limit",
     "coding assistant",
@@ -265,6 +266,35 @@ For the steps, refer to [Create a Workspace](../how-to-guides/create-a-workspace
 [Manage Workspace Members](../how-to-guides/manage-workspace-members.md),
 [Manage Users](../how-to-guides/manage-users.md), and [Manage Groups](../how-to-guides/manage-groups.md). For every
 role, scope, and column, refer to [Access Management Reference](../reference/access-and-policy-reference.md).
+
+### Default Clients
+
+Each person who becomes a member of a workspace gets one client of their own in that workspace. No administrator needs
+to create it. The person owns the client, so their only remaining step is to
+[create an API token](../how-to-guides/generate-an-api-token.md) for it.
+
+The appliance creates the default client when any of the following happens:
+
+- The person signs in for the first time as a member. This includes a person who signs in through an external identity
+  provider.
+- An administrator adds the person, or a group the person is in, as a member of the workspace.
+- An administrator adds the person on the **Users** page and places them in a group that is already a member of the
+  workspace.
+- The appliance starts. It creates a default client for each member who has never had a client in the workspace.
+
+If the client is not listed immediately, it appears within about two minutes.
+
+The client takes its name from the person's email address without the domain. For example, a person who signs in as
+`jo@example.com` gets a client named **Default (jo)**. If another client in the workspace already has that name, the
+client uses the full address instead, such as **Default (jo@example.com)**.
+
+The default client appears on the **Clients** tab of **Access Management**, like any other client. The owner sees it,
+and so does anyone who administers the workspace. The client's detail panel shows the owner's full address as **Client
+owner**.
+
+A person never gets a second default client. If the person already owns a client in the workspace, whether they created
+it or an administrator did, the appliance creates nothing. If the person's client is deleted, the appliance does not
+create a new one.
 
 ## How It Fits Together
 

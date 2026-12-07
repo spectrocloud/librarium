@@ -116,7 +116,8 @@ The identity the appliance uses to recognize who is sending a request, and the u
 appliance attributes every request to exactly one client and measures every quota and usage metric per client. A client
 is more often a workload, such as an AI [coding assistant](#coding-assistant), an internal chatbot, or a data pipeline,
 than a person. Each client holds one or more [API tokens](#api-token), its own [quotas](#quota), and its own usage
-visibility. Refer to [Clients and Quotas](../explanation/clients-and-quotas.md).
+visibility. Each workspace member also owns a default client in that workspace, which the appliance creates for them.
+Refer to [Clients and Quotas](../explanation/clients-and-quotas.md#default-clients).
 
 ### Cluster
 
