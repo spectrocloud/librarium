@@ -251,10 +251,10 @@ Use the following steps to create a new host cluster so that you can add Edge ho
     Enter the **VLAN ID** before the other static IP fields, because entering a VLAN ID clears the **IP Address**,
     **Default gateway**, and **Subnet mask** fields. Provide the following information.
 
-    | **Field**     | **Description**                                                                                                                                                                                                                                       |
-    | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | VLAN ID       | The ID of the VLAN that the Edge host uses to connect to the cluster network. Enter a value from 1 to 4094.                                                                                                                                           |
-    | Secondary IPs | (Optional) More IP addresses for the VLAN sub-interface, in CIDR notation, such as `10.20.11.12/24`. Each address must be different from the other secondary IP addresses and from **IP Address**. This field is available after you enter a VLAN ID. |
+    | **Field**     | **Description**                                                                                                                                                                                                                                      |
+    | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | VLAN ID       | The ID of the VLAN that the Edge host uses to connect to the cluster network. Enter a value from 1 to 4094.                                                                                                                                          |
+    | Secondary IPs | (Optional) More IP addresses for the VLAN sub-interface, in CIDR notation, such as `192.0.2.12/24`. Each address must be different from the other secondary IP addresses and from **IP Address**. This field is available after you enter a VLAN ID. |
 
     After you enter the VLAN ID, provide the IP address, default gateway, and subnet mask of the Edge host on the VLAN.
     Palette requires all three fields when you set a VLAN ID.
@@ -456,10 +456,10 @@ them back to the cluster.
     Enter the **VLAN ID** before the other static IP fields, because entering a VLAN ID clears the **IP Address**,
     **Default gateway**, and **Subnet mask** fields. Provide the following information.
 
-    | **Field**     | **Description**                                                                                                                                                                                                                                       |
-    | ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | VLAN ID       | The ID of the VLAN that the Edge host uses to connect to the cluster network. Enter a value from 1 to 4094.                                                                                                                                           |
-    | Secondary IPs | (Optional) More IP addresses for the VLAN sub-interface, in CIDR notation, such as `10.20.11.12/24`. Each address must be different from the other secondary IP addresses and from **IP Address**. This field is available after you enter a VLAN ID. |
+    | **Field**     | **Description**                                                                                                                                                                                                                                      |
+    | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | VLAN ID       | The ID of the VLAN that the Edge host uses to connect to the cluster network. Enter a value from 1 to 4094.                                                                                                                                          |
+    | Secondary IPs | (Optional) More IP addresses for the VLAN sub-interface, in CIDR notation, such as `192.0.2.12/24`. Each address must be different from the other secondary IP addresses and from **IP Address**. This field is available after you enter a VLAN ID. |
 
     After you enter the VLAN ID, provide the IP address, default gateway, and subnet mask of the Edge host on the VLAN.
     Palette requires all three fields when you set a VLAN ID.
