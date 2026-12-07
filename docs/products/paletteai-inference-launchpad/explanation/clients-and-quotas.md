@@ -14,6 +14,7 @@ keywords:
     "ai",
     "clients",
     "api token",
+    "default client",
     "quota",
     "rate limit",
     "coding assistant",
@@ -265,6 +266,37 @@ For the steps, refer to [Create a Workspace](../how-to-guides/create-a-workspace
 [Manage Workspace Members](../how-to-guides/manage-workspace-members.md),
 [Manage Users](../how-to-guides/manage-users.md), and [Manage Groups](../how-to-guides/manage-groups.md). For every
 role, scope, and column, refer to [Access Management Reference](../reference/access-and-policy-reference.md).
+
+### Default Clients
+
+Each person who becomes a member of a workspace gets a client of their own in that workspace, called a default client.
+No administrator needs to create it. The person owns the client, so the only step left before they can send requests is
+to [create an API token](../how-to-guides/generate-an-api-token.md) for it.
+
+The appliance creates the default client when any of the following happens:
+
+- The person signs in for the first time as a member, including through an
+  [external identity provider](../how-to-guides/add-an-external-identity-provider.md).
+
+- An administrator adds the person, or a group the person is in, as a member of the workspace.
+
+- An administrator adds the person on the **Users** page and places them in a group that is already a member of the
+  workspace.
+
+- The appliance starts. It creates a default client for each member who has never had a client in the workspace.
+
+The client takes its name from the person's email address without the domain. For example, a person who signs in as
+`jo@example.com` gets a client named **Default (jo)**. If another client in the workspace already has that name, the
+name uses the full address instead, such as **Default (jo@example.com)**.
+
+The default client appears on the **Clients** tab of **Access Management**, like any other client. If it is not listed
+immediately, it appears within about 2 minutes. The owner, any **Workspace administrator** of the workspace, and any
+**Platform administrator** can view it. The **Client owner** field in the client's detail panel shows the owner's full
+email address.
+
+The appliance creates a default client only for a person who has never owned a client in the workspace. If the person
+already owns a client there, whether they created it or an administrator did, the appliance does not create one. If the
+person's client is deleted, the appliance does not create a new one.
 
 ## How It Fits Together
 
