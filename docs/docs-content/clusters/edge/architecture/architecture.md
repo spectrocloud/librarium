@@ -161,7 +161,7 @@ cluster:
     flannel-backend: host-gw
 ```
 
-#### Separate CNI
+### Separate CNI
 
 To use a separate CNI, keep `flannel-backend: none` in the Kubernetes layer of your cluster profile.
 
