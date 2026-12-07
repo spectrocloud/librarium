@@ -39,8 +39,8 @@ changes the savings, refer to
 3. In the **Estimated savings** section, turn on the **Use an assumed cache read share** toggle. The **Assumed cache
    read share (%)** field starts at 95.
 
-4. In the **Assumed cache read share (%)** field, enter a share from 0 to 100. Base the share on your frontier provider
-   bill.
+4. In the **Assumed cache read share (%)** field, enter a share from 0 to 100. To match your frontier provider bill, use
+   the percentage of all input tokens that the bill reports as cache reads.
 
 5. Select **Save**. The **Change the savings assumption** dialog opens.
 
@@ -62,10 +62,13 @@ changes the savings, refer to
 
 1. From the left main menu, select **Overview**.
 
-2. On the **Estimated savings** card, read the line beneath the figures. With an assumed share, it reads, for example,
-   `Frontier cache reads: 95% assumed.` With the measured share, it reads, for example,
-   `Frontier cache reads: measured 60%.` If the line adds a sentence about a lower bound, refer to
+2. On the **Estimated savings** card, check the line beneath the figures. It names the share that produced them, such as
+   `Frontier cache reads: 95% assumed.` for an assumed share or `Frontier cache reads: measured 60%.` for the measured
+   share. If the line adds a sentence about a lower bound, refer to
    [Lower Bound Figures](../explanation/estimated-savings.md#lower-bound-figures).
+
+   If the card does not appear, select a longer period. If it still does not appear, check again after a client sends a
+   request.
 
 ## Next Steps
 
