@@ -11,6 +11,79 @@ tags: ["vmo", "vm launchpad", "troubleshooting"]
 This page provides troubleshooting guidance for common scenarios you may encounter when using the
 [PaletteAI VM Launchpad](./vm-launchpad.md).
 
+## Scenario - DRBD Volumes Fail to Attach After an Upgrade on FIPS Appliances
+
+After you upgrade a FIPS VM Launchpad appliance to version 4.10.27 or later, one or more of the following symptoms can
+occur after a node restarts.
+
+- VMs or pods that use Piraeus volumes do not start, because their volumes do not attach.
+
+- The LINSTOR error reports contain `Failed to adjust DRBD resource`, `Failure: (162) Invalid configuration request`,
+  and `transport net_conf_change failed: -22`.
+
+This occurs because version 4.10.27 turns on TLS for DRBD replication traffic, and DRBD cannot switch a connected volume
+to TLS. Volumes that existed before the upgrade keep using plain TCP until a node restarts, and then LINSTOR cannot
+apply the TLS setting to them. To recover, set the affected volumes to plain TCP. To prevent this issue, set the
+existing volumes to plain TCP before you upgrade. Refer to
+[Prepare Existing DRBD Volumes for an Upgrade](./infrastructure/drbd-upgrade-preparation.md).
+
+:::danger
+
+This issue does not affect the data on the replicas. Do not take any of the following actions:
+
+- Run `drbdadm invalidate` or any command with the `--discard-my-data` option.
+
+- Delete the PersistentVolumeClaim (PVC), PersistentVolume (PV), or VolumeAttachment of an affected volume.
+
+- Use the `suspend-io`, `disconnect`, and `adjust` sequence from the upstream Piraeus TLS guide.
+
+:::
+
+### Prerequisites {#prerequisites-drbd-tls}
+
+- You have `kubectl` access to the VM Launchpad cluster. From the cluster **Overview** tab, download the
+  [Kubeconfig](../../clusters/cluster-management/kubeconfig.md) file, and then set the `KUBECONFIG` environment variable
+  to point to it.
+
+### Debug Steps {#debug-steps-drbd-tls}
+
+1. List the LINSTOR error reports.
+
+   ```shell
+   kubectl --namespace piraeus-system exec deploy/linstor-controller -- linstor error-reports list
+   ```
+
+2. Display an error report, and check whether it contains `transport net_conf_change failed: -22`.
+
+   ```shell
+   kubectl --namespace piraeus-system exec deploy/linstor-controller -- linstor error-reports show <report-id>
+   ```
+
+   Replace `<report-id>` with the ID of an error report from step 1. The `Failed to adjust DRBD resource` message names
+   the affected resource. If no error report contains `transport net_conf_change failed: -22`, this scenario does not
+   apply.
+
+3. Set the `DrbdOptions/Net/tls` property to `no` on the resource definition of the affected resource. LINSTOR applies
+   the change to the volume, which then reconnects over plain TCP.
+
+   ```shell
+   kubectl --namespace piraeus-system exec deploy/linstor-controller -- \
+     linstor resource-definition set-property <resource-name> DrbdOptions/Net/tls no
+   ```
+
+   Replace `<resource-name>` with the name of the resource from step 2. Repeat steps 2 and 3 for each error report that
+   contains `transport net_conf_change failed: -22`.
+
+4. Confirm that the volume attaches.
+
+   ```shell
+   kubectl --namespace piraeus-system exec deploy/linstor-controller -- linstor resource list --resources <resource-name>
+   ```
+
+   Replace `<resource-name>` with the name of the resource from step 2. The `State` column shows `UpToDate` for each
+   resource that stores data and `Diskless` for each resource that a node accesses over the network. The VMs and pods
+   that use the volume start. If a volume still does not attach, contact your Spectro Cloud support representative.
+
 ## Scenario - Appliance Installation or Upgrade Stalls on the SeaweedFS Pack
 
 During the installation or upgrade of a VM Launchpad appliance, one or more of the following symptoms occur.
