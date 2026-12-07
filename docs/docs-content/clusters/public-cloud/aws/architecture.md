@@ -193,8 +193,6 @@ Palette supports AWS Graviton instance types for AWS IaaS clusters and Amazon EK
 the ARM64 architecture and appear in the **Instance Type** drop-down menu with the x86-64 instance types when you
 configure a node pool. Palette determines the architecture of each node pool from the instance type that you select.
 
-<!-- GAP: confirm which operating system and Kubernetes versions have ARM64 images for AWS IaaS clusters, whether they are available in every region, including AWS GovCloud, and whether Palette VerteX supports ARM64 AWS IaaS clusters. -->
-
 The following table describes how ARM64 node pools work for each cluster type.
 
 | Cluster Type | Node Pools That Must Share an Architecture        | Image Selection                                                                                                                                                                                                                                                                              |
@@ -208,8 +206,11 @@ architecture than its instance type.
 
 ### Limitations {#arm64-limitations}
 
-- AWS IaaS clusters with ARM64 node pools must use Palette eXtended Kubernetes (PXK) for the Kubernetes layer of the
-  cluster profile.
+- AWS IaaS clusters with ARM64 node pools must use Ubuntu 24.04 for the OS layer and Palette eXtended Kubernetes (PXK)
+  1.36.6 or 1.37.2 for the Kubernetes layer of the cluster profile. If you use the FIPS variant of PXK, use Ubuntu 22.04
+  for the OS layer. Palette provides ARM64 images only for these combinations.
+
+  <!-- GAP: confirm that Palette VerteX supports ARM64 AWS IaaS clusters (QA coverage question open). If it does not, remove the FIPS sentence and add a VerteX limitation. Also confirm whether future PXK versions get ARM64 images, so this bullet can say "1.36.6 or later" instead of naming two versions. -->
 
 - You cannot change the architecture of a deployed cluster. To run your workloads on another architecture, deploy a new
   cluster with instance types of that architecture.
@@ -222,7 +223,7 @@ architecture than its instance type.
 - Some packs do not provide ARM64 images. Before you deploy a cluster with ARM64 node pools, confirm that every pack in
   your cluster profile supports ARM64.
 
-  <!-- GAP: list the packs without ARM64 images, or link to where readers can check pack architecture support. -->
+  <!-- GAP: list the packs without ARM64 images, or link to where readers can check pack architecture support. Engineering pointed this question to the Packs team. -->
 
 ## Tags
 
