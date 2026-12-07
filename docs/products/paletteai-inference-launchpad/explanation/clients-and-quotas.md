@@ -269,9 +269,9 @@ role, scope, and column, refer to [Access Management Reference](../reference/acc
 
 ### Default Clients
 
-Each person who becomes a member of a workspace gets one client of their own in that workspace. No administrator needs
-to create it. The person owns the client, so their only remaining step is to
-[create an API token](../how-to-guides/generate-an-api-token.md) for it.
+Each person who becomes a member of a workspace gets a client of their own in that workspace, called a default client.
+No administrator needs to create it. The person owns the client, so the only step left before they can send requests is
+to [create an API token](../how-to-guides/generate-an-api-token.md) for it.
 
 The appliance creates the default client when any of the following happens:
 
@@ -287,15 +287,16 @@ The appliance creates the default client when any of the following happens:
 
 The client takes its name from the person's email address without the domain. For example, a person who signs in as
 `jo@example.com` gets a client named **Default (jo)**. If another client in the workspace already has that name, the
-client uses the full address instead, such as **Default (jo@example.com)**.
+name uses the full address instead, such as **Default (jo@example.com)**.
 
 The default client appears on the **Clients** tab of **Access Management**, like any other client. If it is not listed
-immediately, it appears within about two minutes. The owner sees it, and so does anyone who administers the workspace.
-The **Client owner** field in the client's detail panel shows the owner's full email address.
+immediately, it appears within about 2 minutes. The owner, any **Workspace administrator** of the workspace, and any
+**Platform administrator** can view it. The **Client owner** field in the client's detail panel shows the owner's full
+email address.
 
-A person never gets a second default client. If the person already owns a client in the workspace, whether they created
-it or an administrator did, the appliance does not create a default client. If the person's client is deleted, the
-appliance does not create a new one.
+The appliance creates a default client only for a person who has never owned a client in the workspace. If the person
+already owns a client there, whether they created it or an administrator did, the appliance does not create one. If the
+person's client is deleted, the appliance does not create a new one.
 
 ## How It Fits Together
 
