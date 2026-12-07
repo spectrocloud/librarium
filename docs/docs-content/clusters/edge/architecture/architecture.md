@@ -123,7 +123,7 @@ cluster:
       - metrics-server
 ```
 
-### K3s Network Configuration
+## K3s Network Configuration
 
 The Palette Optimized K3s pack disables the built-in Flannel, so you must configure the Container Network Interface
 (CNI) in your cluster profile. Exactly one component must provide the CNI. You can enable the built-in Flannel or use a
