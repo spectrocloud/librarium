@@ -137,7 +137,7 @@ that you add to the pack YAML. With its default values, the pack is a placeholde
 - If you use the Custom CNI pack with its default values and keep `flannel-backend: none`, no component provides the
   CNI. Nodes remain in the `NotReady` state, and pods remain in the `Pending` state.
 
-- If you enable the built-in Flannel and also add a CNI pack, the cluster runs two competing CNIs.
+- If you enable the built-in Flannel and also use a CNI pack that installs a CNI, the cluster runs two competing CNIs. This applies to the Calico pack, the Flannel pack, and the Custom CNI pack with your own manifests. The Custom CNI pack with its default values does not install a CNI and is the correct network layer to use with the built-in Flannel.
 
 :::
 
