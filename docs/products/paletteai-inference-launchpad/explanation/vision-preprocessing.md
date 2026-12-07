@@ -62,7 +62,7 @@ room for a second model and client images may leave the appliance. With an exter
 ## Why a Second Model
 
 A text-only model such as GLM 5.3 cannot accept image input. Replacing it with a vision-capable model of similar quality
-is not always an option: the models you already certified for coding work remain text-only.
+is not always an option. The models you already certified for coding work remain text-only.
 
 The alternative is a small vision model that runs alongside the text model on the same appliance. Its only job is to
 read each image and write a text extract: transcribed text, a description of charts or diagrams, and the visual evidence
@@ -175,6 +175,12 @@ reader.
 Only images added in the current turn go to the reader. Images from earlier turns are already text in the conversation,
 so they are not processed again. Raw images never reach the text model.
 
+If the local vision model stops serving, image requests that depend on it fail. The appliance does not answer them
+without the images. Text-only requests are not affected.
+
+A change to the vision preprocessing settings applies to new requests. It does not affect requests that are already in
+progress.
+
 An image request that sends `auto` is routed by the semantic router like any other `auto` request. For how the semantic
 router picks a model, refer to [Routing Behavior](./routing-behavior.md).
 
@@ -200,6 +206,14 @@ Text-only turns are not affected by the cap.
 
 The cap is configurable. For where the setting lives and how to change it, refer to
 [Enable Vision Preprocessing](../how-to-guides/enable-vision-preprocessing.md).
+
+## Text Model Startup Time
+
+The first start of a large text model takes longer than later starts. On the first start, the model loads its weights,
+compiles kernels, and captures CUDA graphs before it reports healthy.
+
+The appliance keeps the compiled kernels in a cache on the node. Later starts reuse that cache instead of compiling
+again, so they are faster.
 
 ## The Vision Model Is Not a Chat Model
 

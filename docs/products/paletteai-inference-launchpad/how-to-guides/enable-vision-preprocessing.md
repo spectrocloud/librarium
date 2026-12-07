@@ -11,10 +11,10 @@ keywords: ["launchpad", "ai", "vision", "multimodal", "preprocessing", "images",
 ---
 
 This guide explains how to enable vision preprocessing on a running PaletteAI Inference Launchpad appliance. After you
-finish, a text-only model such as GLM 5.3 can answer questions about screenshots and other images. Coding assistants
-keep calling the text model they already use. For what the feature does and what clients receive, refer to
-[Vision Preprocessing](../explanation/vision-preprocessing.md). To have a model on an external inference endpoint read
-the images instead, refer to [Read Images with an External Model](./read-images-with-an-external-model.md).
+finish, a text-only model such as GLM 5.3 can answer questions about screenshots and other images. For what the feature
+does and what clients receive, refer to [Vision Preprocessing](../explanation/vision-preprocessing.md). To have a model
+on an external inference endpoint read the images instead, refer to
+[Read Images with an External Model](./read-images-with-an-external-model.md).
 
 ## Prerequisites
 
@@ -29,26 +29,21 @@ the images instead, refer to [Read Images with an External Model](./read-images-
 - A vision model in the appliance catalog. Qwen 3.5 9B multimodal is the validated vision model for this path.
 
 - Hardware that can run both models on the same node. Spectro Cloud has validated GLM 5.2 with Qwen 3.5 9B multimodal on
-  **8 x MI325X, 8 x B200, and 8 x H200**. Both models run on the same physical GPUs; no manual GPU reservation is
-  needed. For certified text models by GPU, refer to
+  **8 x MI325X, 8 x B200, and 8 x H200**. For certified text models by GPU, refer to
   [Certified Models by Hardware](../reference/certified-models-by-hardware.md).
 
-- The catalog entries `glm-5.2-shared-with-vision` (text half) and `qwen-3.5-9B-vision` (vision half). Vision
-  preprocessing needs a vision-mode text model, which is a text model whose catalog entry ends in `-shared-with-vision`.
-  It runs with the `-vision` model of its group. You deploy these two entries in
-  [Deploy Both Models](#deploy-both-models) and do not edit their settings by hand. For the per-GPU-family variants each
-  entry carries, refer to [Certified Models by Hardware](../reference/certified-models-by-hardware.md#vision-models).
+- The catalog entries `glm-5.2-shared-with-vision` (text half) and `qwen-3.5-9B-vision` (vision half). You deploy these
+  two entries in [Deploy Both Models](#deploy-both-models). Do not edit their settings by hand. For the per-GPU-family
+  variants that each entry carries, refer to
+  [Certified Models by Hardware](../reference/certified-models-by-hardware.md#vision-models).
 
-- An appliance that runs no text-mode model. An appliance runs its models in one mode, so the deploy picker offers the
-  vision-mode entries only when no text-mode model is deployed. For how a model's catalog entry decides its mode, refer
+- An appliance that runs no text-mode model, such as `glm-5.3`. For how a model's catalog entry decides its mode, refer
   to [One Mode per Appliance](../explanation/routing-behavior.md#one-mode-per-appliance).
 
 ## Deploy Both Models
 
-Vision preprocessing needs two models serving at the same time: the text model that answers users, and the vision model
-that converts images to text. Deploy the text model first, then the vision model. On the validated pairing, choose
-`glm-5.2-shared-with-vision` as the text half and `qwen-3.5-9B-vision` as the vision half. Those are the catalog entries
-whose per-hardware variants carry the tuned deploy configuration.
+Deploy the text model first, and then deploy the vision model. For the validated pairing, choose
+`glm-5.2-shared-with-vision` as the text half and `qwen-3.5-9B-vision` as the vision half.
 
 1. From the left main menu, select **Cluster**.
 
@@ -61,11 +56,10 @@ whose per-hardware variants carry the tuned deploy configuration.
 
 4. Select **Deploy Model** again, choose the vision model, and complete the deploy flow with **GPU sharing** turned on.
 
-5. Wait until the vision model also reaches `ready` or `serving`. The vision model is small and starts in under two
-   minutes on validated hardware.
+5. Wait until the vision model also reaches `ready` or `serving`. On validated hardware, the vision model starts in
+   under 2 minutes.
 
-If the deploy panel reports that no node has enough free GPUs, the vision model cannot be placed next to the text model
-on this appliance. Free capacity, choose a smaller vision model, or
+If the deploy panel reports that no node has enough free GPUs, free some GPU capacity, choose a smaller vision model, or
 [contact Spectro Cloud](https://www.spectrocloud.com/contact) to confirm a supported pairing for your hardware.
 
 ## Enable Multimodal Preprocessing
@@ -78,18 +72,14 @@ on this appliance. Free capacity, choose a smaller vision model, or
 
 4. Under **Reader**, select **Local model**.
 
-5. Open the **Vision engine** drop-down menu and select the engine that serves the vision model. The list is filled from
-   the models that are currently serving.
+5. Open the **Vision engine** drop-down menu and select the engine that serves the vision model. If no engine is listed,
+   confirm that the vision model is serving.
 
 6. Open the **Vision model** drop-down menu and select the vision model.
 
 7. Leave **Max images per request** at `8`, or enter a different per-turn cap.
 
 8. Select **Apply**.
-
-The setting applies to new requests. Requests already in progress are not changed. Text-only requests never use the
-vision model, whether the setting is on or off. On this vision-mode appliance, image requests that send `auto` are
-routed by the semantic router too, and the **Overview** page shows a **Vision preprocessing** card.
 
 ## Verify Image Requests
 
@@ -107,14 +97,15 @@ already pointed at the appliance.
 4. Confirm the reply matches the image. A solid red image should be answered as red. A screenshot question should quote
    or describe what is visible.
 
-5. Send a follow-up that contains only text and no image. Confirm you still get a normal reply. That turn must not
-   depend on the vision model.
+5. Send a follow-up that contains only text and no image. Confirm that you still get a normal reply.
+
+6. From the left main menu, select **Overview**.
+
+7. Confirm that the page shows a **Vision preprocessing** card.
 
 :::tip
 
-If a short test question comes back with no visible answer, raise the output token limit and try again. Reasoning models
-use some of that budget before they write the visible reply, so a one-word answer can still need more room than it
-appears.
+If a short test question comes back with no visible answer, raise the output token limit and try again.
 
 :::
 
@@ -128,24 +119,20 @@ appears.
 
 4. Select **Apply**.
 
-Image requests then fail until you turn the feature on again, or until you send the request without images. Text-only
-requests continue to work.
+Image requests then fail until you turn vision preprocessing on again. Text-only requests continue to work.
 
 ## Operational Caveats
 
-- **Do not use the vision model as a chat model.** It exists to convert images to text. Do not point coding-assistant
-  routing at it; keep clients on the text model. Refer to
+- Keep coding-assistant routing on the text model, not the vision model. Refer to
   [Manage a Client's Model Access](./manage-client-model-access.md).
-- **Keep both models serving.** If the vision model stops serving, image requests fail instead of continuing without the
-  images. Text-only requests are unaffected.
-- **Stay within the image cap.** The default cap is 8 images per turn. Extra images in the same turn are skipped with a
-  notice. Ask about them in a follow-up message.
-- **Expect the vision model to occupy GPU memory alongside the text model.** Qwen 3.5 9B is sized to run next to GLM 5.2
-  rather than instead of it, and together the two reserve most of the VRAM on each shared GPU. Do not treat the
-  remainder as spare capacity for another large model. For the per-GPU memory split, refer to
-  [Certified Models by Hardware](../reference/certified-models-by-hardware.md#vision-models).
-- **This path covers vision preprocessing only.** It does not configure arbitrary multi-model placement or a separate
-  vision API.
+
+- Keep both the text model and the vision model serving.
+
+- If a turn carries more images than **Max images per request** allows, ask about the extra images in a follow-up
+  message.
+
+- Do not treat the remaining memory on each shared GPU as spare capacity for another large model. For the per-GPU memory
+  split, refer to [Certified Models by Hardware](../reference/certified-models-by-hardware.md#vision-models).
 
 ## Next Steps
 
