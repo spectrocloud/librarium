@@ -18,9 +18,9 @@ and model access, start with [Create a Client](./create-a-client.md).
 ## Prerequisites
 
 - A running PaletteAI Inference Launchpad appliance, with the console reachable.
-- A client to issue the token to. As a workspace member, you already own a default client named after your email
-  address, such as **Default (jo)** for `jo@example.com`. To create another client, refer to
-  [Create a Client](./create-a-client.md).
+- A client to issue the token to. This can be your
+  [default client](../explanation/clients-and-quotas.md#default-clients), such as **Default (jo)** for `jo@example.com`,
+  or a client you create with [Create a Client](./create-a-client.md).
 - Console access with permission to create API tokens. Creating a token can require operator access.
 
 ## Generate an API Token
