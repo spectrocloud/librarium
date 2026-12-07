@@ -157,7 +157,7 @@ tags: ["release-notes"]
 - The pack selection view of cluster profiles now uses a **Source** drop-down menu in place of the **Verified**
   checkbox. Select **Spectro Cloud (Verified)** or **Community** to filter packs by source. Refer to
   [Use Verified Packs](../integrations/verified_packs.md#use-verified-packs) for more information.
-  
+
 <!-- https://spectrocloud.atlassian.net/browse/PCP-7390 -->
 <!-- https://spectrocloud.atlassian.net/browse/PCP-8109 -->
 
