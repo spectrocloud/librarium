@@ -7,13 +7,17 @@ hide_table_of_contents: false
 sidebar_position: 40
 ---
 
-In this section, you can find the public IP addresses that support Spectro Cloud SaaS operations. These IP addresses are
-essential to ensure seamless communication between your infrastructure and our platform.
+This page lists the public IP addresses and domains that Palette SaaS uses. Use them to configure your firewall so that
+Palette and your environments can communicate.
 
-## IP Address Ranges
+## Palette Outbound IP Addresses
 
-Allow the following IP address ranges in your network configuration to enable traffic to and from the Spectro Cloud SaaS
-platform.
+Palette SaaS sends traffic to your environments from the following IP addresses. For example, Palette uses them when it
+connects to the Kubernetes API server of one of your clusters. If your firewall restricts incoming traffic, allow these
+IP addresses so that Palette can reach your environments.
+
+These IP addresses apply only to traffic from Palette to your environments. For traffic from your environments to
+Palette, allow the domains listed in [Palette Domains](#palette-domains).
 
 | **IP Address** | **Region**      |
 | -------------- | --------------- |
@@ -22,13 +26,21 @@ platform.
 | 44.232.106.120 | North West U.S. |
 | 44.233.247.65  | North West U.S. |
 | 52.35.163.177  | North West U.S. |
-| 52.6.49.233    | North East U.S. |
-| 54.158.209.13  | North East U.S. |
-| 54.80.29.137   | North East U.S. |
+| 34.197.200.30  | North East U.S. |
+| 54.173.234.18  | North East U.S. |
+| 54.208.1.133   | North East U.S. |
 
 ## Palette Domains
 
-Palette uses the following domains for communication between the management platform and the workload cluster.
+Palette uses the following domains for communication between the management platform and your workload clusters. This
+traffic starts in your environments, so if your firewall restricts outgoing traffic, allow these domains.
+
+:::warning
+
+The IP addresses behind these domains are not fixed and can change without notice. Allow these domains by name, not by
+IP address.
+
+:::
 
 | Domain                                        | Ports     |
 | :-------------------------------------------- | :-------- |
