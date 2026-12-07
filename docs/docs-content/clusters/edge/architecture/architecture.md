@@ -143,7 +143,7 @@ that you add to the pack YAML. With its default values, the pack is a placeholde
 
 :::
 
-#### Built-in Flannel
+### Built-in Flannel
 
 To use the built-in Flannel, set `flannel-backend` to `host-gw` or `vxlan` in the Kubernetes layer of your cluster
 profile. In the network layer, use the Custom CNI pack with its default values.
