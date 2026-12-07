@@ -49,6 +49,9 @@ as a fallback, when no default route with a higher priority exists.
 
 :::warning
 
+Make sure that the default gateway of the VLAN is in the same subnet as the VLAN IP address. A default gateway outside
+that subnet can break networking for the cluster.
+
 If the user data of the Edge host does not configure the NIC, the NIC carries only the VLAN and has no IP address of its
 own. Without an IP address, the NIC has no default route, and the Edge host might use the VLAN route as its default
 route instead. To keep the IP address and route of the NIC, configure the NIC in user data, for example, with
