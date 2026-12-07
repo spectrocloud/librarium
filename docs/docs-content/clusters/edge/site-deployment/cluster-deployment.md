@@ -168,8 +168,8 @@ Use the following steps to create a new host cluster so that you can add Edge ho
     If you choose to change the default NIC used by your nodes in the control plane node pool, you need to make sure all
     the NICs in the control plane node pool share the same name. You also must make corresponding changes in the
     Kubernetes layer and the Container Network Interface (CNI) layer. If you connect the Edge hosts to the cluster
-    network through a virtual local area network (VLAN), you do not need to make these changes because Palette sets
-    `cluster.kubevipArgs.vip_interface` in the Kubernetes layer and the NIC setting in the CNI layer automatically.
+    network through a VLAN, you do not need to change these layers. Palette sets `cluster.kubevipArgs.vip_interface` in
+    the Kubernetes layer and the NIC setting in the CNI layer automatically.
 
     In the Kubernetes layer, enter a new parameter `cluster.kubevipArgs.vip_interface` and set its value to the name of
     the NIC used by your control plane nodes. For example, if the NIC used by the nodes in your control plane pool is
