@@ -154,8 +154,8 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 
     If certain network information is already available, the corresponding fields will be pre-populated.
 
-    If you connect the Edge host through a VLAN, provide the IP address, default gateway, and subnet mask in step 13
-    instead, because entering a VLAN ID clears them.
+    If you connect the Edge host through a virtual local area network (VLAN), provide the IP address, default gateway,
+    and subnet mask in step 13 instead, because entering a VLAN ID clears them.
 
 12. (Optional) When you assign an Edge host to a node pool, if your Edge host has more than one NIC, you can optionally
     specify which Network Interface Controller (NIC) the Edge host will use to communicate with the cluster. When you
