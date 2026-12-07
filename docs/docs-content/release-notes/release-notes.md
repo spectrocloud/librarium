@@ -154,8 +154,8 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12248 -->
 <!-- https://spectrocloud.atlassian.net/browse/DOC-3579 -->
 
-- The pack selection view of cluster profiles now uses a **Source** drop-down menu in place of the **Verified**
-  checkbox. Select **Spectro Cloud (Verified)** or **Community** to filter packs by source. Refer to
+- When you select **Add New Pack** in a cluster profile, Palette now displays a **Source** drop-down menu in place of
+  the **Verified** checkbox. Select **Spectro Cloud (Verified)** or **Community** to filter packs by source. Refer to
   [Use Verified Packs](../integrations/verified_packs.md#use-verified-packs) for more information.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCP-7390 -->
