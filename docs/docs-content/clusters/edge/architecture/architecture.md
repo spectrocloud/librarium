@@ -154,9 +154,10 @@ cluster:
     flannel-backend: host-gw
 ```
 
-The `host-gw` backend requires direct Layer 2 connectivity between all nodes in the cluster. For more information about
-Flannel backends, refer to [Basic Network Options](https://docs.k3s.io/networking/basic-network-options) in the K3s
-documentation.
+The `host-gw` backend requires direct Layer 2 connectivity between all nodes in the cluster. The `vxlan` backend works
+across routed networks but requires UDP port 8472 to be open between all nodes. For more information, refer to
+[Basic Network Options](https://docs.k3s.io/networking/basic-network-options) and
+[Networking Requirements](https://docs.k3s.io/installation/requirements#networking) in the K3s documentation.
 
 #### Separate CNI
 
