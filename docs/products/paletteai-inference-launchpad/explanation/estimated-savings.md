@@ -115,8 +115,9 @@ An assumed share works as follows.
 ### Lower Bound Figures
 
 To apply an assumed share, the appliance re-prices each request from the frontier cost that it recorded for the request.
-Some requests have no frontier cost recorded. When the selected period holds such requests, the appliance cannot
-re-price them, so the savings figure is a lower bound.
+Some requests have no frontier cost recorded. The appliance cannot re-price these requests, so it counts no savings for
+them. When the selected period includes such requests, the actual savings can be higher than the figure, so the figure
+is a lower bound.
 
 The console uses the same rule to mark a lower bound in three places.
 

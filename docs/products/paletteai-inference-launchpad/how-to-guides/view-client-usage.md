@@ -83,7 +83,7 @@ on the client detail view, refer to
    :::
 
 4. In the **Savings** column, read each client's estimated savings. An information mark beside a figure means the figure
-   is a lower bound. For the reason, refer to
+   is a lower bound. To learn why, refer to
    [Lower Bound Figures](../explanation/estimated-savings.md#lower-bound-figures).
 
 5. _(Optional)_ To export the table, select **Export**, and then select **Export as CSV** or **Export as PDF**. In the
