@@ -106,7 +106,7 @@ An assumed share works as follows.
 - The appliance re-prices the whole selected period from the requests it already served. This includes requests served
   before a platform administrator set the share.
 
-- A higher share shows lower savings. More of each prompt is priced at the cheaper cache-read rate, so the frontier
+- A higher share produces lower savings. More of each prompt is priced at the cheaper cache-read rate, so the frontier
   model would have cost less.
 
 - Only a platform administrator can change the share. Other people who can view the savings can view the share but
@@ -144,8 +144,8 @@ The **By Client** export on the **Usage** page also carries both amounts in its 
 - [Usage Pricing](./usage-pricing.md) explains what estimated cost is, the four per-model rates, and how cache reads are
   priced.
 
-- [Set the Estimated Savings Cache Read Share](../how-to-guides/set-the-estimated-savings-cache-read-share.md) sets the
-  cache read share that the savings assume.
+- [Set the Estimated Savings Cache Read Share](../how-to-guides/set-the-estimated-savings-cache-read-share.md) explains
+  how to set the cache read share that the savings assume.
 
 - [Usage Metrics Reference](../reference/usage-metrics-reference.md#export-fields) describes the savings amounts in the
   **By Client** export.
