@@ -11,10 +11,10 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
-## DATE PENDING - Release 4.10.x
+## December 7, 2026 - Release 4.10.48-rev.2
 
 <!-- PATCH RELEASE TICKET: DOC-3563 -->
-<!-- PATCH RELEASE VERSION: 4.10.x -->
+<!-- PATCH RELEASE VERSION: 4.10.48-rev.2 -->
 <!-- PATCH RELEASE CANDIDATES: PEM-12594 -->
 
 ### Improvements
@@ -22,6 +22,24 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12594 -->
 
 - Applied security fixes to improve the platform's security posture.
+
+### Edge
+
+:::info
+
+The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.48-rev.2 Palette release is
+4.10.17-rev.2.
+
+:::
+
+### Automation
+
+:::info
+
+The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.48-rev.2 Palette release
+is 4.10.16-rev.3. Refer to [CLI Tools](/downloads/cli-tools/) for the download URL and checksum.
+
+:::
 
 ## December 4, 2026 - Component Updates {#component-updates-2026-49}
 
