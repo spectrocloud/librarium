@@ -148,6 +148,13 @@ that you add to the pack YAML. With its default values, the pack is a placeholde
 To use the built-in Flannel, set `flannel-backend` to `host-gw` or `vxlan` in the Kubernetes layer of your cluster
 profile. In the network layer, use the Custom CNI pack with its default values.
 
+The `host-gw` backend requires direct Layer 2 connectivity between all nodes in the cluster. The `vxlan` backend works
+across routed networks but requires UDP port 8472 to be open between all nodes. For more information, refer to
+[Basic Network Options](https://docs.k3s.io/networking/basic-network-options) and
+[Networking Requirements](https://docs.k3s.io/installation/requirements#networking) in the K3s documentation.
+
+The following example sets the `host-gw` backend.
+
 ```yaml
 cluster:
   config:
