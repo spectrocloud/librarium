@@ -140,6 +140,13 @@ tags: ["release-notes"]
   [Re-Pause Agent Upgrades on All Clusters](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md#re-pause-agent-upgrades-on-all-clusters)
   for more information.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12248 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3579 -->
+
+- The pack selection view of cluster profiles now uses a **Source** drop-down menu in place of the **Verified**
+  checkbox. Select **Spectro Cloud (Verified)** or **Community** to filter packs by source. Refer to
+  [Use Verified Packs](../integrations/verified_packs.md#use-verified-packs) for more information.
+
 #### Bug Fixes
 
 #### Deprecations and Removals
