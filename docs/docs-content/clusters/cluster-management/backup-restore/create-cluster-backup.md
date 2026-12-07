@@ -33,8 +33,8 @@ months. Additionally, you can initiate a backup on demand for an existing cluste
 
 - Nodes in [Maintenance Mode](../maintenance-mode.md) are not included in the backup process.
 
-- Backups fail on clusters whose nodes use the ARM64 architecture, such as AWS IaaS and Amazon EKS clusters that use AWS
-  Graviton instance types. Refer to [Known Issues](../../../release-notes/known-issues.md) for more information.
+- Backups fail on AWS IaaS and Amazon EKS clusters that use AWS Graviton instance types, which have the ARM64
+  architecture. Refer to [Known Issues](../../../release-notes/known-issues.md) for more information.
 
 ## Schedule a Backup
 
