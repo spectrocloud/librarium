@@ -111,7 +111,8 @@ tags: ["release-notes"]
 - Upgrading Palette does not change LXD on the existing nodes of MAAS host clusters with **Host LXD-Based Control
   Planes** enabled. [CVE-2026-28384](https://nvd.nist.gov/vuln/detail/CVE-2026-28384) affects LXD versions earlier than
   5.0.7. We recommend that you check the LXD version of each host cluster node and turn on the LXD refresh for host
-  clusters with affected nodes. The refresh is one-way, so review its prerequisites before you turn it on. Refer to
+  clusters with affected nodes. The refresh is one-way and restarts LXD on each node in turn, so review its
+  prerequisites and turn it on during a maintenance window. Refer to
   [Refresh LXD on Host Cluster Nodes](../clusters/data-center/maas/create-manage-maas-lxd-clusters.md#refresh-lxd-on-host-cluster-nodes)
   for more information.
 

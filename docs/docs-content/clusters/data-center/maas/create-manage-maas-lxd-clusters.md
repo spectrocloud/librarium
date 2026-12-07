@@ -268,7 +268,8 @@ Each host cluster node runs LXD, which hosts the control plane LXD VMs of your w
 Palette sets up LXD on each new host cluster node, including the nodes that a repave adds. The LXD version that a new
 node runs depends on its OS image and on its access to the Snap Store.
 
-- If the OS image includes the target LXD version, 5.0.10 by default, or a later version, the node keeps that version.
+- If the OS image includes the target LXD version or a later version, the node keeps that version. The default target
+  version is 5.0.10.
 
 - If the OS image includes an earlier LXD version or no LXD, the node downloads the target version from the Snap Store.
 
@@ -285,7 +286,8 @@ When the refresh is on, Palette refreshes LXD in place on each existing node tha
 version.
 
 - Palette refreshes one node at a time. During the refresh of a node, only the LXD daemon restarts, for about 10
-  seconds. The control plane LXD VMs on the node keep running.
+  seconds. The control plane LXD VMs on the node keep running. We recommend that you turn on the refresh during a
+  maintenance window.
 
 - Palette does not refresh a node while it repaves the node.
 
@@ -351,9 +353,8 @@ Workload cluster profiles do not use these parameters.
    [Apply Profile Updates to Clusters](../../../profiles/cluster-profiles/modify-cluster-profiles/update-cluster-profile.md#apply-profile-updates-to-clusters)
    for guidance.
 
-   Palette displays a repave warning when you apply the update. Confirm the update. Changes to the LXD refresh
-   parameters do not repave the host cluster nodes or delete the control plane LXD VMs. Palette displays the warning for
-   any change to the `cloud` section of the Kubernetes layer.
+   Palette displays a repave warning for any change to the `cloud` section of the Kubernetes layer. Changes to the LXD
+   refresh parameters do not repave the host cluster nodes or delete the control plane LXD VMs, so confirm the update.
 
 ### Check the LXD Refresh Status
 
@@ -404,6 +405,7 @@ Replace `<path-to-kubeconfig>` with the path to the kubeconfig file of the host 
 
    | **Status**   | **Description**                                                                                                                                   |
    | ------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | `pending`    | An interrupted refresh did not take effect. Palette starts the refresh of the node again.                                                         |
    | `queued`     | The node waits for its turn to refresh.                                                                                                           |
    | `refreshing` | Palette is refreshing LXD on the node.                                                                                                            |
    | `ok`         | Palette installed or refreshed LXD, or a new node kept the LXD version of its OS image.                                                           |
@@ -443,7 +445,7 @@ before you start.
 
    Replace `<node-name>` with the name of the failed node.
 
-2. Find the LXD initializer pod that runs on the failed node.
+2. Find the `lxd-initializer` pod that runs on the failed node.
 
    ```shell
    kubectl get pods --namespace <cluster-namespace> --selector app=lxd-initializer-<maascluster-name> --output wide
