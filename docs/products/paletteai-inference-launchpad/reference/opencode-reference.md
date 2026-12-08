@@ -106,7 +106,7 @@ The panel writes the path in the dialect you select in its shell picker. The `ba
 
 OpenCode selects a model by a `provider/model` value, such as `launchpad/claude-opus-4-8`, and splits the value on the
 first slash. The part before the slash is the provider key, and the part after it is a key you listed under `models`.
-That key can be an alias the appliance seeds, such as `claude-opus-4-8`, or a served model id, such as `glm-5.2`. Both
+That key can be an alias the appliance seeds, such as `claude-opus-4-8`, or a served model id, such as `glm-5.3`. Both
 appear in the console model list and in the appliance's `/v1/models` API response. A seeded prefix resolves for a client
 that inherits a Tier map. For the rule, refer to [Routing Behavior](../explanation/routing-behavior.md#the-tier-map).
 
