@@ -8,7 +8,8 @@ sidebar_custom_props:
   icon: "graph"
 ---
 
-The API documentation section includes documentation for Palette API, Edge Management API, and Artifact Studio API.
+The API documentation section includes documentation for Palette API, Edge Management API, PaletteAI Inference Launchpad
+Management API, and Artifact Studio API.
 
 ## Palette API
 
@@ -416,6 +417,53 @@ The following is a list of endpoints that are only available to Edge hosts that 
 - `PUT https://edge-host-ip:5080/v1/edge-mgmt/cluster/profiles`
 - `PUT https://edge-host-ip:5080/v1/edge-mgmt/cluster/settings`
 - `POST https://edge-host-ip:5080/v1/edge-mgmt/cluster/profiles/variables/validate`
+
+## PaletteAI Inference Launchpad Management API
+
+Each PaletteAI Inference Launchpad appliance serves its own management API. Use it to automate the operations that the
+appliance console performs. These operations cover workspaces, clients, client API tokens, users, access grants,
+policies, models, usage, and integrations.
+
+<!-- prettier-ignore-start -->
+
+The OpenAPI specification for the PaletteAI Inference Launchpad Management API is available at <FullUrlLink path="/apis/inference-launchpad-v1/inference-launchpad-api.json" />.
+
+<!-- prettier-ignore-end -->
+
+### Paths {#inference-launchpad-paths}
+
+Every path in the reference starts with `/api`, such as `/api/workspaces`. Send each request to your appliance address,
+for example `https://<appliance-address>/api/workspaces`. Replace `<appliance-address>` with the address of your
+appliance.
+
+### Authentication {#inference-launchpad-authentication}
+
+The management API accepts only one credential, the console session cookie `lp_session`. The appliance sets the cookie
+when you sign in to the appliance console. API tokens do not work for management API requests.
+
+The sign-in script in [Import Users in Bulk](/paletteai-inference-launchpad/how-to-guides/import-users-in-bulk#sign-in)
+is the only documented way to get the cookie from a terminal. The script works only for an account that signs in with a
+username and password on the appliance sign-in page. It cannot sign in an account that uses an external identity
+provider. It also cannot sign in an account that requires multi-factor authentication or a passkey. When the session
+ends, run the script again.
+
+The script saves the cookie in a file named `cookies.txt` in the directory where you run it. Run each request from that
+directory, and pass the file with the `--cookie` option. The following `curl` command lists the workspaces.
+
+```shell
+curl --cacert "$HOME/Downloads/palette-ai-inference-launchpad-ca.crt" \
+  --cookie cookies.txt \
+  "https://<appliance-address>/api/workspaces"
+```
+
+Replace `<appliance-address>` with the address of your appliance. The `--cacert` option points to the platform CA
+certificate. To download it, refer to
+[Download the Platform CA Certificate](/paletteai-inference-launchpad/how-to-guides/use-claude-code#download-the-platform-ca-certificate).
+If your machine trusts the console certificate, remove the `--cacert` option.
+
+```bash hideClipboard title="Example Output"
+{"items":[{"name":"default-workspace","spec":{"displayName":"Default","policy":"default-policy"},...}],"listMeta":{"count":1}}
+```
 
 ## Artifact Studio API
 
