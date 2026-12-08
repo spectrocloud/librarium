@@ -40,7 +40,10 @@ module.exports = {
       type: "category",
       label: "Artifact Studio API V2",
       link: { type: "generated-index", title: "Artifact Studio API V2" },
-      items: artifactStudioSidebarItems,
+      items: [
+        { type: "doc", id: "artifact-studio-v2/download-examples", label: "Download Examples" },
+        ...artifactStudioSidebarItems,
+      ],
     },
   ],
 };

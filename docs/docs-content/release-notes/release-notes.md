@@ -373,6 +373,307 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
 
 <!-- {{ WEEKLY_COMPONENT_RELEASE_UPDATES }} -->
 
+## December 7, 2026 - Release 4.10.48-rev.2
+
+<!-- PATCH RELEASE TICKET: DOC-3563 -->
+<!-- PATCH RELEASE VERSION: 4.10.48-rev.2 -->
+<!-- PATCH RELEASE CANDIDATES: PEM-12594 -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12594 -->
+
+- Applied security fixes to improve the platform's security posture.
+
+### Edge
+
+:::info
+
+The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.48-rev.2 Palette release is
+4.10.17-rev.2.
+
+:::
+
+### Automation
+
+:::info
+
+The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.48-rev.2 Palette release
+is 4.10.16-rev.3. Refer to [CLI Tools](/downloads/cli-tools/) for the download URL and checksum.
+
+:::
+
+## December 4, 2026 - Component Updates {#component-updates-2026-49}
+
+<!-- COMPONENT UPDATES TICKET: DOC-3530 -->
+<!-- RELEASE DATE: December 4, 2026 -->
+<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE ARTIFACT STUDIO: 4.10.11 -->
+<!-- RELEASE TERRAFORM VERSION: 0.30.8 -->
+
+The following components have been updated for Palette version 4.10.13 - 4.10.48.
+
+| Component                                                                                                         | Version |
+| ----------------------------------------------------------------------------------------------------------------- | ------- |
+| [Artifact Studio](../downloads/artifact-studio-v2.md)                                                             | 4.10.11 |
+| [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) | 0.30.8  |
+| [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) | 0.30.8  |
+
+<!-- BEGIN COMPONENT UPDATES BODY: DOC-3530. DO NOT DELETE. -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1326 -->
+
+- The Artifact Studio header now shows **Cluster Profiles** and **Profile Bundles** as separate items. Each item opens
+  the profiles catalog filtered to that profile type.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1358 -->
+
+- Artifact Studio now shows its footer on every page, including the pages that you can open without signing in. The
+  footer links to the Artifact Studio documentation and the API reference.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1359 -->
+
+- Artifact Studio now offers **Copy as curl** and **Copy as wget** for downloads, so you can download an artifact
+  directly to a remote machine without building the URL by hand.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1363 -->
+
+- The Artifact Studio header now links to the Artifact Studio documentation and the API documentation.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PLT-2566 -->
+
+- Fixed an issue in the Spectro Cloud Terraform and Crossplane providers where the providers did not detect Day-2
+  changes to some machine pool fields, so `terraform plan` reported no changes and the update did not reach Palette. The
+  fix covers `additional_security_groups` and `disk_size_gb` for the `spectrocloud_cluster_aws` resource, `azs` and
+  `disk` for the `spectrocloud_cluster_azure` resource, and the `edge_host` fields `vlan_id`, `secondary_ips`,
+  `additional_labels`, and `taints` for the `spectrocloud_cluster_edge_native` resource.
+
+<!-- END COMPONENT UPDATES BODY: DOC-3530. DO NOT DELETE. -->
+
+### Packs
+
+<!-- BEGIN PACKS LIST BODY: DOC-3530. DO NOT DELETE. -->
+<!-- prettier-ignore-start -->
+
+| Pack Name | Layer | Non-FIPS | FIPS | New Version |
+| --------- | ----- | -------- | ---- | ----------- |
+| <VersionedLink text="argo-cd" url="/integrations/packs/?pack=argo-cd" /> | `addon` | :white_check_mark: | :x: | 10.20.2 |
+| <VersionedLink text="aws-alb" url="/integrations/packs/?pack=aws-alb" /> | `addon` | :white_check_mark: | :x: | 3.7.0 |
+| <VersionedLink text="aws-efs" url="/integrations/packs/?pack=aws-efs" /> | `addon` | :white_check_mark: | :x: | 4.0.0 |
+| <VersionedLink text="cni-flannel" url="/integrations/packs/?pack=cni-flannel" /> | `cni` | :x: | :white_check_mark: | 0.28.11 |
+| <VersionedLink text="csi-aws-efs" url="/integrations/packs/?pack=csi-aws-efs" /> | `csi` | :white_check_mark: | :x: | 4.0.0 |
+| <VersionedLink text="csi-rook-ceph-helm" url="/integrations/packs/?pack=csi-rook-ceph-helm" /> | `csi` | :white_check_mark: | :x: | 1.21.3 |
+| <VersionedLink text="csi-rook-ceph-helm-addon" url="/integrations/packs/?pack=csi-rook-ceph-helm-addon" /> | `addon` | :white_check_mark: | :x: | 1.21.3 |
+| <VersionedLink text="csi-vsphere-csi" url="/integrations/packs/?pack=csi-vsphere-csi" /> | `csi` | :white_check_mark: | :white_check_mark: | 3.8.1 |
+| <VersionedLink text="lb-metallb-helm" url="/integrations/packs/?pack=lb-metallb-helm" /> | `addon` | :x: | :white_check_mark: | 0.16.2 |
+| <VersionedLink text="nvidia-gpu-operator-ai" url="/integrations/packs/?pack=nvidia-gpu-operator-ai" /> | `addon` | :white_check_mark: | :x: | 26.7.3 |
+| `piraeus-netiface-builder` | `addon` | :x: | :white_check_mark: | 0.1.3-rev1 |
+| <VersionedLink text="piraeus-operator" url="/integrations/packs/?pack=piraeus-operator" /> | `csi` | :white_check_mark: | :white_check_mark: | 2.12.1-rev1 |
+| <VersionedLink text="piraeus-operator-addon" url="/integrations/packs/?pack=piraeus-operator-addon" /> | `addon` | :white_check_mark: | :white_check_mark: | 2.12.1-rev1 |
+| <VersionedLink text="prometheus-agent" url="/integrations/packs/?pack=prometheus-agent" /> | `addon` | :white_check_mark: | :x: | 31.0.0 |
+| <VersionedLink text="prometheus-operator" url="/integrations/packs/?pack=prometheus-operator" /> | `addon` | :white_check_mark: | :x: | 94.3.0 |
+| <VersionedLink text="reloader" url="/integrations/packs/?pack=reloader" /> | `addon` | :x: | :white_check_mark: | 1.4.25 |
+| <VersionedLink text="traefik" url="/integrations/packs/?pack=traefik" /> | `addon` | :white_check_mark: | :x: | 43.0.0 |
+| <VersionedLink text="vault" url="/integrations/packs/?pack=vault" /> | `addon` | :white_check_mark: | :x: | 0.35.0 |
+| <VersionedLink text="volume-snapshot-controller" url="/integrations/packs/?pack=volume-snapshot-controller" /> | `addon` | :white_check_mark: | :x: | 8.7.1 |
+| <VersionedLink text="zot-registry" url="/integrations/packs/?pack=zot-registry" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.1.135 |
+
+<!-- prettier-ignore-end -->
+
+<!-- END PACKS LIST BODY: DOC-3530. DO NOT DELETE. -->
+
+## December 4, 2026 - PaletteAI VM Launchpad 4.10.27 {#vm-launchpad-4.10.27}
+
+<!-- VM LAUNCHPAD RELEASE NOTES TICKET: DOC-3411 -->
+
+This release delivers version 4.10.27 of the PaletteAI VM Launchpad appliance, which runs on Palette 4.10.48.
+
+### Breaking Changes {#breaking-changes-vm-launchpad-4.10.27}
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1016 -->
+
+- PaletteAI VM Launchpad no longer stores uploaded package files and branding images on a persistent volume attached to
+  its pod, and the upgrade does not copy them. Before you upgrade, keep a copy of every custom package and branding
+  image that you uploaded, and upload them again after the upgrade. If you use the VMO pack, configure a package store
+  before you upload them, or PaletteAI VM Launchpad loses those custom packages and branding images when its pod
+  restarts. This applies to the PaletteAI VM Launchpad appliance and to VMO pack deployments that set
+  `persistence.enabled` to `true`. Refer to
+  [Upgrade Considerations](../vm-management/vm-launchpad/virtual-machines/packages.md#upgrade-considerations).
+
+- PaletteAI VM Launchpad no longer includes the **System** > **Storage** page or its API endpoints, because it no longer
+  uses the persistent volume that the page managed. Requests to these endpoints do not return an error. They return the
+  PaletteAI VM Launchpad web interface with a `200` status code, so a removed call can appear to succeed. Remove the
+  following calls from your automation.
+
+  - `GET /api/v1/system/storage/status`
+
+  - `POST /api/v1/system/storage/enable`
+
+  - `PATCH /api/v1/system/storage/resize`
+
+### Features
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-451 -->
+
+- Platform Admins can now create custom VMO roles that grant only the permissions they choose. They can assign custom
+  roles to users and groups cluster-wide or in selected namespaces. Built-in roles stay read-only, but you can clone one
+  as a starting point for a custom role. Refer to
+  [Custom Roles](../vm-management/vm-launchpad/access-management/vmo-roles.md#custom-roles).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1313 -->
+
+- <TpBadge /> The VM Migration Assistant can now migrate VMs from Nutanix AHV, as a Tech Preview. When you create a
+  source provider, select **Nutanix AHV** and connect to Prism Element or Prism Central. Spectro Cloud has not verified
+  migrations through Prism Central. Nutanix AHV migrations are cold migrations only. **Fetch certificate from URL** does
+  not work in the VM Migration Assistant service console, so paste or upload the Prism CA certificate bundle instead.
+  Refer to [Create Source Providers](../vm-management/vm-migration-assistant/create-source-providers.md).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1630 -->
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1637 -->
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1644 -->
+
+- <TpBadge /> When you create a VMware vSphere source provider, the VM Migration Assistant now fills in the **VDDK init
+  image** field with the OpenVDDK image, as a Tech Preview. OpenVDDK is an open source implementation of the VMware
+  Virtual Disk Development Kit (VDDK) library, so you no longer need a Broadcom account or your own VDDK image.
+  PaletteAI VM Launchpad appliances include the OpenVDDK image. You can still use your own VDDK image. Refer to [Create
+  Source Providers](../vm-management/vm-migration-assistant/create-source-providers.md#prerequisites).
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1292 -->
+
+- FIPS PaletteAI VM Launchpad appliances now run the Keycloak database as a CloudNativePG cluster. The upgrade migrates
+  the data to the new cluster automatically and leaves the previous database in place. After you confirm that you can
+  sign in to Keycloak, you can optionally delete the `postgres` StatefulSet and Service, the `pgdata-postgres-0`
+  PersistentVolumeClaim, and the `keycloak-db-credentials` Secret from the `keycloak` namespace. The PersistentVolume
+  bound to `pgdata-postgres-0` uses the `Retain` reclaim policy, so it keeps the previous database after you delete the
+  claim. When you no longer need the previous database for a rollback, you can also delete the PersistentVolume.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1547 -->
+
+- If you hold the `vmo:system:read` and `vmo:system:write` permissions, you can now discover, register, and unregister
+  host devices for Peripheral Component Interconnect (PCI) and GPU passthrough from the **Host Devices** section of the
+  **KubeVirt Configuration** page. Previously, you could manage host devices only from the **Hardware** step of the
+  **Create Virtual Machine** wizard. Refer to
+  [Host Devices](../vm-management/vm-launchpad/kubevirt-configuration.md#host-devices).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1520 -->
+
+- PaletteAI VM Launchpad appliances now include version 1.4.23 of the Reloader pack, because version 0.1.128 of the Zot
+  registry pack requires it.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1494 -->
+
+- Fixed an issue that caused upgrades to leave the KubeVirt and Containerized Data Importer (CDI) Custom Resource
+  Definitions (CRDs) at the version that was first installed on the cluster. On clusters first installed with a 4.8
+  version of the VMO pack, the upgrade to KubeVirt 1.9.0 did not complete. On other clusters, saving a KubeVirt setting
+  that was added after the cluster was first installed failed with the
+  `KubeVirt apiserver unreachable or returned invalid response` error. Upgrades now update both CRDs, including on
+  clusters whose CRDs are already out of date. This applies to the PaletteAI VM Launchpad appliance and to the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1483 -->
+
+- Fixed an issue that could stall upgrades of non-FIPS PaletteAI VM Launchpad appliances when both replicas of the
+  Keycloak database stored their data on the same node. The replicas now run on separate nodes, and the upgrade to
+  version 4.10.27 first moves replicas that share a node to separate nodes.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1514 -->
+
+- Fixed a security issue that allowed users who could reach a VM Migration Assistant service console configured without
+  OIDC to open interactive sessions, such as a pod terminal or a VM console, through the service console's Kubernetes
+  proxy. The service console now refuses these requests, including from users who sign in with OIDC, and migration
+  workflows keep working.
+
+  To require users to sign in to the service console, set `vm-migration-assistant-ui.console.deployment.env.userAuth` to
+  `oidc` in your VM Migration Assistant profile. The default value is `disabled`. Refer to
+  [Create the Profile](../vm-management/vm-migration-assistant/create-vm-migration-assistant-profile.md#create-the-profile).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1395 -->
+
+- Fixed security issues that allowed users to read or change resources in namespaces outside their access through the
+  PaletteAI VM Launchpad API, such as the Secrets of other namespaces and namespace policies. These requests now respect
+  each user's namespace scope. Reading the `sysprep` configuration of a VM template now requires the `vmo:vm:create` or
+  `vmo:vm:update` permission, so users with only the **Operator** or **Viewer** role can no longer read it.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1405 -->
+
+- Fixed a security issue that caused API keys to keep the permissions of a group after an administrator removed the
+  key's creator from the group. Group membership changes that you make in PaletteAI VM Launchpad now reach that user's
+  API keys without waiting for the user to sign in again. Refer to
+  [Edit a Group](../vm-management/vm-launchpad/access-management/groups.md#edit-a-group).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1397 -->
+
+- Fixed a security issue that allowed every service account in the cluster to create pods and clone volumes in the
+  `default` namespace, the golden images namespace (`vmo-golden-images` by default), and every namespace enabled for
+  VMs. Only the PaletteAI VM Launchpad service account now holds this access.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1419 -->
+
+- Fixed a security issue that bound the Headlamp service account on PaletteAI VM Launchpad appliances to the
+  `cluster-admin` role. The service account now uses the read-only Kubernetes `view` role, and Headlamp users can do
+  only what their own role allows.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1425 -->
+
+- Fixed an issue that could fill the disk of the node that receives a content bundle upload, causing pod evictions and
+  making the local registry unavailable. Uploads now confirm that the node has enough disk space for extraction before
+  they write to disk. They also use less disk space during and after the import. The fix applies to content bundles that
+  you upload after the upgrade, not to the bundle that you upload for this upgrade.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1565 -->
+
+- Fixed an issue that caused each SeaweedFS pod on non-FIPS PaletteAI VM Launchpad appliances to request 5 GiB of
+  memory, which left less memory for VMs. As a result, VMs and live migration target pods could fail to schedule with an
+  `Insufficient memory` message. Each SeaweedFS pod now requests 1 GiB of memory, the same as on FIPS appliances, which
+  frees about 4 GiB of memory on each node.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1549 -->
+
+- Fixed an issue that caused package uploads from **Image Catalog** > **Packages** to fail with the
+  `Upload failed: 504: Gateway Timeout` error when an upload took longer than 10 minutes. For example, the upload of a
+  large ISO over a slow Virtual Private Network (VPN) connection could fail. PaletteAI VM Launchpad appliances now allow
+  each upload to take up to 30 minutes.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1522 -->
+
+- Fixed an issue that caused finalization of Ubuntu golden images to fail in airgap environments with the
+  `the agent is not running in the installed image` error. The airgap variant of the built-in Ubuntu auto-install script
+  no longer makes the builder VM wait for a cloud metadata service when it boots. Finalization now waits up to 6 minutes
+  for the guest agent. If finalization fails, **Finalize** remains available so that you can try again. This applies to
+  the PaletteAI VM Launchpad appliance and to the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1527 -->
+
+- Fixed an issue with finalization of Windows golden images built with the built-in **Windows 11 / Server 2022+
+  Autounattend** auto-install script. Finalization could fail, or capture an image that had already gone through Windows
+  setup, because it restarted a builder VM that the script had already generalized with `sysprep`. For Windows builder
+  VMs, the **Finalize Template** drop-down menu in the **Finalize** dialog now defaults to **None**, so finalization
+  captures the generalized disk without restarting the VM. This applies to the PaletteAI VM Launchpad appliance and to
+  the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1126 -->
+
+- Fixed an issue that caused PaletteAI VM Launchpad to reset two KubeVirt settings each time the `vmo-manager` pod
+  restarted, such as during an upgrade. It added **LiveMigrate** back to the **Workload update methods** field and set
+  the **VM rollout strategy** field to **Live update**. As a result, VMs could start live migrating after an upgrade
+  even though you had removed **LiveMigrate** on the **KubeVirt Configuration** page. Your **Workload update methods**
+  and **VM rollout strategy** settings now persist across restarts and upgrades. This applies to the PaletteAI VM
+  Launchpad appliance and to the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1586 -->
+
+- Fixed an issue that allowed users of the VM Migration Assistant service console to open every pod in the cluster from
+  a migration pod page. After a user selected **All Projects**, the **Pods** breadcrumb on a migration pod page listed
+  the pods in all namespaces, and users could view and edit the YAML of those pods. Migration pod pages now show only a
+  **Pod details** breadcrumb, with no link to a list of pods.
+
 ## November 27, 2026 - Component Updates {#component-updates-2026-48}
 
 <!-- COMPONENT UPDATES TICKET: DOC-3496 -->
