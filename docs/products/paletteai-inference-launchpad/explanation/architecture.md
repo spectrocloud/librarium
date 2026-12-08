@@ -57,10 +57,11 @@ OpenAI-compatible host that a platform administrator registered. Refer to
 [External Inference Endpoints](#external-inference-endpoints) and
 [Data Residency and Isolation](#data-residency-and-isolation).
 
-Platform administrators open the console in a web browser to configure the appliance and observe how it is used. The
-control plane, which is separate from the Kubernetes control plane, keeps the appliance in line with the settings that
-platform administrators save for models, clients, and policies. Refer to
-[Model Provisioning Lifecycle](#model-provisioning-lifecycle).
+Platform administrators open the console in a web browser to configure the appliance and observe how it is used. Scripts
+can perform the same operations through the
+[management API](/api/introduction#paletteai-inference-launchpad-management-api). The control plane, which is separate
+from the Kubernetes control plane, keeps the appliance in line with the settings that platform administrators save for
+models, clients, and policies. Refer to [Model Provisioning Lifecycle](#model-provisioning-lifecycle).
 
 The lower layers hold the parts that every service relies on. In Kubernetes, the API server, backed by etcd, is the one
 place where the appliance's components coordinate. The operating system is Kairos, an immutable Linux distribution. In

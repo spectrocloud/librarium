@@ -11,7 +11,9 @@ keywords: ["launchpad", "ai", "users", "bulk import", "csv", "json", "api", "row
 ---
 
 This reference describes the bulk user import API. The console has no bulk import control, so you use the API. For the
-steps, refer to [Import Users in Bulk](../how-to-guides/import-users-in-bulk.md).
+steps, refer to [Import Users in Bulk](../how-to-guides/import-users-in-bulk.md). The bulk user import endpoints are
+part of the management API. For every other operation, refer to
+[PaletteAI Inference Launchpad Management API](/api/introduction#paletteai-inference-launchpad-management-api).
 
 ## Endpoints
 

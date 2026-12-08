@@ -34,8 +34,8 @@ appliance is designed to run air-gapped, requiring no outbound internet access d
 
 A credential that authenticates requests to the appliance's inference endpoint. Every request carries its token in the
 `Authorization` header, and tokens issued by the appliance begin with the prefix `lpai_`. Each token belongs to a
-[client](#client), carries an expiration date, and inherits that client's [quotas](#quota). Refer to
-[Clients and Quotas](../explanation/clients-and-quotas.md).
+[client](#client), carries an expiration date, and inherits that client's [quotas](#quota). API tokens do not
+authenticate the [management API](#management-api). Refer to [Clients and Quotas](../explanation/clients-and-quotas.md).
 
 ### Appliance
 
@@ -420,6 +420,13 @@ platform upgrade. Distinct from the [appliance console](#appliance-console) that
 installation completes. Refer to [Manage Cluster Infrastructure](../how-to-guides/manage-cluster-infrastructure.md).
 
 ## M
+
+### Management API
+
+The API on each appliance that you use to automate the operations of the [appliance console](#appliance-console), such
+as managing workspaces, clients, users, policies, models, and integrations. Requests use the console session cookie, not
+an [API token](#api-token). Refer to
+[PaletteAI Inference Launchpad Management API](/api/introduction#paletteai-inference-launchpad-management-api).
 
 ### Member
 
