@@ -83,9 +83,9 @@ The appliance seeds a `gpt-` alias prefix in every tier map, so the alias the pa
 The seeded prefix resolves for a client that inherits a Tier map. For the rule, refer to
 [Routing Behavior](../explanation/routing-behavior.md#the-tier-map).
 
-A served model id, such as `glm-5.3`, also works. Do not use `auto`, because `auto` bypasses the Tier map and reaches
-the semantic router, so it names no model the Tier map can rewrite. The served model ids and the aliases both appear in
-the console model list and in the appliance's `/v1/models` API response.
+A served model id, such as `glm-5.3`, also works. Do not use `auto`. A request that sends `auto` bypasses the Tier map
+and goes to the semantic router. The `auto` value names no model that the Tier map can rewrite. The served model ids and
+the aliases both appear in the console model list and in the appliance's `/v1/models` API response.
 
 ## Requirements
 
