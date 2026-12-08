@@ -177,14 +177,14 @@ alongside rows for built-in frontier providers. The tab does not split those two
 
 One row per registered client. Selecting a row opens the client's API tokens.
 
-| **Column**                      | **Definition**                                                                                                      |
-| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| **Client**                      | The client name. A client that has reached a quota limit also carries a blocked icon that names each limit reached. |
-| **API Keys**                    | The number of API tokens issued to the client, or `none`.                                                           |
-| **Requests (Local / External)** | Requests served on the appliance and requests routed externally, reported as a pair.                                |
-| **Tokens (Local / External)**   | Tokens served on the appliance and tokens routed externally, reported as a pair.                                    |
-| **Cost (Local / External)**     | Local cost and external cost, reported as a pair.                                                                   |
-| **Savings**                     | The client's estimated savings in the period.                                                                       |
+| **Column**                      | **Definition**                                                                                                                                                                                                                                                        |
+| ------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Client**                      | The client name. A client that has reached a quota limit also carries a blocked icon that names each limit reached.                                                                                                                                                   |
+| **API Keys**                    | The number of API tokens issued to the client, or `none`.                                                                                                                                                                                                             |
+| **Requests (Local / External)** | Requests served on the appliance and requests routed externally, reported as a pair.                                                                                                                                                                                  |
+| **Tokens (Local / External)**   | Tokens served on the appliance and tokens routed externally, reported as a pair.                                                                                                                                                                                      |
+| **Cost (Local / External)**     | Local cost and external cost, reported as a pair.                                                                                                                                                                                                                     |
+| **Savings**                     | The client's estimated savings in the period. An information mark beside the figure means the figure is a lower bound. Hold the pointer over the mark to display the reason. Refer to [Lower Bound Figures](../explanation/estimated-savings.md#lower-bound-figures). |
 
 Local and external figures are paired rather than summed, because a local quota and an external spend cap are separate
 budgets. Hold the pointer over a paired cell to display which figure is which. **External** covers traffic to built-in
@@ -308,22 +308,23 @@ Gemini**, **Savings vs Rest**, and **Total savings**. When the savings cover a d
 header names that period. A savings figure that the appliance could not measure reads `not measured`. For how the
 savings are calculated, refer to [Estimated Savings](../explanation/estimated-savings.md).
 
-| **Field**                   | **Definition**                                                                   |
-| --------------------------- | -------------------------------------------------------------------------------- |
-| **Client name**             | The client name.                                                                 |
-| **Client id**               | The client ID.                                                                   |
-| **API keys**                | The number of API tokens issued to the client.                                   |
-| **Local requests**          | Requests served on the appliance.                                                |
-| **External requests**       | Requests routed to an external provider.                                         |
-| **Local tokens**            | Tokens served on the appliance.                                                  |
-| **External tokens**         | Tokens routed to an external provider.                                           |
-| **Cost local (USD)**        | Cost of locally served traffic.                                                  |
-| **Cost external (USD)**     | Cost of externally routed traffic.                                               |
-| **Savings vs Claude (USD)** | The client's estimated savings on requests that asked for an Anthropic model.    |
-| **Savings vs GPT (USD)**    | The client's estimated savings on requests that asked for an OpenAI model.       |
-| **Savings vs Gemini (USD)** | The client's estimated savings on requests that asked for a Google Gemini model. |
-| **Savings vs Rest (USD)**   | The client's estimated savings on requests that asked for any other model.       |
-| **Limits reached**          | Whether the client has reached a quota limit.                                    |
+| **Field**                   | **Definition**                                                                                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Client name**             | The client name.                                                                                                                                                              |
+| **Client owner**            | The client's owner, or `-` when the client has no owner.                                                                                                                      |
+| **API keys**                | The number of API tokens issued to the client.                                                                                                                                |
+| **Local requests**          | Requests served on the appliance.                                                                                                                                             |
+| **External requests**       | Requests routed to an external provider.                                                                                                                                      |
+| **Local tokens**            | Tokens served on the appliance.                                                                                                                                               |
+| **External tokens**         | Tokens routed to an external provider.                                                                                                                                        |
+| **Cost local (USD)**        | Cost of locally served traffic.                                                                                                                                               |
+| **Cost external (USD)**     | Cost of externally routed traffic.                                                                                                                                            |
+| **Savings vs Claude (USD)** | The client's estimated savings on requests that asked for an Anthropic model.                                                                                                 |
+| **Savings vs GPT (USD)**    | The client's estimated savings on requests that asked for an OpenAI model.                                                                                                    |
+| **Savings vs Gemini (USD)** | The client's estimated savings on requests that asked for a Google Gemini model.                                                                                              |
+| **Savings vs Rest (USD)**   | The client's estimated savings on requests that asked for any other model.                                                                                                    |
+| **Savings note**            | Marks a client whose savings figures are a lower bound. Reads `lower bound` in the CSV and `Lower bound` in the PDF. Empty when the figures are exact or read `not measured`. |
+| **Limits reached**          | Whether the client has reached a quota limit.                                                                                                                                 |
 
 Local and external figures are separate columns because they are separate budgets. Adding them together is not
 meaningful.
