@@ -5,10 +5,6 @@ on:
     types: [created]
 
 env:
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
-  JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-  SUPER_API_TOKEN: ${{ secrets.SUPER_API_TOKEN }}
   NODE_VERSION: "24"
   BASE_BRANCH: ${{ format('refs/pull/{0}/head', github.event.issue.number) }}  
   ALGOLIA_APP_ID: "123456789"
@@ -16,11 +12,17 @@ env:
   ALGOLIA_SEARCH_KEY: "123456789"
 
 jobs:
+  refuse-forks:
+    permissions:
+      pull-requests: read
+    uses: ./.github/workflows/refuse-fork-pr.yaml
+    with:
+      purpose: component updates
+      trigger-phrase: update component updates
+
   update_component_updates:
-    if: >
-      github.event.issue.pull_request &&
-      !endsWith(github.actor, '[bot]') &&
-      contains(fromJSON('["MEMBER", "OWNER"]'), github.event.comment.author_association)
+    needs: refuse-forks
+    if: needs.refuse-forks.outputs.run == 'true'
     runs-on: ubuntu-latest
 
     permissions:
@@ -29,36 +31,7 @@ jobs:
       pull-requests: write
 
     steps:
-      - name: Check trigger condition
-        id: check
-        shell: bash
-        env:
-          COMMENT_BODY: ${{ github.event.comment.body }}
-        run: |
-          BODY_LOWER=$(echo "$COMMENT_BODY" | tr '[:upper:]' '[:lower:]')
-
-          if [[ "$BODY_LOWER" == *"update component updates"* ]]; then
-            echo "run=true" >> $GITHUB_OUTPUT
-          else
-            echo "run=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Refuse pull requests from forks
-        if: steps.check.outputs.run == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.issue.number }}
-        run: |
-          # The steps below check out the PR head and run it with the Jira, Super, Palette, and GitHub
-          # secrets in the environment, so only regenerate on a branch of this repository.
-          HEAD_REPO=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.head.repo.full_name // ""')
-          if [[ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]]; then
-            echo "❌ The pull request's head is in '${HEAD_REPO:-a deleted repository}', not $GITHUB_REPOSITORY, so the component updates are not regenerated." >&2
-            exit 1
-          fi
-      
       - name: Retrieve Credentials
-        if: steps.check.outputs.run == 'true'
         id: import-secrets
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
         with:
@@ -66,36 +39,33 @@ jobs:
           method: approle
           roleId: ${{ secrets.VAULT_ROLE_ID }}
           secretId: ${{ secrets.VAULT_SECRET_ID }}
+          exportEnv: false
           secrets: /providers/github/organizations/spectrocloud/token?org_name=spectrocloud token | VAULT_GITHUB_TOKEN
 
       - name: Checkout Librarium Repository
-        if: steps.check.outputs.run == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with: 
           repository: spectrocloud/librarium
           ref: ${{ env.BASE_BRANCH }}
           token: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
-      
+          persist-credentials: false
+
       - name: Set Git User
-        if: steps.check.outputs.run == 'true'
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Setup Node.js environment
-        if: steps.check.outputs.run == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm" 
 
       - name: Install Dependencies
-        if: steps.check.outputs.run == 'true'
         run: |
-          npm ci
+          npm ci --ignore-scripts
 
       - name: Extract component updates variables
-        if: steps.check.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
           PR_NUMBER: ${{ github.event.issue.number }}
@@ -163,7 +133,7 @@ jobs:
           } >> "$GITHUB_ENV"
       
       - name: Determine release base branch
-        if: steps.check.outputs.run == 'true' && env.JIRA_TICKET != ''
+        if: env.JIRA_TICKET != ''
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
         run: |
@@ -178,7 +148,7 @@ jobs:
           echo "RELEASE_BASE_BRANCH=$BASE" >> "$GITHUB_ENV"
 
       - name: Execute Script to Generate Component Updates
-        if: steps.check.outputs.run == 'true' && env.JIRA_TICKET != ''
+        if: env.JIRA_TICKET != ''
         env:
           JIRA_TICKET: ${{ env.JIRA_TICKET }}
           RELEASE_DATE: ${{ env.RELEASE_DATE }}
@@ -186,6 +156,9 @@ jobs:
           RELEASE_ARTIFACT_STUDIO: ${{ env.RELEASE_ARTIFACT_STUDIO }}
           RELEASE_TERRAFORM_VERSION: ${{ env.RELEASE_TERRAFORM_VERSION }}
           RELEASE_BASE_BRANCH: ${{ env.RELEASE_BASE_BRANCH }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          SUPER_API_TOKEN: ${{ secrets.SUPER_API_TOKEN }}
           # The script reads the appliance Kubernetes version from spectrocloud/appliance-palette
           # via the GitHub CLI on a release run, so it needs an authenticated token here too.
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
@@ -198,7 +171,6 @@ jobs:
           make generate-component-updates
 
       - name: Get PR branch
-        if: steps.check.outputs.run == 'true'
         id: pr
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
@@ -207,9 +179,10 @@ jobs:
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
 
       - name: Commit changes
-        if: steps.check.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
+          PUSH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
         run: |
           # On a release run the script may also update the appliance Kubernetes Requirements tables,
           # so stage those pages too (no-op when unchanged).
@@ -223,10 +196,11 @@ jobs:
           fi
 
           git commit -m "docs: update component updates"
-          git push origin HEAD:${{ steps.pr.outputs.branch }}
+          # The checkout does not persist credentials, so push with the token explicitly.
+          git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"$BRANCH"
 
       - name: Comment on PR if commit fails
-        if: steps.check.outputs.run == 'true' && failure() && github.event.issue.pull_request
+        if: failure() && github.event.issue.pull_request
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
         run: |
@@ -235,7 +209,7 @@ jobs:
             -f body="❌ Failed to update component updates. Please check the workflow logs."
 
       - name: Comment on PR when job completes successfully
-        if: steps.check.outputs.run == 'true' && success() && github.event.issue.pull_request
+        if: success() && github.event.issue.pull_request
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
           COMPONENT_UPDATES_REPORT_FILE: ${{ runner.temp }}/component-updates-report.md

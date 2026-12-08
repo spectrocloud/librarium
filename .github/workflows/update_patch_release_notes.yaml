@@ -5,10 +5,6 @@ on:
     types: [created]
 
 env:
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
-  JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
-  SUPER_API_TOKEN: ${{ secrets.SUPER_API_TOKEN }}
   NODE_VERSION: "24"
   BASE_BRANCH: ${{ format('refs/pull/{0}/head', github.event.issue.number) }}
   ALGOLIA_APP_ID: "123456789"
@@ -16,11 +12,17 @@ env:
   ALGOLIA_SEARCH_KEY: "123456789"
 
 jobs:
+  refuse-forks:
+    permissions:
+      pull-requests: read
+    uses: ./.github/workflows/refuse-fork-pr.yaml
+    with:
+      purpose: patch release notes
+      trigger-phrase: update patch release notes
+
   update_release_notes:
-    if: >
-      github.event.issue.pull_request &&
-      !endsWith(github.actor, '[bot]') &&
-      contains(fromJSON('["MEMBER", "OWNER"]'), github.event.comment.author_association)
+    needs: refuse-forks
+    if: needs.refuse-forks.outputs.run == 'true'
     runs-on: ubuntu-latest
 
     permissions:
@@ -29,36 +31,7 @@ jobs:
       pull-requests: write
 
     steps:
-      - name: Check trigger condition
-        id: check
-        shell: bash
-        env:
-          COMMENT_BODY: ${{ github.event.comment.body }}
-        run: |
-          BODY_LOWER=$(echo "$COMMENT_BODY" | tr '[:upper:]' '[:lower:]')
-
-          if [[ "$BODY_LOWER" == *"update patch release notes"* ]]; then
-            echo "run=true" >> $GITHUB_OUTPUT
-          else
-            echo "run=false" >> $GITHUB_OUTPUT
-          fi
-
-      - name: Refuse pull requests from forks
-        if: steps.check.outputs.run == 'true'
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          PR_NUMBER: ${{ github.event.issue.number }}
-        run: |
-          # The steps below check out the PR head and run it with the Jira, Super, and GitHub secrets in
-          # the environment, so only regenerate on a branch of this repository.
-          HEAD_REPO=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.head.repo.full_name // ""')
-          if [[ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]]; then
-            echo "❌ The pull request's head is in '${HEAD_REPO:-a deleted repository}', not $GITHUB_REPOSITORY, so the patch release notes are not regenerated." >&2
-            exit 1
-          fi
-
       - name: Retrieve Credentials
-        if: steps.check.outputs.run == 'true'
         id: import-secrets
         uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
         with:
@@ -66,36 +39,33 @@ jobs:
           method: approle
           roleId: ${{ secrets.VAULT_ROLE_ID }}
           secretId: ${{ secrets.VAULT_SECRET_ID }}
+          exportEnv: false
           secrets: /providers/github/organizations/spectrocloud/token?org_name=spectrocloud token | VAULT_GITHUB_TOKEN
 
       - name: Checkout Librarium Repository
-        if: steps.check.outputs.run == 'true'
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with: 
+        with:
           repository: spectrocloud/librarium
           ref: ${{ env.BASE_BRANCH }}
           token: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
-      
+          persist-credentials: false
+
       - name: Set Git User
-        if: steps.check.outputs.run == 'true'
         run: |
           git config --global user.name "github-actions[bot]"
           git config --global user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
       - name: Setup Node.js environment
-        if: steps.check.outputs.run == 'true'
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
-          cache: "npm" 
+          cache: "npm"
 
       - name: Install Dependencies
-        if: steps.check.outputs.run == 'true'
         run: |
-          npm ci
+          npm ci --ignore-scripts
 
       - name: Extract patch release ticket
-        if: steps.check.outputs.run == 'true'
         id: extract_ticket
         run: |
           TICKET=$(grep -m1 -E '<!-- PATCH RELEASE TICKET: [A-Z]+-[0-9]+ -->' docs/docs-content/release-notes/release-notes.md \
@@ -106,16 +76,23 @@ jobs:
             exit 1
           fi
 
-          echo "JIRA_TICKET=$TICKET" >> "$GITHUB_ENV"      
-      
+          echo "JIRA_TICKET=$TICKET" >> "$GITHUB_ENV"
+
       - name: Execute Script to Generate Patch Release Notes
-        if: steps.check.outputs.run == 'true' && env.JIRA_TICKET != ''
+        if: env.JIRA_TICKET != ''
+        env:
+          JIRA_TICKET: ${{ env.JIRA_TICKET }}
+          JIRA_EMAIL: ${{ secrets.JIRA_EMAIL }}
+          JIRA_API_TOKEN: ${{ secrets.JIRA_API_TOKEN }}
+          SUPER_API_TOKEN: ${{ secrets.SUPER_API_TOKEN }}
+          # The GitHub CLI token this step had through the workflow-level GITHUB_TOKEN before the
+          # secrets were scoped to individual steps.
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           touch .env
-          PATCH_RELEASE_TICKET="${{ env.JIRA_TICKET }}" make generate-patch-release-notes
+          PATCH_RELEASE_TICKET="$JIRA_TICKET" make generate-patch-release-notes
 
       - name: Get PR branch
-        if: steps.check.outputs.run == 'true'
         id: pr
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
@@ -124,9 +101,10 @@ jobs:
           echo "branch=$BRANCH" >> "$GITHUB_OUTPUT"
 
       - name: Commit changes
-        if: steps.check.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
+          PUSH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
+          BRANCH: ${{ steps.pr.outputs.branch }}
         run: |
           # A patch that bumps the CanvOS or Palette CLI version also updates the Edge
           # Compatibility Matrix, the CLI Tools table, and the Palette CLI install page.
@@ -141,10 +119,11 @@ jobs:
           fi
 
           git commit -m "docs: update patch release notes"
-          git push origin HEAD:${{ steps.pr.outputs.branch }}
+          # The checkout does not persist credentials, so push with the token explicitly.
+          git push "https://x-access-token:${PUSH_TOKEN}@github.com/${GITHUB_REPOSITORY}.git" HEAD:"$BRANCH"
 
       - name: Comment on PR if commit fails
-        if: steps.check.outputs.run == 'true' && failure() && github.event.issue.pull_request
+        if: failure() && github.event.issue.pull_request
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
         run: |
@@ -153,7 +132,7 @@ jobs:
             -f body="❌ Failed to update patch release notes. Please check the workflow logs."
 
       - name: Comment on PR when job completes successfully
-        if: steps.check.outputs.run == 'true' && success() && github.event.issue.pull_request
+        if: success() && github.event.issue.pull_request
         env:
           GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
         run: |
