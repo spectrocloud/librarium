@@ -1345,6 +1345,6 @@
   },
   {
     "name": "kata-containers-ai",
-    "description": "Kata Containers runs container workloads inside lightweight virtual machines, which gives each pod its own kernel and isolates the pod from the host and from other pods. Pods run in Kata only when they set a Kata RuntimeClass; other pods keep the default container runtime. This pack provides only the Kubernetes Distribution presets for PXK, RKE2, and K3s clusters, and its default values do not enable NVIDIA GPU passthrough."
+    "description": "Kata Containers runs container workloads inside lightweight virtual machines, so each pod has its own kernel and is isolated from the host and from other pods. A pod runs in Kata only when its specification selects a Kata RuntimeClass; all other pods keep the default container runtime. This pack provides only the Kubernetes Distribution presets for PXK, RKE2, and K3s, and its default values do not enable NVIDIA GPU passthrough."
   }
 ]
