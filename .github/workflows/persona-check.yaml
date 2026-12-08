@@ -50,7 +50,7 @@ permissions:
 env:
   NODE_VERSION: "24"
   # Pinned Impersonaid commit (private repo, no tags). Bump deliberately.
-  IMPERSONAID_REF: "5266e349e38aadf235159d34dccc6be282322a9b" # spectrocloud/impersonaid main, last bumped 2026-11-02
+  IMPERSONAID_REF: "550fa890bf1993664c3bb1159c34c5805b60e317" # spectrocloud/impersonaid main, last bumped 2026-12-07
 
 # Every label and comment event starts a run, even when the job is skipped, and
 # a run joins its concurrency group before the job `if` is evaluated. Only
