@@ -1338,5 +1338,13 @@
   {
     "name": "victoria-metrics-operator",
     "description": "The VictoriaMetrics Operator is a Kubernetes operator that deploys and manages single-node and clustered VictoriaMetrics databases, metrics agents, and alerting components that you define as custom resources. It also converts existing Prometheus Operator objects, such as ServiceMonitor and PrometheusRule, into their VictoriaMetrics equivalents. The pack installs only the operator and its Custom Resource Definitions."
+  },
+  {
+    "name": "kata-containers",
+    "description": "Kata Containers is a container runtime that runs each pod in a lightweight virtual machine with its own kernel, which isolates the pod from the host and from other pods. Only pods that set a Kata RuntimeClass run in Kata, and other pods keep the default container runtime. This pack provides presets for the upstream runtime profiles, such as Firecracker, NVIDIA GPU, confidential computing, and peer pods."
+  },
+  {
+    "name": "kata-containers-ai",
+    "description": "Kata Containers is a container runtime that runs each pod in a lightweight virtual machine with its own kernel, which isolates the pod from the host and from other pods. Only pods that set a Kata RuntimeClass run in Kata, and other pods keep the default container runtime. This pack provides presets only for the Kubernetes distribution, and its default values do not enable the NVIDIA GPU passthrough shims."
   }
 ]
