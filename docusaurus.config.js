@@ -312,6 +312,18 @@ const config = {
             // Customize API MDX with mustache template
             hideSendButton: true,
           },
+          inferenceLaunchpad: {
+            specPath: "static/apis/inference-launchpad-v1/inference-launchpad-api.json",
+            outputDir: "docs/api-content/api-docs/inference-launchpad-v1",
+            downloadUrl: "/apis/inference-launchpad-v1/inference-launchpad-api.json",
+            sidebarOptions: {
+              groupPathsBy: "tag",
+              categoryLinkSource: "tag",
+            },
+            template: "api.mustache",
+            // Customize API MDX with mustache template
+            hideSendButton: true,
+          },
         },
       },
     ],
