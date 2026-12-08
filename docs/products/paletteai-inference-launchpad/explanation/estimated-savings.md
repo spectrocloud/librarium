@@ -31,8 +31,13 @@ appliance prices cache reads. For those, refer to [Usage Pricing](./usage-pricin
 
 ## How Estimated Savings Are Calculated
 
-The comparison is against two fixed frontier models, Anthropic Claude Opus 4.8 and OpenAI GPT-5. Client model aliases do
-not change which models the comparison uses.
+The comparison model is the model that the caller requested, so it can differ from one request to the next. A requested
+model without rates of its own uses the rates of the most expensive model that its provider publishes. A request for
+`auto` names no model to compare against, so it saves nothing.
+
+The appliance reports the savings for four families of requested models. Claude covers Anthropic models, GPT covers
+OpenAI models, Gemini covers Google Gemini models, and Rest covers every other model, including a model name that no
+provider publishes.
 
 For every request served on the appliance, the appliance prices the same token mix at the comparison model's rates. By
 default, it uses the same split between fresh and cached tokens that the meter uses. A platform administrator can set an
@@ -130,15 +135,16 @@ The console uses the same rule to mark a lower bound in three places.
 
 ## Where to Find Your Savings
 
-To view your savings, select **Overview** from the left main menu. The **Estimated savings** card reports two amounts,
-**saved vs Opus 4.8** and **saved vs GPT-5**, for the period selected on the page. A chart beside them plots both
-amounts across that period. A line beneath the figures names the cache read share that produced them, such as
+To view your savings, select **Overview** from the left main menu. The **Estimated savings** card reports the **total
+saved** for the period selected on the page. It also splits the total into four family figures, **saved vs Claude**,
+**saved vs GPT**, **saved vs Gemini**, and **saved vs Rest**. A chart beside them plots one line per family across that
+period. A line beneath the figures names the cache read share that produced them, such as
 `Frontier cache reads: 95% assumed.` or `Frontier cache reads: measured 60%.` The card does not appear when the
 appliance served no requests in the period. The **Edit Model Pricing** option in the card's three-dot menu opens
 **Settings** > **Model Management** > **Model Pricing**.
 
-The **By Client** export on the **Usage** page also carries both amounts in its header. For the export layout, refer to
-[Usage Metrics Reference](../reference/usage-metrics-reference.md#export-fields).
+The **By Client** export on the **Usage** page also carries the four family figures and the total in its header. For the
+export layout, refer to [Usage Metrics Reference](../reference/usage-metrics-reference.md#export-fields).
 
 ## Resources
 

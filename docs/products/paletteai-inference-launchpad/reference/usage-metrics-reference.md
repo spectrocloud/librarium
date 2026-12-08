@@ -304,11 +304,11 @@ The **By Client** tab exports as CSV or PDF. Both formats carry the same columns
 period on screen. Files are named `usage-by-client-<timestamp>.<extension>`.
 
 Each file opens with the report name, the period the figures cover, a note when the figures cover a shorter period than
-the one requested, and the time the file was generated. The header also carries the estimated savings against Opus 4.8
-and against GPT-5, the same figures as the **Estimated savings** card on the **Overview** page. When the savings cover a
-different period from the table, the header names that period. A savings figure that the appliance could not measure
-reads `not measured`. For how the savings are calculated, refer to
-[Estimated Savings](../explanation/estimated-savings.md).
+the one requested, and the time the file was generated. The header also carries the same savings figures as the
+**Estimated savings** card on the **Overview** page. It lists **Savings vs Claude**, **Savings vs GPT**, **Savings vs
+Gemini**, **Savings vs Rest**, and **Total savings**. When the savings cover a different period from the table, the
+header names that period. A savings figure that the appliance could not measure reads `not measured`. For how the
+savings are calculated, refer to [Estimated Savings](../explanation/estimated-savings.md).
 
 | **Field**                | **Definition**                                                                                                                                                                |
 | ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
