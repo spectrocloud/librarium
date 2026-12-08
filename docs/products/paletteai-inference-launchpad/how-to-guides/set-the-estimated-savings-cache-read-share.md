@@ -37,7 +37,7 @@ changes the savings, refer to
 2. On the **Settings** menu, under **Model Management**, select **Model Pricing**.
 
 3. In the **Estimated savings** section, turn on the **Use an assumed cache read share** toggle. The **Assumed cache
-   read share (%)** field starts at 95.
+   read share (%)** field appears.
 
 4. In the **Assumed cache read share (%)** field, enter a share from 0 to 100. To match your frontier provider bill, use
    the percentage of all input tokens that the bill reports as cache reads.

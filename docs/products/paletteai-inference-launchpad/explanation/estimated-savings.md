@@ -84,13 +84,14 @@ charge for it either, and the example's cache-write rate does not apply.
 
 The frontier cache read share is the share of each prompt that the frontier model would read from its cache. By default,
 the appliance uses the measured share. It prices each request with the split between fresh and cached tokens that the
-meter recorded for that request. The **Estimated savings** card shows the measured share for the selected period. This
-is the share of prompt tokens that the appliance answered from its own cache in that period.
+meter recorded for that request. When the share is measured, the line beneath the figures on the **Estimated savings**
+card shows it. The measured share is the share of prompt tokens that the appliance answered from its own cache in the
+selected period.
 
 A frontier provider usually reads a much larger share of each prompt from its cache than the appliance does. When the
 measured share is lower than the provider's share, the estimated savings are too high. To make the savings agree with
-your provider bill, a platform administrator can set an assumed share from 0 to 100 percent. When a platform
-administrator turns on the assumed share, it starts at 95 percent. Refer to
+your provider bill, a platform administrator can set an assumed share from 0 to 100 percent. The default assumed share
+is 95 percent. Refer to
 [Set the Estimated Savings Cache Read Share](../how-to-guides/set-the-estimated-savings-cache-read-share.md).
 
 An assumed share works as follows.
