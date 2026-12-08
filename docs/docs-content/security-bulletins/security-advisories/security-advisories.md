@@ -468,7 +468,7 @@ Customers are encouraged to implement the following actions to further reduce po
 ## Security Advisory 014 - Linux Kernel "Dirty Frag" and "Fragnesia" Privilege Escalation Vulnerabilities
 
 - **Release Date**: May 14, 2026
-- **Last Updated**: May 14, 2026
+- **Last Updated**: December 8, 2026
 - **Severity**: HIGH
 - **CVEs**: [CVE-2026-43284](https://nvd.nist.gov/vuln/detail/CVE-2026-43284),
   [CVE-2026-43500](https://nvd.nist.gov/vuln/detail/CVE-2026-43500), and
@@ -510,19 +510,22 @@ Workloads with access to specific socket types or elevated capabilities are at h
 
 ### Recommended Actions
 
-Spectro Cloud strongly recommends patching all underlying host operating systems used in:
+Move all cluster nodes to a kernel that contains the fixes. The action depends on the node type.
 
-- Kubernetes clusters
-- Managed node pools
-- Edge and on-prem deployments
-
-For guidance on patching cluster nodes, refer to [OS Patching](../../clusters/cluster-management/os-patching.md).
+| Node type                                    | Action                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ubuntu nodes that Palette provisioned        | Update the cluster to the latest Kubernetes patch version that your cluster profile supports. Each newer Kubernetes version, including a patch version, repaves the nodes with a newer VM image that contains a newer kernel. OS patching does not change the kernel. Refer to [Scope of OS Patching](../../clusters/cluster-management/os-patching.md#scope-of-os-patching). |
+| RHEL nodes that Palette provisioned          | Apply OS patching with **Reboot if required** enabled. On RHEL nodes, OS patching installs kernel packages, and the nodes reboot into the new kernel. Refer to [OS Patching](../../clusters/cluster-management/os-patching.md).                                                                                                                                               |
+| Managed Kubernetes nodes in EKS, AKS, or GKE | Apply the node image updates that the cloud vendor publishes.                                                                                                                                                                                                                                                                                                                 |
+| Edge nodes                                   | Rebuild the provider image with `UPDATE_KERNEL` set to `true`, and then upgrade the cluster to the rebuilt image. Refer to [CanvOS Arguments](../../clusters/edge/edgeforge-workflow/palette-canvos/arg.md).                                                                                                                                                                  |
+| Agent mode nodes                             | Run your own OS update process on the nodes that you supply. Refer to [Configure OS Upgrades](../../deployment-modes/agent-mode/manage-agent/os-upgrades.md).                                                                                                                                                                                                                 |
 
 ### Mitigation
 
-1. Apply vendor kernel patches immediately and upgrade to patched kernel versions where possible.
-2. Reboot nodes after patching to unload vulnerable kernel components.
-3. Apply runtime security controls to restrict unnecessary kernel network interfaces.
+If you cannot move to a fixed kernel right away, apply the following temporary mitigations.
+
+1. Block or unload the ESP, IPsec, and RxRPC kernel modules on nodes that do not use them.
+2. Restrict local access to cluster nodes to trusted administrators.
 
 ### References
 
@@ -534,7 +537,7 @@ For guidance on patching cluster nodes, refer to [OS Patching](../../clusters/cl
 ## Security Advisory 013 - Linux Kernel "Copy Fail" Privilege Escalation Vulnerability
 
 - **Release Date**: May 4, 2026
-- **Last Updated**: May 4, 2026
+- **Last Updated**: December 8, 2026
 - **Severity**: HIGH
 - **CVE**: [CVE-2026-31431](https://nvd.nist.gov/vuln/detail/CVE-2026-31431)
 
@@ -570,24 +573,22 @@ Successful exploitation allows:
 
 ### Recommended Actions
 
-Spectro Cloud strongly recommends patching all underlying host operating systems used in:
+Move all cluster nodes to a kernel that contains the fix. The action depends on the node type.
 
-- Kubernetes clusters
-- Managed node pools
-- Edge and on-prem deployments
-
-For guidance on patching cluster nodes, refer to the [OS Patching](../../clusters/cluster-management/os-patching.md)
-documentation.
+| Node type                                    | Action                                                                                                                                                                                                                                                                                                                                                                        |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ubuntu nodes that Palette provisioned        | Update the cluster to the latest Kubernetes patch version that your cluster profile supports. Each newer Kubernetes version, including a patch version, repaves the nodes with a newer VM image that contains a newer kernel. OS patching does not change the kernel. Refer to [Scope of OS Patching](../../clusters/cluster-management/os-patching.md#scope-of-os-patching). |
+| RHEL nodes that Palette provisioned          | Apply OS patching with **Reboot if required** enabled. On RHEL nodes, OS patching installs kernel packages, and the nodes reboot into the new kernel. Refer to [OS Patching](../../clusters/cluster-management/os-patching.md).                                                                                                                                               |
+| Managed Kubernetes nodes in EKS, AKS, or GKE | Apply the node image updates that the cloud vendor publishes.                                                                                                                                                                                                                                                                                                                 |
+| Edge nodes                                   | Rebuild the provider image with `UPDATE_KERNEL` set to `true`, and then upgrade the cluster to the rebuilt image. Refer to [CanvOS Arguments](../../clusters/edge/edgeforge-workflow/palette-canvos/arg.md).                                                                                                                                                                  |
+| Agent mode nodes                             | Run your own OS update process on the nodes that you supply. Refer to [Configure OS Upgrades](../../deployment-modes/agent-mode/manage-agent/os-upgrades.md).                                                                                                                                                                                                                 |
 
 ### Mitigation
 
-1. Apply vendor kernel patches immediately
-   - Upgrade to patched kernel versions where available
-2. Reboot nodes after patching
-   - Ensures vulnerable kernel components are unloaded
-3. Apply temporary mitigations if patching is delayed
-   - Disable or block the `algif_aead` module
-   - Restrict AF_ALG access
+If you cannot move to a fixed kernel right away, apply the following temporary mitigations.
+
+1. Disable or block the `algif_aead` kernel module on nodes that do not use it.
+2. Restrict access to the AF_ALG socket family to trusted workloads.
 
 ### References
 
