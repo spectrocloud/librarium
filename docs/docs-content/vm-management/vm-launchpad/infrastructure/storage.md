@@ -277,7 +277,7 @@ for instructions.
    | ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
    | **General**         | **Secrets Provider**: `k8s` stores Portworx credentials as Kubernetes secrets.<br />**Custom Image Registry**: leave this field empty in both connected and airgapped environments. The appliance serves every Portworx image from its built-in registry. Any value in this field stops Portworx from pulling its images, and the storage cluster does not start. The field's help text says that airgapped clusters require a value, but that does not apply to VM Launchpad appliances.<br />**Image**: the Portworx image. |
    | **Storage**         | _(Local disks only)_ The node-local block **Devices** Portworx claims, the **System Metadata Device**, and optional **Journal Device**, **KVDB Device**, and **Cache Devices**. Select **Force Use Disks** to reuse disks that already carry data, or **Use All** to claim every available disk. Use the block-device picker's [disk partitioning workflow](#partition-a-disk-for-storage) to carve dedicated KVDB, journal, or metadata partitions.                                                                          |
-   | **Nodes**           | _(Local disks only)_ Storage settings for individual nodes, such as the data disks of each node. Select a node by name or select nodes by label.                                                                                                                                                                                                                                                                                                                                                                              |
+   | **Nodes**           | _(Local disks only)_ Storage settings for individual nodes, such as the data disks of each node, on the **Per-Node Storage** card. Select a node by name or select nodes by label.                                                                                                                                                                                                                                                                                                                                            |
    | **Cloud Storage**   | _(Pure FlashArray only)_ The size in GiB of each **Device Specs** pool, the **Kvdb Device Spec** and **System Metadata Device Spec** sizes, the optional **Journal Device Spec** and **Capacity Specs**, and the cloud drive **Provider** (`pure`).                                                                                                                                                                                                                                                                           |
    | **Pure Platform**   | _(Pure FlashArray only)_ Optional **Fusion** and **Integration Operator** settings.                                                                                                                                                                                                                                                                                                                                                                                                                                           |
    | **Kvdb**            | The Portworx key-value store. Keep **Internal** selected for an internal KVDB, or clear it and provide **Endpoints** and an **Auth Secret** for an external KVDB. Select **Enable TLS** to secure KVDB traffic.                                                                                                                                                                                                                                                                                                               |
@@ -292,8 +292,8 @@ for instructions.
    partition or a raw unmounted disk that you provide.
 
 10. _(Local disks only)_ On VM Launchpad appliances, set the data disks and the system metadata partition of each node
-    in the **Nodes** section. Disk names such as `/dev/nvme0n1` can differ between nodes, so one **Devices** list in the
-    **Storage** section cannot fit every node. Leave that list empty.
+    in the **Nodes** section, on the **Per-Node Storage** card. Disk names such as `/dev/nvme0n1` can differ between
+    nodes, so one **Devices** list in the **Storage** section cannot fit every node. Leave that list empty.
 
     In the **Nodes** section, select **Add item**, select **By node name**, and then select a node. Under **Storage**,
     select the data disks of that node in **Devices**. The list shows only the disks on the selected node. Next, expand
@@ -301,10 +301,15 @@ for instructions.
     `/dev/disk/by-partlabel/csi-metadata-partition`. The appliance installer creates a partition with this label on the
     operating system disk of every node.
 
-11. _(Local disks only)_ Repeat step 10 for each node in the cluster, and do not select **Use All**. When **Use All** is
-    selected, or a node has no **Devices** list, Portworx
-    [claims every available disk](https://docs.portworx.com/portworx-enterprise/reference/crd/storage-cluster) on the
-    node. This includes disks that you add later or that you intend for other workloads.
+    These disk names can also change when a node reboots. Before you save, confirm that each disk you select in
+    **Devices** is the one you intend, for example by its size and model. The `by-partlabel` path follows its partition,
+    so it stays correct after a reboot.
+
+11. _(Local disks only)_ Repeat step 10 for every node in the cluster, including nodes that you add later. A node
+    without an entry in the **Nodes** section uses the **Storage** section, and with no **Devices** there, Portworx
+    [claims every available disk](https://docs.portworx.com/portworx-enterprise/reference/crd/storage-cluster#storage-configuration)
+    on that node. This includes new disks and disks that you intend for other workloads. Do not select **Use All** in
+    the **Storage** section or in a node entry.
 
 12. _(Optional)_ Select **Advanced** to edit the `StorageCluster` as raw YAML instead of using the form.
 
