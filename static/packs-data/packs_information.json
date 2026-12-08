@@ -1341,10 +1341,10 @@
   },
   {
     "name": "kata-containers",
-    "description": "Kata Containers is a container runtime that runs each pod in a lightweight virtual machine with its own kernel, which isolates the pod from the host and from other pods. Only pods that set a Kata RuntimeClass run in Kata, and other pods keep the default container runtime. This pack provides presets for the upstream runtime profiles, such as Firecracker, NVIDIA GPU, confidential computing, and peer pods."
+    "description": "Kata Containers runs container workloads inside lightweight virtual machines, which gives each pod its own kernel and isolates the pod from the host and from other pods. Only pods that set a Kata RuntimeClass run in Kata, and other pods keep the default container runtime. This pack provides presets for the upstream runtime profiles, such as Firecracker, NVIDIA GPU, confidential computing, and peer pods."
   },
   {
     "name": "kata-containers-ai",
-    "description": "Kata Containers is a container runtime that runs each pod in a lightweight virtual machine with its own kernel, which isolates the pod from the host and from other pods. Only pods that set a Kata RuntimeClass run in Kata, and other pods keep the default container runtime. This pack provides presets only for the Kubernetes distribution, and its default values do not enable the NVIDIA GPU passthrough shims."
+    "description": "Kata Containers runs container workloads inside lightweight virtual machines, which gives each pod its own kernel and isolates the pod from the host and from other pods. Only pods that set a Kata RuntimeClass run in Kata, and other pods keep the default container runtime. This pack provides presets only for the Kubernetes distribution, and its default values do not enable the NVIDIA GPU passthrough shims."
   }
 ]
