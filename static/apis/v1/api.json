@@ -2166,7 +2166,9 @@
     "v1AuthMfaLoginFinishRequest": {
       "properties": {
         "_type": {
-          "type": "string"
+          "description": "Legacy alias for type, kept for older console clients; prefer type.",
+          "type": "string",
+          "x-go-name": "UnderscoreType"
         },
         "authenticatorAttachment": {
           "type": "string"
@@ -2202,6 +2204,11 @@
             }
           },
           "type": "object"
+        },
+        "type": {
+          "description": "Specifies the type of WebAuthn credential. Use \"public-key\" as the value.",
+          "type": "string",
+          "x-go-name": "Type"
         }
       },
       "type": "object"
@@ -5145,6 +5152,32 @@
           "$ref": "#/definitions/v1Time"
         }
       }
+    },
+    "v1BackupVolumeInfo": {
+      "description": "BackupVolumeInfo contains information about a volume included in a backup",
+      "properties": {
+        "dataEndpoint": {
+          "description": "DataEndpoint is the URL of the endpoint for read for pull mode",
+          "type": "string"
+        },
+        "diskTarget": {
+          "description": "DiskTarget is the disk target device name at backup time",
+          "type": "string"
+        },
+        "mapEndpoint": {
+          "description": "MapEndpoint is the URL of the endpoint for map for pull mode",
+          "type": "string"
+        },
+        "volumeName": {
+          "description": "VolumeName is the volume name from VMI spec",
+          "type": "string"
+        }
+      },
+      "required": [
+        "volumeName",
+        "diskTarget"
+      ],
+      "type": "object"
     },
     "v1BasicOciRegistry": {
       "description": "Basic oci registry information",
@@ -10682,6 +10715,9 @@
     "v1ClusterVirtualMachineStatus": {
       "description": "VirtualMachineStatus represents the status returned by the controller to describe how the VirtualMachine is doing",
       "properties": {
+        "changedBlockTracking": {
+          "$ref": "#/definitions/v1VmChangedBlockTrackingStatus"
+        },
         "conditions": {
           "description": "Hold the state information of the VirtualMachine and its VirtualMachineInstance",
           "items": {
@@ -10693,8 +10729,24 @@
           "description": "Created indicates if the virtual machine is created in the cluster",
           "type": "boolean"
         },
+        "desiredGeneration": {
+          "description": "DesiredGeneration is the generation which is desired for the VMI. This will be used in comparisons with ObservedGeneration to understand when the VMI is out of sync. This will be changed at the same time as ObservedGeneration to remove errors which could occur if Generation is updated through an Update() before ObservedGeneration in Status.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "instancetypeRef": {
+          "$ref": "#/definitions/v1VmInstancetypeStatusRef"
+        },
         "memoryDumpRequest": {
           "$ref": "#/definitions/v1VmVirtualMachineMemoryDumpRequest"
+        },
+        "observedGeneration": {
+          "description": "ObservedGeneration is the generation observed by the vmi when started.",
+          "format": "int64",
+          "type": "integer"
+        },
+        "preferenceRef": {
+          "$ref": "#/definitions/v1VmInstancetypeStatusRef"
         },
         "printableStatus": {
           "description": "PrintableStatus is a human readable, high-level representation of the status of the virtual machine",
@@ -10706,6 +10758,10 @@
         },
         "restoreInProgress": {
           "description": "RestoreInProgress is the name of the VirtualMachineRestore currently executing",
+          "type": "string"
+        },
+        "runStrategy": {
+          "description": "RunStrategy tracks the last recorded RunStrategy used by the VM. This is needed to correctly process the next strategy (for now only the RerunOnFailure)",
           "type": "string"
         },
         "snapshotInProgress": {
@@ -10736,6 +10792,9 @@
             "$ref": "#/definitions/v1VmVolumeSnapshotStatus"
           },
           "type": "array"
+        },
+        "volumeUpdateState": {
+          "$ref": "#/definitions/v1VmVolumeUpdateState"
         }
       },
       "type": "object",
@@ -12721,13 +12780,20 @@
           "description": "HostAddress is a FQDN or IP address of the Host",
           "type": "string"
         },
+        "hostAddresses": {
+          "description": "HostAddresses holds all addresses of the host. When set, hostAddress carries the primary address.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "hostAuthToken": {
           "description": "HostAuthToken to authorize auto registration",
           "type": "string",
           "x-omitempty": false
         },
         "hostChecksum": {
-          "description": "HostChecksum is the checksum provided by the edge host, to be persisted in SaaS",
+          "description": "Deprecated: HostChecksum is the checksum provided by the edge host, to be persisted in SaaS. This field will be removed in a future release.",
           "type": "string",
           "x-omitempty": false
         },
@@ -12736,7 +12802,7 @@
           "description": "HostIdentity is the identity to access the edge host"
         },
         "hostPairingKey": {
-          "description": "HostPairingKey is the one-time pairing key to pair the edge host with the device registered in SaaS",
+          "description": "Deprecated: HostPairingKey is the one-time pairing key to pair the edge host with the device registered in SaaS. This field will be removed in a future release.",
           "format": "password",
           "type": "string",
           "x-omitempty": false
@@ -12834,6 +12900,7 @@
     "v1EdgeHostDeviceHostCheckSum": {
       "properties": {
         "hostCheckSum": {
+          "description": "Deprecated: This field will be removed in a future release.",
           "type": "string"
         }
       },
@@ -12842,6 +12909,7 @@
     "v1EdgeHostDeviceHostPairingKey": {
       "properties": {
         "hostPairingKey": {
+          "description": "Deprecated: This field will be removed in a future release.",
           "format": "password",
           "type": "string"
         }
@@ -12905,6 +12973,7 @@
           "$ref": "#/definitions/v1ArchType"
         },
         "hostPairingKey": {
+          "description": "Deprecated: This field will be removed in a future release.",
           "format": "password",
           "type": "string"
         },
@@ -13408,6 +13477,15 @@
           "$ref": "#/definitions/v1ObjectReference",
           "description": "ImageRegistryRef points to an OCI registry with the image provider type. The edge hosts use its credentials to pull the provider image"
         },
+        "ipMode": {
+          "description": "IPMode is the address family mode of the cluster network.",
+          "enum": [
+            "ipv4",
+            "ipv6",
+            "dual-stack"
+          ],
+          "type": "string"
+        },
         "isTwoNodeCluster": {
           "description": "IsTwoNodeCluster is to enable two node cluster support in the control-plane",
           "type": "boolean"
@@ -13497,7 +13575,7 @@
           "type": "string"
         },
         "host": {
-          "description": "Host is FQDN(DDNS) or IP",
+          "description": "Host is FQDN(DDNS) or IP.",
           "type": "string"
         },
         "type": {
@@ -13536,6 +13614,13 @@
         "hostAddress": {
           "description": "HostAddress is a FQDN or IP address of the Host",
           "type": "string"
+        },
+        "hostAddresses": {
+          "description": "HostAddresses holds all addresses of the host. When set, hostAddress carries the primary address.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
         },
         "hostName": {
           "description": "Qualified name of host",
@@ -17164,22 +17249,6 @@
         }
       }
     },
-    "v1InstallerStatus": {
-      "description": "Spectro cluster installer status",
-      "properties": {
-        "clusterMigration": {
-          "$ref": "#/definitions/v1SpectroClusterMigration"
-        },
-        "clusterState": {
-          "type": "string"
-        },
-        "endpoint": {
-          "type": "string",
-          "x-omitempty": false
-        }
-      },
-      "type": "object"
-    },
     "v1InstanceConfig": {
       "properties": {
         "category": {
@@ -20087,7 +20156,9 @@
     "v1MfaCredentialCreationRequest": {
       "properties": {
         "_type": {
-          "type": "string"
+          "description": "Legacy alias for type, kept for older console clients; prefer type.",
+          "type": "string",
+          "x-go-name": "UnderscoreType"
         },
         "authenticatorAttachment": {
           "type": "string"
@@ -20129,6 +20200,11 @@
             "type": "string"
           },
           "type": "array"
+        },
+        "type": {
+          "description": "Specifies the type of WebAuthn credential. Use \"public-key\" as the value.",
+          "type": "string",
+          "x-go-name": "Type"
         }
       },
       "type": "object"
@@ -20870,73 +20946,6 @@
       },
       "type": "object"
     },
-    "v1MgmtErrLog": {
-      "properties": {
-        "ref": {
-          "type": "string"
-        },
-        "spec": {
-          "$ref": "#/definitions/v1MgmtErrSpec"
-        }
-      },
-      "type": "object"
-    },
-    "v1MgmtErrLogs": {
-      "items": {
-        "$ref": "#/definitions/v1MgmtErrLog"
-      },
-      "type": "array",
-      "uniqueItems": true
-    },
-    "v1MgmtErrSpec": {
-      "properties": {
-        "causes": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "data": {
-          "type": "string"
-        },
-        "debug": {
-          "additionalProperties": {
-            "type": "object"
-          },
-          "type": "object"
-        },
-        "errCode": {
-          "type": "string"
-        },
-        "errMsg": {
-          "type": "string"
-        },
-        "stackTraces": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "userCtx": {
-          "properties": {
-            "projectUid": {
-              "type": "string"
-            },
-            "serviceResUid": {
-              "type": "string"
-            },
-            "tenantUid": {
-              "type": "string"
-            },
-            "userUid": {
-              "type": "string"
-            }
-          },
-          "type": "object"
-        }
-      },
-      "type": "object"
-    },
     "v1MgmtFileTransferFtpEntity": {
       "description": "file transfer details",
       "properties": {
@@ -20979,17 +20988,6 @@
       },
       "type": "object"
     },
-    "v1MgmtHash": {
-      "properties": {
-        "hash": {
-          "type": "string"
-        }
-      },
-      "required": [
-        "hash"
-      ],
-      "type": "object"
-    },
     "v1MgmtListBackupFtpEntity": {
       "description": "list ftp backups",
       "properties": {
@@ -21004,68 +21002,6 @@
       "properties": {
         "fileTransferConfig": {
           "$ref": "#/definitions/v1MgmtFileTransferS3Entity"
-        }
-      },
-      "type": "object"
-    },
-    "v1MgmtMigrateEntity": {
-      "description": "SystemAdmin",
-      "properties": {
-        "db": {
-          "type": "string"
-        },
-        "host": {
-          "type": "string"
-        },
-        "isServiceRecord": {
-          "type": "boolean"
-        },
-        "password": {
-          "type": "string"
-        },
-        "port": {
-          "type": "integer"
-        },
-        "uri": {
-          "type": "string"
-        },
-        "username": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "v1MgmtMigrationStatuses": {
-      "description": "SystemAdmin",
-      "properties": {
-        "finishTime": {
-          "$ref": "#/definitions/v1Time"
-        },
-        "folderName": {
-          "type": "string"
-        },
-        "isCompleted": {
-          "type": "boolean"
-        },
-        "message": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array"
-        },
-        "startTime": {
-          "$ref": "#/definitions/v1Time"
-        },
-        "state": {
-          "type": "string",
-          "x-omitempty": false
-        },
-        "status": {
-          "items": {
-            "type": "string"
-          },
-          "type": "array",
-          "uniqueItems": true
         }
       },
       "type": "object"
@@ -21225,9 +21161,34 @@
           "type": "array"
         },
         "gateway": {
+          "description": "Deprecated. Use gateways. Gateway of the primary address.",
           "type": "string"
         },
+        "gateways": {
+          "description": "Gateways holds the default gateway for each address family, one entry per family.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
         "ip": {
+          "description": "Deprecated. Use ipAddresses. Primary interface address.",
+          "type": "string"
+        },
+        "ipAddresses": {
+          "description": "IPAddresses holds all interface addresses in CIDR form, primary first. When set, it supersedes ip and subnet.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array"
+        },
+        "ipMode": {
+          "description": "IPMode is the address family mode of this interface.",
+          "enum": [
+            "ipv4",
+            "ipv6",
+            "dual-stack"
+          ],
           "type": "string"
         },
         "isDefault": {
@@ -21239,8 +21200,25 @@
         "nicName": {
           "type": "string"
         },
+        "secondaryIps": {
+          "description": "Additional IPv4 addresses on the VLAN subinterface in CIDR form (e.g. \"192.0.2.165/27\"). The primary address is ip/subnet.",
+          "items": {
+            "type": "string"
+          },
+          "type": "array",
+          "uniqueItems": true
+        },
         "subnet": {
+          "description": "Deprecated. Use ipAddresses. Subnet mask of the primary address.",
           "type": "string"
+        },
+        "vlanId": {
+          "description": "VLAN identifier; the address is configured on <nicName>.<vlanId>",
+          "format": "int32",
+          "maximum": 4094,
+          "minimum": 1,
+          "type": "integer",
+          "x-nullable": true
         }
       },
       "type": "object"
@@ -29067,22 +29045,6 @@
         }
       }
     },
-    "v1SpectroClusterMigration": {
-      "description": "Spectro cluster migration status",
-      "properties": {
-        "database": {
-          "$ref": "#/definitions/v1MgmtMigrationStatuses"
-        },
-        "state": {
-          "type": "string",
-          "x-omitempty": false
-        },
-        "tenant": {
-          "$ref": "#/definitions/v1SpectroTenantMigration"
-        }
-      },
-      "type": "object"
-    },
     "v1SpectroClusterOidcClaims": {
       "properties": {
         "Email": {
@@ -30916,66 +30878,6 @@
       },
       "type": "object"
     },
-    "v1SpectroInstallerEntity": {
-      "description": "Spectro installer entity for create",
-      "properties": {
-        "metadata": {
-          "$ref": "#/definitions/v1ObjectMeta"
-        },
-        "spec": {
-          "properties": {
-            "cloudAccountUid": {
-              "type": "string"
-            },
-            "privateGatewayUid": {
-              "type": "string"
-            },
-            "spectroClusterUid": {
-              "type": "string"
-            }
-          },
-          "type": "object"
-        },
-        "status": {
-          "$ref": "#/definitions/v1InstallerStatus"
-        }
-      },
-      "type": "object"
-    },
-    "v1SpectroInstallerInputEntity": {
-      "description": "Spectro installer entity for create",
-      "properties": {
-        "metadata": {
-          "$ref": "#/definitions/v1ObjectMetaInputEntity"
-        }
-      },
-      "type": "object"
-    },
-    "v1SpectroInstallerStatus": {
-      "description": "spectro installer status",
-      "properties": {
-        "status": {
-          "$ref": "#/definitions/v1InstallerStatus"
-        }
-      },
-      "type": "object"
-    },
-    "v1SpectroInstallers": {
-      "description": "List Spectro installers",
-      "properties": {
-        "items": {
-          "items": {
-            "$ref": "#/definitions/v1SpectroInstallerEntity"
-          },
-          "type": "array",
-          "uniqueItems": true
-        },
-        "listmeta": {
-          "$ref": "#/definitions/v1ListMetaData"
-        }
-      },
-      "type": "object"
-    },
     "v1SpectroMaasClusterEntity": {
       "description": "Spectro Maas cluster request payload for create and update",
       "properties": {
@@ -31221,41 +31123,6 @@
         },
         "target": {
           "$ref": "#/definitions/v1SpectroMgmtUpgradeProfiles"
-        }
-      },
-      "type": "object"
-    },
-    "v1SpectroTenantClusterMigration": {
-      "description": "Spectro tenant cluster migration status",
-      "properties": {
-        "message": {
-          "type": "string"
-        },
-        "name": {
-          "type": "string"
-        },
-        "state": {
-          "type": "string"
-        },
-        "uid": {
-          "type": "string"
-        }
-      },
-      "type": "object"
-    },
-    "v1SpectroTenantMigration": {
-      "description": "Spectro tenant migration status",
-      "properties": {
-        "clusters": {
-          "items": {
-            "$ref": "#/definitions/v1SpectroTenantClusterMigration"
-          },
-          "type": "array",
-          "uniqueItems": true
-        },
-        "state": {
-          "type": "string",
-          "x-omitempty": false
         }
       },
       "type": "object"
@@ -37025,6 +36892,19 @@
       },
       "type": "object"
     },
+    "v1VmACPI": {
+      "properties": {
+        "msdmNameRef": {
+          "description": "Similar to SlicNameRef, another ACPI entry that is used in more recent Windows versions. The above points to the spec of MSDM too.",
+          "type": "string"
+        },
+        "slicNameRef": {
+          "description": "SlicNameRef should match the volume name of a secret object. The data in the secret should be a binary blob that follows the ACPI SLIC standard, see: https://learn.microsoft.com/en-us/previous-versions/windows/hardware/design/dn653305(v=vs.85)",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "v1VmAccessCredential": {
       "description": "AccessCredential represents a credential source that can be used to authorize remote access to the vm guest Only one of its members may be specified.",
       "properties": {
@@ -37144,6 +37024,22 @@
       },
       "type": "object"
     },
+    "v1VmChangedBlockTrackingStatus": {
+      "description": "ChangedBlockTrackingStatus represents the status of ChangedBlockTracking for a VM",
+      "properties": {
+        "backupStatus": {
+          "$ref": "#/definitions/v1VmVirtualMachineInstanceBackupStatus"
+        },
+        "state": {
+          "description": "State represents the current CBT state",
+          "type": "string"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "type": "object"
+    },
     "v1VmChassis": {
       "description": "Chassis specifies the chassis info passed to the domain.",
       "properties": {
@@ -37160,6 +37056,19 @@
           "type": "string"
         },
         "version": {
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1VmClaimRequest": {
+      "properties": {
+        "claimName": {
+          "description": "ClaimName references the name of an entry in the VMI's spec.resourceClaims[] array. The referenced entry may use either resourceClaimName or resourceClaimTemplateName.",
+          "type": "string"
+        },
+        "requestName": {
+          "description": "RequestName specifies which request from the ResourceClaim/ResourceClaimTemplate spec.devices.requests array this claim request corresponds to.",
           "type": "string"
         }
       },
@@ -37326,6 +37235,32 @@
       ],
       "type": "object"
     },
+    "v1VmContainerPathVolumeSource": {
+      "description": "ContainerPathVolumeSource represents a path from the virt-launcher container to be exposed to the VM via virtiofs. The path must correspond to an existing volumeMount in the virt-launcher pod's compute container.",
+      "properties": {
+        "path": {
+          "description": "Path is the absolute path within the virt-launcher container to expose to the VM. The path must correspond to an existing volumeMount in the compute container.",
+          "type": "string"
+        },
+        "readOnly": {
+          "description": "ReadOnly controls whether the volume is exposed as read-only to the VM. Defaults to true. Write access is not currently supported.",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "path"
+      ],
+      "type": "object"
+    },
+    "v1VmControllerRevisionRef": {
+      "properties": {
+        "name": {
+          "description": "Name of the ControllerRevision",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "v1VmCoreDataVolumeSource": {
       "properties": {
         "hotpluggable": {
@@ -37385,6 +37320,11 @@
           "description": "IsolateEmulatorThread requests one more dedicated pCPU to be allocated for the VMI to place the emulator thread on it.",
           "type": "boolean"
         },
+        "maxSockets": {
+          "description": "MaxSockets specifies the maximum amount of sockets that can be hotplugged",
+          "format": "int64",
+          "type": "integer"
+        },
         "model": {
           "description": "Model specifies the CPU model inside the VMI. List of available models https://github.com/libvirt/libvirt/tree/master/src/cpu_map. It is possible to specify special cases like \"host-passthrough\" to get the same CPU as the node and \"host-model\" to get CPU closest to the node one. Defaults to host-model.",
           "type": "string"
@@ -37428,6 +37368,10 @@
     "v1VmCustomBlockSize": {
       "description": "CustomBlockSize represents the desired logical and physical block size for a VM disk.",
       "properties": {
+        "discardGranularity": {
+          "format": "int32",
+          "type": "integer"
+        },
         "logical": {
           "format": "int32",
           "type": "integer"
@@ -37610,6 +37554,10 @@
         "diskId": {
           "description": "DiskID provides id of a disk to be imported",
           "type": "string"
+        },
+        "insecureSkipVerify": {
+          "description": "InsecureSkipVerify is a flag to skip certificate verification",
+          "type": "boolean"
         },
         "secretRef": {
           "description": "SecretRef provides the secret reference needed to access the ovirt-engine",
@@ -37925,6 +37873,13 @@
           "description": "If specified, virtual network interfaces configured with a virtio bus will also enable the vhost multiqueue feature for network devices. The number of queues created depends on additional factors of the VirtualMachineInstance, like the number of guest CPUs.",
           "type": "boolean"
         },
+        "panicDevices": {
+          "description": "PanicDevices provides additional crash information when a guest crashes.",
+          "items": {
+            "$ref": "#/definitions/v1VmPanicDevice"
+          },
+          "type": "array"
+        },
         "rng": {
           "$ref": "#/definitions/v1VmRng"
         },
@@ -37938,8 +37893,21 @@
           "description": "Fall back to legacy virtio 0.9 support if virtio bus is selected on devices. This is helpful for old machines like CentOS6 or RHEL6 which do not understand virtio_non_transitional (virtio 1.0).",
           "type": "boolean"
         },
+        "video": {
+          "$ref": "#/definitions/v1VmVideoDevice"
+        },
         "watchdog": {
           "$ref": "#/definitions/v1VmWatchdog"
+        }
+      },
+      "type": "object"
+    },
+    "v1VmDiag288Watchdog": {
+      "description": "diag288 watchdog device.",
+      "properties": {
+        "action": {
+          "description": "The action to take. Valid values are poweroff, reset, shutdown. Defaults to reset.",
+          "type": "string"
         }
       },
       "type": "object"
@@ -37961,12 +37929,20 @@
         "cdrom": {
           "$ref": "#/definitions/v1VmCDRomTarget"
         },
+        "changedBlockTracking": {
+          "description": "ChangedBlockTracking indicates this disk should have CBT option Defaults to false.",
+          "type": "boolean"
+        },
         "dedicatedIOThread": {
           "description": "dedicatedIOThread indicates this disk should have an exclusive IO Thread. Enabling this implies useIOThreads = true. Defaults to false.",
           "type": "boolean"
         },
         "disk": {
           "$ref": "#/definitions/v1VmDiskTarget"
+        },
+        "errorPolicy": {
+          "description": "If specified, it can change the default error policy (stop) for the disk",
+          "type": "string"
         },
         "io": {
           "description": "IO specifies which QEMU disk IO mode should be used. Supported values are: native, default, threads.",
@@ -38057,6 +38033,10 @@
         },
         "memory": {
           "$ref": "#/definitions/v1VmMemory"
+        },
+        "rebootPolicy": {
+          "description": "RebootPolicy specifies how the guest should behave on reboot. Reboot (default): The guest is allowed to reboot silently. Terminate: The VMI will be terminated on guest reboot, allowing higher level controllers (such as the VM controller) to recreate the VMI with any updated configuration such as boot order changes.",
+          "type": "string"
         },
         "resources": {
           "$ref": "#/definitions/v1VmResourceRequirements"
@@ -38344,6 +38324,9 @@
     },
     "v1VmFirmware": {
       "properties": {
+        "acpi": {
+          "$ref": "#/definitions/v1VmACPI"
+        },
         "bootloader": {
           "$ref": "#/definitions/v1VmBootloader"
         },
@@ -38363,11 +38346,19 @@
     },
     "v1VmGPU": {
       "properties": {
+        "claimName": {
+          "description": "ClaimName references the name of an entry in the VMI's spec.resourceClaims[] array. The referenced entry may use either resourceClaimName or resourceClaimTemplateName.",
+          "type": "string"
+        },
         "deviceName": {
           "type": "string"
         },
         "name": {
           "description": "Name of the GPU device as exposed by a device plugin",
+          "type": "string"
+        },
+        "requestName": {
+          "description": "RequestName specifies which request from the ResourceClaim/ResourceClaimTemplate spec.devices.requests array this claim request corresponds to.",
           "type": "string"
         },
         "tag": {
@@ -38403,11 +38394,19 @@
     },
     "v1VmHostDevice": {
       "properties": {
+        "claimName": {
+          "description": "ClaimName references the name of an entry in the VMI's spec.resourceClaims[] array. The referenced entry may use either resourceClaimName or resourceClaimTemplateName.",
+          "type": "string"
+        },
         "deviceName": {
           "description": "DeviceName is the resource name of the host device exposed by a device plugin",
           "type": "string"
         },
         "name": {
+          "type": "string"
+        },
+        "requestName": {
+          "description": "RequestName specifies which request from the ResourceClaim/ResourceClaimTemplate spec.devices.requests array this claim request corresponds to.",
           "type": "string"
         },
         "tag": {
@@ -38578,6 +38577,10 @@
           "description": "InferFromVolume lists the name of a volume that should be used to infer or discover the instancetype to be used through known annotations on the underlying resource. Once applied to the InstancetypeMatcher this field is removed.",
           "type": "string"
         },
+        "inferFromVolumeFailurePolicy": {
+          "description": "InferFromVolumeFailurePolicy controls what should happen on failure when inferring the instancetype. Allowed values are: \"RejectInferFromVolumeFailure\" and \"IgnoreInferFromVolumeFailure\". If not specified, \"RejectInferFromVolumeFailure\" is used by default.",
+          "type": "string"
+        },
         "kind": {
           "description": "Kind specifies which instancetype resource is referenced. Allowed values are: \"VirtualMachineInstancetype\" and \"VirtualMachineClusterInstancetype\". If not specified, \"VirtualMachineClusterInstancetype\" is used by default.",
           "type": "string"
@@ -38593,12 +38596,39 @@
       },
       "type": "object"
     },
+    "v1VmInstancetypeStatusRef": {
+      "properties": {
+        "controllerRevisionRef": {
+          "$ref": "#/definitions/v1VmControllerRevisionRef"
+        },
+        "inferFromVolume": {
+          "description": "InferFromVolume lists the name of a volume that should be used to infer or discover the resource",
+          "type": "string"
+        },
+        "inferFromVolumeFailurePolicy": {
+          "description": "InferFromVolumeFailurePolicy controls what should happen on failure when inferring the resource",
+          "type": "string"
+        },
+        "kind": {
+          "description": "Kind specifies the kind of resource",
+          "type": "string"
+        },
+        "name": {
+          "description": "Name is the name of resource",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "v1VmInterface": {
       "properties": {
         "acpiIndex": {
           "description": "If specified, the ACPI index is used to provide network interface device naming, that is stable across changes in PCI addresses assigned to the device. This value is required to be unique across all devices and be between 1 and (16*1024-1).",
           "format": "int32",
           "type": "integer"
+        },
+        "binding": {
+          "$ref": "#/definitions/v1VmPluginBinding"
         },
         "bootOrder": {
           "description": "BootOrder is an integer value > 0, used to determine ordering of boot devices. Lower values take precedence. Each interface or disk that has a boot order must have a unique value. Interfaces without a boot order are not tried.",
@@ -38632,9 +38662,20 @@
         "passt": {
           "$ref": "#/definitions/v1VmInterfacePasst"
         },
+        "passtBinding": {
+          "$ref": "#/definitions/v1VmInterfacePasstBinding"
+        },
         "pciAddress": {
           "description": "If specified, the virtual network interface will be placed on the guests pci address with the specified PCI address. For example: 0000:81:01.10",
           "type": "string"
+        },
+        "portRanges": {
+          "description": "List of port ranges to be forwarded to the virtual machine. Mutually exclusive with ports. Only supported on masquerade interfaces. This feature is in Alpha.",
+          "items": {
+            "$ref": "#/definitions/v1VmPortRange"
+          },
+          "type": "array",
+          "x-kubernetes-list-type": "atomic"
         },
         "ports": {
           "description": "List of ports to be forwarded to the virtual machine.",
@@ -38648,6 +38689,10 @@
         },
         "sriov": {
           "$ref": "#/definitions/v1VmInterfaceSRIOV"
+        },
+        "state": {
+          "description": "State represents the requested operational state of the interface. The supported values are: `absent`, expressing a request to remove the interface. `down`, expressing a request to set the link down. `up`, expressing a request to set the link up. Empty value functions as `up`.",
+          "type": "string"
         },
         "tag": {
           "description": "If specified, the virtual network interface address and its tag will be provided to the guest via config drive",
@@ -38673,6 +38718,10 @@
     },
     "v1VmInterfacePasst": {
       "description": "InterfacePasst connects to a given network.",
+      "type": "object"
+    },
+    "v1VmInterfacePasstBinding": {
+      "description": "InterfacePasstBinding connects to a given network using passt usermode networking.",
       "type": "object"
     },
     "v1VmInterfaceSRIOV": {
@@ -38785,6 +38834,12 @@
       "properties": {
         "sev": {
           "$ref": "#/definitions/v1VmSEV"
+        },
+        "snp": {
+          "$ref": "#/definitions/v1VmSEVSNP"
+        },
+        "tdx": {
+          "$ref": "#/definitions/v1VmTDX"
         }
       },
       "type": "object"
@@ -38830,6 +38885,10 @@
         },
         "readonly": {
           "description": "ReadOnly. Defaults to false.",
+          "type": "boolean"
+        },
+        "reservation": {
+          "description": "Reservation indicates if the disk needs to support the persistent reservation for the SCSI disk",
           "type": "boolean"
         }
       },
@@ -38884,6 +38943,12 @@
         },
         "hugepages": {
           "$ref": "#/definitions/v1VmHugepages"
+        },
+        "maxGuest": {
+          "$ref": "#/definitions/v1VmQuantity"
+        },
+        "reservedOverhead": {
+          "$ref": "#/definitions/v1VmReservedOverhead"
         }
       },
       "type": "object"
@@ -38949,11 +39014,17 @@
         },
         "pod": {
           "$ref": "#/definitions/v1VmPodNetwork"
+        },
+        "resourceClaim": {
+          "$ref": "#/definitions/v1VmClaimRequest"
         }
       },
       "required": [
         "name"
       ],
+      "type": "object"
+    },
+    "v1VmNoCloudSshPublicKeyAccessCredentialPropagation": {
       "type": "object"
     },
     "v1VmNodeAffinity": {
@@ -39191,6 +39262,70 @@
       },
       "type": "object"
     },
+    "v1VmPanicDevice": {
+      "properties": {
+        "model": {
+          "description": "Model specifies what type of panic device is provided. The panic model used when this attribute is missing depends on the hypervisor and guest arch. One of: isa, hyperv, pvpanic.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1VmPersistentVolumeClaimInfo": {
+      "description": "PersistentVolumeClaimInfo contains the relavant information virt-handler needs cached about a PVC",
+      "properties": {
+        "accessModes": {
+          "description": "AccessModes contains the desired access modes the volume should have. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#access-modes-1",
+          "items": {
+            "enum": [
+              "ReadOnlyMany",
+              "ReadWriteMany",
+              "ReadWriteOnce",
+              "ReadWriteOncePod"
+            ],
+            "type": "string"
+          },
+          "type": "array",
+          "x-kubernetes-list-type": "atomic"
+        },
+        "capacity": {
+          "additionalProperties": {
+            "$ref": "#/definitions/v1VmQuantity"
+          },
+          "description": "Capacity represents the capacity set on the corresponding PVC status",
+          "type": "object"
+        },
+        "claimName": {
+          "description": "ClaimName is the name of the PVC",
+          "type": "string"
+        },
+        "filesystemOverhead": {
+          "description": "Percentage of filesystem's size to be reserved when resizing the PVC",
+          "type": "string"
+        },
+        "preallocated": {
+          "description": "Preallocated indicates if the PVC's storage is preallocated or not",
+          "type": "boolean"
+        },
+        "requests": {
+          "additionalProperties": {
+            "$ref": "#/definitions/v1VmQuantity"
+          },
+          "description": "Requests represents the resources requested by the corresponding PVC spec",
+          "type": "object"
+        },
+        "volumeMode": {
+          "description": "VolumeMode defines what type of volume is required by the claim. Value of Filesystem is implied when not included in claim spec.\n\nPossible enum values:\n - `\"Block\"` means the volume will not be formatted with a filesystem and will remain a raw block device.\n - `\"Filesystem\"` means the volume will be or is formatted with a filesystem.\n - `\"FromStorageProfile\"` means the volume mode will be auto selected by CDI according to a matching StorageProfile",
+          "enum": [
+            "Block",
+            "Filesystem",
+            "FromStorageProfile"
+          ],
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "v1VmPersistentVolumeClaimSpec": {
       "description": "PersistentVolumeClaimSpec describes the common attributes of storage devices and allows a Source for provider-specific attributes",
       "properties": {
@@ -39257,6 +39392,19 @@
           "type": "string"
         }
       },
+      "type": "object"
+    },
+    "v1VmPluginBinding": {
+      "description": "PluginBinding represents a binding implemented in a plugin.",
+      "properties": {
+        "name": {
+          "description": "Name references to the binding name as denined in the kubevirt CR. version: 1alphav1",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name"
+      ],
       "type": "object"
     },
     "v1VmPodAffinity": {
@@ -39402,11 +39550,40 @@
       ],
       "type": "object"
     },
+    "v1VmPortRange": {
+      "description": "PortRange represents a range of ports to be forwarded to the virtual machine. All fields are mandatory.",
+      "properties": {
+        "end": {
+          "description": "Last port of the range to expose for the virtual machine. This must be a valid port number, 0 < x < 65536. Must be greater than or equal to start.",
+          "format": "int32",
+          "type": "integer"
+        },
+        "protocol": {
+          "description": "Required. Must be UDP or TCP.",
+          "type": "string"
+        },
+        "start": {
+          "description": "First port of the range to expose for the virtual machine. This must be a valid port number, 0 < x < 65536.",
+          "format": "int32",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "protocol",
+        "start",
+        "end"
+      ],
+      "type": "object"
+    },
     "v1VmPreferenceMatcher": {
       "description": "PreferenceMatcher references a set of preference that is used to fill fields in the VMI template.",
       "properties": {
         "inferFromVolume": {
           "description": "InferFromVolume lists the name of a volume that should be used to infer or discover the preference to be used through known annotations on the underlying resource. Once applied to the PreferenceMatcher this field is removed.",
+          "type": "string"
+        },
+        "inferFromVolumeFailurePolicy": {
+          "description": "InferFromVolumeFailurePolicy controls what should happen on failure when preference the instancetype. Allowed values are: \"RejectInferFromVolumeFailure\" and \"IgnoreInferFromVolumeFailure\". If not specified, \"RejectInferFromVolumeFailure\" is used by default.",
           "type": "string"
         },
         "kind": {
@@ -39556,6 +39733,18 @@
       ],
       "type": "object"
     },
+    "v1VmReservedOverhead": {
+      "properties": {
+        "addedOverhead": {
+          "$ref": "#/definitions/v1VmQuantity"
+        },
+        "memLock": {
+          "description": "RequiresLock determines whether the VM's and its overhead memory need to be locked or not. It is a common practice to enable this if vDPA, VFIO or any other specialized hardware that depends on DMA is being used by the VM. False - (Default) memory lock RLimits are not modified. True - Memory lock RLimits will be updated to consider VM memory\n       size and memory overhead",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
     "v1VmResourceFieldSelector": {
       "description": "ResourceFieldSelector represents container resources (cpu, memory) and their output format",
       "properties": {
@@ -39598,6 +39787,37 @@
       "type": "object"
     },
     "v1VmSEV": {
+      "properties": {
+        "attestation": {
+          "$ref": "#/definitions/v1VmSEVAttestation"
+        },
+        "dhCert": {
+          "description": "Base64 encoded guest owner's Diffie-Hellman key.",
+          "type": "string"
+        },
+        "policy": {
+          "$ref": "#/definitions/v1VmSEVPolicy"
+        },
+        "session": {
+          "description": "Base64 encoded session blob.",
+          "type": "string"
+        }
+      },
+      "type": "object"
+    },
+    "v1VmSEVAttestation": {
+      "type": "object"
+    },
+    "v1VmSEVPolicy": {
+      "properties": {
+        "encryptedState": {
+          "description": "SEV-ES is required. Defaults to false.",
+          "type": "boolean"
+        }
+      },
+      "type": "object"
+    },
+    "v1VmSEVSNP": {
       "type": "object"
     },
     "v1VmSecretVolumeSource": {
@@ -39687,6 +39907,9 @@
         "configDrive": {
           "$ref": "#/definitions/v1VmConfigDriveSshPublicKeyAccessCredentialPropagation"
         },
+        "noCloud": {
+          "$ref": "#/definitions/v1VmNoCloudSshPublicKeyAccessCredentialPropagation"
+        },
         "qemuGuestAgent": {
           "$ref": "#/definitions/v1VmQemuGuestAgentSshPublicKeyAccessCredentialPropagation"
         }
@@ -39700,6 +39923,25 @@
           "$ref": "#/definitions/v1VmAccessCredentialSecretSource"
         }
       },
+      "type": "object"
+    },
+    "v1VmStorageMigratedVolumeInfo": {
+      "description": "StorageMigratedVolumeInfo tracks the information about the source and destination volumes during the volume migration",
+      "properties": {
+        "destinationPVCInfo": {
+          "$ref": "#/definitions/v1VmPersistentVolumeClaimInfo"
+        },
+        "sourcePVCInfo": {
+          "$ref": "#/definitions/v1VmPersistentVolumeClaimInfo"
+        },
+        "volumeName": {
+          "description": "VolumeName is the name of the volume that is being migrated",
+          "type": "string"
+        }
+      },
+      "required": [
+        "volumeName"
+      ],
       "type": "object"
     },
     "v1VmStorageSpec": {
@@ -39762,7 +40004,20 @@
       },
       "type": "object"
     },
+    "v1VmTDX": {
+      "type": "object"
+    },
     "v1VmTPMDevice": {
+      "properties": {
+        "enabled": {
+          "description": "Enabled allows a user to explicitly disable the vTPM even when one is enabled by a preference referenced by the VirtualMachine Defaults to True",
+          "type": "boolean"
+        },
+        "persistent": {
+          "description": "Persistent indicates the state of the TPM device should be kept accross reboots Defaults to false",
+          "type": "boolean"
+        }
+      },
       "type": "object"
     },
     "v1VmTcpSocketAction": {
@@ -39942,6 +40197,31 @@
       },
       "type": "object"
     },
+    "v1VmUtilityVolume": {
+      "properties": {
+        "claimName": {
+          "description": "claimName is the name of a PersistentVolumeClaim in the same namespace as the pod using this volume. More info: https://kubernetes.io/docs/concepts/storage/persistent-volumes#persistentvolumeclaims",
+          "type": "string"
+        },
+        "name": {
+          "description": "UtilityVolume's name. Must be unique within the vmi, including regular Volumes.",
+          "type": "string"
+        },
+        "readOnly": {
+          "description": "readOnly Will force the ReadOnly setting in VolumeMounts. Default false.",
+          "type": "boolean"
+        },
+        "type": {
+          "description": "Type represents the type of the utility volume.",
+          "type": "string"
+        }
+      },
+      "required": [
+        "name",
+        "claimName"
+      ],
+      "type": "object"
+    },
     "v1VmVGPUDisplayOptions": {
       "properties": {
         "enabled": {
@@ -39958,6 +40238,15 @@
       "properties": {
         "display": {
           "$ref": "#/definitions/v1VmVGPUDisplayOptions"
+        }
+      },
+      "type": "object"
+    },
+    "v1VmVideoDevice": {
+      "properties": {
+        "type": {
+          "description": "Type specifies the video device type (e.g., virtio, vga, bochs, ramfb). If not specified, the default is architecture-dependent (VGA for BIOS-based VMs, Bochs for EFI-based VMs on AMD64; virtio for Arm and s390x).",
+          "type": "string"
         }
       },
       "type": "object"
@@ -39988,6 +40277,50 @@
         "type",
         "status"
       ],
+      "type": "object"
+    },
+    "v1VmVirtualMachineInstanceBackupStatus": {
+      "description": "VirtualMachineInstanceBackupStatus tracks the information of the executed backup",
+      "properties": {
+        "backupMsg": {
+          "description": "BackupMsg resturns any relevant information like failure reason unfreeze failed etc...",
+          "type": "string"
+        },
+        "backupName": {
+          "description": "BackupName is the name of the executed backup",
+          "type": "string"
+        },
+        "checkpointName": {
+          "description": "CheckpointName is the name of the checkpoint created for the backup",
+          "type": "string"
+        },
+        "completed": {
+          "description": "Completed indicates the backup completed",
+          "type": "boolean"
+        },
+        "endTimestamp": {
+          "$ref": "#/definitions/v1Time"
+        },
+        "failed": {
+          "description": "Failed indicates that the backup failed",
+          "type": "boolean"
+        },
+        "quiesceStatus": {
+          "description": "QuiesceStatus indicates whether filesystem freeze succeeded, failed, or was skipped.",
+          "type": "string"
+        },
+        "startTimestamp": {
+          "$ref": "#/definitions/v1Time"
+        },
+        "volumes": {
+          "description": "Volumes lists the volumes included in the backup",
+          "items": {
+            "$ref": "#/definitions/v1BackupVolumeInfo"
+          },
+          "type": "array",
+          "x-kubernetes-list-type": "atomic"
+        }
+      },
       "type": "object"
     },
     "v1VmVirtualMachineInstanceSpec": {
@@ -40065,6 +40398,10 @@
           "description": "If specified, the VMI will be dispatched by specified scheduler. If not specified, the VMI will be dispatched by default scheduler.",
           "type": "string"
         },
+        "serviceAccountName": {
+          "description": "ServiceAccountName is the name of the ServiceAccount to use to run the virt-launcher pod. This sets pod.spec.serviceAccountName but does NOT automatically expose the service account token to the VM guest. To expose the token to the VM, use a serviceAccount volume.",
+          "type": "string"
+        },
         "startStrategy": {
           "description": "StartStrategy can be set to \"Paused\" if Virtual Machine should be started in paused state.",
           "type": "string"
@@ -40098,6 +40435,17 @@
           "x-kubernetes-list-type": "map",
           "x-kubernetes-patch-merge-key": "topologyKey",
           "x-kubernetes-patch-strategy": "merge"
+        },
+        "utilityVolumes": {
+          "description": "List of utility volumes that can be mounted to the vmi virt-launcher pod without having a matching disk in the domain. Used to collect data for various operational workflows.",
+          "items": {
+            "$ref": "#/definitions/v1VmUtilityVolume"
+          },
+          "type": "array",
+          "x-kubernetes-list-map-keys": [
+            "name"
+          ],
+          "x-kubernetes-list-type": "map"
         },
         "volumes": {
           "description": "List of volumes that can be mounted by disks belonging to the vmi.",
@@ -40224,6 +40572,9 @@
         "containerDisk": {
           "$ref": "#/definitions/v1VmContainerDiskSource"
         },
+        "containerPath": {
+          "$ref": "#/definitions/v1VmContainerPathVolumeSource"
+        },
         "dataVolume": {
           "$ref": "#/definitions/v1VmCoreDataVolumeSource"
         },
@@ -40267,6 +40618,19 @@
       ],
       "type": "object"
     },
+    "v1VmVolumeMigrationState": {
+      "properties": {
+        "migratedVolumes": {
+          "description": "MigratedVolumes lists the source and destination volumes during the volume migration",
+          "items": {
+            "$ref": "#/definitions/v1VmStorageMigratedVolumeInfo"
+          },
+          "type": "array",
+          "x-kubernetes-list-type": "atomic"
+        }
+      },
+      "type": "object"
+    },
     "v1VmVolumeSnapshotStatus": {
       "properties": {
         "enabled": {
@@ -40288,9 +40652,20 @@
       ],
       "type": "object"
     },
+    "v1VmVolumeUpdateState": {
+      "properties": {
+        "volumeMigrationState": {
+          "$ref": "#/definitions/v1VmVolumeMigrationState"
+        }
+      },
+      "type": "object"
+    },
     "v1VmWatchdog": {
       "description": "Named watchdog device.",
       "properties": {
+        "diag288": {
+          "$ref": "#/definitions/v1VmDiag288Watchdog"
+        },
         "i6300esb": {
           "$ref": "#/definitions/v1VmI6300ESBWatchdog"
         },
@@ -65458,6 +65833,7 @@
         }
       ],
       "patch": {
+        "description": "Deprecated: This endpoint will be removed in a future release.",
         "operationId": "v1EdgeHostDeviceHostCheckSumUpdate",
         "parameters": [
           {
@@ -65503,6 +65879,7 @@
         }
       ],
       "patch": {
+        "description": "Deprecated: This endpoint will be removed in a future release.",
         "operationId": "v1EdgeHostDeviceHostPairingKeyUpdate",
         "parameters": [
           {
@@ -66679,52 +67056,6 @@
         "summary": "Ready Service",
         "tags": [
           "health"
-        ]
-      }
-    },
-    "/v1/installers/spectro": {
-      "post": {
-        "operationId": "v1SpectrospectroInstallerCreate",
-        "parameters": [
-          {
-            "in": "body",
-            "name": "body",
-            "schema": {
-              "$ref": "#/definitions/v1SpectroInstallerInputEntity"
-            }
-          },
-          {
-            "description": "A project UID is required for project-scoped resources and should be omitted when targeting tenant-scoped resources",
-            "in": "header",
-            "name": "ProjectUid",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "201": {
-            "description": "Created successfully",
-            "headers": {
-              "AuditUid": {
-                "description": "Audit uid for the request",
-                "type": "string"
-              }
-            },
-            "schema": {
-              "$ref": "#/definitions/v1Uid"
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": []
-          },
-          {
-            "Authorization": []
-          }
-        ],
-        "summary": "Creates the spectro installer",
-        "tags": [
-          "installers"
         ]
       }
     },
@@ -77072,37 +77403,6 @@
       ]
     },
     "/v1/spectroclusters/{uid}/assets": {
-      "get": {
-        "operationId": "v1SpectroClustersUidAssetsGet",
-        "parameters": [
-          {
-            "description": "A project UID is required for project-scoped resources and should be omitted when targeting tenant-scoped resources",
-            "in": "header",
-            "name": "ProjectUid",
-            "type": "string"
-          }
-        ],
-        "responses": {
-          "200": {
-            "description": "OK",
-            "schema": {
-              "$ref": "#/definitions/v1SpectroClusterAssetEntity"
-            }
-          }
-        },
-        "security": [
-          {
-            "ApiKey": []
-          },
-          {
-            "Authorization": []
-          }
-        ],
-        "summary": "Get the cluster asset doc",
-        "tags": [
-          "spectroclusters"
-        ]
-      },
       "parameters": [
         {
           "in": "path",
@@ -77434,6 +77734,8 @@
     },
     "/v1/spectroclusters/{uid}/assets/kubeconfig": {
       "get": {
+        "deprecated": true,
+        "description": "Deprecated: Use GET /v1/spectroclusters/{uid}/assets/kubeconfigclient or GET /v1/spectroclusters/{uid}/assets/adminKubeconfig",
         "operationId": "v1SpectroClustersUidKubeConfig",
         "parameters": [
           {
@@ -85792,6 +86094,8 @@
         ]
       },
       "get": {
+        "deprecated": true,
+        "description": "Deprecated: This endpoint will be removed in a future release.",
         "operationId": "V1SystemRegistriesNameGet",
         "responses": {
           "200": {
@@ -88071,6 +88375,8 @@
     },
     "/v1/teams/summary": {
       "post": {
+        "deprecated": true,
+        "description": "Deprecated: Use POST /v2/teams/summary",
         "operationId": "v1TeamsSummaryGet",
         "parameters": [
           {
@@ -93016,6 +93322,8 @@
     },
     "/v1/users/summary": {
       "post": {
+        "deprecated": true,
+        "description": "Deprecated: Use POST /v2/users/summary",
         "operationId": "v1UsersSummaryGet",
         "parameters": [
           {
@@ -94726,10 +95034,6 @@
     {
       "name": "health",
       "x-displayName": "Health"
-    },
-    {
-      "name": "installers",
-      "x-displayName": "Installers"
     },
     {
       "name": "metrics",
