@@ -3,7 +3,7 @@ name: Refuse Fork Pull Requests
 # Gate for workflows that run on a pull request comment and then check out the pull request head
 # with repository secrets in the environment. A comment on a pull request whose head lives in
 # another repository must never reach those steps (PS 3773). Callers gate their real job on this
-# workflow's run output:
+# workflow's result:
 #
 #   jobs:
 #     refuse-forks:
@@ -16,7 +16,10 @@ name: Refuse Fork Pull Requests
 #
 #     update_release_notes:
 #       needs: refuse-forks
-#       if: needs.refuse-forks.outputs.run == 'true'
+#       if: needs.refuse-forks.result == 'success'
+#
+# The trigger phrase is matched in the job condition rather than in a step, so a comment that does
+# not contain it starts no runner. contains() ignores case.
 
 on:
   workflow_call:
@@ -29,10 +32,6 @@ on:
         description: "Case-insensitive phrase the comment must contain."
         required: true
         type: string
-    outputs:
-      run:
-        description: "'true' when the comment matches and the head is not a fork."
-        value: ${{ jobs.refuse-forks.outputs.run }}
 
 permissions: {}
 
@@ -41,31 +40,13 @@ jobs:
     if: >
       github.event.issue.pull_request &&
       !endsWith(github.actor, '[bot]') &&
-      contains(fromJSON('["MEMBER", "OWNER"]'), github.event.comment.author_association)
+      contains(fromJSON('["MEMBER", "OWNER"]'), github.event.comment.author_association) &&
+      contains(github.event.comment.body, inputs.trigger-phrase)
     runs-on: ubuntu-latest
     permissions:
       pull-requests: read
-    outputs:
-      run: ${{ steps.check.outputs.run }}
     steps:
-      - name: Check trigger phrase
-        id: check
-        shell: bash
-        env:
-          COMMENT_BODY: ${{ github.event.comment.body }}
-          TRIGGER_PHRASE: ${{ inputs.trigger-phrase }}
-        run: |
-          BODY_LOWER=$(printf '%s' "$COMMENT_BODY" | tr '[:upper:]' '[:lower:]')
-          PHRASE_LOWER=$(printf '%s' "$TRIGGER_PHRASE" | tr '[:upper:]' '[:lower:]')
-
-          if [[ "$BODY_LOWER" == *"$PHRASE_LOWER"* ]]; then
-            echo "run=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "run=false" >> "$GITHUB_OUTPUT"
-          fi
-
       - name: Refuse pull requests from forks
-        if: steps.check.outputs.run == 'true'
         env:
           GH_TOKEN: ${{ github.token }}
           PR_NUMBER: ${{ github.event.issue.number }}

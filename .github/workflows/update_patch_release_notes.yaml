@@ -22,7 +22,7 @@ jobs:
 
   update_release_notes:
     needs: refuse-forks
-    if: needs.refuse-forks.outputs.run == 'true'
+    if: needs.refuse-forks.result == 'success'
     runs-on: ubuntu-latest
 
     permissions:
@@ -125,7 +125,9 @@ jobs:
       - name: Comment on PR if commit fails
         if: failure() && github.event.issue.pull_request
         env:
-          GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
+          # Falls back to the job token when Vault did not produce one, so a credential failure
+          # still reports on the pull request instead of only turning the run red.
+          GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN || github.token }}
         run: |
           gh api \
             repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments \
@@ -134,7 +136,7 @@ jobs:
       - name: Comment on PR when job completes successfully
         if: success() && github.event.issue.pull_request
         env:
-          GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
+          GH_TOKEN: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN || github.token }}
         run: |
           gh api \
             repos/${{ github.repository }}/issues/${{ github.event.issue.number }}/comments \
