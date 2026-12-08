@@ -421,7 +421,7 @@ The following is a list of endpoints that are only available to Edge hosts that 
 ## PaletteAI Inference Launchpad Management API
 
 Each PaletteAI Inference Launchpad appliance serves its own management API. Use it to automate the operations that the
-appliance console performs. These operations include workspaces, clients, client API tokens, users, access grants,
+appliance console performs. These operations cover workspaces, clients, client API tokens, users, access grants,
 policies, models, usage, and integrations.
 
 <!-- prettier-ignore-start -->
@@ -443,12 +443,12 @@ when you sign in to the appliance console. API tokens do not work for management
 
 The sign-in script in [Import Users in Bulk](/paletteai-inference-launchpad/how-to-guides/import-users-in-bulk#sign-in)
 is the only documented way to get the cookie from a terminal. The script works only for an account that signs in with a
-username and password on the appliance sign-in page. The identity provider that runs on the appliance serves that
-sign-in page. The script cannot sign in an account that uses an external identity provider. It also cannot sign in an
-account that requires multi-factor authentication or a passkey. When the session ends, run the script again.
+username and password on the appliance sign-in page. It cannot sign in an account that uses an external identity
+provider. It also cannot sign in an account that requires multi-factor authentication or a passkey. When the session
+ends, run the script again.
 
-The script saves the cookie in a file named `cookies.txt`, in the directory where you run it. Pass the file in each
-request. Send each request from the same directory. The following `curl` command lists the workspaces.
+The script saves the cookie in a file named `cookies.txt` in the directory where you run it. Run each request from that
+directory, and pass the file with the `--cookie` option. The following `curl` command lists the workspaces.
 
 ```shell
 curl --cacert "$HOME/Downloads/palette-ai-inference-launchpad-ca.crt" \
