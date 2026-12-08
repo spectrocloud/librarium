@@ -62,7 +62,7 @@ defaults. A layer's own rules override what it follows.
 
 | **Layer**              | **What it holds**                                                                                                                                                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The appliance defaults | The defaults that the appliance ships, which are the default alias map and the box default model. There is no appliance-level routing editor.                                                                               |
+| The appliance defaults | The default alias map that the appliance ships, and the system default model under **Settings** > **Model Management** > **Default model**. There is no appliance-level routing editor.                                     |
 | The workspace's policy | The **Routing** step of a policy under **Access Management** > **Policies**. A workspace follows one policy, and every client in the workspace runs under that policy's Tier map, Complexity threshold, and category rules. |
 | The client             | The client's own rules, set in the **Routing** step of the **Add client** wizard or on the **Routing** tab of the client's detail panel. A client's own rules override its policy.                                          |
 
@@ -100,21 +100,43 @@ for that one client. The console does not save a client's own Tier map until eve
 
 ## The Box Default Model
 
-The appliance chooses the box default model automatically. It chooses the serving model with the largest weights. If two
-models have weights of the same size, it chooses the one that uses more GPUs. If no model is serving, it chooses the
-deployed model with the largest weights, even one that is still starting. Until that model is ready, requests that reach
-it fail.
+The box default model answers a request when routing does not choose a model for it. To choose the box default model,
+the appliance checks the following four levels in order. It uses the first level that names a model. You can set the
+first three levels.
+
+1. The client's own default, set on the **Model management** tab of the client's detail panel or in the **Model
+   management** step of the **Add client** wizard.
+
+2. The default of the policy that the client's workspace follows, set in the policy's **Model management** step.
+
+3. The system default, set under **Settings** > **Model Management** > **Default model**.
+
+4. The automatic selection, which chooses the largest running local model.
+
+A level set to **Automatic: the largest running local model** names no model, so the next level decides. A level can
+name a local model, or an external model while external inferencing is on. A client whose workspace follows the default
+policy cannot set its own default.
+
+If the model that a level names is unavailable, the appliance uses the automatic selection instead. It skips the
+remaining levels. The console shows a warning. To set each level, refer to
+[Set the Default Model](../how-to-guides/set-the-default-model.md).
+
+The automatic selection chooses the serving model with the largest weights. If two models have weights of the same size,
+it chooses the one that uses more GPUs. If no model is serving, it chooses the deployed model with the largest weights,
+even one that is still starting. Until that model is ready, requests that reach it fail.
 
 Vision preprocessing adds one exception. While vision preprocessing is on, the appliance never chooses a vision model
 that has **Only use this model for vision processing** turned on. That toggle is on the **Multimodal preprocessing**
 card. The card is on **Settings** > **Model Management** > **Multimodal Preprocessing**.
 
-The appliance chooses again each time a model is deployed, is removed, starts serving, or stops serving. As a result,
-the box default model can change without any action from an operator. There is no setting to choose or pin the box
-default model.
+The appliance runs the automatic selection again each time a model is deployed, is removed, starts serving, or stops
+serving. When no level names a model, the box default model can change without any action from you. A default that you
+set stays selected when you deploy or remove models. If its model becomes unavailable, the appliance uses the automatic
+selection instead.
 
-To find the box default model, a platform administrator selects the heartbeat icon at the top right of the console. The
-console displays `Default model: <model>`.
+To find the system default, a platform administrator selects the heartbeat icon at the top right of the console. The
+console displays `Default model: <model>`. When that model is a local model, a **Default** badge marks it on the
+**Models** tab of the **Cluster** page.
 
 The box default model answers the following requests.
 

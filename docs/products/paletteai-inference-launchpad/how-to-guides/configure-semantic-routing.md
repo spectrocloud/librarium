@@ -103,7 +103,8 @@ policy, and then to make a workspace follow that policy.
 1. From the left main menu, select **Access Management**, and then select the **Policies** tab.
 
 2. Select **Create Policy** to start a new policy, or open the three-dot menu on a policy's row and select **Edit**. For
-   a new policy, complete the **Overview**, **Quotas**, **External access**, and **Cache sharing** steps.
+   a new policy, complete the **Overview**, **Quotas**, **External access**, **Cache sharing**, and **Model management**
+   steps.
 
 3. On the **Routing** step of the wizard, or in the **Routing** section of the policy's page, map every alias in the
    **Tier map** to a model. Set at least one alias to **Use Semantic Router rules** so that the **Semantic routing**

@@ -158,9 +158,9 @@ or a model on an external inference endpoint. Text-only requests skip this step.
 
 ### The Box Default Model {#the-default-model}
 
-The box default model answers a request when routing does not choose a model for it. The appliance chooses it
-automatically. There is no operator control to change it. For how the appliance chooses it, refer to
-[The Box Default Model](./routing-behavior.md#the-box-default-model).
+The box default model answers a request when routing does not choose a model for it. You can set it for a client, a
+policy, or the whole appliance. Otherwise, the appliance chooses it automatically. For the order the appliance follows,
+refer to [The Box Default Model](./routing-behavior.md#the-box-default-model).
 
 ### System Prompts {#system-prompts}
 
