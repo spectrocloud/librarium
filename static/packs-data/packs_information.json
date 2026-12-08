@@ -1341,7 +1341,7 @@
   },
   {
     "name": "kata-containers",
-    "description": "Kata Containers runs container workloads inside lightweight virtual machines, which gives each pod its own kernel and isolates the pod from the host and from other pods. Pods run in Kata only when they set a Kata RuntimeClass; other pods keep the default container runtime. This pack provides presets for the upstream runtime profiles, such as Firecracker, NVIDIA GPU, confidential computing, and peer pods."
+    "description": "Kata Containers runs container workloads inside lightweight virtual machines, so each pod has its own kernel and is isolated from the host and from other pods. A pod runs in Kata only when its specification selects a Kata RuntimeClass; all other pods keep the default container runtime. This pack provides presets for the upstream runtime profiles, such as Firecracker, NVIDIA GPU, confidential computing, and peer pods."
   },
   {
     "name": "kata-containers-ai",
