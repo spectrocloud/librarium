@@ -193,8 +193,6 @@ budgets. Hold the pointer over a paired cell to display which figure is which. *
 frontier providers and to registered external inference endpoints together. To identify which registered endpoint served
 a request, open the **By Model** tab and look for the **External · egress** label.
 
-The columns on this tab do not sort. To rank clients, export the table and sort it in a spreadsheet.
-
 ### Client Detail View
 
 Four tiles summarize the open client.
@@ -310,26 +308,29 @@ Gemini**, **Savings vs Rest**, and **Total savings**. When the savings cover a d
 header names that period. A savings figure that the appliance could not measure reads `not measured`. For how the
 savings are calculated, refer to [Estimated Savings](../explanation/estimated-savings.md).
 
-| **Field**                | **Definition**                                                                                                                                                                |
-| ------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Client**               | The client name.                                                                                                                                                              |
-| **API keys**             | The number of API tokens issued to the client.                                                                                                                                |
-| **Local requests**       | Requests served on the appliance.                                                                                                                                             |
-| **Frontier requests**    | Requests routed to an external provider.                                                                                                                                      |
-| **Local tokens**         | Tokens served on the appliance.                                                                                                                                               |
-| **Frontier tokens**      | Tokens routed to an external provider.                                                                                                                                        |
-| **Total local quota**    | The client's total local token entitlement, or `Unlimited`.                                                                                                                   |
-| **Local quota used (%)** | The share of that entitlement spent. Empty when there is no entitlement.                                                                                                      |
-| **Cost local (USD)**     | Cost of locally served traffic.                                                                                                                                               |
-| **Cost frontier (USD)**  | Cost of externally routed traffic.                                                                                                                                            |
-| **Savings note**         | Marks a client whose savings figures are a lower bound. Reads `lower bound` in the CSV and `Lower bound` in the PDF. Empty when the figures are exact or read `not measured`. |
-| **Limits reached**       | Whether the client has reached a quota limit.                                                                                                                                 |
+| **Field**                   | **Definition**                                                                                                                                                                |
+| --------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Client name**             | The client name.                                                                                                                                                              |
+| **Client owner**            | The client's owner, or `-` when the client has no owner.                                                                                                                      |
+| **API keys**                | The number of API tokens issued to the client.                                                                                                                                |
+| **Local requests**          | Requests served on the appliance.                                                                                                                                             |
+| **External requests**       | Requests routed to an external provider.                                                                                                                                      |
+| **Local tokens**            | Tokens served on the appliance.                                                                                                                                               |
+| **External tokens**         | Tokens routed to an external provider.                                                                                                                                        |
+| **Cost local (USD)**        | Cost of locally served traffic.                                                                                                                                               |
+| **Cost external (USD)**     | Cost of externally routed traffic.                                                                                                                                            |
+| **Savings vs Claude (USD)** | The client's estimated savings on requests that asked for an Anthropic model.                                                                                                 |
+| **Savings vs GPT (USD)**    | The client's estimated savings on requests that asked for an OpenAI model.                                                                                                    |
+| **Savings vs Gemini (USD)** | The client's estimated savings on requests that asked for a Google Gemini model.                                                                                              |
+| **Savings vs Rest (USD)**   | The client's estimated savings on requests that asked for any other model.                                                                                                    |
+| **Savings note**            | Marks a client whose savings figures are a lower bound. Reads `lower bound` in the CSV and `Lower bound` in the PDF. Empty when the figures are exact or read `not measured`. |
+| **Limits reached**          | Whether the client has reached a quota limit.                                                                                                                                 |
 
 Local and external figures are separate columns because they are separate budgets. Adding them together is not
 meaningful.
 
-The export names its external columns **Frontier**, while the on-screen table names the same figures **Egress**. The two
-terms refer to the same traffic: requests and tokens that left the appliance.
+The **External** columns cover requests and tokens that left the appliance. They report the same traffic as the external
+figures on the **By Client** tab.
 
 The two formats differ in how they carry values. CSV cells hold bare numbers so a spreadsheet can total or pivot them.
 PDF cells hold the formatted value with its unit, for a reader.
