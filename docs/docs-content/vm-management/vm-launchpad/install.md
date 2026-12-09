@@ -54,32 +54,51 @@ configuration.
 - If you have an [Ubuntu Pro](https://ubuntu.com/pro) subscription, you can provide the Ubuntu Pro token during the VM
   Launchpad installation process. This is optional but recommended for security and compliance purposes.
 
+- An [Artifact Studio](https://artifact-studio.spectrocloud.com/) account in your organization to download the VM
+  Launchpad appliance artifacts. For more information, refer to
+  [Access to Artifacts](../../downloads/artifact-studio-v2.md#access-to-artifacts).
+
 - <PartialsComponent category="self-hosted" name="installation-steps-secure-boot" edition="VM Launchpad" />
 
 ## Install VM Launchpad {#install}
 
-1. Sign in to [Artifact Studio](https://artifact-studio.spectrocloud.com/) to download the **VM Launchpad** ISO.
+1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) and sign in. In the header, select
+   **Appliances**. Then, on the **PaletteAI VM Launchpad** card, select **Download**. For more information, refer to
+   [Download an Appliance](../../downloads/artifact-studio-v2.md#download-an-appliance).
 
-2. In the **VM Launchpad** section, use the drop-down to select the appropriate version, and select **Show Artifacts**.
+2. Under **Select Version**, use the drop-down menu to select the version and appliance variant.
 
-3. The following table describes the artifacts available for VM Launchpad.
+   The VM Launchpad appliance is available in the following variants, which differ by FIPS compliance and storage
+   backend. In the drop-down menu, each version lists its storage backend in parentheses, such as `(piraeus)` or
+   `(portworx)`, and FIPS builds carry a **FIPS** label. A FIPS and a non-FIPS build of the same backend are otherwise
+   identical in the list, so use the **FIPS** label to tell them apart. Choose the variant that matches your compliance
+   and storage requirements.
 
-   | **Artifact**                          | **Description**                                                                                                   |
-   | ------------------------------------- | ----------------------------------------------------------------------------------------------------------------- |
-   | **Content bundle (including Ubuntu)** | Content bundle to pair with the slim **Appliance ISO**. Includes the OS content and VM Launchpad packs.           |
-   | **Appliance ISO**                     | Slim ISO without an embedded content bundle. Requires uploading the content bundle separately after installation. |
-   | **Appliance ISO with Content**        | Full ISO with an embedded content bundle. Does not require a separate content bundle upload.                      |
-   | **MOK Key for Secure Boot**           | Machine Owner Key (MOK) to use for secure boot with MokManager.                                                   |
-
-4. Download the **Appliance ISO with Content**, or download both the **Appliance ISO** and **Content bundle (including
-   Ubuntu)**. Download the **MOK Key for Secure Boot** if you use secure boot on your host.
+   | **Variant**       | **FIPS Compliance** | **Appliance Storage Backend**            | **Choose This Variant When**                                                                  |
+   | ----------------- | ------------------- | ---------------------------------------- | --------------------------------------------------------------------------------------------- |
+   | FIPS Piraeus      | FIPS-compliant      | Piraeus/LINSTOR replicated block storage | You require a FIPS-compliant appliance.                                                       |
+   | Non-FIPS Piraeus  | Not FIPS-compliant  | Piraeus/LINSTOR replicated block storage | You want open source replicated block storage and do not require FIPS.                        |
+   | Non-FIPS Portworx | Not FIPS-compliant  | Portworx enterprise distributed storage  | Your organization is standardized on Portworx or Everpure (formerly Pure Storage) FlashArray. |
 
    :::info
 
-   Starting with VM Launchpad 4.9.15, the **Appliance ISO with Content** will no longer be available. Download the slim
-   **Appliance ISO** and the **Content bundle (including Ubuntu)** separately.
+   The Slim ISO and the content bundle must match on FIPS mode. A FIPS content bundle pairs only with the Piraeus
+   backend. A non-FIPS content bundle pairs with either the Portworx or the Piraeus backend.
 
    :::
+
+3. The following table describes the artifacts available for VM Launchpad.
+
+   | **Artifact**                   | **Description**                                                                                                                                                                           |
+   | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Appliance ISO**              | Slim ISO without an embedded content bundle. Requires uploading the content bundle separately after installation. Versions before 4.9.15 list the **Appliance ISO with content** instead. |
+   | **Appliance ISO with content** | Full ISO with an embedded content bundle. Does not require a separate content bundle upload.                                                                                              |
+   | **Content Bundle**             | Content bundle to pair with the slim **Appliance ISO**. Includes the OS content and VM Launchpad packs.                                                                                   |
+   | **MOK Key for Secure Boot**    | Machine Owner Key (MOK) to use for Secure Boot with MokManager.                                                                                                                           |
+
+4. Under **Downloads**, select **Download** next to **Appliance ISO with content**. For versions 4.9.15 and later,
+   select **Download** next to **Appliance ISO** and **Content Bundle**. If your host uses Secure Boot, also select
+   **Download** next to **MOK Key for Secure Boot**.
 
 5. Boot your device using the VM Launchpad ISO. On the GRand Unified Bootloader (GRUB) menu, allow the VM Launchpad to
    select the **Palette Edge Interactive Installer** boot option automatically
@@ -95,7 +114,7 @@ configuration.
 
    :::
 
-6. <PartialsComponent category="self-hosted" name="secure-boot-mokmanager" />
+6. <PartialsComponent category="self-hosted" name="secure-boot-mokmanager" edition="VM Launchpad" />
 
 7. From the **VM Launchpad Interactive Installer** screen, select the disk to install the appliance on. Press **ENTER**
    to proceed to the next screen.
