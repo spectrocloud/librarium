@@ -69,8 +69,8 @@ Kubernetes version independently of Palette VerteX. The paths in the **Kubernete
 Kubernetes version independently of Palette VerteX. The paths in the **Kubernetes** tab are not subject to it. For the
 highest Kubernetes version that each Palette VerteX release supports on a customer-managed Kubernetes cluster, refer to
 the **Kubernetes** tab of the
-[Kubernetes Requirements](../install-palette-vertex/install-palette-vertex.md#kubernetes-requirements) section.
-The following table lists the Kubernetes version bundled with each recent Palette VerteX release.
+[Kubernetes Requirements](../install-palette-vertex/install-palette-vertex.md#kubernetes-requirements) section. The
+following table lists the Kubernetes version bundled with each recent Palette VerteX release.
 
 | Palette VerteX Release                                                                                         | EC Binary | VerteX Management Appliance |
 | :------------------------------------------------------------------------------------------------------------- | :-------: | :-------------------------: |
