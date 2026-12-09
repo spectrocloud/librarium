@@ -65,9 +65,11 @@ This constraint applies to Enterprise Cluster (EC) binary and Palette Management
 specific Kubernetes version with each Palette release. The two installation types do not bundle the same Kubernetes
 version for a given release, so compare the versions for the installation type you use. The constraint does not apply to
 Palette installed with Helm on a customer-managed Kubernetes cluster, where you manage the Kubernetes version
-independently of Palette. The paths in the **Kubernetes** tab are not subject to it.
-
-The following table lists the Kubernetes version bundled with each recent Palette release.
+independently of Palette. The paths in the **Kubernetes** tab are not subject to it. For the highest Kubernetes version
+independently of Palette. The paths in the **Kubernetes** tab are not subject to it. For the highest Kubernetes version
+that each Palette release supports on a customer-managed Kubernetes cluster, refer to the **Kubernetes** tab of the
+[Kubernetes Requirements](../install-palette/install-palette.md#kubernetes-requirements) section. The following table
+lists the Kubernetes version bundled with each recent Palette release.
 
 | Palette Release                                                                                                | EC Binary | Palette Management Appliance |
 | :------------------------------------------------------------------------------------------------------------- | :-------: | :--------------------------: |

@@ -65,9 +65,12 @@ This constraint applies to Enterprise Cluster (EC) binary and VerteX Management 
 specific Kubernetes version with each Palette VerteX release. The two installation types do not bundle the same
 Kubernetes version for a given release, so compare the versions for the installation type you use. The constraint does
 not apply to Palette VerteX installed with Helm on a customer-managed Kubernetes cluster, where you manage the
-Kubernetes version independently of Palette VerteX. The paths in the **Kubernetes** tab are not subject to it.
-
-The following table lists the Kubernetes version bundled with each recent Palette VerteX release.
+Kubernetes version independently of Palette VerteX. The paths in the **Kubernetes** tab are not subject to it. For the
+Kubernetes version independently of Palette VerteX. The paths in the **Kubernetes** tab are not subject to it. For the
+highest Kubernetes version that each Palette VerteX release supports on a customer-managed Kubernetes cluster, refer to
+the **Kubernetes** tab of the
+[Kubernetes Requirements](../install-palette-vertex/install-palette-vertex.md#kubernetes-requirements) section. The
+following table lists the Kubernetes version bundled with each recent Palette VerteX release.
 
 | Palette VerteX Release                                                                                         | EC Binary | VerteX Management Appliance |
 | :------------------------------------------------------------------------------------------------------------- | :-------: | :-------------------------: |
