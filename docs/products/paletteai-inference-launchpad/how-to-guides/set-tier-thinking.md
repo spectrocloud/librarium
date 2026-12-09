@@ -21,9 +21,9 @@ keywords:
   ]
 ---
 
-Set how deeply a model reasons for a policy or for one client. For how the depth trades speed and cost against
-thoroughness, refer to [Reasoning Depth](../explanation/thinking-directive.md). For each depth, refer to
-[Reasoning Depths](../reference/thinking-modes.md).
+Set the reasoning level, the depth at which a model reasons, for a policy or for one client. For how the depth trades
+speed and cost against thoroughness, refer to [Reasoning Depth](../explanation/thinking-directive.md). For each depth,
+refer to [Reasoning Depths](../reference/thinking-modes.md).
 
 ## Prerequisites
 
@@ -107,8 +107,8 @@ thoroughness, refer to [Reasoning Depth](../explanation/thinking-directive.md). 
    [Set the Reasoning Level for a Policy](#set-the-reasoning-level-for-a-policy) or
    [Set the Reasoning Level for a Client](#set-the-reasoning-level-for-a-client).
 
-2. Confirm that the **Thinking** column of each row you changed shows the depth and the level that you selected, with no
-   warning.
+2. Confirm that the **Thinking** column of each row you changed shows the depth that you selected, with no warning. If
+   you selected **effort**, also confirm the level.
 
 ## Next Steps
 
