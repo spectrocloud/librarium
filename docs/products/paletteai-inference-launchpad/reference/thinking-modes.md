@@ -2,17 +2,18 @@
 sidebar_label: "Reasoning Depths"
 title: "Reasoning Depths"
 description:
-  "Reference of the reasoning depths that a model can offer in the Thinking column of a PaletteAI Inference Launchpad
-  routing rule, and what the column shows when there is no depth to set."
+  "Reference of the reasoning depths that the Thinking column offers for a Tier map row, a semantic routing rule, or a
+  Mid-Task Model Switching model on a PaletteAI Inference Launchpad appliance, and what the column shows when there is
+  no depth to set."
 hide_table_of_contents: false
 sidebar_position: 4.8
 tags: ["paletteai-inference-launchpad", "routing", "tier-map", "thinking", "reference"]
 keywords: ["launchpad", "ai", "thinking", "reasoning", "reasoning depth", "tier map"]
 ---
 
-This reference lists the reasoning depths that the **Thinking** column of a routing rule can offer on a PaletteAI
-Inference Launchpad appliance. For the concept behind the depth, refer to
-[Reasoning Depth](../explanation/thinking-directive.md). For the steps to set it, refer to
+This reference lists the reasoning depths that the **Thinking** column offers for a Tier map row, a semantic routing
+rule, or a Mid-Task Model Switching model on a PaletteAI Inference Launchpad appliance. For the concept behind the
+depth, refer to [Reasoning Depth](../explanation/thinking-directive.md). For the steps to set it, refer to
 [Set the Reasoning Level](../how-to-guides/set-tier-thinking.md).
 
 ## Depths
