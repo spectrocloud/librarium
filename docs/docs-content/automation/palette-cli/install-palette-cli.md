@@ -146,7 +146,7 @@ If your system uses `yum` instead of `dnf`, replace `dnf` with `yum` in the foll
 
 </Tabs>
 
-After the installation finishes, go to [Log In to Palette](#log-in-to-palette).
+After the installation finishes, go to [Log in to Palette](#log-in-to-palette).
 
 ## Install the Binary Manually {#download-and-setup}
 
