@@ -219,7 +219,7 @@ Use the steps below to add an AWS GovCloud account using dynamic STS credentials
   edition="Palette VerteX"
 />
 
-1. <PartialsComponent
+9. <PartialsComponent
      category="clusters-aws-account-setup"
      name="aws-static-dynamic-credentials-enablement-2"
      edition="Palette VerteX"
