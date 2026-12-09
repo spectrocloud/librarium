@@ -24,13 +24,13 @@ To set the depth, refer to [Set the Reasoning Level](../how-to-guides/set-tier-t
 
 ## Speed and Cost against Thoroughness
 
-Reasoning depth trades speed and cost for thoroughness. A lower depth answers faster and uses fewer tokens. A higher
+Reasoning depth trades speed and cost against thoroughness. A lower depth answers faster and uses fewer tokens. A higher
 depth lets the model think more. More thinking helps on hard tasks. Pick the lowest depth that still solves the task.
 
 For example, a coding agent that answers quick questions most of the time works well at a low depth. A low depth keeps
 its answers fast and cheap. A hard debugging task through the same client can need a higher depth. Set that depth on the
-Tier map row or the semantic routing rule that answers the task, or on the capable model of a Mid-Task Model Switching
-pair.
+Tier map row or the semantic routing rule that answers the task. In a Mid-Task Model Switching pair, set it on the
+capable model.
 
 ## Depths That Each Model Supports
 

@@ -30,5 +30,5 @@ They cover design decisions, component relationships, and trade-offs rather than
 | [Model Recipes](./model-recipes.md)                         | What a model recipe contains, why recipes exist, and why the model is not in the catalog between the two uploads.                      |
 | [Inference Engines](./inference-engines.md)                 | What an inference engine is, automatic engine selection, the supported kinds, and engine arguments.                                    |
 | [Installation Architecture](./installation-architecture.md) | How the appliance installs, why the network uses a bond, and how day-two upgrades stay in Local UI.                                    |
-| [Reasoning Depth](./thinking-directive.md)                  | How reasoning depth trades speed and cost against thoroughness, and why each model offers its own depths.                              |
+| [Reasoning Depth](./thinking-directive.md)                  | How reasoning depth trades speed and cost against thoroughness, and why each model declares its own depths.                            |
 | [Claude Code Sessions](./claude-code-sessions.md)           | Where Claude Code reads its configuration, which tools reach the appliance, how auto mode safety checks run, and what a session lacks. |
