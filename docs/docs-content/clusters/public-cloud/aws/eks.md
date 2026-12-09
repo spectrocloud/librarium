@@ -44,7 +44,7 @@ guide for help with migrating workloads.
 
 - All worker node pools in a cluster must use instance types of the same architecture. To use AWS Graviton instance
   types, which use the ARM64 architecture, select an ARM64 **Amazon Machine Image (AMI) Type** for each node pool. Refer
-  to [ARM64 Instance Types](./architecture.md#arm64-instance-types) for all ARM64 limitations.
+  to [ARM64 limitations](./architecture.md#arm64-limitations) for the full list.
 
 ## Prerequisites
 
