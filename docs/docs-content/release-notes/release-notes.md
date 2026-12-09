@@ -172,6 +172,106 @@ tags: ["release-notes"]
 
 #### Bug Fixes
 
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7860 -->
+
+- Fixed an issue that caused the API server load balancer of AWS IaaS clusters to stop accepting connections when its
+  [custom security group ingress rules](../clusters/public-cloud/aws/architecture.md#custom-security-group-ingress-rules)
+  contained duplicates. AWS treats rules with the same protocol, port range, and CIDR as duplicates, even when their
+  descriptions differ. Palette now merges duplicate rules into one.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7927 -->
+
+- Fixed an issue that caused AWS IaaS clusters deployed with a cloud account that uses
+  [dynamic (STS) access credentials](../clusters/public-cloud/aws/add-aws-accounts.md#dynamic-access-credentials) to
+  report repeated `CapacityQueryFailed` warning events with `UnauthorizedOperation` errors. As a result, the cluster
+  autoscaler could not scale up a node pool whose **Minimum size** was `0`.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7946 -->
+
+- Fixed an issue that caused [VMware vSphere cluster](../clusters/data-center/vmware/create-manage-vmware-clusters.md)
+  deployments to fail with `unable to initialize control plane: vSphere cluster status not updated with Failure Domains`
+  errors when the new cluster had the same name as a deleted cluster.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7952 -->
+
+- Fixed an issue that caused Palette to delete an AKS or EKS [node pool](../clusters/cluster-management/node-pool.md)
+  before its replacement was ready, even when the pool used the **Expand First** rolling update strategy. This occurred
+  for changes that require a new node pool, such as a new instance type or disk size. Palette now keeps the existing
+  node pool until its replacement is ready.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7953 -->
+
+- Fixed an issue that caused AKS clusters with
+  [local accounts disabled](../clusters/public-cloud/azure/enable-iam-features-aks/enable-microsoft-entra-id-aks.md) to
+  remain in the **Deleting** state when you deleted them through a Private Cloud Gateway (PCG). This occurred when
+  Palette's Microsoft Entra ID access token for the cluster expired during the deletion. Palette now renews the expired
+  token and completes the deletion.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7958 -->
+
+- Fixed an issue that prevented Kubernetes from scheduling the cluster autoscaler pod on control plane nodes. When all
+  worker [node pools](../clusters/cluster-management/node-pool.md) carried a `NoSchedule` taint, the pod stayed
+  `Pending` after a node drain, repave, or upgrade, and node pool autoscaling stopped.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7962 -->
+
+- Fixed an issue that caused the bastion node of [AWS IaaS](../clusters/public-cloud/aws/architecture.md) clusters to
+  refuse SSH connections because Palette launched it from the cluster's node image. In AWS Commercial and AWS GovCloud
+  regions, the bastion node now uses an unmodified Ubuntu image.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7983 -->
+
+- Fixed an issue that caused IaaS clusters with **Update worker pools in parallel** turned on to update only one
+  availability zone of a multi-zone [worker pool](../clusters/cluster-management/node-pool.md). This occurred after
+  cluster profile changes that modified only pack values, such as commands or files added to the `kubeadmconfig` section
+  of the OS or Kubernetes layer.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8014 -->
+
+- Fixed an issue that caused installations of the [Reach system](../clusters/pcg/architecture.md#reach-system) Helm
+  chart to report `IssuerNotFound` events and Argo CD syncs of the chart to stall.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8135 -->
+
+- Fixed an issue that caused a cluster to remain in the **Deleting** state when it had a
+  [repave](../clusters/cluster-management/node-pool.md#approve-cluster-repave) waiting for approval. The deletion now
+  proceeds without repave approval.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12496 -->
+
+- Fixed an issue that prevented the **Updates** dialog from opening on a cluster after you edited the values of a pack
+  in place, when the pack name contained a slash (`/`), such as `bitnamicharts/nginx` from an OCI Helm registry.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12536 -->
+
+- Fixed an issue that caused a self-hosted [PCG](../clusters/pcg/deploy-pcg-k8s.md) created through the Palette API with
+  a `ProjectUid` header to be missing from the **Private Cloud Gateways** list and impossible to delete. Palette now
+  creates self-hosted PCGs at the tenant scope, even when the request includes a `ProjectUid` header.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12540 -->
+
+- Fixed an issue that caused Palette API requests that create a self-hosted Azure
+  [PCG](../clusters/pcg/deploy-pcg-k8s.md) to return only two of the three required install commands. Creating an Azure
+  cloud account that uses a [managed identity](../clusters/public-cloud/azure/azure-managed-identities.md) through that
+  PCG then failed with a `Private Cloud Gateway is not responding` error.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12572 -->
+
+- Fixed an issue that caused the Palette API to reject valid [node pool](../clusters/cluster-management/node-pool.md)
+  **Additional Labels** whose value is a single character, such as `upgrade:b`, in cluster create requests.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12578 -->
+
+- Fixed an issue that caused the **Profile** and **Overview** tabs of a cluster to display version `1.0.0` for every
+  manifest layer, instead of the version set in the [cluster profile](../profiles/cluster-profiles/cluster-profiles.md).
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12936 -->
+
+- Fixed an issue that caused the `hashboard` pod of
+  [self-hosted Palette and Palette VerteX](../architecture/palette-namespaces-pods.md#self-hosted-management-cluster-namespaces-and-pods)
+  to restart repeatedly with out-of-memory errors when a large backlog of cluster resource usage data accumulated. The
+  pod logged `TransactionExceededLifetimeLimitSeconds` errors.
+
 #### Deprecations and Removals
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12145 -->
@@ -280,6 +380,30 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
   information.
 
 #### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-9872 -->
+
+- Fixed an issue that caused the Kubernetes resources created by an attached manifest to remain on Edge clusters after
+  you removed the manifest from the [cluster profile](../profiles/cluster-profiles/cluster-profiles.md), if no other
+  manifest was attached to the same pack layer.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10146 -->
+
+- Fixed an issue that prevented Kubernetes upgrades of Edge clusters from starting when the tag of the cluster's
+  [provider image](../clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images/build-provider-images.md)
+  was longer than 63 characters.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10216 -->
+
+- Fixed an issue that caused pods on Edge clusters to fail with `ImagePullBackOff` errors when they referenced an image
+  from a [content bundle](../clusters/edge/edgeforge-workflow/palette-canvos/build-content-bundle.md) by its digest
+  instead of its tag. These pods now use the copy of the image that the content bundle loaded onto the Edge host.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12833 -->
+
+- Fixed an issue that caused a node to remain in the **Deleting** state, and its Edge host to remain in use, after you
+  removed the Edge host from a node pool of an [Edge cluster](../clusters/edge/site-deployment/cluster-deployment.md).
+  This occurred when the Palette agent was updating the node's status at the same time.
 
 #### Deprecations and Removals
 
