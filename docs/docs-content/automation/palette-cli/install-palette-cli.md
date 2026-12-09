@@ -15,9 +15,9 @@ The Palette CLI is available for the following operating systems and architectur
 
 | **Operating System** | **Architecture** | **Installation Methods**         |
 | -------------------- | ---------------- | -------------------------------- |
-| Linux                | amd64            | Package manager, binary download |
-| Linux                | arm64            | Package manager, binary download |
-| macOS                | arm64            | Binary download                  |
+| Linux                | AMD64            | Package manager, binary download |
+| Linux                | ARM64            | Package manager, binary download |
+| macOS                | ARM64            | Binary download                  |
 
 ## Limitations
 
