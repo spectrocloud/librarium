@@ -243,7 +243,7 @@ If you installed the binary manually, download a newer version from the
 
 ## Uninstall the Palette CLI
 
-If you installed the Palette CLI with a package manager, use the following command to remove it.
+If you installed the Palette CLI with a package manager, use the command for your distribution to remove it.
 
 <Tabs groupId="linux-distribution">
 
