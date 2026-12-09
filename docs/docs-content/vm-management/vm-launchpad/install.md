@@ -89,23 +89,16 @@ configuration.
 
 3. The following table describes the artifacts available for VM Launchpad.
 
-   | **Artifact**                   | **Description**                                                                                                   |
-   | ------------------------------ | ----------------------------------------------------------------------------------------------------------------- |
-   | **Content Bundle**             | Content bundle to pair with the slim **Appliance ISO**. Includes the OS content and VM Launchpad packs.           |
-   | **Appliance ISO**              | Slim ISO without an embedded content bundle. Requires uploading the content bundle separately after installation. |
-   | **Appliance ISO with Content** | Full ISO with an embedded content bundle. Does not require a separate content bundle upload.                      |
-   | **MOK Key for Secure Boot**    | Machine Owner Key (MOK) to use for Secure Boot with MokManager.                                                   |
+   | **Artifact**                   | **Description**                                                                                                                                                                           |
+   | ------------------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Appliance ISO**              | Slim ISO without an embedded content bundle. Requires uploading the content bundle separately after installation. Versions before 4.9.15 list the **Appliance ISO with content** instead. |
+   | **Appliance ISO with content** | Full ISO with an embedded content bundle. Does not require a separate content bundle upload.                                                                                              |
+   | **Content Bundle**             | Content bundle to pair with the slim **Appliance ISO**. Includes the OS content and VM Launchpad packs.                                                                                   |
+   | **MOK Key for Secure Boot**    | Machine Owner Key (MOK) to use for Secure Boot with MokManager.                                                                                                                           |
 
-4. Under **Downloads**, select **Download** next to **Appliance ISO with Content**, or select **Download** next to both
-   **Appliance ISO** and **Content Bundle**. If your host uses Secure Boot, also select **Download** next to **MOK Key
-   for Secure Boot**.
-
-   :::info
-
-   Starting with VM Launchpad 4.9.15, the **Appliance ISO with Content** will no longer be available. Download the slim
-   **Appliance ISO** and the **Content Bundle** separately.
-
-   :::
+4. Under **Downloads**, select **Download** next to **Appliance ISO with content**. For versions 4.9.15 and later,
+   select **Download** next to **Appliance ISO** and **Content Bundle**. If your host uses Secure Boot, also select
+   **Download** next to **MOK Key for Secure Boot**.
 
 5. Boot your device using the VM Launchpad ISO. On the GRand Unified Bootloader (GRUB) menu, allow the VM Launchpad to
    select the **Palette Edge Interactive Installer** boot option automatically
