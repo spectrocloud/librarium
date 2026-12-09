@@ -124,10 +124,10 @@ tags: ["release-notes"]
 
 - You can now grant IAM principals access to EKS clusters with Amazon EKS access entries, which replace the `aws-auth`
   ConfigMap that AWS has deprecated. Set the authentication mode of a cluster to `api_and_config_map` or `api`, add
-  access entries, and associate access policies at cluster or namespace scope. You configure access entries in the
-  cluster's Cluster API (CAPI) override or in the Kubernetes (EKS) pack values, when you create a cluster or on an
-  existing cluster, and changes do not repave nodes. Existing `iamAuthenticatorConfig` mappings in the Kubernetes (EKS)
-  pack continue to work unless you switch a cluster to the `api` mode. Refer to
+  access entries, and associate access policies at cluster or namespace scope. Configure access entries in the Cluster
+  API (CAPI) override of a cluster or in the Kubernetes (EKS) pack values, on new or existing clusters. Changes do not
+  repave nodes. Existing `iamAuthenticatorConfig` mappings in the Kubernetes (EKS) pack continue to work unless you
+  switch a cluster to the `api` mode. Refer to
   [Grant Cluster Access with EKS Access Entries](../clusters/public-cloud/aws/eks-access-entries.md) for more
   information.
 

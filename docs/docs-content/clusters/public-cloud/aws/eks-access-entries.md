@@ -16,11 +16,10 @@ policies that AWS manages. Refer to
 [Grant IAM users access to Kubernetes with EKS access entries](https://docs.aws.amazon.com/eks/latest/userguide/access-entries.html)
 in the AWS documentation to learn how access entries work.
 
-Palette does not provide dedicated fields for access entries. You configure them in one of the following places:
+Palette does not provide dedicated UI fields for access entries. You configure them in one of the following places:
 
-- The cluster's
-  [Cluster API (CAPI) override](../../../architecture/override-capi-properties/override-capi-properties.md), for one
-  cluster.
+- The [Cluster API (CAPI) override](../../../architecture/override-capi-properties/override-capi-properties.md) of a
+  cluster, for one cluster.
 
 - The pack values of the Kubernetes layer in your cluster profile, for every cluster that uses the profile.
 
@@ -45,23 +44,21 @@ Keep the following behaviors in mind when you configure access entries.
   `accessConfig.authenticationMode` to the mode that the cluster already uses, or to `api`. Amazon EKS rejects a change
   back toward `config_map`, and the cluster displays an error.
 
-- Amazon EKS creates a cluster admin access entry for the IAM principal of your Palette cloud account when it creates
-  the cluster, or when you switch an existing cluster to `api_and_config_map` or `api`. Palette uses this entry to
-  manage the cluster, so do not add the principal of your cloud account to your access entries. Do not set
-  `accessConfig.bootstrapClusterCreatorAdminPermissions` to `false`, because Amazon EKS then does not create the entry,
-  and Palette loses access to the cluster.
+- Amazon EKS creates a cluster admin access entry for the IAM principal of your AWS cloud account when it creates the
+  cluster, or when you switch an existing cluster to `api_and_config_map` or `api`. Palette uses this entry to manage
+  the cluster, so do not add the principal of your AWS cloud account to your access entries.
 
-- Palette manages only the access entries that it creates. It never updates or deletes entries that Palette did not
-  create, such as the cluster admin entry, the entries that Amazon EKS creates for managed node groups, or entries that
-  you create with the AWS CLI. If you list one of these principals in your access entries, Palette only adds the access
-  policies that the entry is missing.
+- Do not set `accessConfig.bootstrapClusterCreatorAdminPermissions` to `false`. Amazon EKS then does not create the
+  cluster admin access entry, and Palette loses access to the cluster.
+
+- Palette manages only the access entries that it creates. It never deletes an entry that Palette did not create, such
+  as the cluster admin entry, the entries that Amazon EKS creates for managed node groups, or entries that you create
+  with the AWS CLI. If you list one of these principals in your access entries, Palette adds only the access policies
+  that the entry is missing.
 
 - Adding, updating, or removing access entries and access policies does not repave the nodes of the cluster.
 
 ## Limitations
-
-- You cannot move the authentication mode back toward `config_map`. Amazon EKS does not support the change, and Palette
-  rejects it.
 
 - Palette does not delete an access entry when you set `accessEntries` to an empty list or remove `accessEntries` from
   your configuration. To revoke the last access entry, use the AWS CLI. Refer to
@@ -71,37 +68,35 @@ Keep the following behaviors in mind when you configure access entries.
   cluster until Amazon EKS creates the new entry.
 
 - Palette does not create access entries for self-managed nodes. In `api` mode, nodes whose IAM role is mapped only in
-  `iamAuthenticatorConfig` cannot join the cluster.
-
-  <!-- layout: GAP Confirm whether Karpenter nodes in api mode need their own ec2_linux access entry, or whether the entry that Amazon EKS creates for the managed node group role covers them, because both use the same node role. -->
+  `iamAuthenticatorConfig` cannot join the cluster. Amazon EKS matches an access entry to the IAM role that a node
+  assumes, not to the node group. If your Karpenter nodes use the node role of the managed node pool, as in
+  [Configure Karpenter for EKS Clusters](./configure-karpenter-eks-clusters.md), the access entry that Amazon EKS
+  creates for that role covers them. If Karpenter nodes use a dedicated IAM role, add an access entry of type
+  `ec2_linux` for it.
 
 - Configure access entries in the pack values or in the cluster override, but not in both. The override replaces the
   list from the pack values, and entries in the override can pick up fields from the pack entry in the same position.
-
-<!-- layout: GAP Confirm whether access entries are supported on Palette VerteX and in AWS GovCloud. -->
-
-<!-- layout: GAP Confirm what users must do when they rotate the credentials of the cloud account, because the new IAM principal has no access entry. -->
 
 ## Prerequisites
 
 - An EKS cluster, or the prerequisites to deploy one. Refer to
   [Create and Manage AWS EKS Cluster](./eks.md#prerequisites).
 
-- The IAM policy of your Palette cloud account must allow the access entry actions, `eks:UpdateClusterConfig`, and
+- The IAM policy of your AWS cloud account must allow the access entry actions, `eks:UpdateClusterConfig`, and
   `eks:TagResource`. The
   [Controllers EKS Policy](./required-iam-policies/additional-iam-policies-specific-use-cases.md#controllers-eks-policy)
   and the [minimum EKS permissions policies](./required-iam-policies/minimum-permissions-policies.md) include these
   actions. If you add access entries of type `ec2_linux` or `ec2_windows`, the policy must also allow `iam:PassRole` on
   the IAM role of the nodes.
 
-  <!-- layout: GAP The minimum EKS permissions policies must include the access entry actions and eks:UpdateClusterConfig before release. -->
-
 - The Amazon Resource Name (ARN) of each IAM role or IAM user that needs access to the cluster.
 
-- Before you change the authentication mode to `api`, an access entry for every principal that is mapped only in
-  `iamAuthenticatorConfig`. Otherwise, those principals lose access to the cluster.
-
-  <!-- layout: GAP Confirm the replacement for the iamAuthenticatorConfig.mapUsers entry that EKS Pod Identity cloud accounts need, for clusters in api mode. -->
+- An access entry for every principal that is mapped only in `iamAuthenticatorConfig`. Create these entries before you
+  change the authentication mode to `api`, because the principals lose access to the cluster otherwise. If your cloud
+  account uses EKS Pod Identity, this includes the IAM users in the `iamAuthenticatorConfig.mapUsers` entry. Add an
+  access entry for each user with the same Kubernetes username and groups, or with an access policy. The Palette
+  management cluster keeps access through the access entry that Amazon EKS creates for the IAM principal of your cloud
+  account.
 
 - The [AWS CLI](https://docs.aws.amazon.com/cli/latest/userguide/getting-started-install.html) installed and configured
   with credentials for the AWS account that hosts the cluster, to validate the access entries. The credentials need the
@@ -113,6 +108,9 @@ Access entries use the `accessConfig` and `accessEntries` fields of the CAPI `AW
 following example sets the authentication mode to `api_and_config_map` and creates two access entries. The first entry
 grants an IAM role read-only access to every namespace whose name starts with `dev-`. The second entry grants an IAM
 user cluster admin access.
+
+The example shows the fields only. Add them under `awsManagedControlPlane.spec` in the cluster override, or under
+`managedControlPlane` in the pack values.
 
 ```yaml
 accessConfig:
@@ -136,23 +134,25 @@ accessEntries:
           type: cluster
 ```
 
-Replace `<aws-account-id>` with the ID of the AWS account of the principal, `<role-name>` and `<user-name>` with the
-names of the IAM role and IAM user, `<kubernetes-username>` with the Kubernetes username of the role, and
-`<kubernetes-group>` with a Kubernetes group to add the role to.
+Replace `<aws-account-id>` with the ID of the principal's AWS account, `<role-name>` and `<user-name>` with the names of
+the IAM role and the IAM user, `<kubernetes-username>` with the Kubernetes username for the role, and
+`<kubernetes-group>` with a Kubernetes group for the role.
 
 The following table describes the fields.
 
-| **Field**                                      | **Description**                                                                                                                                                                                                                                                                                                                                                              |
-| ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `accessConfig.authenticationMode`              | The authentication mode of the cluster: `api_and_config_map` or `api`. Omit `accessConfig` to keep the `config_map` mode.                                                                                                                                                                                                                                                    |
-| `accessEntries[].principalARN`                 | The ARN of the IAM role or IAM user. Required. Each principal can have only one access entry.                                                                                                                                                                                                                                                                                |
-| `accessEntries[].type`                         | The type of the access entry. Defaults to `standard`. Only `standard` entries can have Kubernetes groups and access policies. The other types, such as `ec2_linux` and `ec2_windows`, are for node IAM roles.                                                                                                                                                                |
-| `accessEntries[].username`                     | The Kubernetes username of the principal. Optional. If you omit it, Amazon EKS generates a username.                                                                                                                                                                                                                                                                         |
-| `accessEntries[].kubernetesGroups`             | The Kubernetes groups of the principal. Optional. Use groups to grant permissions with your own Kubernetes Roles and RoleBindings instead of access policies or together with them.                                                                                                                                                                                          |
-| `accessEntries[].accessPolicies[].policyARN`   | The ARN of an access policy, such as `AmazonEKSClusterAdminPolicy`, `AmazonEKSAdminPolicy`, `AmazonEKSEditPolicy`, or `AmazonEKSViewPolicy`. Each entry can have up to 20 access policies, and each policy only once. Refer to [Review access policy permissions](https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html) for the list of policies. |
-| `accessEntries[].accessPolicies[].accessScope` | Required. Set `type` to `cluster` to apply the policy to the whole cluster, or to `namespace` and list the namespaces in `namespaces`. Namespace names can use wildcards, such as `dev-*`. Do not list namespaces for the `cluster` type.                                                                                                                                    |
+| **Field**                                              | **Description**                                                                                                                                                                                                                                                                                                                                                                          |
+| ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accessConfig.authenticationMode`                      | The authentication mode of the cluster: `api_and_config_map` or `api`. Omit `accessConfig` to keep the `config_map` mode.                                                                                                                                                                                                                                                                |
+| `accessConfig.bootstrapClusterCreatorAdminPermissions` | Whether Amazon EKS creates the cluster admin access entry for the IAM principal that creates the cluster. Applies only when Amazon EKS creates the cluster. Defaults to `true`. Do not set it to `false`, because Palette then loses access to the cluster.                                                                                                                              |
+| `accessEntries[].principalARN`                         | The ARN of the IAM role or IAM user. Required. Each principal can have only one access entry.                                                                                                                                                                                                                                                                                            |
+| `accessEntries[].type`                                 | The type of the access entry. Defaults to `standard`. Only `standard` entries can have Kubernetes groups and access policies. The other types, such as `ec2_linux` and `ec2_windows`, are for node IAM roles.                                                                                                                                                                            |
+| `accessEntries[].username`                             | The Kubernetes username of the principal. Optional. If you omit it, Amazon EKS generates a username.                                                                                                                                                                                                                                                                                     |
+| `accessEntries[].kubernetesGroups`                     | The Kubernetes groups of the principal. Optional. Use groups to grant permissions with your own Kubernetes Roles and RoleBindings instead of access policies or together with them.                                                                                                                                                                                                      |
+| `accessEntries[].accessPolicies[].policyARN`           | The ARN of an access policy, such as `AmazonEKSClusterAdminPolicy`, `AmazonEKSAdminPolicy`, `AmazonEKSEditPolicy`, or `AmazonEKSViewPolicy`. Each entry can have up to 20 access policies, and you can add each policy only once. Refer to [Review access policy permissions](https://docs.aws.amazon.com/eks/latest/userguide/access-policy-permissions.html) for the list of policies. |
+| `accessEntries[].accessPolicies[].accessScope`         | Required. Set `type` to `cluster` to apply the policy to the whole cluster, or to `namespace` and list the namespaces in `namespaces`. Namespace names can use wildcards, such as `dev-*`. Do not list namespaces for the `cluster` type.                                                                                                                                                |
 
-Palette validates the configuration when you save it, and rejects it in the following cases:
+When you configure access entries in the cluster override, Palette validates the configuration when you save it, and
+rejects it in the following cases:
 
 - The authentication mode is not `api_and_config_map` or `api`, and the configuration contains access entries.
 
@@ -229,18 +229,13 @@ authentication mode. Palette applies the change within a few minutes and does no
    - To change the authentication mode, set `accessConfig.authenticationMode`. Before you set `api`, ensure that every
      principal in `iamAuthenticatorConfig` also has an access entry.
 
-7. Select **Save changes**, and then select **Save Changes** in the **Cluster Configuration** drawer.
+7. Select **Save changes** in the YAML editor drawer, and then select **Save Changes** in the **Cluster Configuration**
+   drawer.
 
 ## Configure Access Entries in the Cluster Profile
 
 Use the following steps to configure access entries in the Kubernetes (EKS) pack values, so that every cluster that uses
 the cluster profile receives them.
-
-<!-- prettier-ignore-start -->
-
-For the other values of the pack, refer to <VersionedLink text="Kubernetes (EKS)" url="/integrations/packs/?pack=kubernetes-eks" />.
-
-<!-- prettier-ignore-end -->
 
 1. Log in to [Palette](https://console.spectrocloud.com/).
 
@@ -248,8 +243,9 @@ For the other values of the pack, refer to <VersionedLink text="Kubernetes (EKS)
 
 3. Select the **Kubernetes** layer of the cluster profile.
 
-4. In the YAML editor, add `accessConfig` and `accessEntries` under `managedControlPlane`. The fields are the same as in
-   the cluster override. Refer to [Access Entry Configuration](#access-entry-configuration).
+4. In the YAML editor, add `accessConfig` and `accessEntries` under `managedControlPlane`. The field names are the same
+   as in the cluster override, but you nest them under `managedControlPlane`. Refer to
+   [Access Entry Configuration](#access-entry-configuration).
 
    ```yaml
    managedControlPlane:
@@ -276,6 +272,12 @@ For the other values of the pack, refer to <VersionedLink text="Kubernetes (EKS)
    [Update a Cluster](../../cluster-management/cluster-updates.md#update-a-cluster) for guidance.
 
 If the pack values are not valid, the cluster does not apply them and displays an event that describes the error.
+
+<!-- prettier-ignore-start -->
+
+For the other values of the pack, refer to <VersionedLink text="Kubernetes (EKS)" url="/integrations/packs/?pack=kubernetes-eks" />.
+
+<!-- prettier-ignore-end -->
 
 ## Remove an Access Entry
 

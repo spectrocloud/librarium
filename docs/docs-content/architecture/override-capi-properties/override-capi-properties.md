@@ -371,7 +371,8 @@ the CAPI provider schema, and it does not check whether a field is immutable. In
 the cluster (refer to [Error Handling](#error-handling)).
 
 The exception is the EKS access configuration. Palette validates `accessConfig` and `accessEntries` in the
-`awsManagedControlPlane` override when you save it, and rejects values that are not valid. Refer to
+`awsManagedControlPlane` override when you save it, and rejects a configuration that does not meet the access entry
+rules. Refer to
 [Grant Cluster Access with EKS Access Entries](../../clusters/public-cloud/aws/eks-access-entries.md#access-entry-configuration)
 for the validation rules.
 

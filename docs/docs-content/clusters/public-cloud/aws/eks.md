@@ -75,10 +75,10 @@ guide for help with migrating workloads.
             - system:masters
     ```
 
-    If the cluster uses the `api` authentication mode, Amazon EKS ignores `iamAuthenticatorConfig`. Refer to
-    [Grant Cluster Access with EKS Access Entries](./eks-access-entries.md) for information about authentication modes.
-
-    <!-- layout: GAP Confirm what replaces the mapUsers entry for EKS Pod Identity cloud accounts on clusters in api mode. -->
+    If the cluster uses the `api` authentication mode, Amazon EKS ignores `iamAuthenticatorConfig`. Add an access entry
+    for each IAM user instead, and set its Kubernetes username and groups to the values in the mapping. The Palette
+    management cluster keeps access through the access entry that Amazon EKS creates for the IAM principal of your cloud
+    account. Refer to [Grant Cluster Access with EKS Access Entries](./eks-access-entries.md).
 
 <!-- prettier-ignore-start -->
 - An infrastructure cluster profile for AWS EKS. When you create the profile, ensure you choose **EKS** as the **Managed

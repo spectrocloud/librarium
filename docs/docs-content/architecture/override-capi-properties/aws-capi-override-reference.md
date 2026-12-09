@@ -128,8 +128,8 @@ awsManagedControlPlane:
               type: cluster
 ```
 
-Palette validates `accessConfig` and `accessEntries` when you save the override, and the authentication mode change is
-irreversible. Refer to
+Palette validates `accessConfig` and `accessEntries` when you save the override. The authentication mode can only move
+toward `api`, so you cannot change a cluster back to `config_map`. Refer to
 [Grant Cluster Access with EKS Access Entries](../../clusters/public-cloud/aws/eks-access-entries.md) before you
 configure access entries.
 
