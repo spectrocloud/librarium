@@ -58,6 +58,12 @@ Keep the following behaviors in mind when you configure access entries.
 
 - Adding, updating, or removing access entries and access policies does not repave the nodes of the cluster.
 
+- Amazon EKS rejects access entries with a username or Kubernetes group name that starts with `system:`, `amazon:`,
+  `aws:`, `eks:`, or `iam:`. To grant cluster admin access, create a `standard` access entry with no Kubernetes groups
+  and the `AmazonEKSClusterAdminPolicy` access policy at cluster scope. Refer to
+  [Migrating existing aws-auth ConfigMap entries to access entries](https://docs.aws.amazon.com/eks/latest/userguide/migrating-access-entries.html)
+  in the AWS documentation.
+
 ## Limitations
 
 - Palette does not delete an access entry when you set `accessEntries` to an empty list or remove `accessEntries` from
