@@ -178,7 +178,7 @@ After the installation finishes, go to [Log in to Palette](#log-in-to-palette).
    chmod +x /usr/local/bin/palette
    ```
 
-## Log In to Palette
+## Log in to Palette
 
 Authenticate the Palette CLI with Palette so that you can use the CLI to manage your Palette resources. Use the `login`
 command with your API key. Refer to the [Login](./commands/login.md) command reference for more options.
