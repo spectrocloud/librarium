@@ -219,8 +219,6 @@ architecture than its instance type.
 - Some packs do not provide ARM64 images. Before you deploy a cluster with ARM64 node pools, confirm that every pack in
   your cluster profile supports ARM64.
 
-  <!-- GAP: list the packs without ARM64 images, or link to where readers can check pack architecture support. Engineering pointed this question to the Packs team. -->
-
 ## Tags
 
 You can assign tags to clusters deployed to AWS. Tags can help you with user access control management and more
