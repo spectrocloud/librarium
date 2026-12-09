@@ -1273,7 +1273,7 @@
   },
   {
     "name": "seaweedfs",
-    "description": "SeaweedFS is an Apache 2.0-licensed, S3-compatible object storage system. This pack runs SeaweedFS as a single all-in-one pod on a persistent volume and provides the S3 storage backend for an in-cluster Zot registry."
+    "description": "SeaweedFS is an Apache 2.0-licensed, S3-compatible object storage system. This pack runs SeaweedFS as a StatefulSet of all-in-one pods, three by default, and provides a general-purpose S3 storage backend for workloads such as an in-cluster Zot registry or the PaletteAI VM Launchpad package store."
   },
   {
     "name": "spectro-hypershift-operator",
@@ -1338,5 +1338,13 @@
   {
     "name": "victoria-metrics-operator",
     "description": "The VictoriaMetrics Operator is a Kubernetes operator that deploys and manages single-node and clustered VictoriaMetrics databases, metrics agents, and alerting components that you define as custom resources. It also converts existing Prometheus Operator objects, such as ServiceMonitor and PrometheusRule, into their VictoriaMetrics equivalents. The pack installs only the operator and its Custom Resource Definitions."
+  },
+  {
+    "name": "kata-containers",
+    "description": "Kata Containers runs container workloads inside lightweight virtual machines, so each pod has its own kernel and is isolated from the host and from other pods. A pod runs in Kata only when its specification selects a Kata RuntimeClass; all other pods keep the default container runtime. This pack provides presets for the upstream runtime profiles, such as Firecracker, NVIDIA GPU, confidential computing, and peer pods."
+  },
+  {
+    "name": "kata-containers-ai",
+    "description": "Kata Containers runs container workloads inside lightweight virtual machines, so each pod has its own kernel and is isolated from the host and from other pods. A pod runs in Kata only when its specification selects a Kata RuntimeClass; all other pods keep the default container runtime. This pack provides only the Kubernetes Distribution presets for PXK, RKE2, and K3s, and its default values do not enable NVIDIA GPU passthrough."
   }
 ]
