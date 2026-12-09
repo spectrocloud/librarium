@@ -399,11 +399,11 @@ managed by Palette.
    Palette automatically creates the IAM role named `{{.spectro.system.cluster.name}}-nodeRole` (for example,
    `my-eks-cluster-nodeRole`) when the Karpenter pack is deployed to your cluster.
 
-   If the cluster uses the `api` authentication mode, Amazon EKS ignores `iamAuthenticatorConfig`. Amazon EKS matches an
-   access entry to the IAM role that a node assumes, not to the node group, so the access entry that Amazon EKS creates
-   for the `-nodeRole` role covers the nodes. Refer to
-   [Grant Cluster Access with EKS Access Entries](./eks-access-entries.md) for information about authentication modes
-   and access entries.
+   If the cluster uses the `api` authentication mode, Amazon EKS ignores `iamAuthenticatorConfig`. Amazon EKS matches
+   access entries to the IAM role that a node assumes. The access entry that Amazon EKS creates for the
+   `{{.spectro.system.cluster.name}}-nodeRole` role of the managed node pool therefore covers the Karpenter nodes too.
+   Refer to [Grant Cluster Access with EKS Access Entries](./eks-access-entries.md) for information about authentication
+   modes and access entries.
 
 10. Click **Confirm Updates** to save the changes to the Kubernetes layer.
 
