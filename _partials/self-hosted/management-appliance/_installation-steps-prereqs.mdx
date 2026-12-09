@@ -5,13 +5,7 @@ partial_name: installation-steps-prereqs
 
 - ISO management software installed on your local machine, such as [`mkisofs`](https://linux.die.net/man/8/mkisofs) or [`genisoimage`](https://linux.die.net/man/1/genisoimage).
 
-- Access to the [Artifact Studio](https://artifact-studio.spectrocloud.com/) to download the {props.iso} ISO.
-
-  :::tip
-
-  If you do not have access to Artifact Studio, contact your Spectro Cloud representative or [open a support ticket](https://support.spectrocloud.io/).
-
-  :::
+- An [Artifact Studio](https://artifact-studio.spectrocloud.com/) account in your organization to download the {props.iso} ISO. For more information, refer to <VersionedLink text="Access to Artifacts" url="/downloads/artifact-studio-v2#access-to-artifacts"/>.
 
 - {props.edition} can be installed on a single node or on three nodes. For production environments, we recommend that three nodes be provisioned in advance for the Palette installation. We recommended the following
   resources for each node. Refer to the Palette <PaletteVertexUrlMapper edition={props.edition} text="Size Guidelines" palettePath="/install-palette#size-guidelines" vertexPath="/install-palette-vertex#size-guidelines"/> for additional sizing information.
@@ -65,9 +59,9 @@ partial_name: installation-steps-prereqs
   You also need the `MOK.der` certificate file on your local computer.
   Skip to step 4 if you have already downloaded the certificate file.
 
-  1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/).
-  2. Select the version corresponding to your {props.edition} installer. Then, select **Show Artifacts**. The artifact list appears.
-  3. **Download** the **MOK Key for Secure Boot** file.
+  1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) and sign in. In the header, select **Appliances**. Then, on the card for your appliance, select **Download**.
+  2. Under **Select Version**, choose the version corresponding to your {props.edition} installer.
+  3. Under **Downloads**, select **Download** next to **Machine Owner Key**.
   4. Power on or reboot the server. When prompted during Power-On Self-Test (POST), press **F9** to enter **System Utilities**.
   5. Select **System Configuration** and press **ENTER**.
   6. Select **BIOS/Platform Configuration (RBSU)** > **Server Security** > **Secure Boot Settings** > **Advanced Secure Boot Options**.
@@ -87,9 +81,9 @@ partial_name: installation-steps-prereqs
   Before you begin, you need the `MOK.der` certificate file on your local computer.
   Skip to step 4 if you have already downloaded the certificate file.
   
-  1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/).
-  2. Select the version corresponding to your {props.edition} installer. Then, select **Show Artifacts**. The artifact list appears.
-  3. **Download** the **MOK Key for Secure Boot** file.
+  1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) and sign in. In the header, select **Appliances**. Then, on the card for your appliance, select **Download**.
+  2. Under **Select Version**, choose the version corresponding to your {props.edition} installer.
+  3. Under **Downloads**, select **Download** next to **Machine Owner Key**.
   4. Power on the server. Execute the following command to create a virtual CD/DVD drive containing an ISO file with the `MOK.der` certificate. Alternatively, you can save the file to a FAT32-formatted USB drive.
 
      ```
