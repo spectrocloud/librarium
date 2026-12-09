@@ -180,8 +180,8 @@ After the installation finishes, go to [Log in to Palette](#log-in-to-palette).
 
 ## Log in to Palette
 
-Authenticate the Palette CLI with Palette so that you can use the CLI to manage your Palette resources. Use the `login`
-command with your API key. Refer to the [Login](./commands/login.md) command reference for more options.
+Use the `login` command with your API key to authenticate the Palette CLI with Palette. After you log in, you can use
+the CLI to manage Palette resources. Refer to the [Login](./commands/login.md) command reference for more options.
 
 ```shell
 palette login --api-key <api-key> --console-url https://console.spectrocloud.com/
