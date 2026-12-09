@@ -170,8 +170,8 @@ After the installation finishes, go to [Log in to Palette](#log-in-to-palette).
 
    :::
 
-3. Move the binary to `/usr/local/bin` and make it executable. To use a different folder, choose one that is in your
-   `PATH` environment variable.
+3. Move the binary to a folder in your `PATH` environment variable, such as `/usr/local/bin`, and make it executable. If
+   you choose a different folder, replace `/usr/local/bin` in the following command with that folder.
 
    ```shell
    sudo mv ~/Downloads/palette /usr/local/bin/palette && \
