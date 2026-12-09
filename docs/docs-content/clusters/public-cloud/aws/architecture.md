@@ -213,8 +213,6 @@ architecture than its instance type.
 - You cannot change the architecture of a deployed cluster. To run your workloads on another architecture, deploy a new
   cluster with instance types of that architecture.
 
-  <!-- GAP: confirm that changing the instance type of a single-pool AWS IaaS cluster to another architecture is not supported, because Palette does not select a new image for the node pool. -->
-
 - Backups fail on clusters with ARM64 nodes. Refer to [Known Issues](../../../release-notes/known-issues.md) for more
   information.
 
