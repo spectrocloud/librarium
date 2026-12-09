@@ -11,10 +11,10 @@ keywords: ["launchpad", "ai", "thinking", "reasoning", "reasoning depth", "tier 
 ---
 
 Reasoning is a hidden step that a reasoning model runs before it writes the visible answer. The reasoning depth sets how
-much the model reasons in that step. You set it in the **Thinking** column of a policy's or a client's routing. Each
-[Tier map](../reference/glossary.md#tier-map) row that names a model, each semantic routing rule, and each model of a
-Mid-Task Model Switching pair has its own depth. Different rows and rules on the same appliance can reason to different
-depths.
+much the model reasons in that step. You set it in the **Thinking** column when you edit the routing for a policy or for
+a client. Each [Tier map](../reference/glossary.md#tier-map) row that names a model, each semantic routing rule, and
+each model of a Mid-Task Model Switching pair has its own depth. Different rows and rules on the same appliance can
+reason to different depths.
 
 A Tier map row that hands its alias to the semantic routing rules or to Mid-Task Model Switching has no depth of its
 own. The rule or the model that answers the request sets the depth.
@@ -37,12 +37,12 @@ pair.
 Each model supports its own set of depths. The model's own capability is the only source of the depths that the console
 offers. The **Thinking** column lists only the depths of the row's model, with the model's default selected.
 
-A reasoning model that does not declare its depths is an exception. It offers the console's full list of depths instead.
-If that model is a [local model](../reference/glossary.md#local-model), the appliance does not apply the depth that you
-select.
+A reasoning model that does not declare its depths is an exception. The console offers the full list of depths for that
+model instead. If that model is a [local model](../reference/glossary.md#local-model), the appliance does not apply the
+depth that you select.
 
-A model that offers no reasoning choices shows `Not supported by this model` in the **Thinking** column instead of a
-depth. This is expected, and there is no depth to set.
+If a model offers no reasoning choices, the **Thinking** column shows `Not supported by this model` instead of a depth.
+This is expected, and there is no depth to set.
 
 When you choose a different model on a Tier map row or in a Mid-Task Model Switching pair, the console checks the depth
 again. If the new model does not support that depth, the console selects the new model's default.

@@ -96,9 +96,9 @@ The six categories in the routing editors are **Code planning**, **Code developm
 review**, **Code test generation**, and **General**. For the **Thinking** depths, refer to
 [Reasoning Depths](./thinking-modes.md).
 
-Every rule starts filled with the model and reasoning depth that apply to the client today. A rule shows the box default
-model when neither it nor its category's **Fallback** rule names a model. A rule that follows the defaults is tagged
-`default`.
+Every rule starts filled with the model and reasoning depth that apply to the client today. A rule's **Model** column
+shows the box default model when neither the rule nor its category's **Fallback** rule names a model. A rule that
+follows the defaults is tagged `default`.
 
 ## Complexity Threshold
 
