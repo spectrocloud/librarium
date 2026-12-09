@@ -2,7 +2,7 @@
 partial_category: permissions
 partial_name: aws-eks-dynamic-permissions
 ---
-**Last Update**: November 3, 2026
+**Last Update**: December 8, 2026
 
 ```json
 {
@@ -73,6 +73,22 @@ partial_name: aws-eks-dynamic-permissions
                 "eks:DescribeCluster",
                 "eks:CreateNodegroup",
                 "eks:CreateCluster"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "EKSAccessEntries",
+            "Effect": "Allow",
+            "Action": [
+                "eks:CreateAccessEntry",
+                "eks:DeleteAccessEntry",
+                "eks:DescribeAccessEntry",
+                "eks:UpdateAccessEntry",
+                "eks:ListAccessEntries",
+                "eks:AssociateAccessPolicy",
+                "eks:DisassociateAccessPolicy",
+                "eks:ListAssociatedAccessPolicies",
+                "eks:UpdateClusterConfig"
             ],
             "Resource": "*"
         },
