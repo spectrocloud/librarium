@@ -206,7 +206,7 @@ Palette CLI version: 4.10.16-rev.3
 
 ## Upgrade the Palette CLI
 
-If you installed the Palette CLI with a package manager, use the following command to upgrade it.
+If you installed the Palette CLI with a package manager, use the command for your distribution to upgrade it.
 
 <Tabs groupId="linux-distribution">
 
