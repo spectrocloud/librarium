@@ -192,7 +192,7 @@ Replace `<api-key>` with your Palette API key. If you use a self-hosted Palette 
 
 ## Validate
 
-Confirm that the Palette CLI is in your system `PATH` by issuing the `version` command.
+Confirm that the Palette CLI is in your `PATH` environment variable by issuing the `version` command.
 
 ```shell
 palette version
