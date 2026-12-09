@@ -30,8 +30,8 @@ The Palette CLI is available for the following operating systems and architectur
 - A Palette API key. Refer to the [Create API Key](../../user-management/authentication/api-key/create-api-key.md) page
   to learn how to create an API key.
 
-- Some Palette CLI commands have their own prerequisites. Refer to the reference page for each
-  [command](./commands/commands.md) for details.
+- Some Palette CLI commands have their own prerequisites. For details, refer to the command's page in the
+  [Commands](./commands/commands.md) reference.
 
 ## Install with a Package Manager
 
@@ -58,7 +58,7 @@ sudo rm /usr/local/bin/palette
 
 <TabItem label="Ubuntu and Debian" value="ubuntu">
 
-1. (Optional) If the `/etc/apt/keyrings` folder does not exist, create it.
+1. _(Optional)_ If the `/etc/apt/keyrings` folder does not exist, create it.
 
    ```shell
    sudo install --directory /etc/apt/keyrings
@@ -84,11 +84,13 @@ sudo rm /usr/local/bin/palette
    sudo apt-get update && sudo apt-get install --yes palette-cli
    ```
 
-   To install a specific version, use the following command instead. Replace `<version>` with the version to install.
+   To install a specific version, use the following command instead.
 
    ```shell
    sudo apt-get update && sudo apt-get install --yes palette-cli=<version>
    ```
+
+   Replace `<version>` with the version to install.
 
 </TabItem>
 
@@ -108,11 +110,13 @@ If your system uses `yum` instead of `dnf`, replace `dnf` with `yum` in the foll
    sudo dnf install --assumeyes palette-cli
    ```
 
-   To install a specific version, use the following command instead. Replace `<version>` with the version to install.
+   To install a specific version, use the following command instead.
 
    ```shell
    sudo dnf install --assumeyes palette-cli-<version>
    ```
+
+   Replace `<version>` with the version to install.
 
 </TabItem>
 
@@ -127,20 +131,22 @@ If your system uses `yum` instead of `dnf`, replace `dnf` with `yum` in the foll
 2. Install the Palette CLI.
 
    ```shell
-   sudo zypper --gpg-auto-import-keys install palette-cli
+   sudo zypper --gpg-auto-import-keys install --no-confirm palette-cli
    ```
 
-   To install a specific version, use the following command instead. Replace `<version>` with the version to install.
+   To install a specific version, use the following command instead.
 
    ```shell
-   sudo zypper --gpg-auto-import-keys install palette-cli=<version>
+   sudo zypper --gpg-auto-import-keys install --no-confirm palette-cli=<version>
    ```
+
+   Replace `<version>` with the version to install.
 
 </TabItem>
 
 </Tabs>
 
-After the installation finishes, skip to [Log In to Palette](#log-in-to-palette).
+After the installation finishes, go to [Log In to Palette](#log-in-to-palette).
 
 ## Install the Binary Manually {#download-and-setup}
 
@@ -268,6 +274,8 @@ sudo zypper remove --no-confirm palette-cli
 </TabItem>
 
 </Tabs>
+
+If you installed the binary manually, delete it from the folder that you moved it to, such as `/usr/local/bin`.
 
 ## Next Steps
 
