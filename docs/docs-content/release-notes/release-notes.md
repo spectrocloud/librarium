@@ -377,6 +377,14 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
 
 #### Improvements
 
+<!-- https://spectrocloud.atlassian.net/browse/PLT-2579 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3583 -->
+
+- You can now install the Palette CLI with the `apt`, `dnf`, `yum`, or `zypper` package manager on Linux AMD64 and ARM64
+  hosts, instead of downloading the binary. Refer to
+  [Install with a Package Manager](../automation/palette-cli/install-palette-cli.md#install-with-a-package-manager) for
+  more information.
+
 #### Bug Fixes
 
 #### Deprecations and Removals
