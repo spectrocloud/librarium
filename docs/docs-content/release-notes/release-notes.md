@@ -203,9 +203,9 @@ tags: ["release-notes"]
 
 - Fixed an issue that caused AKS clusters with
   [local accounts disabled](../clusters/public-cloud/azure/enable-iam-features-aks/enable-microsoft-entra-id-aks.md) to
-  remain in the **Deleting** state when you deleted them through a Private Cloud Gateway (PCG). This occurred when
-  Palette's Microsoft Entra ID access token for the cluster expired during the deletion. Palette now renews the expired
-  token and completes the deletion.
+  remain in the **Deleting** state when you deleted them through a PCG. This occurred when Palette's Microsoft Entra ID
+  access token for the cluster expired during the deletion. Palette now renews the expired token and completes the
+  deletion.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCP-7958 -->
 
@@ -216,8 +216,8 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PCP-7962 -->
 
 - Fixed an issue that caused the bastion node of [AWS IaaS](../clusters/public-cloud/aws/architecture.md) clusters to
-  refuse SSH connections because Palette launched it from the cluster's node image. In AWS Commercial and AWS GovCloud
-  regions, the bastion node now uses an unmodified Ubuntu image.
+  refuse SSH connections because Palette launched it from the cluster's node image. In AWS Commercial Cloud and AWS
+  GovCloud regions, the bastion node now uses an unmodified Ubuntu image.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCP-7983 -->
 
@@ -240,13 +240,14 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12496 -->
 
 - Fixed an issue that prevented the **Updates** dialog from opening on a cluster after you edited the values of a pack
-  in place, when the pack name contained a slash (`/`), such as `bitnamicharts/nginx` from an OCI Helm registry.
+  in place. This occurred when the pack name contained a slash (`/`), such as `bitnamicharts/nginx` from an OCI Helm
+  registry.
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12536 -->
 
 - Fixed an issue that caused a self-hosted [PCG](../clusters/pcg/deploy-pcg-k8s.md) created through the Palette API with
-  a `ProjectUid` header to be missing from the **Private Cloud Gateways** list and impossible to delete. Palette now
-  creates self-hosted PCGs at the tenant scope, even when the request includes a `ProjectUid` header.
+  a `ProjectUid` header to be missing from the **Private Cloud Gateways** list. You also could not delete it. Palette
+  now creates self-hosted PCGs at the tenant scope, even when the request includes a `ProjectUid` header.
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12540 -->
 
@@ -258,7 +259,8 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12572 -->
 
 - Fixed an issue that caused the Palette API to reject valid [node pool](../clusters/cluster-management/node-pool.md)
-  **Additional Labels** whose value is a single character, such as `upgrade:b`, in cluster create requests.
+  **Additional Labels** whose value is a single character, such as the `b` value in `upgrade:b`, in cluster create
+  requests.
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12578 -->
 
@@ -384,8 +386,8 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 <!-- https://spectrocloud.atlassian.net/browse/PE-9872 -->
 
 - Fixed an issue that caused the Kubernetes resources created by an attached manifest to remain on Edge clusters after
-  you removed the manifest from the [cluster profile](../profiles/cluster-profiles/cluster-profiles.md), if no other
-  manifest was attached to the same pack layer.
+  you removed the manifest from the [cluster profile](../profiles/cluster-profiles/cluster-profiles.md). This occurred
+  when no other manifest was attached to the same pack layer.
 
 <!-- https://spectrocloud.atlassian.net/browse/PE-10146 -->
 
@@ -401,9 +403,9 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12833 -->
 
-- Fixed an issue that caused a node to remain in the **Deleting** state, and its Edge host to remain in use, after you
-  removed the Edge host from a node pool of an [Edge cluster](../clusters/edge/site-deployment/cluster-deployment.md).
-  This occurred when the Palette agent was updating the node's status at the same time.
+- Fixed an issue that caused a node to remain in the **Deleting** state after you removed its Edge host from a node pool
+  of an [Edge cluster](../clusters/edge/site-deployment/cluster-deployment.md). The Edge host also remained in use. This
+  occurred when the Palette agent was updating the node's status at the same time.
 
 #### Deprecations and Removals
 
