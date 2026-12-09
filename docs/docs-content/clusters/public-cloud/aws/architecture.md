@@ -208,7 +208,8 @@ architecture than its instance type.
 
 - AWS IaaS clusters with ARM64 node pools must use Palette eXtended Kubernetes (PXK) 1.36.6 or a later 1.36 patch
   version, or PXK 1.37.2 or later, for the Kubernetes layer of the cluster profile. Use Ubuntu 24.04 for the OS layer,
-  or Ubuntu 22.04 if you use the FIPS variant of PXK. Palette provides ARM64 images only for these combinations.
+  or Ubuntu 22.04 if you use the FIPS variant of PXK. Palette provides ARM64 images only for these PXK and Ubuntu
+  versions.
 
 - You cannot change the architecture of a deployed cluster. To run your workloads on another architecture, deploy a new
   cluster with instance types of that architecture.
@@ -217,7 +218,7 @@ architecture than its instance type.
   information.
 
 - Some packs do not provide ARM64 images. Before you deploy a cluster with ARM64 node pools, confirm that every pack in
-  your cluster profile supports ARM64.
+  your cluster profile supports ARM64. If a pack does not support ARM64, its pods fail to start on ARM64 nodes.
 
 ## Tags
 
