@@ -49,9 +49,35 @@ jobs:
       # Since this job is in the critical path, skipping it will prevent downstream jobs from running.
       - run: exit 0
 
+  pr-state:
+    name: Pull Request State
+    runs-on: ubuntu-latest
+    # The robot steps must not run once the pull request is closed or merged, because the head branch is then deleted.
+    permissions:
+      pull-requests: read
+    outputs:
+      open: ${{ steps.state.outputs.open }}
+    steps:
+      - name: Check that the pull request is still open
+        id: state
+        # Security: pass GitHub context values through env so they are data, not shell source text.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          state="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .state 2>/dev/null || true)"
+          if [ "$state" = "open" ]; then
+            printf 'open=true\n' >> "$GITHUB_OUTPUT"
+          else
+            printf 'open=false\n' >> "$GITHUB_OUTPUT"
+            printf 'Skipping the robots.txt and noIndex checks because the pull request state is "%s".\n' "${state:-unknown}" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
   robots-txt:
     name: Robots.txt Check
-    needs: [run-ci]
+    needs: [run-ci, pr-state]
+    if: ${{ needs.pr-state.outputs.open == 'true' }}
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -61,7 +87,8 @@ jobs:
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.head_ref }}
+          # The pull request ref survives the head branch being deleted on merge.
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
 
       - name: Setup Node.js environment
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
