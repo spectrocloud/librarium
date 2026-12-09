@@ -42,9 +42,21 @@ architecture.
 Each tab also includes a command to install a specific version. The
 [Downloads](../../downloads/cli-tools.md#palette-cli) page lists the recommended CLI version for each Palette release.
 
+:::warning
+
+If you installed the Palette CLI binary manually, remove it from `/usr/local/bin` before you install the package. The
+package installs the CLI to `/usr/bin/palette`. On the supported distributions, `/usr/local/bin` comes before `/usr/bin`
+in the default `PATH`, so the old binary runs instead of the packaged CLI.
+
+```shell
+sudo rm /usr/local/bin/palette
+```
+
+:::
+
 <Tabs groupId="linux-distribution">
 
-<TabItem label="Ubuntu" value="ubuntu">
+<TabItem label="Ubuntu and Debian" value="ubuntu">
 
 1. (Optional) If the `/etc/apt/keyrings` folder does not exist, create it.
 
@@ -62,8 +74,8 @@ Each tab also includes a command to install a specific version. The
 3. Add the Palette CLI repository to your `apt` sources.
 
    ```shell
-   echo 'deb [signed-by=/etc/apt/keyrings/palette-cli-ar.gpg] https://us-apt.pkg.dev/projects/palette-images palette-cli-apt main' | \
-   sudo tee /etc/apt/sources.list.d/palette-cli-release.list
+   echo 'deb [signed-by=/etc/apt/keyrings/palette-cli-ar.gpg] https://us-apt.pkg.dev/projects/palette-images spectro-apt main' | \
+   sudo tee /etc/apt/sources.list.d/spectro-apt.list
    ```
 
 4. Update the package index and install the Palette CLI.
@@ -80,12 +92,14 @@ Each tab also includes a command to install a specific version. The
 
 </TabItem>
 
-<TabItem label="RHEL" value="rhel">
+<TabItem label="RHEL, Fedora, and Amazon Linux" value="rhel">
+
+If your system uses `yum` instead of `dnf`, replace `dnf` with `yum` in the following commands.
 
 1. Add the Palette CLI package repository.
 
    ```shell
-   sudo dnf install --assumeyes https://us-yum.pkg.dev/projects/palette-images/spectro-yum/Packages/204700e34477a0abcdee824c1ed1b04a8c7c7ffcaac1c28d1c84beb586cb8611-palette-cli-repo-1.0.1-1.noarch.rpm
+   sudo dnf install --assumeyes https://us-yum.pkg.dev/projects/palette-images/spectro-yum/Packages/34f8bbd510343c2312b61897c49ecacbfa764cec574df99f626e704cbcebf4c3-palette-cli-repo-1.0.1-1.noarch.rpm
    ```
 
 2. Install the Palette CLI.
@@ -107,7 +121,7 @@ Each tab also includes a command to install a specific version. The
 1. Add the Palette CLI package repository.
 
    ```shell
-   sudo rpm --upgrade --verbose --hash https://us-yum.pkg.dev/projects/palette-images/spectro-yum/Packages/a16f9ccf4544fbe5807285b36650e6229a8cba2f1802400ed94e175a0119da71-palette-cli-suse-repo-1.0.1-1.noarch.rpm
+   sudo rpm --upgrade --verbose --hash https://us-yum.pkg.dev/projects/palette-images/spectro-yum/Packages/c6350d59ab39d887297fb758d94b5b74ab595feaa38e7da777298e17e43f8e3d-palette-cli-suse-repo-1.0.1-1.noarch.rpm
    ```
 
 2. Install the Palette CLI.
@@ -184,13 +198,50 @@ palette version
 Palette CLI version: 4.10.16-rev.3
 ```
 
+## Upgrade the Palette CLI
+
+If you installed the Palette CLI with a package manager, use the following command to upgrade it.
+
+<Tabs groupId="linux-distribution">
+
+<TabItem label="Ubuntu and Debian" value="ubuntu">
+
+```shell
+sudo apt-get update && sudo apt-get install --only-upgrade --yes palette-cli
+```
+
+</TabItem>
+
+<TabItem label="RHEL, Fedora, and Amazon Linux" value="rhel">
+
+If your system uses `yum` instead of `dnf`, replace `dnf` with `yum` in the following command.
+
+```shell
+sudo dnf upgrade --assumeyes palette-cli
+```
+
+</TabItem>
+
+<TabItem label="SUSE and openSUSE" value="suse">
+
+```shell
+sudo zypper update --no-confirm palette-cli
+```
+
+</TabItem>
+
+</Tabs>
+
+If you installed the binary manually, download a newer version from the
+[Downloads](../../downloads/cli-tools.md#palette-cli) page and replace the current binary.
+
 ## Uninstall the Palette CLI
 
 If you installed the Palette CLI with a package manager, use the following command to remove it.
 
 <Tabs groupId="linux-distribution">
 
-<TabItem label="Ubuntu" value="ubuntu">
+<TabItem label="Ubuntu and Debian" value="ubuntu">
 
 ```shell
 sudo apt-get remove --yes palette-cli
@@ -198,7 +249,9 @@ sudo apt-get remove --yes palette-cli
 
 </TabItem>
 
-<TabItem label="RHEL" value="rhel">
+<TabItem label="RHEL, Fedora, and Amazon Linux" value="rhel">
+
+If your system uses `yum` instead of `dnf`, replace `dnf` with `yum` in the following command.
 
 ```shell
 sudo dnf remove --assumeyes palette-cli
@@ -220,6 +273,3 @@ sudo zypper remove --no-confirm palette-cli
 
 Use the `--help` flag with any command to learn about its subcommands and flags. Refer to the
 [Commands](./commands/commands.md) page for the full command reference.
-
-To update a manually installed binary, download a newer version from the
-[Downloads](../../downloads/cli-tools.md#palette-cli) page and replace the current binary.
