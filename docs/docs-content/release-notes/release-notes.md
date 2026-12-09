@@ -143,6 +143,18 @@ tags: ["release-notes"]
   [Grant Cluster Access with EKS Access Entries](../clusters/public-cloud/aws/eks-access-entries.md) for more
   information.
 
+<!-- https://spectrocloud.atlassian.net/browse/PCP-2179 -->
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8076 -->
+
+- You can now deploy AWS IaaS and Amazon EKS clusters on AWS Graviton instance types, which use the ARM64 architecture.
+  Palette determines the architecture of each node pool from its instance type. On AWS IaaS clusters, Palette also
+  selects the matching ARM64 image. On Amazon EKS clusters, select one of the new **AL2023_ARM_64_STANDARD** or
+  **AL2023_ARM_64_NVIDIA** Amazon Machine Image (AMI) types. All node pools in a cluster must use the same architecture,
+  including the control plane pool of an AWS IaaS cluster. AWS IaaS clusters with ARM64 node pools must use Palette
+  eXtended Kubernetes (PXK). Refer to
+  [ARM64 Instance Types](../clusters/public-cloud/aws/architecture.md#arm64-instance-types) for more information,
+  including limitations.
+
 #### Improvements
 
 <!-- https://spectrocloud.atlassian.net/browse/PCP-7765 -->
