@@ -80,12 +80,13 @@ If the invitation link has expired or was already used, ask your organization ad
 
 1. In the header, select **Appliances**.
 
-2. On the card of the appliance that you want to download, select **Download**. The **Download Options** drawer opens.
+2. On the card of the appliance that you want to download, select **Download**. The download drawer for the appliance
+   opens.
 
-3. From **Select version**, choose the version to download. Artifact Studio labels FIPS builds **FIPS**.
+3. Under **Select Version**, choose the version to download. Artifact Studio labels FIPS builds **FIPS**.
 
-4. Next to each artifact that you need, select **Download**. The artifacts available depend on the appliance and
-   version.
+4. Under **Downloads**, select **Download** next to each artifact that you need. The artifacts available depend on the
+   appliance and version.
 
    | **Artifact**          | **Description**                                                                                                                                                              |
    | --------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -185,7 +186,7 @@ For more information about how Spectro Cloud signs artifacts, refer to
 
 ### Verify an Appliance
 
-The **Download Options** drawer displays **Appliance verification instructions** below the list of artifacts.
+The download drawer displays **Appliance verification instructions** below the list of artifacts.
 
 1. Under **Download the public key file**, select `spectro_public_key.pem`.
 
@@ -195,7 +196,7 @@ The **Download Options** drawer displays **Appliance verification instructions**
 
 3. Run the command in the directory that contains the artifact, its signature file, and the public key file. Each signed
    artifact has its own signature file, which Artifact Studio downloads together with the artifact when you select
-   **Download** in the **Download Options** drawer.
+   **Download** in the download drawer.
 
    | **Artifact**       | **Artifact file** | **Signature file**   |
    | ------------------ | ----------------- | -------------------- |
