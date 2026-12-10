@@ -1,0 +1,197 @@
+# Watches for upstream movement in Vale and the three style packages pinned in .vale.ini, which
+# Dependabot cannot see. The 2026-11-19 break happened this way: alex and write-good published
+# releases that declared a newer Vale than CI ran, so Writing Checks failed before linting.
+#
+# What it does:
+#   1. Compares the Vale version pinned in pull_request.yaml and spellcheck-report.yaml with each
+#      other and with the latest Vale release.
+#   2. Compares each package pin with its latest release, and reads the vale_version floor from
+#      that release's meta.json to catch an incompatible bump before it lands.
+#   3. When anything moved, dry-runs the latest packages against the docs with the pinned Vale and
+#      reports which rules gain error-level findings.
+#
+# Posts to Slack only when something changed, plus a step summary on every run.
+# Runs every Monday at 09:00 UTC, and on demand from the Actions tab.
+
+name: Vale Upstream Check
+
+on:
+  schedule:
+    - cron: '0 9 * * 1'
+  workflow_dispatch:
+
+concurrency:
+  group: vale-upstream-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check:
+    name: Check Vale and package releases
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Compare pins with upstream
+        id: compare
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          changed=false
+          pkg_changed=false
+          lines=""
+
+          add() { lines="${lines}$1"$'\n'; }
+
+          vale_pin=$(sed -n 's/^ *version: "\([0-9][0-9.]*\)"/\1/p' .github/workflows/pull_request.yaml | head -1)
+          spell_pin=$(sed -n 's/^ *vale_version=v\([0-9][0-9.]*\)/\1/p' .github/workflows/spellcheck-report.yaml | head -1)
+          if [ -z "$vale_pin" ] || [ -z "$spell_pin" ]; then
+            echo "Could not read the pinned Vale version. Check the parsing above against the workflows."
+            exit 1
+          fi
+          add "Pinned Vale: Writing Checks ${vale_pin}, Spellcheck ${spell_pin}"
+
+          if [ "$vale_pin" != "$spell_pin" ]; then
+            changed=true
+            add ":warning: the two Vale pins disagree"
+          fi
+
+          vale_latest=$(gh api repos/vale-cli/vale/releases/latest --jq .tag_name | sed 's/^v//')
+          if [ "$vale_latest" != "$vale_pin" ]; then
+            changed=true
+            add ":arrow_up: Vale ${vale_latest} is available, pinned ${vale_pin}"
+          fi
+
+          for pkg in alex write-good Google; do
+            pinned=$(grep -oE "github.com/vale-cli/${pkg}/releases/download/v[0-9.]+/" .vale.ini | head -1 | sed -E 's|.*/download/(v[0-9.]+)/|\1|')
+            if [ -z "$pinned" ]; then
+              add ":grey_question: ${pkg} is not pinned in .vale.ini"
+              changed=true
+              continue
+            fi
+            latest=$(gh api "repos/vale-cli/${pkg}/releases/latest" --jq .tag_name)
+            if [ "$pinned" != "$latest" ]; then
+              changed=true
+              pkg_changed=true
+              add ":package: ${pkg} ${latest} is available, pinned ${pinned}"
+            fi
+
+            asset=$(gh api "repos/vale-cli/${pkg}/releases/latest" --jq '.assets[0].browser_download_url')
+            curl -sSL "$asset" -o /tmp/pkg.zip
+            floor=$(unzip -p /tmp/pkg.zip '*/meta.json' 2>/dev/null | jq -r '.vale_version // ""' | tr -d '><= ' )
+            if [ -n "$floor" ]; then
+              lower=$(printf '%s\n%s\n' "$floor" "$vale_pin" | sort -V | head -1)
+              if [ "$lower" = "$vale_pin" ] && [ "$floor" != "$vale_pin" ]; then
+                changed=true
+                pkg_changed=true
+                add ":rotating_light: ${pkg} ${latest} requires Vale >= ${floor}, we run ${vale_pin}"
+              fi
+            fi
+          done
+
+          own=$(gh api repos/spectrocloud/spectro-vale-pkg/releases/latest --jq .tag_name)
+          add ":information_source: spectrocloud-docs-internal follows releases/latest, currently ${own}"
+
+          {
+            echo "changed=${changed}"
+            echo "pkg_changed=${pkg_changed}"
+            echo "message<<EOF"
+            printf '%s' "$lines"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+          if [ "$changed" = "false" ]; then
+            echo "All pins are current and compatible." | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Dry run the newer versions
+        if: steps.compare.outputs.pkg_changed == 'true'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+
+          vale_pin=$(sed -n 's/^ *version: "\([0-9][0-9.]*\)"/\1/p' .github/workflows/pull_request.yaml | head -1)
+          arch=$(uname -m)
+          if [ "$arch" = "x86_64" ]; then arch=Linux_64-bit; else arch=Linux_arm64; fi
+          curl -sSL "https://github.com/vale-cli/vale/releases/download/v${vale_pin}/vale_${vale_pin}_${arch}.tar.gz" | tar -xz -C /usr/local/bin vale
+          vale --version
+
+          # The pinned baseline uses the repository config as committed.
+          vale sync >/dev/null
+          git ls-files 'docs/**/*.md' | xargs vale --minAlertLevel=error --output=line > /tmp/pinned.txt 2>/dev/null || true
+
+          # The dry run resolves each package to its latest release, reusing the repository config.
+          mkdir -p /tmp/upstream/styles
+          cp .vale.ini /tmp/upstream/.vale.ini
+          sed -i 's|^StylesPath = .*|StylesPath = /tmp/upstream/styles|' /tmp/upstream/.vale.ini
+          sed -i -E 's|https://github.com/vale-cli/([A-Za-z-]+)/releases/download/v[0-9.]+/([A-Za-z0-9._-]+\.zip)|https://github.com/vale-cli/\1/releases/latest/download/\2|g' /tmp/upstream/.vale.ini
+          (cd /tmp/upstream && vale sync >/dev/null)
+          git ls-files 'docs/**/*.md' | xargs vale --config=/tmp/upstream/.vale.ini --minAlertLevel=error --output=line > /tmp/latest.txt 2>/dev/null || true
+
+          counts() { sed -E 's|^[^:]+:[0-9]+:[0-9]+:||' "$1" | cut -d: -f1 | sort | uniq -c | awk '{print $2, $1}'; }
+          counts /tmp/pinned.txt > /tmp/pinned.rules
+          counts /tmp/latest.txt > /tmp/latest.rules
+
+          pinned_total=$(wc -l < /tmp/pinned.txt | tr -d ' ')
+          latest_total=$(wc -l < /tmp/latest.txt | tr -d ' ')
+          tested=$(grep '^Packages' /tmp/upstream/.vale.ini | tr ',' '\n' | while read -r url; do
+            pkg=$(printf '%s' "$url" | sed -E 's#.*/([A-Za-z0-9_.-]+)/releases/.*#\1#')
+            ref=$(printf '%s' "$url" | sed -E 's#.*/releases/(latest|download/v[0-9.]+)/.*#\1#; s#download/##')
+            printf '%s %s, ' "$pkg" "$ref"
+          done | sed 's/, $//')
+
+          join -a1 -a2 -e 0 -o 0,1.2,2.2 /tmp/pinned.rules /tmp/latest.rules | awk '$2 != $3' > /tmp/changed.rules
+
+          {
+            echo "Dry run with the pinned Vale ${vale_pin}:"
+            echo "  pinned packages give ${pinned_total} error-level findings"
+            echo "  latest packages give ${latest_total} error-level findings"
+            echo "  tested against: ${tested}"
+            echo ""
+            if [ -s /tmp/changed.rules ]; then
+              echo "Rules that change:"
+              awk '{printf "  %-45s %5s -> %5s\n", $1, $2, $3}' /tmp/changed.rules
+            else
+              echo "No rule changes."
+            fi
+          } > /tmp/dryrun.txt
+          cat /tmp/dryrun.txt
+
+          {
+            echo "------------------------------"
+            cat /tmp/dryrun.txt
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Summary
+        if: steps.compare.outputs.changed == 'true'
+        env:
+          MESSAGE: ${{ steps.compare.outputs.message }}
+          PKG_CHANGED: ${{ steps.compare.outputs.pkg_changed }}
+        run: |
+          {
+            echo "## Vale upstream check"
+            printf '%s\n' "$MESSAGE"
+            if [ "$PKG_CHANGED" != "true" ]; then
+              echo ""
+              echo "No style package moved, so the dry run was skipped."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Notify Slack
+        if: steps.compare.outputs.changed == 'true'
+        # A missing or rotated webhook should not turn this check red; the step summary still has the report.
+        continue-on-error: true
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
+          SLACK_USERNAME: "spectromate"
+          SLACK_ICON_EMOJI: ":eyes:"
+          SLACK_COLOR: "#C5DEF5"
+          SLACKIFY_MARKDOWN: true
+          SLACK_MESSAGE: "${{ steps.compare.outputs.message }}Upstream moved. See the run summary for the dry-run delta."
