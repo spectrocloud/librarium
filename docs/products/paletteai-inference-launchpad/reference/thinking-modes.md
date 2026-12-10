@@ -1,70 +1,39 @@
 ---
-sidebar_label: "Thinking Directive Modes"
-title: "Thinking Directive Modes"
+sidebar_label: "Reasoning Depths"
+title: "Reasoning Depths"
 description:
-  "Reference of the Thinking directive modes on the Tier map, the effort levels, per-engine interpretation, the console
-  states that override the setting, and the Thinking values of semantic routing rules."
+  "Reference of the reasoning depths that the Thinking column offers for a Tier map row, a semantic routing rule, or a
+  Mid-Task Model Switching model on a PaletteAI Inference Launchpad appliance, and what the column shows when there is
+  no depth to set."
 hide_table_of_contents: false
 sidebar_position: 4.8
 tags: ["paletteai-inference-launchpad", "routing", "tier-map", "thinking", "reference"]
-keywords: ["launchpad", "ai", "thinking", "reasoning", "effort", "tier map"]
+keywords: ["launchpad", "ai", "thinking", "reasoning", "reasoning depth", "tier map"]
 ---
 
-This reference lists the Thinking directive modes on the [Tier Map](./glossary.md#tier-map) of a PaletteAI Inference
-Launchpad appliance, the effort levels, how each engine family interprets the level, and the console states that
-override the setting. For the concept behind the directive, refer to
-[The Thinking Directive](../explanation/thinking-directive.md). For the steps to set the directive, refer to
-[Set the Thinking Directive for a Tier](../how-to-guides/set-tier-thinking.md).
+This reference lists the reasoning depths that the **Thinking** column offers for a Tier map row, a semantic routing
+rule, or a Mid-Task Model Switching model on a PaletteAI Inference Launchpad appliance. For the concept behind the
+depth, refer to [Reasoning Depth](../explanation/thinking-directive.md). For the steps to set it, refer to
+[Set the Reasoning Level](../how-to-guides/set-tier-thinking.md).
 
-## Modes
+## Depths
 
-| **Mode**   | **Authored value** | **What the model does**                                                                                    |
-| ---------- | ------------------ | ---------------------------------------------------------------------------------------------------------- |
-| **off**    | `off`              | The model does not reason. It answers each request directly.                                               |
-| **on**     | `on`               | The model reasons at medium effort. Equivalent to `effort:medium`.                                         |
-| **effort** | `effort:<level>`   | The model reasons at the chosen level. Each level maps to the model's native effort control on the engine. |
+The set of depths is per model. The **Thinking** column lists only the depths that the row's model offers. For example,
+a model can offer the **low**, **high**, and **max** levels, but not **medium**. When you select **effort**, the level
+starts at the model's default.
 
-## Effort Levels
+| **Depth**                  | **What the model does**                            |
+| -------------------------- | -------------------------------------------------- |
+| **off**                    | Does not reason. It answers each request directly. |
+| **on**                     | Reasons at the model's own default level.          |
+| **effort** with **low**    | Reasons at the shallowest level.                   |
+| **effort** with **medium** | Reasons deeper than at **low**.                    |
+| **effort** with **high**   | Reasons deeper than at **medium**.                 |
+| **effort** with **max**    | Reasons at the deepest level the model offers.     |
 
-<!-- vale off -->
+## Rows without a Depth to Set
 
-| **Level** | **Authored value** | **Relative depth**                        |
-| --------- | ------------------ | ----------------------------------------- |
-| low       | `effort:low`       | Shortest hidden phase the model supports. |
-| medium    | `effort:medium`    | Default depth. Selected by a bare **on**. |
-| high      | `effort:high`      | Deeper reasoning than `medium`.           |
-| xhigh     | `effort:xhigh`     | Deeper reasoning than `high`.             |
-| max       | `effort:max`       | Deepest hidden phase the model supports.  |
-
-<!-- vale on -->
-
-## Per-Engine Interpretation of Effort
-
-| **Engine family**                 | **How the level is treated**                                                                                                      |
-| --------------------------------- | --------------------------------------------------------------------------------------------------------------------------------- |
-| Anthropic frontier                | Every level takes effect. Reasoning depth rises monotonically from `low` to `max`.                                                |
-| OpenAI frontier                   | Each model version supports its own set of levels. A level deeper than the model supports reduces to the deepest supported level. |
-| Local models                      | Only **on** and **off** are honored. Most local models do not read a graded level.                                                |
-| Engines with no reasoning surface | The directive is accepted and ignored. The row shows the ignored chip.                                                            |
-
-## Console States That Override the Setting
-
-| **State**                                         | **When it appears**                                                        | **Effect**                                                        |
-| ------------------------------------------------- | -------------------------------------------------------------------------- | ----------------------------------------------------------------- |
-| `off` is disabled                                 | The tier resolves to an OpenAI o-series or GPT-5 family model.             | The selector does not offer **off** for that tier.                |
-| Grey chip reading `ignored — no thinking surface` | The tier's resolved model runs on an engine that has no reasoning surface. | The engine ignores the directive; the request is served normally. |
-
-<!-- vale off -->
-
-## Thinking Values on Semantic Routing Rules
-
-<!-- vale on -->
-
-Each rule on the **Semantic routing** card has a **Thinking** column, which offers the following values.
-
-| **Value**     | **What the rule does**                                                                                                                  |
-| ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
-| **Inherited** | Uses the depth set on the Tier map alias that handed the request to the semantic router. The rule shows it as `from tier map: <level>`. |
-| **off**       | Turns reasoning off for this rule, whatever the alias says.                                                                             |
-| **on**        | Turns reasoning on for this rule, whatever the alias says.                                                                              |
-| **effort**    | Sets the reasoning level for this rule to **low**, **medium**, **high**, **xhigh**, or **max**, whatever the alias says.                |
+| **What the Thinking column shows** | **When it appears**                                                                                                                                                                                                     |
+| ---------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Not supported by this model`      | The row's model offers no reasoning choices. This is expected.                                                                                                                                                          |
+| No depth picker                    | The Tier map row's **Model** is **Use Semantic Router rules** or **Use Mid-Task Model Switching for routing**. The semantic routing rule or the Mid-Task Model Switching model that answers the request sets the depth. |

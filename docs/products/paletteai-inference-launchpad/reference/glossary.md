@@ -685,9 +685,9 @@ Refer to [System Prompts](../explanation/architecture.md#system-prompts) and
 A routing overlay that governs which model handles a client's requests when the request names a model by name or alias.
 The card lives on each client's **Routing** tab, alongside the [semantic routing](#semantic-routing) card. The Tier map
 is also set on the **Routing** step of a [policy](#policy), and a client follows its policy's Tier map unless it has its
-own. Each row maps an alias prefix to a Model and attaches a Thinking directive. A row whose Model is set to
-[Use Semantic Router Rules](#use-semantic-router-rules) hands the alias to the semantic router instead of settling it in
-the Tier map. Refer to [Routing Behavior](../explanation/routing-behavior.md) and
+own. Each row maps an alias prefix to a Model, and a row that names a model also sets its reasoning depth. A row whose
+Model is set to [Use Semantic Router Rules](#use-semantic-router-rules) hands the alias to the semantic router instead
+of settling it in the Tier map. Refer to [Routing Behavior](../explanation/routing-behavior.md) and
 [Manage a Client's Model Access](../how-to-guides/manage-client-model-access.md).
 
 ### Token and Tokenization
@@ -708,9 +708,8 @@ window. The appliance meters input tokens, output tokens, and derived cost for e
 ### Use Semantic Router Rules
 
 The special picker value on a [Tier map](#tier-map) row's Model column that hands the alias to the
-[semantic routing](#semantic-routing) rules instead of settling the request in the Tier map. The rule that answers takes
-the alias's Thinking directive as its inherited reasoning depth. Refer to
-[Routing Behavior](../explanation/routing-behavior.md#what-reaches-the-semantic-router).
+[semantic routing](#semantic-routing) rules instead of settling the request in the Tier map. The rule that answers sets
+the reasoning depth. Refer to [Routing Behavior](../explanation/routing-behavior.md#what-reaches-the-semantic-router).
 
 ## V
 
