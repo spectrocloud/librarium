@@ -177,22 +177,19 @@ alongside rows for built-in frontier providers. The tab does not split those two
 
 One row per registered client. Selecting a row opens the client's API tokens.
 
-| **Column**                  | **Definition**                                                                                                       |
-| --------------------------- | -------------------------------------------------------------------------------------------------------------------- |
-| **Client**                  | The client name. A client that has reached a quota limit also carries a blocked icon that names each limit reached.  |
-| **API Keys**                | The number of API tokens issued to the client, or `none`.                                                            |
-| **Local / Egress Requests** | Requests served on the appliance and requests routed externally, reported as a pair.                                 |
-| **Local / Egress Tokens**   | Tokens served on the appliance and tokens routed externally, reported as a pair.                                     |
-| **Total Local Quota**       | The client's total local token entitlement across the period, or `Unlimited` when the client carries no token limit. |
-| **Local Quota Used**        | The share of that entitlement the client has spent. Reads `—` when there is no entitlement to measure against.       |
-| **$ Cost Local / Egress**   | Local cost and external cost, reported as a pair.                                                                    |
+| **Column**                      | **Definition**                                                                                                      |
+| ------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| **Client**                      | The client name. A client that has reached a quota limit also carries a blocked icon that names each limit reached. |
+| **API Keys**                    | The number of API tokens issued to the client, or `none`.                                                           |
+| **Requests (Local / External)** | Requests served on the appliance and requests routed externally, reported as a pair.                                |
+| **Tokens (Local / External)**   | Tokens served on the appliance and tokens routed externally, reported as a pair.                                    |
+| **Cost (Local / External)**     | Local cost and external cost, reported as a pair.                                                                   |
+| **Savings**                     | The client's estimated savings in the period.                                                                       |
 
 Local and external figures are paired rather than summed, because a local quota and an external spend cap are separate
-budgets. Hold the pointer over a paired cell to display which figure is which. **Egress** covers traffic to built-in
+budgets. Hold the pointer over a paired cell to display which figure is which. **External** covers traffic to built-in
 frontier providers and to registered external inference endpoints together. To identify which registered endpoint served
 a request, open the **By Model** tab and look for the **External · egress** label.
-
-The columns on this tab do not sort. To rank clients, export the table and sort it in a spreadsheet.
 
 ### Client Detail View
 
@@ -303,31 +300,34 @@ The **By Client** tab exports as CSV or PDF. Both formats carry the same columns
 period on screen. Files are named `usage-by-client-<timestamp>.<extension>`.
 
 Each file opens with the report name, the period the figures cover, a note when the figures cover a shorter period than
-the one requested, and the time the file was generated. The header also carries the estimated savings against Opus 4.8
-and against GPT-5, the same figures as the **Estimated savings** card on the **Overview** page. When the savings cover a
-different period from the table, the header names that period. A savings figure that the appliance could not measure
-reads `not measured`. For how the savings are calculated, refer to
-[Estimated Savings](../explanation/estimated-savings.md).
+the one requested, and the time the file was generated. The header also carries the same savings figures as the
+**Estimated savings** card on the **Overview** page. It lists **Savings vs Claude**, **Savings vs GPT**, **Savings vs
+Gemini**, **Savings vs Rest**, and **Total savings**. When the savings cover a different period from the table, the
+header names that period. A savings figure that the appliance could not measure reads `not measured`. For how the
+savings are calculated, refer to [Estimated Savings](../explanation/estimated-savings.md).
 
-| **Field**                | **Definition**                                                           |
-| ------------------------ | ------------------------------------------------------------------------ |
-| **Client**               | The client name.                                                         |
-| **API keys**             | The number of API tokens issued to the client.                           |
-| **Local requests**       | Requests served on the appliance.                                        |
-| **Frontier requests**    | Requests routed to an external provider.                                 |
-| **Local tokens**         | Tokens served on the appliance.                                          |
-| **Frontier tokens**      | Tokens routed to an external provider.                                   |
-| **Total local quota**    | The client's total local token entitlement, or `Unlimited`.              |
-| **Local quota used (%)** | The share of that entitlement spent. Empty when there is no entitlement. |
-| **Cost local (USD)**     | Cost of locally served traffic.                                          |
-| **Cost frontier (USD)**  | Cost of externally routed traffic.                                       |
-| **Limits reached**       | Whether the client has reached a quota limit.                            |
+| **Field**                   | **Definition**                                                                   |
+| --------------------------- | -------------------------------------------------------------------------------- |
+| **Client name**             | The client name.                                                                 |
+| **Client id**               | The client ID.                                                                   |
+| **API keys**                | The number of API tokens issued to the client.                                   |
+| **Local requests**          | Requests served on the appliance.                                                |
+| **External requests**       | Requests routed to an external provider.                                         |
+| **Local tokens**            | Tokens served on the appliance.                                                  |
+| **External tokens**         | Tokens routed to an external provider.                                           |
+| **Cost local (USD)**        | Cost of locally served traffic.                                                  |
+| **Cost external (USD)**     | Cost of externally routed traffic.                                               |
+| **Savings vs Claude (USD)** | The client's estimated savings on requests that asked for an Anthropic model.    |
+| **Savings vs GPT (USD)**    | The client's estimated savings on requests that asked for an OpenAI model.       |
+| **Savings vs Gemini (USD)** | The client's estimated savings on requests that asked for a Google Gemini model. |
+| **Savings vs Rest (USD)**   | The client's estimated savings on requests that asked for any other model.       |
+| **Limits reached**          | Whether the client has reached a quota limit.                                    |
 
 Local and external figures are separate columns because they are separate budgets. Adding them together is not
 meaningful.
 
-The export names its external columns **Frontier**, while the on-screen table names the same figures **Egress**. The two
-terms refer to the same traffic: requests and tokens that left the appliance.
+The **External** columns cover requests and tokens that left the appliance. They report the same traffic as the external
+figures on the **By Client** tab.
 
 The two formats differ in how they carry values. CSV cells hold bare numbers so a spreadsheet can total or pivot them.
 PDF cells hold the formatted value with its unit, for a reader.
