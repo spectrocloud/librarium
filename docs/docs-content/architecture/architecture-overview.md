@@ -65,7 +65,11 @@ There are two main data flows represented in the provisioning flow (red) and mon
   agent will receive the updated and desired state from SaaS. It will then enforce the desired state by making cluster
   configuration changes accordingly.
 
+<!-- vale Vale.Terms = NO -->
+
 ### SaaS to Private Clouds / Data Center / Bare Metal
+
+<!-- vale Vale.Terms = YES -->
 
 For private clouds like VMware, since the Palette SaaS platform does not have direct access to the private cloud
 endpoint (e.g., vCenter), there is one extra component, Palette

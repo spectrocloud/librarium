@@ -114,7 +114,7 @@ Use the following steps to configure OneLogin as a third-party IdP in Palette.
 14. You can create an optional security policy. To create a security policy, navigate to **Security** and select
     **Policies**.
 
-15. Click **New User Policy**. Provide a policy name, such as "Admin policy", and configure the policy to meet your
+15. Click **New User Policy**. Provide a policy name, such as "Admin policy" and configure the policy to meet your
     requirements. Click **Save** to continue.
 
 16. Apply the policy to a user group that you create. To create a user group, navigate to the left **Main Menu**, select

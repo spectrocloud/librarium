@@ -80,8 +80,8 @@ create Palette Virtual Clusters as needed, or you can create virtual clusters ah
 members or downstream consumers can now focus on creating app profiles and deploying their applications. You have
 essentially enabled a Kubernetes PaaS experience for your organization.
 
-As the consumer of app mode, you simply focus on deploying your application to a Kubernetes cluster by specifying the
-app profile. The overhead of managing infrastructure has essentially been removed for you, thus freeing up your time to
+As the consumer of app mode, you focus on deploying your application to a Kubernetes cluster by specifying the app
+profile. The overhead of managing infrastructure has essentially been removed for you, thus freeing up your time to
 focus on what matters the most, developing an application that solves business problems.
 
 ### How to Access Each Mode?

@@ -218,9 +218,9 @@ Open a terminal window and set the `KUBECONFIG` environment variable to the file
 export KUBECONFIG=~/Downloads/admin.aws-profile-variables.kubeconfig
 ```
 
-Use the following command to get a listing of the default pod deployment for the Wordpress app. Three pods are displayed
+Use the following command to get a listing of the default pod deployment for the WordPress app. Three pods are displayed
 similar to the following output: one for MariaDB, one for WordPress database memory cache and one for the WordPress web
-server. The row highlighted in the output is an example of the Wordpress web server.
+server. The row highlighted in the output is an example of the WordPress web server.
 
 ```shell
 kubectl get pods --namespace wordpress
@@ -584,9 +584,9 @@ Open a terminal window and set the `KUBECONFIG` environment variable to the file
 export KUBECONFIG=~/Downloads/admin.aws-profile-var-tf.kubeconfig
 ```
 
-Use the following command to get a listing of the default pod deployment for the Wordpress app. Three pods are displayed
+Use the following command to get a listing of the default pod deployment for the WordPress app. Three pods are displayed
 similar to the following output: one for MariaDB, one for WordPress database memory cache and one for the WordPress web
-server. The row highlighted in the output is an example of the Wordpress web server.
+server. The row highlighted in the output is an example of the WordPress web server.
 
 ```shell
 kubectl get pods --namespace wordpress

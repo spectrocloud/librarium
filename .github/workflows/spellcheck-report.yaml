@@ -45,7 +45,8 @@ jobs:
 
           # Download a pinned Vale release for the detected architecture. Results differ between Vale versions, so
           # update this version deliberately and re-baseline vale-spellcheck-ignore.txt when you do.
-          vale_version=v3.24.0
+          # Keep in sync with the version pinned on the Writing Checks job in pull_request.yaml. See DOC-3479.
+          vale_version=v3.30.0
           wget https://github.com/vale-cli/vale/releases/download/$vale_version/vale_${vale_version:1}_$arch.tar.gz -O vale.tar.gz
 
           # Extract the binary

@@ -9,8 +9,8 @@ hide_table_of_contents: false
 sidebar_position: 20
 ---
 
-This page lists the Secure Shell (SSH) user names created on Kubernetes nodes, which vary by provider and Operating
-System (OS).
+This page lists the Secure Shell (SSH) user names created on Kubernetes nodes, which vary by provider and operating
+system.
 
 These user names are relevant when using [SSH key pairs](./ssh-keys.md) with your Palette host clusters.
 
@@ -49,7 +49,11 @@ nodes is critical, consider one of the following options:
 - Enable OS Login and associate your SSH key with your IAM identity. Refer to
   [How OS Login works](https://cloud.google.com/compute/docs/oslogin#how_os_login_works) for guidance.
 
+<!-- vale Vale.Terms = NO -->
+
 ## Data Center
+
+<!-- vale Vale.Terms = YES -->
 
 | Provider              | OS Pack    | SSH Username |
 | --------------------- | ---------- | ------------ |
