@@ -36,7 +36,22 @@ VMs on a single-node cluster restart when their node reboots. Refer to
 Review the following notes before you upgrade. Each note links to the steps for that change. For all changes in a
 release, refer to the VM Launchpad entries in the [Release Notes](../../release-notes/release-notes.md).
 
-<!-- TODO(DOC-3002): this page targets the default branch, which does not have the drop eight and drop nine content yet. Once #12833 merges, update this branch from the default branch and add, with the shipped version number: (1) the non-FIPS Keycloak replica stall note, linking ./troubleshooting.md#scenario---appliance-upgrade-stalls-when-keycloak-database-replicas-share-a-node (removed in the 2026-12-04 rebuild; text in this PR's earlier commit 05b4e25ed); (2) package files and branding images move to the package store, linking ./virtual-machines/packages.md#upgrade-considerations; (3) FIPS Zot moves onto SeaweedFS; (4) the Registry Password paragraph in step 5, linking ./troubleshooting.md#scenario---image-pulls-and-package-uploads-fail-after-a-registry-password-change; (5) drop nine, if they ship: the FIPS DRBD TLS migration (DOC-3577) and the SeaweedFS stall scenario (DOC-3576). -->
+- **(FIPS appliances, when you upgrade from a version earlier than 4.10.27)** The upgrade encrypts the Distributed
+  Replicated Block Device (DRBD) replication traffic of your Piraeus volumes with TLS, and existing volumes can fail to
+  attach after a node restarts. Before you upgrade, set the existing volumes to plain TCP. Refer to
+  [Prepare Existing DRBD Volumes for an Upgrade](./infrastructure/drbd-upgrade-preparation.md).
+
+- **(When you upgrade from a version earlier than 4.10.27)** The upgrade does not copy the custom packages and branding
+  images that you uploaded to the previous version, because VM Launchpad now stores them in a package store instead of
+  on a persistent volume. Keep a copy of each one before you upgrade, and upload it again after the upgrade. Refer to
+  [Upgrade Considerations](./virtual-machines/packages.md#upgrade-considerations).
+
+- **(Non-FIPS appliances, when you upgrade to a version earlier than 4.10.27)** An upgrade can stall when both replicas
+  of the Keycloak database store their data on the same node. Starting with version 4.10.27, the upgrade moves the
+  replicas that share a node to separate nodes before it drains the node. Refer to
+  [Appliance Upgrade Stalls When Keycloak Database Replicas Share a Node](./troubleshooting.md#scenario---appliance-upgrade-stalls-when-keycloak-database-replicas-share-a-node).
+
+<!-- TODO(DOC-3002): the drop nine notes were added on 2026-12-10. The FIPS Zot move onto SeaweedFS is not listed, because no release note or upgrade guidance covers it. Confirm with Sumit whether an upgrade note is needed. -->
 
 - **(From a version earlier than 4.10.25)** Non-FIPS appliances reserve more memory and ephemeral storage on each node
   after the upgrade, and the Kubelet restarts once on each node. Check each node before you upgrade. Refer to
@@ -62,11 +77,11 @@ release, refer to the VM Launchpad entries in the [Release Notes](../../release-
   the same variant that you installed. For a description of each variant, refer to
   [Install VM Launchpad](./install.md#install).
 
-  Local UI does not display the variant by name. To identify it, review the packs of the cluster in Local UI. The
-  storage pack is Piraeus or Portworx, and some packs show whether they are FIPS or non-FIPS. If you upload the content
-  bundle for a different variant, upload the content bundle for your variant, and then start the update again.
-
-  <!-- TODO(DOC-3002): Sumit (2026-11-07): no explicit variant indicator; a few packs show FIPS or non-FIPS, and the CSI pack is Piraeus or Portworx. Verify on an appliance where Local UI lists the packs and which packs show FIPS, then name the location here. Wrong-variant recovery (PVM 1472) answered 2026-11-09: "just reupload". -->
+  Local UI does not display the variant by name. To identify it, review the packs in the **Applications** section of the
+  cluster in Local UI. A FIPS appliance runs the `zot-registry-fips` and `piraeus-operator` packs, a non-FIPS Piraeus
+  appliance runs the `piraeus-operator-addon` pack, and a Portworx appliance runs the `portworx-generic-addon` pack. If
+  you upload the content bundle for a different variant, upload the content bundle for your variant, and then start the
+  update again.
 
 - An [Artifact Studio](https://artifact-studio.spectrocloud.com/) account in an organization that is entitled to VM
   Launchpad. Refer to [Sign In](../../downloads/artifact-studio-v2.md#sign-in).
@@ -109,16 +124,21 @@ bundle from the appliance. Refer to
 
 4. From the left main menu, select **Cluster**, and then select the **Configuration** tab.
 
-   <!-- TODO(DOC-3002): verify the update controls on an appliance. Internal sources describe a green Update button; PaletteAI Inference Launchpad uses an Update drop-down with Review Changes, and its Overview tab shows Update available. -->
+5. From the **Update** drop-down menu, select **Review Changes**.
 
-5. Select **Update**, and review the incoming values in each section. Expand every section, and do not change any value.
-   The update keeps your existing settings, including passwords. Do not generate or upload new certificates.
+6. In the **Review Changes** dialog, expand each change and review the incoming values. Do not change any value. Each
+   change shows the **Reviewed** status after you expand it. The update keeps your existing settings, including
+   passwords. Do not generate or upload new certificates.
 
-   <!-- TODO(DOC-3002): Sumit (2026-11-09): "don't upload the certs". Once the update controls are verified on an appliance, name the platform CA setting and its Generate option here (PVM 1472). -->
+   Do not change the **Registry Password** during the upgrade. SeaweedFS keeps the old password until it restarts. Image
+   pulls and package uploads fail until then. Refer to
+   [Image Pulls and Package Uploads Fail After a Registry Password Change](./troubleshooting.md#scenario---image-pulls-and-package-uploads-fail-after-a-registry-password-change).
 
-6. Select **Confirm Changes**, and then select **Update**.
+7. After every change shows the **Reviewed** status, select **Confirm Changes**.
 
-7. Monitor the progress on the **Overview** tab. Each node reboots in turn, and Local UI is unavailable while a node
+8. In the lower-left corner of the **Configuration** tab, select **Update** to start the upgrade.
+
+9. Monitor the progress on the **Overview** tab. Each node reboots in turn, and Local UI is unavailable while a node
    reboots. Log in again after each reboot.
 
    Rolling back an upgrade to the previous version is not supported. If the upgrade fails, contact Spectro Cloud support
@@ -131,10 +151,8 @@ bundle from the appliance. Refer to
 2. On the **Overview** tab, confirm that the cluster shows the **Running** and **Healthy** statuses and that every node
    is ready.
 
-3. Confirm that the **Applications** panel lists the new VM Launchpad version and that `virtual-machine-orchestrator`
-   shows the **Running** status.
-
-   <!-- TODO(DOC-3002): verify the Validate labels (Running, Healthy, Applications panel) on an appliance. -->
+3. In the **Applications** section, confirm that the `virtual-machine-orchestrator` pack shows the new version and the
+   **Running** status.
 
 4. Log in to VM Launchpad, and confirm that your VMs, VM templates, and DataVolumes are present. Refer to
    [Verify](./install.md#verify).
