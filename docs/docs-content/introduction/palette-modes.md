@@ -95,8 +95,8 @@ You might ask yourself, "How do I know which mode I should use?” The answer co
 
 - Choose cluster mode if you want to enable Kubernetes capabilities for others or configure Palette. Cluster mode,
   provides all the configuration options a power user wants.
-- Choose app mode if you want to simply deploy an application using Kubernetes without the infrastructure overhead. If
-  you want to simply try out Palette, app mode is a good starting point.
+- Choose app mode if you want to deploy an application using Kubernetes without the infrastructure overhead. If you want
+  to try out Palette, app mode is a good starting point.
 
 App Mode may not meet your needs if your application requires a lot of resources. The Palette-managed cluster group,
 called Beehive, imposes a resource limitation that could prevent a resource-heavy application from launching

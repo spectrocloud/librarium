@@ -58,7 +58,7 @@ Some of the endpoints require a cluster ID.
 
 :::info
 
-If you do not provide the `projectUid` header, then the assumed scope is of the tenant.
+If you do not provide the `ProjectUid` header, then the assumed scope is of the tenant.
 
 :::
 

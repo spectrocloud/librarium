@@ -14,7 +14,7 @@ Palette Virtual Machine Orchestrator (VMO) enables you to quickly deploy Virtual
 When deployed from a template, VMs include a disk template containing a pre-installed copy of the desired OS. The
 [KubeVirt Containerized Data Importer (CDI)](https://github.com/kubevirt/containerized-data-importer/tree/main) imports
 templates through [Data Volumes](https://github.com/kubevirt/containerized-data-importer/blob/main/doc/datavolumes.md).
-This guide demonstrates how to implement your own disk and VM templates using Kubevirt Data Volumes.
+This guide demonstrates how to implement your own disk and VM templates using KubeVirt Data Volumes.
 
 ## Prerequisites
 

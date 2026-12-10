@@ -157,7 +157,7 @@ If you do not provide the ProjectUid header, then the assumed scope is of the te
 ### Pagination
 
 API endpoints that return a list have a limit of 50 items per return payload. Pagination is necessary for this purpose.
-The API response for the list includes the `listMeta` resource that contains the `continue` token. To perform
+The API response for the list includes the `listmeta` resource that contains the `continue` token. To perform
 pagination, you need to check whether the `continue` token value is present in the API response. For subsequent
 requests, use the `continue` token as a query parameter to paginate the remaining resource items.
 

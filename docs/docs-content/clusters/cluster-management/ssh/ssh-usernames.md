@@ -9,8 +9,7 @@ hide_table_of_contents: false
 sidebar_position: 20
 ---
 
-This page lists the Secure Shell (SSH) user names created on Kubernetes nodes, which vary by provider and operating
-system.
+This page lists the Secure Shell (SSH) user names created on Kubernetes nodes, which vary by provider and OS pack.
 
 These user names are relevant when using [SSH key pairs](./ssh-keys.md) with your Palette host clusters.
 
