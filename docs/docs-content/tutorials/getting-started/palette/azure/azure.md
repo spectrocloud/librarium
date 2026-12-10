@@ -13,7 +13,7 @@ Palette supports integration with [Microsoft Azure](https://azure.microsoft.com/
 the Getting Started section are centered around a fictional case study company. This approach gives you a solution
 focused approach, while introducing you to Palette workflows and capabilities.
 
-## 🧑‍🚀 Welcome to Spacetastic!
+## 🧑‍🚀 Welcome to Spacetastic
 
 <PartialsComponent category="getting-started" name="spacetastic-landing-intro" />
 

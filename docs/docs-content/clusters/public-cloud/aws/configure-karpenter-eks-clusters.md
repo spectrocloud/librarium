@@ -302,8 +302,8 @@ managed by Palette.
     groups are only assigned to use a subset of the cluster's subnets, you may need to manually tag any additional
     subnets not associated with the node groups.
 
-  - If you are using a Z shell (ZSH), the final command to tag the security groups needs to be modified slightly. Change
-    `--resources "${SECURITY_GROUPS}"` to `--resources "${=SECURITY_GROUPS}"` to ensure proper execution in ZSH. This is
+  - If you are using a Z shell (zsh), the final command to tag the security groups needs to be modified slightly. Change
+    `--resources "${SECURITY_GROUPS}"` to `--resources "${=SECURITY_GROUPS}"` to ensure proper execution in zsh. This is
     only required if you have more than one security group to tag.
 
   :::
