@@ -191,16 +191,18 @@ budgets. Hold the pointer over a paired cell to display which figure is which. *
 frontier providers and to registered external inference endpoints together. To identify which registered endpoint served
 a request, open the **By Model** tab and look for the **External · egress** label.
 
+The columns on this tab sort.
+
 ### Client Detail View
 
 Four tiles summarize the open client.
 
-| **Tile**          | **Definition**                                                         |
-| ----------------- | ---------------------------------------------------------------------- |
-| **local input**   | Input tokens the appliance served for this client.                     |
-| **local output**  | Output tokens the appliance served for this client.                    |
-| **egress tokens** | Tokens routed to an external provider or registered external endpoint. |
-| **egress cost**   | External spend for this client.                                        |
+| **Tile**                        | **Definition**                                                         |
+| ------------------------------- | ---------------------------------------------------------------------- |
+| **local input**                 | Input tokens the appliance served for this client.                     |
+| **local output**                | Output tokens the appliance served for this client.                    |
+| **external inferencing tokens** | Tokens routed to an external provider or registered external endpoint. |
+| **external inferencing cost**   | External spend for this client.                                        |
 
 The **API keys** table lists each of the client's tokens.
 
