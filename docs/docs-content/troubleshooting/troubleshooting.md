@@ -13,6 +13,8 @@ support team by opening up a ticket through our [support page](http://support.sp
 
 - [Automation](automation.md)
 
+- [Backup and Restore](backup-restore.md)
+
 - [Cluster Deployment](cluster-deployment.md)
 
 - [Edge](edge/edge.md)

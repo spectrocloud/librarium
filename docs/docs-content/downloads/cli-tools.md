@@ -25,6 +25,10 @@ using the Spectro Cloud CLI tool.
 
 Select the correct Palette CLI version for your operating system and chip architecture.
 
+On Linux, you can also install the Palette CLI with a package manager instead of downloading the binary. Refer to
+[Install with a Package Manager](../automation/palette-cli/install-palette-cli.md#install-with-a-package-manager) for
+more information.
+
 <Tabs>
 
 <TabItem label="Linux AMD64" value="linux-amd64">

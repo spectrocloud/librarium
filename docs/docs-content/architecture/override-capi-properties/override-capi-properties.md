@@ -370,6 +370,12 @@ Palette only checks that the override YAML format is valid. It does not validate
 the CAPI provider schema, and it does not check whether a field is immutable. Invalid fields produce warning events on
 the cluster (refer to [Error Handling](#error-handling)).
 
+The exception is the EKS access configuration. Palette validates `accessConfig` and `accessEntries` in the
+`awsManagedControlPlane` override when you save it, and rejects a configuration that does not meet the access entry
+rules. Refer to
+[Grant Cluster Access with EKS Access Entries](../../clusters/public-cloud/aws/eks-access-entries.md#access-entry-configuration)
+for the validation rules.
+
 ### Error Handling
 
 If Palette cannot apply the override, it logs a warning cluster event that identifies the problematic field paths. The
