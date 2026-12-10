@@ -23,13 +23,14 @@ Refer to [Limitations](../vmo-pack/upgrade-vmo-pack.md#limitations).
 
 The upgrade reboots the nodes of the cluster one at a time, and Local UI is unavailable while a node reboots. On a
 multi-node cluster, KubeVirt handles the running VMs on each node according to their eviction strategy, which live
-migrates them to another node by default. VMs that cannot live migrate, such as VMs with GPUs or host devices, and the
-VMs on a single-node cluster restart when their node reboots. Refer to
-[Strategies](./kubevirt-configuration.md#strategies). Upgrade during a maintenance window.
+migrates them to another node by default. A VM that cannot live migrate, such as a VM with a GPU or a host device,
+blocks a node drain. Before you upgrade, handle each one as described in
+[Host Maintenance](./infrastructure/host-maintenance.md). On a single-node cluster, the VMs stop when the node reboots.
+Upgrade during a maintenance window.
 
 :::
 
-<!-- TODO(DOC-3002): Sumit (2026-11-09): "VMs will restart after the Host reflash is my understanding." Hedged; confirm with VMO QA before Ready, or keep as is. -->
+<!-- TODO(DOC-3002): the multi-node sentence now links Host Maintenance instead of claiming a restart. Robert Eckhardt (2026-12-10, #vmo-docs): "Our expectation is that clusters are homogeneous." Sumit (2026-12-10): single-node appliances may need a manual drain, "it may not auto drain"; Sharada Phadnis to confirm. Do not document a single-node drain step until she does. -->
 
 ## Upgrade Notes
 
@@ -51,7 +52,7 @@ release, refer to the VM Launchpad entries in the [Release Notes](../../release-
   replicas that share a node to separate nodes before it drains the node. Refer to
   [Appliance Upgrade Stalls When Keycloak Database Replicas Share a Node](./troubleshooting.md#scenario---appliance-upgrade-stalls-when-keycloak-database-replicas-share-a-node).
 
-<!-- TODO(DOC-3002): the drop nine notes were added on 2026-12-10. The FIPS Zot move onto SeaweedFS is not listed, because no release note or upgrade guidance covers it. Confirm with Sumit whether an upgrade note is needed. -->
+<!-- TODO(DOC-3002): the drop nine notes were added on 2026-12-10. The FIPS Zot move onto SeaweedFS is not listed, because no release note or upgrade guidance covers it. Sumit (2026-12-10) deferred the question to Ahmed Kadri and Sanjana Melkote; no answer yet. -->
 
 - **(From a version earlier than 4.10.25)** Non-FIPS appliances reserve more memory and ephemeral storage on each node
   after the upgrade, and the Kubelet restarts once on each node. Check each node before you upgrade. Refer to
@@ -89,10 +90,8 @@ release, refer to the VM Launchpad entries in the [Release Notes](../../release-
 - An OS boot disk of at least 750 GB on each node, to hold the new content bundle. Refer to
   [Hardware Requirements](./install.md#hardware-requirements).
 
-- A supported upgrade path. You can upgrade from any 4.10 release directly to a later 4.10 release. To upgrade from a
-  4.9 release, upgrade to the latest 4.9 release first.
-
-  <!-- TODO(DOC-3002): Sumit (2026-11-09): any 4.10 to 4.10 upgrade is fine. Still open: for a 4.9.x appliance, after the latest 4.9.x, does the next hop go to the latest 4.10 drop or to a specific 4.10 release? (Sumit 2026-11-07 said "4.10.0"; PVM 1188 says 4.9.x straight to KubeVirt 1.9 can crash VMs.) Shubham Rajvanshi or Abirami Subbiah to confirm. -->
+- A supported upgrade path. You can upgrade from any 4.10 release directly to a later 4.10 release. PaletteAI VM
+  Launchpad appliances start at 4.10, so an appliance never upgrades from an earlier release.
 
 - (Recommended) A snapshot of each VM. Rolling back an upgrade is not supported. Refer to
   [Create a Snapshot](./virtual-machines/snapshots.md#create-a-snapshot).
@@ -126,7 +125,7 @@ bundle from the appliance. Refer to
 
 5. From the **Update** drop-down menu, select **Review Changes**.
 
-6. In the **Review Changes** dialog, expand each change and review the incoming values. Do not change any value. Each
+6. In the **Review Changes** dialog, expand each change to review the incoming values. Do not change any value. Each
    change shows the **Reviewed** status after you expand it. The update keeps your existing settings, including
    passwords. Do not generate or upload new certificates.
 
