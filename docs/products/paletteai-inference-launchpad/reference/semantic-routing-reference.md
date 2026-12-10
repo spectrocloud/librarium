@@ -93,11 +93,12 @@ In each hint, `<n>` is the Complexity threshold. When the **Fallback** rule also
 box default model.
 
 The six categories in the routing editors are **Code planning**, **Code development**, **Code refactoring**, **Code
-review**, **Code test generation**, and **General**. For the **Thinking** values, refer to
-[Thinking Directive Modes](./thinking-modes.md#thinking-values-on-semantic-routing-rules).
+review**, **Code test generation**, and **General**. For the **Thinking** depths, refer to
+[Reasoning Depths](./thinking-modes.md).
 
-Every rule starts filled with the model and reasoning depth that apply to the client today. A rule that follows the
-defaults is tagged `default`.
+Every rule starts filled with the model and reasoning depth that apply to the client today. A rule's **Model** column
+shows the box default model when neither the rule nor its category's **Fallback** rule names a model. A rule that
+follows the defaults is tagged `default`.
 
 ## Complexity Threshold
 

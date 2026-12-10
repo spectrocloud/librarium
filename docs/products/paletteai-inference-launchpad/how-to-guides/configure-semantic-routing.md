@@ -162,8 +162,9 @@ client. The detail panel opens from inside the client's workspace.
    [Manage a Client's Model Access](./manage-client-model-access.md#allow-a-client-to-reach-external-models).
 
 9. _(Optional)_ For each rule you want to change, choose a value in the **Thinking** column. If you choose **effort**,
-   also choose a level. For the values, refer to
-   [Thinking Directive Modes](../reference/thinking-modes.md#thinking-values-on-semantic-routing-rules).
+   also choose a level. For the depths, refer to [Reasoning Depths](../reference/thinking-modes.md).
+
+   - To clear a warning in the **Thinking** column after you change the rule's **Model**, select a different level.
 
 10. Select **Save**, and then select **Save** in the **Save semantic routing** dialog. **Save** stays unavailable until
     every rule you changed names a model.
@@ -221,8 +222,11 @@ platform administrator can set recording, and it needs the semantic router runni
 
 2. Select **Create Policy** to start a new policy, or open the three-dot menu on a policy's row and select **Edit**.
 
-3. Go to the **Routing** step of the wizard, or the **Routing** section of the policy's page. In the **Decision
-   recording** section, turn on **Record the classified turns of this policy's clients**.
+3. Go to the **Routing** step of the wizard, or the **Routing** section of the policy's page. In **Semantic routing**,
+   under **Decision recording**, turn on **Record the classified turns of this policy's clients**.
+
+   - To show **Decision recording**, set the **Model** of at least one alias in the **Tier map** to **Use Semantic
+     Router rules**.
 
 4. _(Optional)_ In **Turns kept per client**, enter how many requests each client keeps. Leave it empty for the default
    of 1,000.
