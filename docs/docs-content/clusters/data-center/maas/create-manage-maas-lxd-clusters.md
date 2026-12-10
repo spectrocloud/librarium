@@ -35,8 +35,8 @@ The deployment of MAAS clusters to LXD VMs is limited to the Kubernetes distribu
   - If you are using a self-hosted Palette or Palette VerteX instance that has a direct connection to your MAAS
     environment, you can use Palette's [System Private Gateway](../../pcg/architecture.md#system-private-gateway).
 
-- A [cluster profile](../../../profiles/cluster-profiles/cluster-profiles.md) for the MAAS environment. The Operating
-  System (OS) image used in your cluster profile must be downloaded and available in your MAAS environment. Review
+- A [cluster profile](../../../profiles/cluster-profiles/cluster-profiles.md) for the MAAS environment. The OS image
+  used in your cluster profile must be downloaded and available in your MAAS environment. Review
   [How to use standard images](https://canonical.com/maas/docs/about-images) for guidance on downloading OS images for
   MAAS.
 
