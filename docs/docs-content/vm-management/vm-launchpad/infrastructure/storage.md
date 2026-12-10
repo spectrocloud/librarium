@@ -246,7 +246,7 @@ for instructions.
 3. Enter a **Name**. The **Namespace** is preset to `portworx` and cannot be changed, because the Portworx Storage
    Cluster must use the `portworx` namespace.
 
-4. (Optional) Under **Metadata**, add labels and annotations. The appliance pre-populates the Portworx annotations the
+4. _(Optional)_ Under **Metadata**, add labels and annotations. The appliance pre-populates the Portworx annotations the
    cluster requires, such as `portworx.io/misc-args`, `portworx.io/pvc-controller-port`, and
    `portworx.io/pvc-controller-secure-port`.
 
@@ -273,33 +273,59 @@ for instructions.
 9. Configure the remaining wizard sections from the left panel. The following table describes the most common fields.
    The **Summary** and **Validation** panels on the right update as you go.
 
-   | **Section**         | **What you configure**                                                                                                                                                                                                                                                                                                                                                                                                                               |
-   | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | **General**         | **Secrets Provider**: `k8s` stores Portworx credentials as Kubernetes secrets.<br />**Custom Image Registry**: a registry prefix prepended to every Portworx image, required for airgapped clusters and left empty on connected clusters to pull from `docker.io`.<br />**Image**: the Portworx image.                                                                                                                                               |
-   | **Storage**         | _(Local disks only)_ The node-local block **Devices** Portworx claims, the **System Metadata Device**, and optional **Journal Device**, **KVDB Device**, and **Cache Devices**. Select **Force Use Disks** to reuse disks that already carry data, or **Use All** to claim every available disk. Use the block-device picker's [disk partitioning workflow](#partition-a-disk-for-storage) to carve dedicated KVDB, journal, or metadata partitions. |
-   | **Nodes**           | _(Local disks only)_ Per-node storage overrides for heterogeneous hardware.                                                                                                                                                                                                                                                                                                                                                                          |
-   | **Cloud Storage**   | _(Pure FlashArray only)_ The size in GiB of each **Device Specs** pool, the **Kvdb Device Spec** and **System Metadata Device Spec** sizes, the optional **Journal Device Spec** and **Capacity Specs**, and the cloud drive **Provider** (`pure`).                                                                                                                                                                                                  |
-   | **Pure Platform**   | _(Pure FlashArray only)_ Optional **Fusion** and **Integration Operator** settings.                                                                                                                                                                                                                                                                                                                                                                  |
-   | **Kvdb**            | The Portworx key-value store. Keep **Internal** selected for an internal KVDB, or clear it and provide **Endpoints** and an **Auth Secret** for an external KVDB. Select **Enable TLS** to secure KVDB traffic.                                                                                                                                                                                                                                      |
-   | **Csi**             | Enable the Portworx CSI driver and choose an internal or external CSI deployment.                                                                                                                                                                                                                                                                                                                                                                    |
-   | **Network**         | The **Data Interface** Portworx uses for storage traffic and the **Mgmt Interface** it uses for management traffic.                                                                                                                                                                                                                                                                                                                                  |
-   | **Volumes**         | Default settings applied to new Portworx volumes.                                                                                                                                                                                                                                                                                                                                                                                                    |
-   | **Autopilot**       | Enable Portworx Autopilot to automatically expand capacity as pools fill.                                                                                                                                                                                                                                                                                                                                                                            |
-   | **Delete Strategy** | How Portworx cleans up when you delete the cluster: `Uninstall`, `UninstallAndWipe`, or `UninstallAndDelete`. Select **Ignore Volumes** to leave provisioned volumes in place.                                                                                                                                                                                                                                                                       |
-   | **Env**             | Environment variables that the storage cluster passes to Portworx, such as `PURE_FLASHARRAY_SAN_TYPE`.                                                                                                                                                                                                                                                                                                                                               |
+   | **Section**         | **What you configure**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+   | ------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **General**         | **Secrets Provider**: `k8s` stores Portworx credentials as Kubernetes secrets.<br />**Custom Image Registry**: leave empty in connected and airgapped environments. The appliance serves every Portworx image from its built-in registry, and any value in this field stops Portworx from pulling its images, so the storage cluster does not start. The field's help text says that airgapped clusters require a value, but that requirement does not apply to VM Launchpad appliances.<br />**Image**: the Portworx image. |
+   | **Storage**         | _(Local disks only)_ The node-local block **Devices** Portworx claims, plus optional **Journal Device**, **KVDB Device**, and **Cache Devices**. Leave **Devices** empty and set each node's data disks and **System Metadata Device** in the **Nodes** section, as described in step 10. Select **Force Use Disks** to reuse disks that already carry data. Use the block-device picker's [disk partitioning workflow](#partition-a-disk-for-storage) to carve dedicated KVDB, journal, or metadata partitions.             |
+   | **Nodes**           | _(Local disks only)_ Per-node storage settings, such as the data disks and **System Metadata Device** of each node, on the **Per-Node Storage** card. Add one entry per node with **By node name**, as described in step 10. Use **By label** only for nodes that have identical disk layouts.                                                                                                                                                                                                                               |
+   | **Cloud Storage**   | _(Pure FlashArray only)_ The size in GiB of each **Device Specs** pool, the **Kvdb Device Spec** and **System Metadata Device Spec** sizes, the optional **Journal Device Spec** and **Capacity Specs**, and the cloud drive **Provider** (`pure`).                                                                                                                                                                                                                                                                          |
+   | **Pure Platform**   | _(Pure FlashArray only)_ Optional **Fusion** and **Integration Operator** settings.                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+   | **Kvdb**            | The Portworx key-value store. Keep **Internal** selected for an internal KVDB, or clear it and provide **Endpoints** and an **Auth Secret** for an external KVDB. Select **Enable TLS** to secure KVDB traffic.                                                                                                                                                                                                                                                                                                              |
+   | **Csi**             | Enable the Portworx CSI driver and choose an internal or external CSI deployment.                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+   | **Network**         | The **Data Interface** Portworx uses for storage traffic and the **Mgmt Interface** it uses for management traffic.                                                                                                                                                                                                                                                                                                                                                                                                          |
+   | **Volumes**         | Default settings applied to new Portworx volumes.                                                                                                                                                                                                                                                                                                                                                                                                                                                                            |
+   | **Autopilot**       | Enable Portworx Autopilot to automatically expand capacity as pools fill.                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+   | **Delete Strategy** | How Portworx cleans up when you delete the cluster: `Uninstall`, `UninstallAndWipe`, or `UninstallAndDelete`. Select **Ignore Volumes** to leave provisioned volumes in place.                                                                                                                                                                                                                                                                                                                                               |
+   | **Env**             | Environment variables that the storage cluster passes to Portworx, such as `PURE_FLASHARRAY_SAN_TYPE`.                                                                                                                                                                                                                                                                                                                                                                                                                       |
 
    If you use a V1 Storage Cluster, you do not need to create a separate metadata device. Portworx uses one unmounted
    partition or a raw unmounted disk that you provide.
 
-10. (Optional) Select **Advanced** to edit the `StorageCluster` as raw YAML instead of using the form.
+10. _(Local disks only)_ Set the data disks and the system metadata partition of each node in the **Nodes** section, on
+    the **Per-Node Storage** card. Disk names such as `/dev/nvme0n1` can differ between nodes, so one **Devices** list
+    in the **Storage** section cannot fit every node. Leave the **Devices** list in the **Storage** section empty.
 
-11. Review the **Summary** and confirm that **Validation** reports no issues, and then select **Save** in the
+    In the **Nodes** section, take the following steps.
+
+    - Select **Add item**, select **By node name**, and then select a node.
+    - Under **Storage**, select the data disks of that node in **Devices**. The list shows only the disks on the
+      selected node.
+    - Expand the collapsed fields, open the **System Metadata Device** drop-down menu, select **Other path**, and enter
+      `/dev/disk/by-partlabel/csi-metadata-partition`. The appliance installer creates a partition with this label on
+      the operating system disk of every node.
+
+    Disk names such as `/dev/nvme0n1` can also change when a node reboots. Before you save, confirm that each disk you
+    select in **Devices** is the one you intend. The list identifies each disk by its size and model; it does not show
+    serial numbers, so disks of the same model and size look identical. The
+    `/dev/disk/by-partlabel/csi-metadata-partition` path follows its partition, so it stays correct after a reboot.
+
+11. _(Local disks only)_ Repeat step 10 for every node in the cluster, and for each node that you add to the cluster
+    later. If a node has no entry in the **Nodes** section, it uses the **Storage** section. With no **Devices** in that
+    section, Portworx
+    [claims every available disk](https://docs.portworx.com/portworx-enterprise/reference/crd/storage-cluster#storage-configuration)
+    on the node, including new disks and disks that you intend for other workloads. A node whose listed **Devices**
+    Portworx cannot claim joins the cluster without storage. Do not select **Use All** in the **Storage** section or in
+    an entry in the **Nodes** section.
+
+12. _(Optional)_ Select **Advanced** to edit the `StorageCluster` as raw YAML instead of using the form.
+
+13. Review the **Summary** and confirm that **Validation** reports no issues, and then select **Save** in the
     upper-right corner.
 
 :::warning
 
-Portworx claims and formats the disks and devices you select in the **Storage** section. Confirm that each disk carries
-nothing you need before you save the cluster.
+Portworx claims and formats the disks and devices that you select in the **Storage** and **Nodes** sections. Confirm
+that each disk carries nothing you need before you save the cluster.
 
 :::
 
@@ -367,7 +393,7 @@ Start from a device field that supports partitioning in the Portworx Storage Clu
    partition** to split one disk into several labeled partitions in a single operation, for example a 64 GiB metadata
    partition plus a data partition.
 
-4. (Optional) To size the last partition to the remaining free space on the disk, set it to **Use remaining space**
+4. _(Optional)_ To size the last partition to the remaining free space on the disk, set it to **Use remaining space**
    instead of a fixed size. Only the last row can use remaining space.
 
 5. Review the summary, then type the exact device name to confirm. The confirmation is deliberate, because the operation
@@ -381,9 +407,11 @@ partitioned from is filled with the new partition path right away.
 
 :::warning
 
-VMO never partitions or wipes the disk that hosts the operating system. The safety guard detects only active mounts,
-holders, and in-use state. It does not detect inactive members, such as an unmounted LVM physical volume or a
-non-assembled software RAID member. Before you partition or wipe a disk, confirm it carries nothing you need.
+The partition tool never partitions or wipes the disk that hosts the operating system. On the Portworx variant, the
+appliance installer already creates a `csi-metadata-partition` on that disk for the Portworx system metadata. The
+partition tool's safety guard detects only active mounts, holders, and in-use state. It does not detect inactive
+members, such as an unmounted LVM physical volume or a non-assembled software RAID member. Before you partition or wipe
+a disk, confirm it carries nothing you need.
 
 :::
 
