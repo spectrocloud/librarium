@@ -56,14 +56,43 @@ jobs:
     permissions:
       contents: write
       issues: write
+      pull-requests: read
     steps:
+      - name: Check that the pull request is still open
+        id: gate
+        # Skip only when the pull request is closed, because the head branch is deleted on merge and the job would fail on a missing ref.
+        # Any other state, including an API error, fails the job, so a broken token or a rate limit cannot silently pass the required check.
+        # Security: pass GitHub context values through env so they are data, not shell source text.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          state="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .state)"
+          case "$state" in
+            open)
+              printf 'open=true\n' >> "$GITHUB_OUTPUT"
+              ;;
+            closed)
+              printf 'open=false\n' >> "$GITHUB_OUTPUT"
+              printf 'Skipping the robots.txt and noIndex checks because the pull request is closed or merged.\n' >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              printf 'Unexpected pull request state: "%s".\n' "$state" >&2
+              exit 1
+              ;;
+          esac
+
       - name: Checkout Repository
+        if: ${{ steps.gate.outputs.open == 'true' }}
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          ref: ${{ github.head_ref }}
+          # The pull request ref survives the head branch being deleted on merge.
+          ref: refs/pull/${{ github.event.pull_request.number }}/head
 
       - name: Setup Node.js environment
+        if: ${{ steps.gate.outputs.open == 'true' }}
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
         uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6 as of May 6, 2026
         with:
@@ -71,8 +100,10 @@ jobs:
           cache: "npm"
 
       - run: npm ci
+        if: ${{ steps.gate.outputs.open == 'true' }}
 
       - name: Determine branch name
+        if: ${{ steps.gate.outputs.open == 'true' }}
         id: extract_branch
         # Security: pass GitHub context values through env so untrusted branch names are data, not shell source text.
         # printf avoids echo edge cases and prevents newline injection into GITHUB_ENV.
@@ -88,6 +119,7 @@ jobs:
           fi
 
       - name: Check if robots.txt exists and create if missing
+        if: ${{ steps.gate.outputs.open == 'true' }}
         shell: bash
         run: |
             if [ ! -f "static/robots.txt" ]; then
@@ -106,13 +138,16 @@ jobs:
             fi
             
       - name: Ensure noIndex is set
+        if: ${{ steps.gate.outputs.open == 'true' }}
         id: check_noindex
         run: node scripts/noindex_docusaurus_config.js $PWD
 
       - name: Auto Format (Prettier)
+        if: ${{ steps.gate.outputs.open == 'true' }}
         run: make format
 
       - name: Detect changes
+        if: ${{ steps.gate.outputs.open == 'true' }}
         id: changes
         shell: bash
         run: |
@@ -121,8 +156,35 @@ jobs:
           else
             echo "detected=false" >> "$GITHUB_OUTPUT"
           fi
+
+      - name: Check that the pull request is still open before committing
+        id: gate2
+        if: ${{ steps.gate.outputs.open == 'true' }}
+        # The pull request can merge during the checks above, so read the state again before pushing to the head branch.
+        # Security: pass GitHub context values through env so they are data, not shell source text.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          state="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .state)"
+          case "$state" in
+            open)
+              printf 'open=true\n' >> "$GITHUB_OUTPUT"
+              ;;
+            closed)
+              printf 'open=false\n' >> "$GITHUB_OUTPUT"
+              printf 'Skipping the commit because the pull request merged or closed while the checks ran.\n' >> "$GITHUB_STEP_SUMMARY"
+              ;;
+            *)
+              printf 'Unexpected pull request state: "%s".\n' "$state" >&2
+              exit 1
+              ;;
+          esac
+
       - name: Commit Changes
         id: commit
+        if: ${{ steps.changes.outputs.detected == 'true' && steps.gate2.outputs.open == 'true' }}
         uses: ./.github/actions/commit-changes
         with:
           method: git
@@ -132,7 +194,7 @@ jobs:
           file_regex: "\\.(js|txt)$"
 
       - name: Slack Notification
-        if: ${{ failure() && github.event.pull_request.head.repo.fork == false }}
+        if: ${{ failure() && github.event.pull_request.head.repo.fork == false && steps.gate2.outputs.open != 'false' }}
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
         uses: rtCamp/action-slack-notify@33ca3be66c6f378fe1610fd1d5258632dbed5e58 # v2.4.0
         env:
@@ -143,7 +205,7 @@ jobs:
           SLACK_MESSAGE: " The PR for version branch ${{env.GITHUB_BRANCH}} failed when attempting add a robot.txt file or update the docusaurus.config.js. Review the GitHub Actions logs for more details."
         
       - name: Post Netlify progress
-        if: ${{ steps.changes.outputs.detected == 'true' && github.event.pull_request.head.repo.fork == false }}
+        if: ${{ steps.changes.outputs.detected == 'true' && steps.gate2.outputs.open == 'true' && github.event.pull_request.head.repo.fork == false }}
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
         uses: actions/github-script@373c709c69115d41ff229c7e5df9f8788daa9553 # v9 as of May 10, 2026
         with:
