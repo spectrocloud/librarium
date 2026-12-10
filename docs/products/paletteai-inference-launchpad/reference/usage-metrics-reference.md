@@ -328,8 +328,7 @@ savings are calculated, refer to [Estimated Savings](../explanation/estimated-sa
 Local and external figures are separate columns because they are separate budgets. Adding them together is not
 meaningful.
 
-The **External** columns cover requests and tokens that left the appliance. They report the same traffic as the external
-figures on the **By Client** tab.
+The **External** columns report the same traffic as the external figures on the **By Client** tab.
 
 The two formats differ in how they carry values. CSV cells hold bare numbers so a spreadsheet can total or pivot them.
 PDF cells hold the formatted value with its unit, for a reader.
