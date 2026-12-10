@@ -305,15 +305,17 @@ for instructions.
       the operating system disk of every node.
 
     Disk names such as `/dev/nvme0n1` can also change when a node reboots. Before you save, confirm that each disk you
-    select in **Devices** is the one you intend by its size and model. The
+    select in **Devices** is the one you intend. The list identifies each disk by its size and model; it does not show
+    serial numbers, so disks of the same model and size look identical. The
     `/dev/disk/by-partlabel/csi-metadata-partition` path follows its partition, so it stays correct after a reboot.
 
 11. _(Local disks only)_ Repeat step 10 for every node in the cluster, and for each node that you add to the cluster
     later. If a node has no entry in the **Nodes** section, it uses the **Storage** section. With no **Devices** in that
     section, Portworx
     [claims every available disk](https://docs.portworx.com/portworx-enterprise/reference/crd/storage-cluster#storage-configuration)
-    on the node, including new disks and disks that you intend for other workloads. Do not select **Use All** in the
-    **Storage** section or in an entry in the **Nodes** section.
+    on the node, including new disks and disks that you intend for other workloads. A node whose listed **Devices**
+    Portworx cannot claim joins the cluster without storage. Do not select **Use All** in the **Storage** section or in
+    an entry in the **Nodes** section.
 
 12. _(Optional)_ Select **Advanced** to edit the `StorageCluster` as raw YAML instead of using the form.
 
