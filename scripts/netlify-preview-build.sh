@@ -103,10 +103,11 @@ if [[ "$build_packs" == true ]]; then
   export DISABLE_PACKS_INTEGRATIONS=false
   log "Building the pack pages."
   # The pack pages take the build to the build machine's memory limit, 10.72 GiB (DOC 3452). Two changes keep it
-  # under: the Rspack persistent cache is off (read in docusaurus.config.js), which saves about 1.7 GiB while Rspack
-  # bundles, and the build runs in two processes (step 4). DOCUSAURUS_PERF_LOGGER, an undocumented Docusaurus variable,
-  # prints how long each build phase takes, so the log shows which phase a memory kill (exit code 137) happened in.
-  export DISABLE_RSPACK_PERSISTENT_CACHE=true
+  # under: the Rspack persistent cache is off (DOCUSAURUS_NO_PERSISTENT_CACHE, read by Docusaurus itself), which saves
+  # about 1.7 GiB while Rspack bundles, and the build runs in two processes (step 4). DOCUSAURUS_PERF_LOGGER, an
+  # undocumented Docusaurus variable, prints how long each build phase takes, so the log shows which phase a memory
+  # kill (exit code 137) happened in.
+  export DOCUSAURUS_NO_PERSISTENT_CACHE=true
   export DOCUSAURUS_PERF_LOGGER=true
   log "The Rspack persistent cache is off, and build phase timings are on."
   log "The build runs in two steps: bundling, then static site generation."
