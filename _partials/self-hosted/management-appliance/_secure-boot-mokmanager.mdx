@@ -11,9 +11,9 @@ partial_name: secure-boot-mokmanager
 
 Before you begin, you need Spectro Cloud's `MOK.der` certificate file on the server. Skip to step 5 if you already have the certificate file at `/tmp/MOK.der`.
 
-1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/).
-2. In the section for your appliance, use the drop-down to the appropriate appliance version. Then, select **Show Artifacts**. The artifact list appears.
-3. **Download** the **MOK Key for Secure Boot** file.
+1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) and sign in. In the header, select **Appliances**. Then, on the card for your appliance, select **Download**.
+2. Under **Select Version**, choose your appliance version.
+3. Under **Downloads**, select **Download** next to **{props.edition === "VM Launchpad" ? "MOK Key for Secure Boot" : "Machine Owner Key"}**.
 4. Copy the certificate file to your server at `/tmp/MOK.der`.
 
    ```bash
