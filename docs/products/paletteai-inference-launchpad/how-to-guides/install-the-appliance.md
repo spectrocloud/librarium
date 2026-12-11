@@ -39,6 +39,9 @@ Confirm each prerequisite before starting:
   documentation to enable both settings. **Re-Size BAR Support** is also called **Resizable BAR** or **Smart Access
   Memory**. For the symptoms, refer to
   [Known Issues: Slim ISO Does Not Boot on a GPU Server](../reference/known-issues.md#slim-iso-does-not-boot-on-a-gpu-server).
+- _(Secure Boot only)_ If you enable Secure Boot on your server, register Spectro Cloud's trusted software certificate
+  (`mok.der`) so the appliance can boot and run the storage and GPU components correctly. Complete
+  [Enroll the Secure Boot Key](#enroll-the-secure-boot-key-secure-boot-only) before you boot the slim ISO.
 - The Palette CLI is installed and configured on the jumpbox.
 - The hardware supports Ubuntu 24.04.
 - The server has [baseboard management controller (BMC)](../reference/glossary.md#bmc) access available for
@@ -72,6 +75,66 @@ begin. The slim ISO and content bundle must match the target hardware's GPU (NVI
   matches your hardware. You use it later, with the Palette CLI, to upload the engine image, download the model weights
   from Hugging Face, and upload them to the appliance. A model that is not certified has no recipe, so you author a
   metadata file instead. Refer to [Bring Your Own Model](./bring-your-own-model.md).
+
+## Enroll the Secure Boot Key (Secure Boot Only)
+
+Skip this section if the server does not use Secure Boot. Complete it on every node before you boot the slim ISO. You
+enroll one key for both the storage and the GPU driver modules. The key appears as **DRBD Module Signing**.
+
+1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) and sign in.
+2. In the header, select **Appliances**.
+3. On the card for your appliance, select **Download**. The **Download Options** drawer opens.
+4. From **Select version**, choose the version of your slim ISO.
+5. Select **Show Artifacts** for the GPU build of your slim ISO (NVIDIA or AMD).
+6. Next to **MOK Key for Secure Boot**, select **Download**. The file is named `mok.der`.
+7. Enroll `mok.der` through the server's BIOS. Expand the section for your server and complete its steps. The sections
+   cover Hewlett Packard Enterprise servers with iLO 5 and Dell servers with Unified Extensible Firmware Interface
+   (UEFI).
+
+   <details>
+
+   <summary> Install Secure Boot on Hewlett Packard Enterprise iLO 5 </summary>
+
+   Before you begin, ensure that you have iLO 5 access with privileges to launch the remote console and change BIOS
+   settings. You also need the `mok.der` file on the jumpbox.
+
+   1. Power on or reboot the server. When prompted during Power-On Self-Test (POST), press **F9** to enter **System
+      Utilities**.
+   2. Select **System Configuration** and press **ENTER**.
+   3. Select **BIOS/Platform Configuration (RBSU)** > **Server Security** > **Secure Boot Settings** > **Advanced Secure
+      Boot Options**.
+   4. Select **DB – Allowed Signatures Database** > **Enroll Signature**. If **Enroll Signature** is unavailable, turn
+      off Secure Boot, and then repeat this step.
+   5. Drag the `mok.der` file from the jumpbox onto the iLO Remote Console window. iLO mounts it as a virtual USB device
+      automatically.
+   6. Confirm any prompts.
+   7. Verify that **DRBD Module Signing** appears under **DB – Allowed Signatures Database** > **View Signatures**.
+   8. If you turned off Secure Boot in step 4, turn it back on.
+   9. Press **ESC** to exit the menus until the **Save and Exit** option is available.
+   10. Save your changes. Exit the menu and reboot the server.
+
+   </details>
+
+   <details>
+
+   <summary> Install Secure Boot on Dell Servers with UEFI </summary>
+
+   Before you begin, put the `mok.der` file on a FAT32-formatted USB drive or in an ISO file that you can attach to the
+   server as a virtual CD/DVD drive.
+
+   1. Attach the USB drive or the virtual CD/DVD drive to the server.
+   2. Reboot the server. When the Dell logo appears, press **F2**. The **System Setup** menu opens.
+   3. Select **System BIOS** > **Boot Settings**.
+   4. Ensure that **Boot Mode** is set to **UEFI**.
+   5. Press **ESC**. Then, select **System Security** > **Secure Boot Settings**.
+   6. Set **Secure Boot** to **Enabled** and **Secure Boot Policy** to **Custom**.
+   7. Select **Secure Boot Custom Policy Settings** > **Authorized Signature Database (db)**.
+   8. Select **Import New Entry**. Then, select the USB drive or the virtual CD/DVD drive that holds `mok.der`.
+   9. Save your changes. Press **ESC** to return to **Authorized Signature Database (db)**.
+   10. Select **View Entries**. Verify that the key appears as **DRBD Module Signing**.
+   11. Save your changes. Exit the menu and reboot the server.
+
+   </details>
 
 ## Install the OS
 
@@ -503,6 +566,121 @@ creation because the console and Grafana do not exist until the cluster is deplo
 
 If the cluster does not reach a **Running** and **Healthy** state, refer to
 [Known Issues](../reference/known-issues.md).
+
+### Verify the Module Signatures (Secure Boot Only)
+
+Skip this section if the server does not use Secure Boot. Run these checks on every node. Connect to the node over SSH
+with the administrator account that you created in the Palette TUI.
+
+1. Confirm that the kernel loaded the Secure Boot key. At least one of the commands prints a line with
+   `DRBD Module Signing`.
+
+   ```bash
+   sudo mokutil --list-enrolled | grep --ignore-case "DRBD Module Signing"
+   sudo keyctl list %:.machine 2>/dev/null | grep --ignore-case drbd
+   sudo keyctl list %:.platform 2>/dev/null | grep --ignore-case drbd
+   ```
+
+   ```bash hideClipboard title="Example Output"
+   918273645: ---lswrv     0     0 asymmetric: DRBD Module Signing: <key-id>
+   ```
+
+2. Confirm the signer of the GPU driver modules. Select the tab for the GPU brand of your appliance.
+
+   <Tabs groupId="gpu-brand">
+
+   <TabItem label="AMD" value="amd">
+
+   ```bash
+   modinfo --field signer amdgpu
+   ```
+
+   </TabItem>
+
+   <TabItem label="NVIDIA" value="nvidia">
+
+   ```bash
+   modinfo --field signer nvidia
+   ```
+
+   </TabItem>
+
+   </Tabs>
+
+   ```bash hideClipboard title="Example Output"
+   DRBD Module Signing
+   ```
+
+   The GPU driver modules show `DRBD Module Signing` as the signer, the same as the storage modules.
+
+3. _(Optional)_ Confirm that the kernel loaded the storage and GPU driver modules and that each GPU is visible. Select
+   the tab for the GPU brand of your appliance.
+
+   <Tabs groupId="gpu-brand">
+
+   <TabItem label="AMD" value="amd">
+
+   ```bash
+   lsmod | grep --extended-regexp '^amdgpu|^drbd'
+   ```
+
+   ```bash hideClipboard title="Example Output"
+   amdgpu              20779008  ...
+   ...
+   drbd                  954368  ...
+   ```
+
+   ```bash
+   sudo amd-smi list
+   ```
+
+   ```bash hideClipboard title="Example Output"
+   GPU: 0
+       ...
+   GPU: 1
+       ...
+   ```
+
+   The output lists one entry for each GPU in the server.
+
+   </TabItem>
+
+   <TabItem label="NVIDIA" value="nvidia">
+
+   ```bash
+   lsmod | grep --extended-regexp '^nvidia|^drbd'
+   ```
+
+   ```bash hideClipboard title="Example Output"
+   nvidia_uvm           ...
+   nvidia_drm           ...
+   nvidia_modeset       ...
+   nvidia               ...
+   ...
+   drbd                  864256  15 drbd_transport_lb_tcp,drbd_transport_rdma,drbd_transport_tcp
+   ```
+
+   ```bash
+   nvidia-smi
+   ```
+
+   ```bash hideClipboard title="Example Output"
+   +-----------------------------------------------------------------------------------------+
+   | NVIDIA-SMI 580.196.07             Driver Version: 580.196.07     CUDA Version: 13.0     |
+   +-----------------------------------------+------------------------+----------------------+
+   | GPU  Name                 Persistence-M | Bus-Id          Disp.A | Volatile Uncorr. ECC |
+   | Fan  Temp   Perf          Pwr:Usage/Cap |           Memory-Usage | GPU-Util  Compute M. |
+   |=========================================+========================+======================|
+   |   0  NVIDIA RTX PRO 6000 Blac...    Off |   00000000:B2:00.0 Off |                    0 |
+   |   1  NVIDIA RTX PRO 6000 Blac...    Off |   00000000:B4:00.0 Off |                    0 |
+   +-----------------------------------------+------------------------+----------------------+
+   ```
+
+   The output lists one entry for each GPU in the server.
+
+   </TabItem>
+
+   </Tabs>
 
 ## Upload Your Model
 
