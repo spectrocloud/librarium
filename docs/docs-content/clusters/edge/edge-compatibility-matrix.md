@@ -23,6 +23,7 @@ CanvOS, Stylus, and the Edge host version refer to the same Edge host software r
 
 | Palette Release                                  | CanvOS / Stylus / Edge Host Version | Palette CLI Version | Palette Edge CLI Status                              |
 | ------------------------------------------------ | ----------------------------------- | ------------------- | ---------------------------------------------------- |
+| <!-- edge-compat-4.10.c --> 4.10.56              | 4.10.21                             | 4.10.21             | Deprecated. Use Palette CLI for supported workflows. |
 | <!-- edge-compat-4.10.48-rev.2 --> 4.10.48-rev.2 | 4.10.17-rev.2                       | 4.10.16-rev.3       | Deprecated. Use Palette CLI for supported workflows. |
 | <!-- edge-compat-4.10.48 --> 4.10.48             | 4.10.17                             | 4.10.16             | Deprecated. Use Palette CLI for supported workflows. |
 | <!-- edge-compat-4.10.47 --> 4.10.47             | 4.10.16                             | 4.10.16             | Deprecated. Use Palette CLI for supported workflows. |
