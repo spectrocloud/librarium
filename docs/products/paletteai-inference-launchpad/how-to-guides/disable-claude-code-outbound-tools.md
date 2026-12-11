@@ -23,10 +23,8 @@ keywords:
 ---
 
 This guide explains how to stop the Claude Code tools on your machine from reaching the internet. Use it when external
-inferencing is off on the appliance and Claude Code tools must not reach the internet either.
-
-A deny rule is not a firewall. It blocks only the Claude Code tools that it names. To block all outbound traffic from
-your machine, use a host firewall or a proxy.
+inferencing is off on the appliance and Claude Code tools must not reach the internet either. For what a deny rule
+blocks, refer to [What a Deny Rule Blocks](../explanation/claude-code-sessions.md#what-a-deny-rule-blocks).
 
 ## Prerequisites
 
