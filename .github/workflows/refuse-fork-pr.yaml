@@ -1,0 +1,61 @@
+name: Refuse Fork Pull Requests
+
+# Gate for workflows that run on a pull request comment and then check out the pull request head
+# with repository secrets in the environment. A comment on a pull request whose head lives in
+# another repository must never reach those steps (PS 3773). Callers gate their real job on this
+# workflow's result:
+#
+#   jobs:
+#     refuse-forks:
+#       permissions:
+#         pull-requests: read
+#       uses: ./.github/workflows/refuse-fork-pr.yaml
+#       with:
+#         purpose: patch release notes
+#         trigger-phrase: update patch release notes
+#
+#     update_release_notes:
+#       needs: refuse-forks
+#       if: needs.refuse-forks.result == 'success'
+#
+# The trigger phrase is matched in the job condition rather than in a step, so a comment that does
+# not contain it starts no runner. contains() ignores case.
+
+on:
+  workflow_call:
+    inputs:
+      purpose:
+        description: "What the caller regenerates. Used in the refusal message."
+        required: true
+        type: string
+      trigger-phrase:
+        description: "Case-insensitive phrase the comment must contain."
+        required: true
+        type: string
+
+permissions: {}
+
+jobs:
+  refuse-forks:
+    if: >
+      github.event.issue.pull_request &&
+      !endsWith(github.actor, '[bot]') &&
+      contains(fromJSON('["MEMBER", "OWNER"]'), github.event.comment.author_association) &&
+      contains(github.event.comment.body, inputs.trigger-phrase)
+    runs-on: ubuntu-latest
+    permissions:
+      pull-requests: read
+    steps:
+      - name: Refuse pull requests from forks
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.issue.number }}
+          PURPOSE: ${{ inputs.purpose }}
+        run: |
+          # The caller's next steps check out this pull request's head and run it with the Jira,
+          # Super, and GitHub secrets in the environment, so only run on a branch of this repository.
+          HEAD_REPO=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq '.head.repo.full_name // ""')
+          if [[ "$HEAD_REPO" != "$GITHUB_REPOSITORY" ]]; then
+            echo "❌ The pull request's head is in '${HEAD_REPO:-a deleted repository}', not $GITHUB_REPOSITORY, so the $PURPOSE are not regenerated." >&2
+            exit 1
+          fi
