@@ -23,8 +23,11 @@ keywords:
 ---
 
 This guide explains how to stop the Claude Code tools on your machine from reaching the internet. Use it when external
-inferencing is off on the appliance and Claude Code tools must not reach the internet either. For what a deny rule
-blocks, refer to [What a Deny Rule Blocks](../explanation/claude-code-sessions.md#what-a-deny-rule-blocks).
+inferencing is off on the appliance and Claude Code tools must not reach the internet either.
+
+The steps use deny rules in a Claude Code settings file to block the `WebFetch` and `WebSearch` tools, and optionally
+shell network commands. For what a deny rule blocks, refer to
+[What a Deny Rule Blocks](../explanation/claude-code-sessions.md#what-a-deny-rule-blocks).
 
 ## Prerequisites
 
