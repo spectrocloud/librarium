@@ -22,22 +22,18 @@ keywords:
   ]
 ---
 
-This guide explains how to stop Claude Code tools on your machine from reaching the internet. Use it when external
+This guide explains how to stop the Claude Code tools on your machine from reaching the internet. Use it when external
 inferencing is off on the appliance and Claude Code tools must not reach the internet either.
 
-## Prerequisites
+A deny rule is not a firewall. It blocks only the Claude Code tools that it names. To block all outbound traffic from
+your machine, use a host firewall or a proxy.
 
-<!-- vale off -->
+## Prerequisites
 
 - Claude Code connected to the appliance. To connect it, refer to
   [Use PaletteAI Inference Launchpad with Claude Code](./use-claude-code.md).
 
 - Write access to the Claude Code settings file that you plan to edit.
-
-- _(Strict lockdown only)_ A host firewall or a proxy that blocks outbound traffic from your machine. A deny rule is not
-  a firewall. It blocks only the Claude Code tools that it names.
-
-<!-- vale on -->
 
 ## Deny the WebFetch and WebSearch Tools
 
