@@ -35,6 +35,7 @@ more information.
 
 | Palette Release <!-- palette-cli-version-table --> | Recommended CLI Version          | Download URL                                                                   | Checksum (SHA256)                                                  |
 | -------------------------------------------------- | -------------------------------- | ------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| <!-- cli-4.10.c --> 4.10.56                        | 4.10.21                          | https://software.spectrocloud.com/palette-cli/v4.10.21/linux/cli/palette       | `04a69f3a441372100794beecd29538c1720b9e2f835d520f07b3d53ffb9f2bb2` |
 | <!-- cli-4.10.48-rev.2 --> 4.10.48-rev.2           | 4.10.16-rev.3                    | https://software.spectrocloud.com/palette-cli/v4.10.16-rev.3/linux/cli/palette | `d401432d37af2ac3ba868c9b7473ef2c310f806a2ccefa8972d82678b6e0e6f4` |
 | <!-- cli-4.10.b --> 4.10.44                        | 4.10.16                          | https://software.spectrocloud.com/palette-cli/v4.10.16/linux/cli/palette       | `2210b7cf4b881aa85ea0f2a12268588082c3c52673c2ffa26943d44c2eeeda3b` |
 | <!-- cli-4.10.34 --> 4.10.34                       | 4.10.12                          | https://software.spectrocloud.com/palette-cli/v4.10.12/linux/cli/palette       | `b749de72d6bb4af64bc351064f467acdbe40b1e150f8309661212d8563bd0850` |
@@ -84,6 +85,7 @@ more information.
 
 | Palette Release <!-- palette-cli-linux-arm64-table --> | Recommended CLI Version | Download URL                                                                         | Checksum (SHA256)                                                  |
 | ------------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------ | ------------------------------------------------------------------ |
+| <!-- cli-4.10.c --> 4.10.56                            | 4.10.21                 | https://software.spectrocloud.com/palette-cli/v4.10.21/linux-arm64/cli/palette       | `a83a08062e61c9f051d9af32618465cfcf19f2e97acc88af60ee5db50f7e4d8e` |
 | <!-- cli-4.10.48-rev.2 --> 4.10.48-rev.2               | 4.10.16-rev.3           | https://software.spectrocloud.com/palette-cli/v4.10.16-rev.3/linux-arm64/cli/palette | `4c3c8447495bfd66e62e0b2c50ca44d6ed7626bd8c27c3286d9df3763d1c90ba` |
 | <!-- cli-4.10.b --> 4.10.44                            | 4.10.16                 | https://software.spectrocloud.com/palette-cli/v4.10.16/linux-arm64/cli/palette       | `b3d450be7dfb4c7999d97f7fd1d5f6f12552fc238e68e51cd31d959ea0c7398b` |
 | <!-- cli-4.10.34 --> 4.10.34                           | 4.10.12                 | https://software.spectrocloud.com/palette-cli/v4.10.12/linux-arm64/cli/palette       | `0cd5792b19cbfac0145c20935d56e46310caefec2e7fa5a68812406561eb758c` |
@@ -99,6 +101,7 @@ more information.
 
 | Palette Release <!-- palette-cli-macos-arm64-table --> | Recommended CLI Version | Download URL                                                                          | Checksum (SHA256)                                                  |
 | ------------------------------------------------------ | ----------------------- | ------------------------------------------------------------------------------------- | ------------------------------------------------------------------ |
+| <!-- cli-4.10.c --> 4.10.56                            | 4.10.21                 | https://software.spectrocloud.com/palette-cli/v4.10.21/darwin-arm64/cli/palette       | `64b75f5f9371f4ba09c7212ffc753b3d600444c24c6bc35b0d4a86f538c591e8` |
 | <!-- cli-4.10.48-rev.2 --> 4.10.48-rev.2               | 4.10.16-rev.3           | https://software.spectrocloud.com/palette-cli/v4.10.16-rev.3/darwin-arm64/cli/palette | `8d54003f5027b05b4927c4ae3995fb7771208083e846a09e4d548d7f164ab1e6` |
 | <!-- cli-4.10.b --> 4.10.44                            | 4.10.16                 | https://software.spectrocloud.com/palette-cli/v4.10.16/darwin-arm64/cli/palette       | `ad9a4749ae545964ebdc6bf72f3dc980100360e4fa28ada05ce18d46a51f2279` |
 | <!-- cli-4.10.34 --> 4.10.34                           | 4.10.12                 | https://software.spectrocloud.com/palette-cli/v4.10.12/darwin-arm64/cli/palette       | `bb77f7bf7c89b45f965ba76b781b56375ccbe9ab8c9b2a00a47340b6ee9972a2` |
