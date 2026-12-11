@@ -35,32 +35,34 @@ grants model access, and optionally issues the client's first API token.
 
 3. Select **Add client**. The **Add client** wizard opens on the **Overview** step.
 
-4. On the **Overview** step, enter a **Client name**. To give the client its own egress, default model, and routing
-   settings instead of its policy's, turn on **Override policy settings**. Then select **Next step**. The appliance
-   assigns the client an immutable identifier and registers it as active.
+4. On the **Overview** step, enter a **Client name**. To give the client its own external access, default model, and
+   routing settings instead of its policy's, turn on **Override policy settings**. Then select **Next step**. The
+   appliance assigns the client an immutable identifier and registers it as active.
 
-5. _(Optional)_ On the **Quotas** step, add usage limits for the client, and then select **Next step**. For details,
-   refer to [Set and Manage Client Quotas](./manage-client-quotas.md).
+5. _(Optional)_ On the **API keys** step, select **Add API Token**. In the **Add API token** dialog, optionally enter a
+   **Label**, choose an **Expires** date, and then select **Add Token**. **Expires** is required, and the console
+   accepts a date up to 366 days ahead. The token stops working at the end of the day you choose.
 
-6. _(Override policy settings only)_ On the **Egress** step, turn on **Enable external inferencing**, and add each
-   external inference endpoint the client can reach. Then select **Next step**. Without **Override policy settings**,
-   the client follows its workspace policy's external inferencing settings. For the endpoint table, the **Key** field,
-   and the **Daily limit**, refer to
+6. _(Override policy settings only)_ On the **External access** step, turn on **Enable external inferencing**, and add
+   each external inference endpoint the client can reach. Then select **Next step**. Without **Override policy
+   settings**, the client follows its workspace policy's external inferencing settings. For the endpoint table and the
+   **Key** field, refer to
    [Manage a Client's Model Access](./manage-client-model-access.md#allow-a-client-to-reach-external-models).
 
-7. _(Override policy settings only)_ On the **Model management** step, select the model in the **Default model**
+7. _(Optional, override policy settings only)_ On the **Quotas** step, add usage limits for the client. Set **Model** to
+   **Local** or to an external endpoint, then choose a **Dimension**, a **Window**, and a **Limit**. Set **On exceed**
+   for an external endpoint. Then select **Next step**. For details, refer to
+   [Set and Manage Client Quotas](./manage-client-quotas.md).
+
+8. _(Override policy settings only)_ On the **Model management** step, select the model in the **Default model**
    drop-down menu. To use the policy default, select **Automatic: the largest running local model**. If the workspace
    follows the default policy, the drop-down menu is locked. Then select **Next step**. For details, refer to
    [Set the Default Model](./set-the-default-model.md).
 
-8. _(Optional)_ On the **Routing** step, leave the **Tier map** unchanged to keep the routing that the client inherits,
-   or edit the **Tier map** to route the client's model aliases to specific models. Then select **Next step**. For
-   details, refer to
+9. _(Optional, override policy settings only)_ On the **Routing** step, leave the **Tier map** unchanged to keep the
+   routing that the client inherits, or edit the **Tier map** to route the client's model aliases to specific models.
+   Then select **Next step**. For details, refer to
    [Manage a Client's Model Access](./manage-client-model-access.md#route-a-client-to-specific-models).
-
-9. On the **API tokens** step, select **Add API Token**. In the **Add API token** dialog, optionally enter a **Label**,
-   choose an **Expires** date, and then select **Add Token**. **Expires** is required, and the console accepts a date up
-   to 366 days ahead. The token stops working at the end of the day you choose.
 
 10. Select **Create client**.
 
