@@ -80,9 +80,9 @@ Boot enabled.
 - [EdgeForge Workflow with Trusted Boot](./edgeforge/edgeforge.md)
 
 After you build the artifacts, you should check the boot size limit of your Edge host before installing Palette on your
-Edge host. Trusted Boot uses the Unified Kernel Image (UKI), which is a single file that encompasses the Operating
-System (OS) and other needed bits in order to boot the full system. As a result, the Extensible Firmware Interface (EFI)
-file, which contains the UKI, can grow quite large and can pose a limitation depending on your hardware conditions.
+Edge host. Trusted Boot uses the Unified Kernel Image (UKI), which is a single file that encompasses the OS and other
+needed bits in order to boot the full system. As a result, the Extensible Firmware Interface (EFI) file, which contains
+the UKI, can grow quite large and can pose a limitation depending on your hardware conditions.
 
 - [Check Device Boot Limit](./edgeforge/check-efi-limit.md)
 

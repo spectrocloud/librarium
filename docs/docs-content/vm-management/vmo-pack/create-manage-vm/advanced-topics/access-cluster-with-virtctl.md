@@ -44,7 +44,7 @@ can use to transfer files to and from a VM. Its usage is similar to the ssh comm
 
 7. Click on the kubeconfig link to download the file.
 
-8. Open a terminal window and set the KUBECONFIG environment variable to the file path of the kubeconfig file.
+8. Open a terminal window and set the `KUBECONFIG` environment variable to the file path of the kubeconfig file.
 
    Example:
 
