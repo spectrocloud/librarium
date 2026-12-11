@@ -1,0 +1,226 @@
+name: "Link Fix Agent"
+
+# Checks the docs' external links every Monday, researches each broken one with
+# its own agent, and writes the findings to the run's summary page. A person
+# makes the edits. Nothing in this workflow writes to the repository. This
+# report replaced the broken-link list that the URL checks workflow used to post.
+#
+# Slack: a scheduled run posts the counts and the run link to #private-team-docs,
+# and a post about a failed scheduled run goes there too. A manual run is a test,
+# so it posts to #private-docs-bot-test. Pull request runs never post.
+#
+# Cases: live checks the docs as they are. moved-links runs the eval, and empty
+# runs the smoke test. Both use a recorded report from
+# .github/link-fix-agent/test-cases/. The eval compares the findings with the
+# URLs that a person chose when they fixed the same report by hand.
+#
+# SECURITY: each researcher runs in an empty folder with only the web tools, so
+# it can neither read nor change the repository. research-links.mjs stops the
+# run when a researcher's startup message shows any other tool, another model,
+# or another folder, or when a researcher sends no startup message.
+
+on:
+  schedule:
+    - cron: "0 14 * * 1" # Mondays, in the slot of the old URL checks report
+  workflow_dispatch:
+    inputs:
+      case:
+        description: "live checks the docs now. moved-links runs the eval. empty runs the smoke test."
+        type: choice
+        options: [live, moved-links, empty]
+        default: live
+  pull_request:
+    paths:
+      - ".github/workflows/link-fix-agent.yaml"
+      - ".github/link-fix-agent/**"
+
+permissions:
+  contents: read
+
+env:
+  NODE_VERSION: "24"
+  MODEL: "claude-opus-5-5"
+  # Each researcher handles one URL, with only these tools and this budget.
+  RESEARCH_TOOLS: "WebFetch,WebSearch"
+  RESEARCH_BUDGET_USD: "1"
+  AGENT_DIR: .github/link-fix-agent
+
+jobs:
+  test:
+    name: Unit tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Nodejs
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # The Claude Agent SDK, pinned in the agent's package-lock.json. It brings
+      # its own Claude Code, so nothing else needs installing.
+      - name: Install the agent's packages
+        run: npm ci --prefix "$AGENT_DIR" --ignore-scripts --no-audit --no-fund
+
+      - name: Run the unit tests
+        run: node --test "$AGENT_DIR/test/*.test.mjs"
+
+  research:
+    name: Research broken links (${{ matrix.case }})
+    needs: test
+    # Pull request runs need the repo secrets, so only branches in this
+    # repository get them, and Dependabot pull requests do not.
+    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') }}
+    runs-on: ubuntu-latest
+    # Building the live report takes about 8 minutes, and each researcher stops
+    # after 10 minutes.
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        # A pull request runs the moved-links eval and the empty smoke test. The
+        # schedule checks the docs as they are.
+        case: ${{ fromJSON(github.event_name == 'pull_request' && '["moved-links","empty"]' || github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.case) || '["live"]') }}
+    env:
+      CASE: ${{ matrix.case }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Nodejs
+        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Prepare workspace
+        run: echo "WORK=$RUNNER_TEMP/link-fix" >> "$GITHUB_ENV" && mkdir -p "$RUNNER_TEMP/link-fix"
+
+      # The three external link checks from the Makefile, merged into one report.
+      # The developer portal check writes "file:url" lines, not JSON.
+      - name: Build the report from the docs
+        if: ${{ matrix.case == 'live' }}
+        env:
+          ACCESS_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          npm ci
+          make verify-url-links-ci
+          make verify-rate-limited-links-ci
+          make verify-developer-portal-links
+          jq -n \
+            --slurpfile main scripts/link_report.json \
+            --slurpfile rate scripts/link_rate_limit_report.json \
+            --rawfile portals scripts/link_report_developer_portals.txt \
+            '$main[0] + $rate[0] + ($portals | split("\n") | map(select(length > 0))
+              | map({parent: .[0:index(":")], url: .[index(":") + 1:], status: null}))' \
+            > "$WORK/link_report.json"
+
+      - name: Use the recorded report
+        if: ${{ matrix.case != 'live' }}
+        run: |
+          cp "$AGENT_DIR/test-cases/$CASE/report.json" "$WORK/link_report.json"
+          echo "Using the recorded report $AGENT_DIR/test-cases/$CASE/report.json."
+
+      # The report feeds the research, so a malformed one stops the run here.
+      - name: Count the broken links
+        id: report
+        run: |
+          set -euo pipefail
+          jq -e 'type == "array" and all(.[]; (.url | type) == "string")' "$WORK/link_report.json" > /dev/null
+          count=$(jq length "$WORK/link_report.json")
+          echo "count=$count" >> "$GITHUB_OUTPUT"
+          echo "The report lists $count broken links:"
+          jq -r '.[] | "  \(.status // "no status") \(.url) on \(.parent)"' "$WORK/link_report.json"
+
+      # The empty smoke test ends here. A week with no broken links must pass
+      # without starting a researcher. The test passes when no step fails, and
+      # nothing checks the summary text.
+      - name: Report that nothing is broken
+        if: ${{ steps.report.outputs.count == '0' }}
+        run: |
+          echo "No broken external links in this report, so no agents ran. No action is needed." | tee -a "$GITHUB_STEP_SUMMARY"
+          echo "[]" > "$WORK/research.json"
+
+      - name: Install the agent's packages
+        if: ${{ steps.report.outputs.count != '0' }}
+        run: npm ci --prefix "$AGENT_DIR" --ignore-scripts --no-audit --no-fund
+
+      - name: Research the broken links
+        if: ${{ steps.report.outputs.count != '0' }}
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_API_KEY }}
+        run: node "$AGENT_DIR/research-links.mjs" "$WORK/link_report.json" "$WORK/research.json"
+
+      # The summary links to the README at the commit under test, which explains how to
+      # read the report and when to act.
+      - name: Write the findings to the summary
+        if: ${{ steps.report.outputs.count != '0' }}
+        env:
+          README_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: |
+          set -euo pipefail
+          readme="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$README_REF/$AGENT_DIR/README.md#read-the-weekly-report"
+          node "$AGENT_DIR/job-summary.mjs" "$WORK/research.json" "$readme" >> "$GITHUB_STEP_SUMMARY"
+          echo "Wrote $(jq length "$WORK/research.json") findings to the job summary file, $GITHUB_STEP_SUMMARY:"
+          jq -r 'group_by(.outcome)[] | "  \(.[0].outcome): \(length)"' "$WORK/research.json"
+          echo "GitHub shows them on the Summary tab of this run: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          echo "The summary links to the README for how to read it: $readme"
+
+      # Only counts and the run link go to Slack, so no text from a web page reaches
+      # the channel. A manual run must never fall back to the team channel, so it
+      # stops when the test channel's secret is empty.
+      - name: Post the findings to Slack
+        if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
+        env:
+          TEAM_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
+          TEST_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_TEST_WEBHOOK }}
+        run: |
+          set -euo pipefail
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            webhook="$TEAM_WEBHOOK" channel="#private-team-docs"
+          else
+            webhook="$TEST_WEBHOOK" channel="#private-docs-bot-test"
+          fi
+          if [[ -z "$webhook" ]]; then
+            echo "::error::The Slack webhook secret for $channel is empty, so nothing was posted."
+            exit 1
+          fi
+          text=$(node "$AGENT_DIR/slack-message.mjs" "$WORK/research.json" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          jq -n --arg text "$text" '{text: $text}' | curl -sS --fail-with-body -H "Content-Type: application/json" --data @- "$webhook"
+          echo
+          echo "Posted to $channel:"
+          echo "$text" | sed 's/^/  /'
+
+      # The moved-links eval runs real researchers on the live web and needs an
+      # exact URL match with the hand fix. Its report comes from the weekly URL
+      # checks run of November 2, 2026, and its answer key holds the new URLs that
+      # a person chose when they fixed that report by hand in 516ac87b5. The model
+      # can answer differently, or a page can move again and make the answer key
+      # stale. A failure is a reason to look, not proof of a bug.
+      - name: Compare with the answer key
+        if: ${{ matrix.case == 'moved-links' }}
+        run: node "$AGENT_DIR/check-answer-key.mjs" "$AGENT_DIR/test-cases/moved-links/answer-key.json" "$WORK/research.json"
+
+  # A failed Monday run would otherwise tell nobody. This covers the unit tests,
+  # the research, and a run that reaches its time limit, which GitHub marks as
+  # cancelled, not failed.
+  report-failure:
+    name: Report a failed scheduled run to Slack
+    needs: [test, research]
+    if: ${{ always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Post the failure to Slack
+        env:
+          SLACK_WEBHOOK_URL: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
+        run: |
+          set -euo pipefail
+          text="Broken link research failed this week. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          jq -n --arg text "$text" '{text: $text}' | curl -sS --fail-with-body -H "Content-Type: application/json" --data @- "$SLACK_WEBHOOK_URL"
