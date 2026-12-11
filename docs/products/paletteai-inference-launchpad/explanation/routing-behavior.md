@@ -42,8 +42,8 @@ that the rules you write match the requests your clients actually send.
 The appliance decides which model answers a request in two stages, in this order.
 
 1. In Stage 1, the Tier map rewrites a [model alias](../reference/glossary.md#model-alias) that the client sent to a
-   model that the appliance serves. If a Tier map row matches, the appliance uses the row's Model and attaches its
-   Thinking directive. The Tier map has then settled the request, and the semantic router does not pick the model.
+   model that the appliance serves. If a Tier map row matches, the appliance uses the row's Model and its reasoning
+   depth. The Tier map has then settled the request, and the semantic router does not pick the model.
 
 2. In Stage 2, for requests that Stage 1 does not settle, the semantic router reads the prompt and picks a model from a
    category and a complexity band. Only some requests reach this stage. For the cases, refer to
@@ -62,7 +62,7 @@ defaults. A layer's own rules override what it follows.
 
 | **Layer**              | **What it holds**                                                                                                                                                                                                           |
 | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| The appliance defaults | The defaults that the appliance ships, which are the default alias map and the box default model. There is no appliance-level routing editor.                                                                               |
+| The appliance defaults | The default alias map that the appliance ships, and the system default model under **Settings** > **Model Management** > **Default model**. There is no appliance-level routing editor.                                     |
 | The workspace's policy | The **Routing** step of a policy under **Access Management** > **Policies**. A workspace follows one policy, and every client in the workspace runs under that policy's Tier map, Complexity threshold, and category rules. |
 | The client             | The client's own rules, set in the **Routing** step of the **Add client** wizard or on the **Routing** tab of the client's detail panel. A client's own rules override its policy.                                          |
 
@@ -88,7 +88,7 @@ Each Tier map row has the following columns.
 | ---------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | **Alias prefix** | The name the client sends, matched by prefix. Every Tier map starts with seven seeded presets, in this order: `claude-fable-`, `claude-opus-`, `claude-sonnet-`, `claude-haiku-`, `gpt-`, `gemini-`, and `grok-`. The seeded rows cannot be removed. You can also add a custom prefix.                                                                                                                                                                       |
 | **Model**        | A model the appliance serves, an external model, or the special picker value **Use Semantic Router rules**. An external model is written as `<endpoint> / <model>`, such as `gemini / gemini-2.5-pro`, with a marker that shows the request leaves the appliance. When Model is a served or external model, the Tier map settles the request in Stage 1. When Model is **Use Semantic Router rules**, the alias is handed to the semantic router in Stage 2. |
-| **Thinking**     | A directive attached to the chosen model that tells a reasoning-capable model how much reasoning to do before it answers. When the Tier map hands the alias to the semantic router, the directive becomes the inherited reasoning depth of the rule that answers. For the modes, levels, and per-engine behavior, refer to [The Thinking Directive](./thinking-directive.md).                                                                                |
+| **Thinking**     | The reasoning depth of the chosen model. The column lists only the depths that the model supports. A row set to **Use Semantic Router rules** or **Use Mid-Task Model Switching for routing** has no depth of its own, and the rule or the model that answers sets it. For each depth, refer to [Reasoning Depths](../reference/thinking-modes.md).                                                                                                          |
 
 A client without its own Tier map inherits one. It follows the Tier map of its workspace's policy, or the default alias
 map if the policy has none. If an inherited Tier map leaves a seeded alias unmapped, the box default model answers
@@ -100,21 +100,43 @@ for that one client. The console does not save a client's own Tier map until eve
 
 ## The Box Default Model
 
-The appliance chooses the box default model automatically. It chooses the serving model with the largest weights. If two
-models have weights of the same size, it chooses the one that uses more GPUs. If no model is serving, it chooses the
-deployed model with the largest weights, even one that is still starting. Until that model is ready, requests that reach
-it fail.
+The box default model answers a request when routing does not choose a model for it. To choose the box default model,
+the appliance checks the following four levels in order. It uses the first level that names a model. You can set the
+first three levels.
+
+1. The client's own default, set on the **Model management** tab of the client's detail panel or in the **Model
+   management** step of the **Add client** wizard.
+
+2. The default of the policy that the client's workspace follows, set in the policy's **Model management** step.
+
+3. The system default, set under **Settings** > **Model Management** > **Default model**.
+
+4. The automatic selection, which chooses the largest running local model.
+
+A level set to **Automatic: the largest running local model** names no model, so the next level decides. A level can
+name a local model, or an external model while external inferencing is on. A client whose workspace follows the default
+policy cannot set its own default.
+
+If the model that a level names is unavailable, the appliance uses the automatic selection instead. It skips the
+remaining levels. The console shows a warning. To set each level, refer to
+[Set the Default Model](../how-to-guides/set-the-default-model.md).
+
+The automatic selection chooses the serving model with the largest weights. If two models have weights of the same size,
+it chooses the one that uses more GPUs. If no model is serving, it chooses the deployed model with the largest weights,
+even one that is still starting. Until that model is ready, requests that reach it fail.
 
 Vision preprocessing adds one exception. While vision preprocessing is on, the appliance never chooses a vision model
 that has **Only use this model for vision processing** turned on. That toggle is on the **Multimodal preprocessing**
 card. The card is on **Settings** > **Model Management** > **Multimodal Preprocessing**.
 
-The appliance chooses again each time a model is deployed, is removed, starts serving, or stops serving. As a result,
-the box default model can change without any action from an operator. There is no setting to choose or pin the box
-default model.
+The appliance runs the automatic selection again each time a model is deployed, is removed, starts serving, or stops
+serving. When no level names a model, the box default model can change without any action from you. A default that you
+set stays selected when you deploy or remove models. If its model becomes unavailable, the appliance uses the automatic
+selection instead.
 
-To find the box default model, a platform administrator selects the heartbeat icon at the top right of the console. The
-console displays `Default model: <model>`.
+To find the system default, a platform administrator selects the heartbeat icon at the top right of the console. The
+console displays `Default model: <model>`. When that model is a local model, a **Default** badge marks it on the
+**Models** tab of the **Cluster** page.
 
 The box default model answers the following requests.
 
@@ -138,8 +160,7 @@ A request reaches the semantic router in exactly three cases.
 
 - The request sends no model field, or sends an empty one. This behaves the same as `auto`.
 
-- The request names an alias whose Tier map row is set to **Use Semantic Router rules**. The alias contributes its
-  Thinking directive as the inherited reasoning depth.
+- The request names an alias whose Tier map row is set to **Use Semantic Router rules**.
 
 The appliance settles any other request before the semantic router runs. It goes to the served model it names, to the
 model of a matching Tier map row, to the model a request hint sets, or to the box default model. The **Usage** page
@@ -209,13 +230,11 @@ inferencing enabled.
 
 <!-- vale on -->
 
-Every category rule also carries a reasoning depth in its **Thinking** column. A rule can inherit the depth from the
-alias that handed the request to the semantic router, or set its own. For every value, refer to
-[Thinking Directive Modes](../reference/thinking-modes.md#thinking-values-on-semantic-routing-rules).
-
-**Inherited** and **off** are different settings. A rule left on **Inherited** follows each alias, so two aliases that
-hand requests to the same rule can still reason to different depths. A rule set to **off** does not reason, whichever
-alias the request came through.
+Every category rule also carries a reasoning depth in its **Thinking** column. The column lists only the depths that the
+rule's model supports. The model's own capability is the only source of the depths offered. A rule without a depth of
+its own shows that model's default. A rule keeps its depth when you choose a different model for it. If the rule's depth
+is **effort** with a level that the new model does not offer, the column shows a warning. For each depth, refer to
+[Reasoning Depths](../reference/thinking-modes.md).
 
 ### Examples
 
@@ -224,7 +243,7 @@ threshold is the default of 50%.
 
 | **Category and rule**              | **Model and Thinking**                                      | **What happens**                                                                                                                                                                                                           |
 | ---------------------------------- | ----------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Code refactoring** / **Complex** | `deepseek-v4-pro`, Thinking **Inherited**                   | A coding agent sends `auto` and asks to restructure a module across several files. The prompt scores at or above 50%. The router picks `deepseek-v4-pro`.                                                                  |
+| **Code refactoring** / **Complex** | `deepseek-v4-pro`, Thinking **on**                          | A coding agent sends `auto` and asks to restructure a module across several files. The prompt scores at or above 50%. The router picks `deepseek-v4-pro`.                                                                  |
 | **Code development** / **Simple**  | `gemma-4`, Thinking **off**                                 | A coding agent sends `auto` and asks for a short helper function. The prompt scores below 50%. The router picks `gemma-4` and turns reasoning off.                                                                         |
 | **Code planning** / **Complex**    | `anthropic / claude-opus-4-8`, Thinking **effort** **high** | A request names `claude-opus-4-8`, whose alias is set to **Use Semantic Router rules**, and asks for a migration plan. The prompt scores at or above 50%. The router sends it off the appliance at a high reasoning level. |
 | **General** / **Fallback**         | `glm-5.3`                                                   | A request sends `auto`, and the semantic router cannot score it. The category's **Fallback** rule answers with `glm-5.3`.                                                                                                  |
