@@ -10,7 +10,8 @@
 #   3. When anything moved, dry-runs the latest packages against the docs with the pinned Vale and
 #      reports which rules gain error-level findings.
 #
-# Posts to Slack only when something changed, plus a step summary on every run.
+# Posts to Slack only when an unheld pin is behind upstream or the two Vale pins disagree, plus a step
+# summary on every run. A release that has been decided against is parked in HOLD below.
 # Runs every Monday at 09:00 UTC, and on demand from the Actions tab.
 
 name: Vale Upstream Check
@@ -31,6 +32,11 @@ jobs:
   check:
     name: Check Vale and package releases
     runs-on: ubuntu-latest
+    env:
+      # A release that has been decided against is parked here as pkg@vX.Y.Z. That exact release neither alerts
+      # nor joins the dry run, and the next release alerts again. write-good v0.5.1 is parked until the
+      # write-good.ThereIs decision in DOC 3479.
+      HOLD: "write-good@v0.5.1"
 
     steps:
       - name: Checkout Repository
@@ -44,9 +50,16 @@ jobs:
           set -euo pipefail
           changed=false
           pkg_changed=false
+          held_skip=""
           lines=""
 
           add() { lines="${lines}$1"$'\n'; }
+          is_held() {
+            for hold in $HOLD; do
+              [ "$hold" = "$1@$2" ] && return 0
+            done
+            return 1
+          }
 
           vale_pin=$(sed -n 's/^ *version: "\([0-9][0-9.]*\)"/\1/p' .github/workflows/pull_request.yaml | head -1)
           spell_pin=$(sed -n 's/^ *vale_version=v\([0-9][0-9.]*\)/\1/p' .github/workflows/spellcheck-report.yaml | head -1)
@@ -68,7 +81,7 @@ jobs:
           fi
 
           for pkg in alex write-good Google; do
-            pinned=$(grep -oE "github.com/vale-cli/${pkg}/releases/download/v[0-9.]+/" .vale.ini | head -1 | sed -E 's|.*/download/(v[0-9.]+)/|\1|')
+            pinned=$( { grep -oE "github.com/vale-cli/${pkg}/releases/download/v[0-9.]+/" .vale.ini || true; } | head -1 | sed -E 's|.*/download/(v[0-9.]+)/|\1|')
             if [ -z "$pinned" ]; then
               add ":grey_question: ${pkg} is not pinned in .vale.ini"
               changed=true
@@ -76,14 +89,20 @@ jobs:
             fi
             latest=$(gh api "repos/vale-cli/${pkg}/releases/latest" --jq .tag_name)
             if [ "$pinned" != "$latest" ]; then
-              changed=true
-              pkg_changed=true
-              add ":package: ${pkg} ${latest} is available, pinned ${pinned}"
+              if is_held "$pkg" "$latest"; then
+                held_skip="${held_skip}${pkg} "
+                add ":pause_button: ${pkg} ${latest} is held, pinned ${pinned}"
+              else
+                changed=true
+                pkg_changed=true
+                add ":package: ${pkg} ${latest} is available, pinned ${pinned}"
+              fi
             fi
 
-            asset=$(gh api "repos/vale-cli/${pkg}/releases/latest" --jq '.assets[0].browser_download_url')
-            curl -sSL "$asset" -o /tmp/pkg.zip
-            floor=$(unzip -p /tmp/pkg.zip '*/meta.json' 2>/dev/null | jq -r '.vale_version // ""' | tr -d '><= ' )
+            # Each package publishes a single <name>.zip asset. -f turns a missing release into a failed step
+            # instead of an empty floor that reads as "no requirement".
+            curl -sSfL "https://github.com/vale-cli/${pkg}/releases/download/${latest}/${pkg}.zip" -o /tmp/pkg.zip
+            floor=$( { unzip -p /tmp/pkg.zip '*/meta.json' 2>/dev/null || true; } | jq -r '.vale_version // ""' | tr -d '><= ' )
             if [ -n "$floor" ]; then
               lower=$(printf '%s\n%s\n' "$floor" "$vale_pin" | sort -V | head -1)
               if [ "$lower" = "$vale_pin" ] && [ "$floor" != "$vale_pin" ]; then
@@ -100,19 +119,37 @@ jobs:
           {
             echo "changed=${changed}"
             echo "pkg_changed=${pkg_changed}"
+            echo "skip=${held_skip% }"
             echo "message<<EOF"
             printf '%s' "$lines"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
           if [ "$changed" = "false" ]; then
-            echo "All pins are current and compatible." | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "All pins are current and compatible, or held on purpose." | tee -a "$GITHUB_STEP_SUMMARY"
           fi
+
+      # Written before the dry run so the heading and the message come first: the step summary renders in step order.
+      - name: Summary
+        if: ${{ !cancelled() && steps.compare.outputs.changed == 'true' }}
+        env:
+          MESSAGE: ${{ steps.compare.outputs.message }}
+          PKG_CHANGED: ${{ steps.compare.outputs.pkg_changed }}
+        run: |
+          {
+            echo "## Vale upstream check"
+            printf '%s\n' "$MESSAGE" | sed 's/^/- /'
+            if [ "$PKG_CHANGED" != "true" ]; then
+              echo ""
+              echo "No style package moved, so the dry run was skipped."
+            fi
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Dry run the newer versions
         if: steps.compare.outputs.pkg_changed == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          SKIP: ${{ steps.compare.outputs.skip }}
         run: |
           set -euo pipefail
 
@@ -124,15 +161,29 @@ jobs:
 
           # The pinned baseline uses the repository config as committed.
           vale sync >/dev/null
-          git ls-files 'docs/**/*.md' | xargs vale --minAlertLevel=error --output=line > /tmp/pinned.txt 2>/dev/null || true
+          git ls-files 'docs/**/*.md' | xargs vale --minAlertLevel=error --output=line > /tmp/pinned.txt 2> /tmp/pinned.err || true
 
-          # The dry run resolves each package to its latest release, reusing the repository config.
+          # The dry run resolves each package to its latest release, reusing the repository config. A held
+          # release keeps its pin, so its known rule changes do not show up in every other package's delta.
           mkdir -p /tmp/upstream/styles
           cp .vale.ini /tmp/upstream/.vale.ini
           sed -i 's|^StylesPath = .*|StylesPath = /tmp/upstream/styles|' /tmp/upstream/.vale.ini
-          sed -i -E 's|https://github.com/vale-cli/([A-Za-z-]+)/releases/download/v[0-9.]+/([A-Za-z0-9._-]+\.zip)|https://github.com/vale-cli/\1/releases/latest/download/\2|g' /tmp/upstream/.vale.ini
+          for pkg in $(grep '^Packages' .vale.ini | tr ',' '\n' | sed -nE 's#.*github.com/vale-cli/([A-Za-z0-9_.-]+)/releases/.*#\1#p'); do
+            case " ${SKIP:-} " in *" ${pkg} "*) continue ;; esac
+            sed -i -E "s#(github.com/vale-cli/${pkg}/releases/)download/v[0-9.]+/#\1latest/download/#" /tmp/upstream/.vale.ini
+          done
           (cd /tmp/upstream && vale sync >/dev/null)
-          git ls-files 'docs/**/*.md' | xargs vale --config=/tmp/upstream/.vale.ini --minAlertLevel=error --output=line > /tmp/latest.txt 2>/dev/null || true
+          git ls-files 'docs/**/*.md' | xargs vale --config=/tmp/upstream/.vale.ini --minAlertLevel=error --output=line > /tmp/latest.txt 2> /tmp/latest.err || true
+
+          # A clean run writes nothing to stderr. A runtime error, such as a package that needs a newer Vale,
+          # leaves the output empty, which would otherwise read as zero findings.
+          for run in pinned latest; do
+            if [ -s "/tmp/${run}.err" ]; then
+              echo "Vale ${vale_pin} could not run the ${run} packages:" | tee -a "$GITHUB_STEP_SUMMARY"
+              head -5 "/tmp/${run}.err" | tee -a "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+          done
 
           counts() { sed -E 's|^[^:]+:[0-9]+:[0-9]+:||' "$1" | cut -d: -f1 | sort | uniq -c | awk '{print $2, $1}'; }
           counts /tmp/pinned.txt > /tmp/pinned.rules
@@ -165,26 +216,13 @@ jobs:
 
           {
             echo "------------------------------"
+            echo '```text'
             cat /tmp/dryrun.txt
-          } >> "$GITHUB_STEP_SUMMARY"
-
-      - name: Summary
-        if: steps.compare.outputs.changed == 'true'
-        env:
-          MESSAGE: ${{ steps.compare.outputs.message }}
-          PKG_CHANGED: ${{ steps.compare.outputs.pkg_changed }}
-        run: |
-          {
-            echo "## Vale upstream check"
-            printf '%s\n' "$MESSAGE"
-            if [ "$PKG_CHANGED" != "true" ]; then
-              echo ""
-              echo "No style package moved, so the dry run was skipped."
-            fi
+            echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Notify Slack
-        if: steps.compare.outputs.changed == 'true'
+        if: ${{ !cancelled() && steps.compare.outputs.changed == 'true' }}
         # A missing or rotated webhook should not turn this check red; the step summary still has the report.
         continue-on-error: true
         uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
@@ -194,4 +232,4 @@ jobs:
           SLACK_ICON_EMOJI: ":eyes:"
           SLACK_COLOR: "#C5DEF5"
           SLACKIFY_MARKDOWN: true
-          SLACK_MESSAGE: "${{ steps.compare.outputs.message }}Upstream moved. See the run summary for the dry-run delta."
+          SLACK_MESSAGE: "${{ steps.compare.outputs.message }}\nSee the run summary for the details."
