@@ -75,10 +75,10 @@ _(Optional)_ To stop Claude Code from running network commands in the shell, den
 
 ## Verify the Block
 
-If Claude Code asks to run a shell command during these steps, such as `curl`, decline it.
+If Claude Code asks to run a shell command, such as `curl`, during these steps, decline it.
 
-1. Start a new Claude Code session in a project folder where you turned off the MCP servers. If you used a project
-   settings file, start the session in the project folder that holds the file.
+1. Start a new Claude Code session in a folder where the deny rules apply. If you edited the user settings file, any
+   folder works. If you turned off MCP servers, use a folder where you turned them off.
 
 2. Enter the following prompt.
 
@@ -93,7 +93,7 @@ If Claude Code asks to run a shell command during these steps, such as `curl`, d
 
    Your machine sends no request to `example.com`. If Claude Code asks to use `WebFetch` or fetches the page instead,
    decline any prompt, repeat [Deny the WebFetch and WebSearch Tools](#deny-the-webfetch-and-websearch-tools), and then
-   start again from step 1.
+   restart the verification from step 1.
 
 3. Enter the following prompt.
 
@@ -107,9 +107,10 @@ If Claude Code asks to run a shell command during these steps, such as `curl`, d
    ```
 
    If Claude Code asks to use `WebSearch` or runs the search instead, decline any prompt, repeat
-   [Deny the WebFetch and WebSearch Tools](#deny-the-webfetch-and-websearch-tools), and then start again from step 1.
+   [Deny the WebFetch and WebSearch Tools](#deny-the-webfetch-and-websearch-tools), and then restart the verification
+   from step 1.
 
-4. For each MCP server that you turned off, enter the following prompt.
+4. For each MCP server that you removed or turned off, enter the following prompt.
 
    ```text
    Use a tool from the <server-name> MCP server.
@@ -123,7 +124,7 @@ If Claude Code asks to run a shell command during these steps, such as `curl`, d
    ```
 
    If Claude Code asks to use the tool or uses it instead, decline any prompt, repeat
-   [Remove or Turn Off MCP Servers](#remove-or-turn-off-mcp-servers), and then start again from step 1.
+   [Remove or Turn Off MCP Servers](#remove-or-turn-off-mcp-servers), and then restart the verification from step 1.
 
 5. _(Shell rules only)_ Enter the following prompt.
 
@@ -137,7 +138,7 @@ If Claude Code asks to run a shell command during these steps, such as `curl`, d
    ```
 
    Claude Code does not ask for permission to run the command. If Claude Code asks for permission instead, decline it,
-   repeat [Deny Shell Network Commands](#deny-shell-network-commands), and then start again from step 1.
+   repeat [Deny Shell Network Commands](#deny-shell-network-commands), and then restart the verification from step 1.
 
 ## Next Steps
 
