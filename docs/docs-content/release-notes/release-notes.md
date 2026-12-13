@@ -545,8 +545,7 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
 
 - Added Kubernetes 1.35.11, 1.35.12, 1.36.7, and 1.37.3 to the FIPS and non-FIPS variants of the `edge-k8s` pack for
   Edge clusters.
-- Added Kubernetes 1.35.11, 1.35.12, and 1.36.7 to the FIPS and non-FIPS variants of the `kubernetes` pack, and
-  Kubernetes 1.37.3 to its FIPS variant.
+- Added Kubernetes 1.35.11, 1.35.12, 1.36.7, and 1.37.3 to the FIPS and non-FIPS variants of the `kubernetes` pack.
 
 <!-- END COMPONENT UPDATES BODY: DOC-3580. DO NOT DELETE. -->
 
@@ -571,7 +570,7 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
 | <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.35.11 |
 | <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.35.12 |
 | <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.36.7 |
-| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :x: | :white_check_mark: | 1.37.3 |
+| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.37.3 |
 | <VersionedLink text="prometheus-agent" url="/integrations/packs/?pack=prometheus-agent" /> | `addon` | :white_check_mark: | :x: | 31.0.2 |
 | <VersionedLink text="prometheus-operator" url="/integrations/packs/?pack=prometheus-operator" /> | `addon` | :white_check_mark: | :x: | 94.5.0 |
 | <VersionedLink text="traefik" url="/integrations/packs/?pack=traefik" /> | `addon` | :white_check_mark: | :x: | 43.1.0 |
