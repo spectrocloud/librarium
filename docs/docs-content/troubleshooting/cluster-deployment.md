@@ -12,14 +12,12 @@ The following steps will help you troubleshoot errors in the event issues arise 
 
 ## Scenario - Parallel Worker Pool Updates Repave Only One Zone
 
-<!-- Release day: replace 4.10.c with the Palette version in this scenario. -->
-
-In Palette 4.3 and later, but earlier than 4.10.c, IaaS clusters that have **Update worker pools in parallel** turned on
-do not fully apply a cluster profile change that modifies only pack values. Such changes include commands or files added
-to the `kubeadmconfig` section of the OS or Kubernetes layer. This affects AWS, Azure, GCP, VMware vSphere, MAAS, Apache
-CloudStack, and custom cloud clusters. Palette repaves the control plane nodes, but in each worker node pool that spans
-more than one availability zone or placement, it repaves the worker nodes in only one zone. The worker nodes in the
-other zones keep the previous configuration, the cluster status remains healthy, and the cluster events repeat the
+In Palette 4.3 and later, but earlier than 4.10.58, IaaS clusters that have **Update worker pools in parallel** turned
+on do not fully apply a cluster profile change that modifies only pack values. Such changes include commands or files
+added to the `kubeadmconfig` section of the OS or Kubernetes layer. This affects AWS, Azure, GCP, VMware vSphere, MAAS,
+Apache CloudStack, and custom cloud clusters. Palette repaves the control plane nodes, but in each worker node pool that
+spans more than one availability zone or placement, it repaves the worker nodes in only one zone. The worker nodes in
+the other zones keep the previous configuration, the cluster status remains healthy, and the cluster events repeat the
 following warning.
 
 ```text hideClipboard
@@ -30,7 +28,7 @@ Kubernetes version and OS image upgrades are not affected. Clusters created from
 have **Update worker pools in parallel** turned on by default, and the Palette UI does not show the option for existing
 clusters.
 
-Starting with Palette 4.10.c, Palette repaves the worker nodes in every zone. Workload clusters remain affected until
+Starting with Palette 4.10.58, Palette repaves the worker nodes in every zone. Workload clusters remain affected until
 their Palette agent is upgraded. This includes clusters with
 [paused agent upgrades](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md).
 

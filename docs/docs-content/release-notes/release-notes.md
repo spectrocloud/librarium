@@ -11,7 +11,7 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
-## December 13, 2026 - Release 4.10.c {#release-notes-4.10.c}
+## December 13, 2026 - Release 4.10.58 {#release-notes-4.10.c}
 
 ### Security Notices
 
@@ -363,7 +363,7 @@ tags: ["release-notes"]
 
 :::info
 
-The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.c Palette release is 4.10.c.
+The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.58 Palette release is 4.10.21.
 
 :::
 
@@ -379,8 +379,6 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
   the agent to the latest version, resume agent upgrades. Refer to
   [Pause Agent Upgrades](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md#agent-upgrades-for-pcg-and-edge-hosts)
   for more information.
-
-#### Upgrade Notes {#upgrade-notes-edge-4.10.c}
 
 #### Features
 
@@ -445,10 +443,6 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 ### VerteX
 
-#### Breaking Changes {#breaking-changes-vertex-4.10.c}
-
-#### Upgrade Notes {#upgrade-notes-vertex-4.10.c}
-
 #### Features
 
 - Includes all Palette features, improvements, breaking changes, and deprecations in this release. Refer to the
@@ -467,48 +461,28 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
   Palette VerteX installations, including airgap installations, the new instance types become available after the first
   daily instance type sync that follows the upgrade. The sync runs at 11:00 UTC.
 
-#### Bug Fixes
-
-### Virtual Machine Orchestrator (VMO)
-
-This section covers the [VMO pack](../vm-management/vmo-pack/vmo-pack.md).
-[PaletteAI VM Launchpad](../vm-management/vm-launchpad/vm-launchpad.md) follows its own release schedule, independent of
-Palette, so its release notes appear as separate entries on this page.
-
-#### Breaking Changes {#breaking-changes-vmo-4.10.c}
-
-#### Features
-
-#### Improvements
-
-#### Bug Fixes
-
-#### Deprecations and Removals
-
 ### Automation
 
 <!-- release-notes-automation-callout-4.10.c-start -->
 
 :::info
 
-The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.c Palette release is
-4.10.c. Refer to [CLI Tools](/downloads/cli-tools/) for the download URL and checksum.
+The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.58 Palette release is
+4.10.21. Refer to [CLI Tools](/downloads/cli-tools/) for the download URL and checksum.
 
 :::
 
 <!-- release-notes-automation-callout-4.10.c-end -->
 
-#### Breaking Changes {#breaking-changes-automation-4.10.c}
-
 #### Features
 
 <!-- release-notes-automation-features-4.10.c-start -->
 
-- Terraform version 4.10.c of the
+- Terraform version 0.30.9 of the
   [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) is
   now available. For more details, refer to the Terraform provider
   [release page](https://github.com/spectrocloud/terraform-provider-spectrocloud/releases).
-- Crossplane version 4.10.c of the
+- Crossplane version 0.30.9 of the
   [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) is
   now available.
 
@@ -523,12 +497,6 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
   hosts, instead of downloading the binary. Refer to
   [Install with a Package Manager](../automation/palette-cli/install-palette-cli.md#install-with-a-package-manager) for
   more information.
-
-#### Bug Fixes
-
-#### Deprecations and Removals
-
-### Docs and Education
 
 ### December 13, 2026 - Component Updates {#component-updates-2026-50}
 
