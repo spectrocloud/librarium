@@ -11,7 +11,7 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
-## December 13, 2026 - Release 4.10.56 {#release-notes-4.10.c}
+## December 13, 2026 - Release 4.10.58 {#release-notes-4.10.c}
 
 ### Security Notices
 
@@ -362,7 +362,7 @@ tags: ["release-notes"]
 
 :::info
 
-The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.56 Palette release is 4.10.21.
+The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.58 Palette release is 4.10.21.
 
 :::
 
@@ -490,7 +490,7 @@ Palette, so its release notes appear as separate entries on this page.
 
 :::info
 
-The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.56 Palette release is
+The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.58 Palette release is
 4.10.21. Refer to [CLI Tools](/downloads/cli-tools/) for the download URL and checksum.
 
 :::
