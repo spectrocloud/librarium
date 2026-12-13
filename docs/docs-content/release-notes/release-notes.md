@@ -379,8 +379,6 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
   [Pause Agent Upgrades](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md#agent-upgrades-for-pcg-and-edge-hosts)
   for more information.
 
-#### Upgrade Notes {#upgrade-notes-edge-4.10.c}
-
 #### Features
 
 <!-- https://spectrocloud.atlassian.net/browse/PE-9878 -->
@@ -444,10 +442,6 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 ### VerteX
 
-#### Breaking Changes {#breaking-changes-vertex-4.10.c}
-
-#### Upgrade Notes {#upgrade-notes-vertex-4.10.c}
-
 #### Features
 
 - Includes all Palette features, improvements, breaking changes, and deprecations in this release. Refer to the
@@ -466,24 +460,6 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
   Palette VerteX installations, including airgap installations, the new instance types become available after the first
   daily instance type sync that follows the upgrade. The sync runs at 11:00 UTC.
 
-#### Bug Fixes
-
-### Virtual Machine Orchestrator (VMO)
-
-This section covers the [VMO pack](../vm-management/vmo-pack/vmo-pack.md).
-[PaletteAI VM Launchpad](../vm-management/vm-launchpad/vm-launchpad.md) follows its own release schedule, independent of
-Palette, so its release notes appear as separate entries on this page.
-
-#### Breaking Changes {#breaking-changes-vmo-4.10.c}
-
-#### Features
-
-#### Improvements
-
-#### Bug Fixes
-
-#### Deprecations and Removals
-
 ### Automation
 
 <!-- release-notes-automation-callout-4.10.c-start -->
@@ -496,8 +472,6 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
 :::
 
 <!-- release-notes-automation-callout-4.10.c-end -->
-
-#### Breaking Changes {#breaking-changes-automation-4.10.c}
 
 #### Features
 
@@ -522,12 +496,6 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
   hosts, instead of downloading the binary. Refer to
   [Install with a Package Manager](../automation/palette-cli/install-palette-cli.md#install-with-a-package-manager) for
   more information.
-
-#### Bug Fixes
-
-#### Deprecations and Removals
-
-### Docs and Education
 
 ### December 13, 2026 - Component Updates {#component-updates-2026-50}
 
