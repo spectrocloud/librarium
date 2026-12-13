@@ -128,8 +128,9 @@ tags: ["release-notes"]
   displays a **Hardened Images** (**HI**) indicator next to them. Security-hardened pack versions are optional, and the
   standard versions of each pack remain available. Refer to
   [Security-Hardened Pack Versions](../clusters/cluster-management/hardened-images.md#security-hardened-pack-versions)
-  to check the cluster requirements, switch a pack to a security-hardened version, or download these versions for airgap
-  environments.
+  to check the cluster requirements and switch a pack to a security-hardened version. In this release, security-hardened
+  pack versions are available only to clusters that connect to the Spectro Cloud registries. Artifact Studio does not
+  include them in this release.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCP-4870 -->
 <!-- https://spectrocloud.atlassian.net/browse/PCP-7838 -->
