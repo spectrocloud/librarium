@@ -26,7 +26,8 @@ const PROMPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "prompts
 const OUTCOMES = new Set(["moved", "false-positive", "needs-human"]);
 // A run with an output schema answers through this tool. It is an output channel, not a capability.
 const OUTPUT_TOOL = "StructuredOutput";
-// The time limit stops a stalled researcher. The other researchers keep going.
+// The time limit stops a stalled researcher, and the others keep going. A researcher that stalls before its
+// startup message stops the whole run at the startup check instead.
 const RESEARCH_TIMEOUT_MS = 10 * 60 * 1000;
 
 /**

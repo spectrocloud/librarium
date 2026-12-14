@@ -29,7 +29,8 @@ permissions:
   contents: read
 
 # Broken external links: the Link Fix Agent workflow (link-fix-agent.yaml) checks
-# and researches them every Monday at 14:00 UTC and posts the report to Slack.
+# and researches them every Monday at 14:00 UTC. It writes the findings to the run's
+# summary page and posts the counts and the run link to Slack.
 jobs:
   versioned-url-check:
     name: Versioned URL check
