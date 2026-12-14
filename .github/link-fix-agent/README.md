@@ -12,7 +12,7 @@ The workflow is `.github/workflows/link-fix-agent.yaml`. Jira epic DOC-3537 trac
 ```mermaid
 %%{init: {"flowchart": {"wrappingWidth": 320}}}%%
 flowchart TD
-  trigger["Monday schedule or a manual run. A pull request runs only the unit tests."] --> job
+  trigger["Monday schedule, a manual run, or a pull request that can change the answers"] --> job
 
   subgraph job ["GitHub job, stopped after 90 minutes"]
     report["Build the report from the docs, or copy a recorded report"] --> count{"Any broken URLs?"}
@@ -43,11 +43,11 @@ flowchart TD
 <!-- Vale.Spelling does not know "eval", the software term for a test with known-good answers. -->
 
 1. The workflow starts on Mondays at 14:00 UTC. Its report replaces the broken-link list that the URL checks workflow
-   used to post. It also starts when someone runs it by hand. A pull request that changes the agent runs only the unit
-   tests, which cost nothing.
-2. A scheduled run builds the report from the docs, with the three external link checks from the `Makefile`. A manual
-   run uses the case that you pick: `live`, or a recorded report in `test-cases/` for the `moved-links` eval or the
-   `empty` smoke test.
+   used to post. It also starts when someone runs it by hand, and when a pull request changes a file that can change the
+   answers. Any other pull request that changes the agent runs only the unit tests, which cost nothing.
+2. A scheduled run builds the report from the docs, with the three external link checks from the `Makefile`. A pull
+   request run uses the recorded report in `test-cases/` for the `moved-links` eval. A manual run uses the case that you
+   pick: `live`, or a recorded report for the `moved-links` eval or the `empty` smoke test.
 3. `research-links.mjs` gives each broken URL to its own researcher. Each researcher runs in an empty folder, so it
    cannot read or change the repository.
 4. The script checks how each researcher started and what it answered. When a researcher starts, it reports its tools,
@@ -94,22 +94,26 @@ The researcher is an AI agent, so it can be wrong. Before you change a link, tak
 
 <!-- vale alex.ProfanityUnlikely = NO -->
 <!-- alex.ProfanityUnlikely flags "failure", the plain word for a failed run in this table. -->
+<!-- vale Vale.Spelling = NO -->
+<!-- Vale.Spelling does not know "eval", the software term for a test with known-good answers. -->
 
-| Guard                        | Where                                           | What happens                                                                                                                                                                                                                                                                                                             |
-| ---------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| 90-minute job limit          | `timeout-minutes` in the workflow               | GitHub stops the job. The run loses every finding, because the script saves the findings only after every researcher finishes. Research takes about 10 minutes at most, because each researcher stops after 10 minutes.                                                                                                  |
-| 10-minute researcher limit   | `runResearcher` in `research-links.mjs`         | The researcher stops, and its URL becomes `needs-human`. The log says that the researcher reached the time limit. The other researchers keep going. If the researcher stopped before it reported how it started, the startup check stops the whole run instead.                                                          |
-| $1 budget per researcher     | `budgetUsd` in `research-settings.json`         | The researcher stops, and its URL becomes `needs-human`.                                                                                                                                                                                                                                                                 |
-| Researcher error             | `runResearcher` in `research-links.mjs`         | An error after a researcher starts, such as an API error, stops only that researcher. Its URL becomes `needs-human`, and the log shows the error.                                                                                                                                                                        |
-| Startup check                | `startupProblem` in `research-links.mjs`        | Each researcher reports the tools, model, and folder that it started with. A researcher that starts with any tool besides WebFetch and WebSearch, on another model, or outside its empty folder stops the whole run. A researcher that reports nothing stops the run too, because nothing then shows which tools it had. |
-| Answer check                 | `acceptAnswer` in `research-links.mjs`          | An answer that breaks the schema becomes `needs-human`. A `moved` answer needs an `http` or `https` URL. Only the answer's three fields go on, with the URL as parsed, so no other field and no hidden line break reaches the findings.                                                                                  |
-| No answers at all            | `main` in `research-links.mjs`                  | When no researcher returns a valid answer, the run fails. The cause is then the Claude key or the API, so a scheduled run posts the failure notice instead of a report.                                                                                                                                                  |
-| Safe summary                 | `jobSummary` in `job-summary.mjs`               | The new URL shows as one link and the evidence as plain text, so text planted on a web page cannot add links or formatting.                                                                                                                                                                                              |
-| Safe log                     | `findingLog` in `research-links.mjs`            | The new URL and the evidence appear in the log only as one line after a label, so text planted on a web page cannot start a line that GitHub runs as a workflow command.                                                                                                                                                 |
-| Safe Slack message           | `slackMessage` in `slack-message.mjs`           | Only counts and the run link go to Slack, so no text from a web page reaches the channel. A manual run stops when the test channel's secret is empty, rather than post to the team channel.                                                                                                                              |
-| No research on pull requests | The `if` condition of the `research` job        | A pull request runs only the unit tests and never starts a researcher, so only the Monday run and a run that a person starts use the API key.                                                                                                                                                                            |
-| Offline unit tests           | The **Run the unit tests with no network** step | The unit tests run in a network namespace that has no network, and their job has no API key. The step first proves that a request to the API fails.                                                                                                                                                                      |
+| Guard                      | Where                                           | What happens                                                                                                                                                                                                                                                                                                             |
+| -------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| 90-minute job limit        | `timeout-minutes` in the workflow               | GitHub stops the job. The run loses every finding, because the script saves the findings only after every researcher finishes. Research takes about 10 minutes at most, because each researcher stops after 10 minutes.                                                                                                  |
+| 10-minute researcher limit | `runResearcher` in `research-links.mjs`         | The researcher stops, and its URL becomes `needs-human`. The log says that the researcher reached the time limit. The other researchers keep going. If the researcher stopped before it reported how it started, the startup check stops the whole run instead.                                                          |
+| $1 budget per researcher   | `budgetUsd` in `research-settings.json`         | The researcher stops, and its URL becomes `needs-human`.                                                                                                                                                                                                                                                                 |
+| Researcher error           | `runResearcher` in `research-links.mjs`         | An error after a researcher starts, such as an API error, stops only that researcher. Its URL becomes `needs-human`, and the log shows the error.                                                                                                                                                                        |
+| Startup check              | `startupProblem` in `research-links.mjs`        | Each researcher reports the tools, model, and folder that it started with. A researcher that starts with any tool besides WebFetch and WebSearch, on another model, or outside its empty folder stops the whole run. A researcher that reports nothing stops the run too, because nothing then shows which tools it had. |
+| Answer check               | `acceptAnswer` in `research-links.mjs`          | An answer that breaks the schema becomes `needs-human`. A `moved` answer needs an `http` or `https` URL. Only the answer's three fields go on, with the URL as parsed, so no other field and no hidden line break reaches the findings.                                                                                  |
+| No answers at all          | `main` in `research-links.mjs`                  | When no researcher returns a valid answer, the run fails. The cause is then the Claude key or the API, so a scheduled run posts the failure notice instead of a report.                                                                                                                                                  |
+| Safe summary               | `jobSummary` in `job-summary.mjs`               | The new URL shows as one link and the evidence as plain text, so text planted on a web page cannot add links or formatting.                                                                                                                                                                                              |
+| Safe log                   | `findingLog` in `research-links.mjs`            | The new URL and the evidence appear in the log only as one line after a label, so text planted on a web page cannot start a line that GitHub runs as a workflow command.                                                                                                                                                 |
+| Safe Slack message         | `slackMessage` in `slack-message.mjs`           | Only counts and the run link go to Slack, so no text from a web page reaches the channel. A manual run stops when the test channel's secret is empty, rather than post to the team channel.                                                                                                                              |
+| Paid test on pull requests | `needs-eval.mjs` and `eval-triggers.json`       | A pull request starts researchers only when it changes a file in `eval-triggers.json`: the prompt, the research settings, or the Claude Agent SDK. It then runs the `moved-links` eval, and a newer push cancels the older run. Any other pull request runs only the unit tests.                                         |
+| API key check              | The **Check for the API key** step              | A run without the API key stops at once. Pull requests from Dependabot and from forks get no key, so a Dependabot update of the SDK runs with the key only after a person reads it and runs the eval by hand.                                                                                                            |
+| Offline unit tests         | The **Run the unit tests with no network** step | The unit tests run in a network namespace that has no network, and their job has no API key. The step first proves that a request to the API fails.                                                                                                                                                                      |
 
+<!-- vale Vale.Spelling = YES -->
 <!-- vale alex.ProfanityUnlikely = YES -->
 
 ## Files
@@ -125,6 +129,8 @@ The researcher is an AI agent, so it can be wrong. Before you change a link, tak
 | `prompts/research.md`               | The instructions for each researcher                                                                  |
 | `prompts/research.schema.json`      | The shape of the answer that each researcher returns                                                  |
 | `research-settings.json`            | The model, the tools, and the budget for each researcher                                              |
+| `eval-triggers.json`                | The files that can change the answers, so a pull request that changes one runs the eval               |
+| `needs-eval.mjs`                    | Lists the files in a pull request that can change the answers                                         |
 | `test-cases/`                       | The recorded reports for the `moved-links` eval and the `empty` smoke test, and the eval's answer key |
 | `test/`                             | The unit tests for the scripts                                                                        |
 | `package.json`, `package-lock.json` | Pin the Claude Agent SDK, which includes Claude Code                                                  |
@@ -145,13 +151,15 @@ The agent has three kinds of tests.
 | `moved-links` eval | A recorded weekly report goes to real researchers on the live web. `check-answer-key.mjs` needs an exact match with each new URL from the hand fix in commit 516ac87b5.                                                                                                                                                                                                         | It shows whether the researchers find the right new URLs. It can fail when no code changed, because the model can answer differently, or a page can move again and make the answer key stale. A failure is a reason to look, not proof of a bug.                                                                                                                               |
 | `empty` smoke test | A recorded report with no broken URLs. The test passes when no step fails. Nothing checks the summary text.                                                                                                                                                                                                                                                                     | A week with no broken links must pass without starting a researcher.                                                                                                                                                                                                                                                                                                           |
 
-A pull request that changes the agent runs only the unit tests. A scheduled run has the unit tests and the `live` case.
-The `moved-links` eval and the `empty` smoke test run only when someone runs them by hand.
+A pull request that changes the agent runs the unit tests. When it changes a file in `eval-triggers.json`, such as the
+prompt, the model in `research-settings.json`, or the Claude Agent SDK, it also runs the `moved-links` eval. Recent eval
+runs cost about $0.40 each. A scheduled run has the unit tests and the `live` case. The `empty` smoke test runs only
+when someone runs it by hand.
 
-The unit tests cannot show how a change to the prompt, the model, or the Claude Agent SDK changes the answers, or
-whether a new SDK version still starts each researcher as set up. Before you merge such a pull request, including a
-Dependabot update of the SDK, run the `moved-links` case by hand on its branch. On **Run workflow**, select the pull
-request's branch under **Use workflow from**.
+The unit tests cannot show how a change to the prompt, the model, or the Claude Agent SDK changes the answers, which is
+why those changes run the eval. GitHub gives Dependabot pull requests no API key, so on a Dependabot update of the SDK,
+the eval stops at the API key check. Read the update, then run the `moved-links` case by hand on its branch. On **Run
+workflow**, select the Dependabot branch under **Use workflow from**.
 
 To run the agent by hand, open the **Actions** tab of the repository, select **Link Fix Agent**, and select **Run
 workflow**. Pick a case. The `live` case checks the docs as they are. The `moved-links` case runs the eval, and the
@@ -164,13 +172,14 @@ workflow**. Pick a case. The `live` case checks the docs as they are. The `moved
 
 To follow a run, open the job and expand its steps. The following table lists what the log of each step shows.
 
-| Step                                  | What the log shows                                                                                                                                             |
-| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| **Count the broken links**            | How many broken links the report lists, with the status, URL, and page of each.                                                                                |
-| **Research the broken links**         | Each finding as soon as its researcher finishes, with its outcome, new URL, and evidence.                                                                      |
-| **Write the findings to the summary** | How many findings went to the job summary file, the count for each outcome, and the link to the **Summary** tab of the run, where the findings appear in full. |
-| **Post the findings to Slack**        | On scheduled and manual runs, the channel and the message that went to it.                                                                                     |
-| **Compare with the answer key**       | In the `moved-links` eval, how many new URLs match the hand fix.                                                                                               |
+| Step                                                   | What the log shows                                                                                                                                             |
+| ------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Count the broken links**                             | How many broken links the report lists, with the status, URL, and page of each.                                                                                |
+| **Research the broken links**                          | Each finding as soon as its researcher finishes, with its outcome, new URL, and evidence.                                                                      |
+| **Write the findings to the summary**                  | How many findings went to the job summary file, the count for each outcome, and the link to the **Summary** tab of the run, where the findings appear in full. |
+| **Post the findings to Slack**                         | On scheduled and manual runs, the channel and the message that went to it.                                                                                     |
+| **Compare with the answer key**                        | In the `moved-links` eval, how many new URLs match the hand fix.                                                                                               |
+| **List the changed files that can change the answers** | In the **Check whether the answers can change** job of a pull request, the files that start the eval, or a line saying that only the unit tests run.           |
 
 <!-- vale Vale.Spelling = YES -->
 
@@ -184,8 +193,8 @@ node --test ".github/link-fix-agent/test/*.test.mjs"
 
 ```bash hideClipboard title="Example Output"
 ✔ slackMessage says so when the report lists no broken links (0.035833ms)
-ℹ tests 30
+ℹ tests 34
 ℹ suites 0
-ℹ pass 30
+ℹ pass 34
 ℹ fail 0
 ```

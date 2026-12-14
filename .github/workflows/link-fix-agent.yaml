@@ -14,9 +14,13 @@ name: "Link Fix Agent"
 # .github/link-fix-agent/test-cases/. The eval compares the findings with the
 # URLs that a person chose when they fixed the same report by hand.
 #
-# API costs: only the Monday schedule and a person who runs the workflow by hand
-# start researchers. A pull request runs only the unit tests, which have no
-# network and no API key, so it costs nothing and never posts to Slack.
+# API costs: researchers start on the Monday schedule, on a run that a person
+# starts, and on a pull request that changes a file in
+# .github/link-fix-agent/eval-triggers.json: the prompt, the model, or the
+# Claude Agent SDK. That pull request runs the moved-links eval, because unit
+# tests cannot show how those changes change the answers. Any other pull request
+# runs only the unit tests, which have no network and no API key. Pull requests
+# never post to Slack.
 #
 # SECURITY: each researcher runs in an empty folder with only the web tools, so
 # it can neither read nor change the repository. research-links.mjs stops the
@@ -38,9 +42,11 @@ on:
       - ".github/workflows/link-fix-agent.yaml"
       - ".github/link-fix-agent/**"
 
+# A newer push to a pull request cancels its older run, so an eval that a new
+# commit replaces stops spending.
 concurrency:
   group: link-fix-agent-${{ github.ref }}
-  cancel-in-progress: false
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 permissions:
   contents: read
@@ -86,13 +92,52 @@ jobs:
           echo "The sandbox has no network: a request to api.anthropic.com failed, as it should."
           sudo unshare --net -- runuser -u "$(whoami)" -- "$(command -v node)" --test "$AGENT_DIR/test/*.test.mjs"
 
+  # On a pull request, lists the changed files that can change the answers. The
+  # research job runs the eval when there are any.
+  changes:
+    name: Check whether the answers can change
+    if: ${{ github.event_name == 'pull_request' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      eval: ${{ steps.check.outputs.eval }}
+    steps:
+      # Two commits deep: the pull request's merge commit and its parents.
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+
+      - name: Setup Nodejs
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      # The merge commit's first parent is the base branch, so the diff between
+      # them is the pull request's change.
+      - name: List the changed files that can change the answers
+        id: check
+        run: |
+          set -euo pipefail
+          found=$(git diff --name-only HEAD^1 HEAD | node "$AGENT_DIR/needs-eval.mjs")
+          if [[ -n "$found" ]]; then
+            echo "eval=true" >> "$GITHUB_OUTPUT"
+            echo "These changes can change the answers, so the moved-links eval runs:"
+            echo "$found" | sed 's/^/  /'
+          else
+            echo "eval=false" >> "$GITHUB_OUTPUT"
+            echo "No change can change the answers, so only the unit tests run."
+          fi
+
   research:
     name: Research broken links (${{ matrix.case }})
-    needs: test
-    # Researchers cost API money, so only the Monday schedule and a person who
-    # runs the workflow by hand start them. A pull request stops after the unit
-    # tests.
-    if: ${{ github.event_name != 'pull_request' }}
+    needs: [test, changes]
+    # Researchers cost API money. They start on the Monday schedule, on a run
+    # that a person starts, and on a pull request that can change the answers.
+    # The changes job only runs on pull requests, so the condition allows for
+    # it being skipped.
+    if: ${{ !cancelled() && needs.test.result == 'success' && (github.event_name != 'pull_request' || needs.changes.outputs.eval == 'true') }}
     runs-on: ubuntu-latest
     # Building the live report takes about 8 minutes, and each researcher stops
     # after 10 minutes.
@@ -100,12 +145,25 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # A manual run uses the case that the person picked. The schedule checks
-        # the docs as they are.
-        case: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.case) || '["live"]') }}
+        # A pull request runs the moved-links eval. A manual run uses the case
+        # that the person picked. The schedule checks the docs as they are.
+        case: ${{ fromJSON(github.event_name == 'pull_request' && '["moved-links"]' || github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.case) || '["live"]') }}
     env:
       CASE: ${{ matrix.case }}
     steps:
+      # GitHub gives pull requests from Dependabot and from forks no API key. A
+      # Dependabot update of the SDK is new code that nobody has read yet, so it
+      # should not get the key. A person reads it, then runs the eval by hand.
+      - name: Check for the API key
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_LINK_FIX_API_KEY }}
+        run: |
+          if [[ -z "$ANTHROPIC_API_KEY" ]]; then
+            echo "::error::This run has no API key. Pull requests from Dependabot and from forks get none. Read the change, then run the moved-links case by hand on this branch."
+            exit 1
+          fi
+          echo "The API key is set."
+
       - name: Checkout repository
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -180,7 +238,7 @@ jobs:
       - name: Write the findings to the summary
         if: ${{ steps.report.outputs.count != '0' }}
         env:
-          README_REF: ${{ github.sha }}
+          README_REF: ${{ github.event.pull_request.head.sha || github.sha }}
         run: |
           set -euo pipefail
           readme="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$README_REF/$AGENT_DIR/README.md#read-the-weekly-report"
