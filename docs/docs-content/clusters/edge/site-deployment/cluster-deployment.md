@@ -30,8 +30,9 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 
 ### Limitations
 
-- In a multi-node cluster with PXK-E as its Kubernetes layer, you cannot change custom Network Interface Card (NIC).
-  When you add an Edge host to such a cluster, leave the NIC field as its default value.
+- In a multi-node cluster with PXK-E as its Kubernetes layer, select the same Network Interface Card (NIC) on every Edge
+  host. If the NIC carries a virtual local area network (VLAN), every Edge host must use the same VLAN ID, and the VLAN
+  must reach all Edge hosts in the cluster.
 
 <!-- prettier-ignore-start -->
 
@@ -147,12 +148,15 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 
     | **Field**       | **Description**                                                                                                                     |
     | --------------- | ----------------------------------------------------------------------------------------------------------------------------------- |
-    | IP address      | The static IP address assigned to your Edge host. This should be unique within your network.                                        |
+    | IP Address      | The static IP address assigned to your Edge host. This should be unique within your network.                                        |
     | Default gateway | The IP address of the default gateway for your cluster network. This gateway routes traffic from your cluster to external networks. |
     | Subnet mask     | The subnet mask of your cluster network. This defines the range of IP addresses within your cluster network.                        |
     | DNS server      | The IP address of the DNS server your cluster uses for domain resolution.                                                           |
 
     If certain network information is already available, the corresponding fields will be pre-populated.
+
+    If you connect the Edge host through a VLAN, provide the IP address, default gateway, and subnet mask in step 13
+    instead, because entering a VLAN ID clears them.
 
 12. (Optional) When you assign an Edge host to a node pool, if your Edge host has more than one NIC, you can optionally
     specify which Network Interface Controller (NIC) the Edge host will use to communicate with the cluster. When you
@@ -164,7 +168,11 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 
     If you choose to change the default NIC used by your nodes in the control plane node pool, you need to make sure all
     the NICs in the control plane node pool share the same name. You also must make corresponding changes in the
-    Kubernetes layer and the Container Network Interface (CNI) layer.
+    Kubernetes layer and the Container Network Interface (CNI) layer. If you connect the Edge hosts to the cluster
+    network through a VLAN, do not make these changes. Palette sets `cluster.kubevipArgs.vip_interface` in the
+    Kubernetes layer to the VLAN sub-interface automatically and replaces any value that the cluster profile sets.
+    Palette also sets the NIC in the CNI layer, but only if the CNI layer does not set one. If your CNI layer sets a
+    NIC, remove the setting or set it to the name of the VLAN sub-interface, such as `ens33.200`.
 
     In the Kubernetes layer, enter a new parameter `cluster.kubevipArgs.vip_interface` and set its value to the name of
     the NIC used by your control plane nodes. For example, if the NIC used by the nodes in your control plane pool is
@@ -238,7 +246,26 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 
     :::
 
-13. (Optional) When you assign Edge hosts to node pools, you can apply node-level taints and labels to individual nodes
+13. (Optional) To connect an Edge host to the cluster network through a VLAN, first review
+    [VLAN Sub-Interfaces](#vlan-sub-interfaces), and then complete the following steps in order.
+
+    1. From the **NIC Name** drop-down menu, select a physical NIC. The VLAN fields are not available if you select
+       **Auto** or an existing VLAN, such as `ens33.200`.
+
+    2. Toggle on **Static IP**.
+
+    3. Provide the following information.
+
+       | **Field**     | **Description**                                                                                                                                                                                                                                                                                                    |
+       | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+       | VLAN ID       | The ID of the VLAN that the Edge host uses to connect to the cluster network. Enter a value from 1 to 4094.                                                                                                                                                                                                        |
+       | Secondary IPs | (Optional) More IP addresses for the VLAN sub-interface, in CIDR notation, such as `192.0.2.12/24`. Each address must be different from the other secondary IP addresses and from **IP Address**, and cannot be the network or broadcast address of its subnet. This field is available after you enter a VLAN ID. |
+
+    4. Enter the **IP Address**, **Default gateway**, and **Subnet mask** of the Edge host on the VLAN. Enter them after
+       the VLAN ID, because entering a VLAN ID clears these fields. Palette requires all three fields when you set a
+       VLAN ID.
+
+14. (Optional) When you assign Edge hosts to node pools, you can apply node-level taints and labels to individual nodes
     in the pool. Expand a node's row in the **Edge Hosts** section, then:
 
     - Under **Taints**, click **Add New Taint** and enter a **Key**, an optional **Value**, and an **Effect**
@@ -248,11 +275,11 @@ Use the following steps to create a new host cluster so that you can add Edge ho
     For more information, refer to
     [Node-level Taints and Labels for Edge Native](../../cluster-management/node-pool.md#node-level-taints-and-labels-for-edge-native).
 
-14. <PartialsComponent category="clusters" name="cluster-settings" />
+15. <PartialsComponent category="clusters" name="cluster-settings" />
 
-15. Select **Validate** to review your cluster configurations and settings.
+16. Select **Validate** to review your cluster configurations and settings.
 
-16. If no changes are needed, select **Finish Configuration** to deploy your cluster.
+17. If no changes are needed, select **Finish Configuration** to deploy your cluster.
 
 To monitor the status of your cluster deployment, from the left main menu, select **Clusters** and choose your cluster.
 The cluster **Overview** tab displays the status and health of your cluster, as well as deployment details. Use the
@@ -280,8 +307,8 @@ node pool.
 ### Limitations
 
 - In a multi-node cluster with <VersionedLink text="PXK-E" url="/integrations/packs/?pack=edge-k8s"/> as its Kubernetes
-  layer, you cannot change custom Network Interface Card (NIC). When you add an Edge host to such a cluster, leave the
-  NIC field as its default value.
+  layer, select the same NIC on every Edge host. If the NIC carries a VLAN, every Edge host must use the same VLAN ID,
+  and the VLAN must reach all Edge hosts in the cluster.
 
 ### Prerequisites
 
@@ -340,6 +367,9 @@ avoid dropping below quorum while you swap a host. Refer to
 
    If certain network information is already available, the corresponding fields will be pre-populated.
 
+   If you connect the Edge host through a VLAN, provide the IP address, default gateway, and subnet mask in step 10
+   instead, because entering a VLAN ID clears them.
+
 9. (Optional) When you assign an Edge host to a node pool, if your Edge host has more than one NIC, you can optionally
    specify which Network Interface Controller (NIC) the Edge host will use to communicate with the cluster. When you
    select an Edge host, Palette displays a dropdown of all NICs present on the Edge host.
@@ -349,7 +379,12 @@ avoid dropping below quorum while you swap a host. Refer to
    DNS server to configure it.
 
    If you choose to change the default NIC used by your nodes, you need to make sure all the NICs in the control plane
-   node pool share the same name. You also must make corresponding changes in the Kubernetes layer and the CNI layer.
+   node pool share the same name. You also must make corresponding changes in the Kubernetes layer and the CNI layer. If
+   you connect the Edge hosts to the cluster network through a VLAN, do not make these changes. Palette sets
+   `cluster.kubevipArgs.vip_interface` in the Kubernetes layer to the VLAN sub-interface automatically and replaces any
+   value that the cluster profile sets. Palette also sets the NIC in the CNI layer, but only if the CNI layer does not
+   set one. If your CNI layer sets a NIC, remove the setting or set it to the name of the VLAN sub-interface, such as
+   `ens33.200`.
 
    In the Kubernetes layer, enter a new parameter `cluster.kubevipArgs.vip_interface` and set its value to the name of
    the NIC used by your control plane nodes. For example, if the NIC used by the nodes in your control plane pool is
@@ -421,7 +456,26 @@ them back to the cluster.
 
 :::
 
-10. Confirm your changes.
+10. (Optional) To connect the Edge host to the cluster network through a VLAN, first review
+    [VLAN Sub-Interfaces](#vlan-sub-interfaces), and then complete the following steps in order.
+
+    1. From the **NIC Name** drop-down menu, select a physical NIC. The VLAN fields are not available if you select
+       **Auto** or an existing VLAN, such as `ens33.200`.
+
+    2. Toggle on **Static IP**.
+
+    3. Provide the following information.
+
+       | **Field**     | **Description**                                                                                                                                                                                                                                                                                                    |
+       | ------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+       | VLAN ID       | The ID of the VLAN that the Edge host uses to connect to the cluster network. Enter a value from 1 to 4094.                                                                                                                                                                                                        |
+       | Secondary IPs | (Optional) More IP addresses for the VLAN sub-interface, in CIDR notation, such as `192.0.2.12/24`. Each address must be different from the other secondary IP addresses and from **IP Address**, and cannot be the network or broadcast address of its subnet. This field is available after you enter a VLAN ID. |
+
+    4. Enter the **IP Address**, **Default gateway**, and **Subnet mask** of the Edge host on the VLAN. Enter them after
+       the VLAN ID, because entering a VLAN ID clears these fields. Palette requires all three fields when you set a
+       VLAN ID.
+
+11. Confirm your changes.
 
     The Palette Edge Host agent will start the installation process. You can track the installation progress in Palette.
     The cluster overview page displays a summary of the progress. Use the **Events** tab to review detailed logs.
@@ -438,3 +492,53 @@ them back to the cluster.
 
 You can also use the command `kubectl get nodes` to review the status of all nodes in the cluster. Check out the
 [Access Cluster with CLI](../../cluster-management/palette-webctl.md) to learn how to use `kubectl` with a host cluster.
+
+## VLAN Sub-Interfaces
+
+You can connect an Edge host to the cluster network through a VLAN. When you assign the Edge host to a node pool, you
+select a NIC, enter a VLAN ID, and provide a static IP address on the VLAN. When the Edge host joins the cluster, it
+creates a VLAN sub-interface on that NIC named `<nic-name>.<vlan-id>`, such as `enp1s0.102`. The static IP address
+becomes the address of the sub-interface and the IP address of the Kubernetes node. You can also assign secondary IP
+addresses to the sub-interface.
+
+While the Edge host belongs to the cluster, the VLAN that you set in Palette replaces any other VLAN on the same NIC.
+This includes VLANs that you configured in user data, the Palette Terminal User Interface (TUI), or Local UI. VLANs on
+other NICs are not affected. When you remove the Edge host from the cluster or delete the cluster, the Edge host removes
+the VLAN and restores the VLANs that it replaced.
+
+The following problems can stop a cluster deployment that uses VLANs:
+
+- If the Edge host cannot configure the VLAN, it does not join the cluster, but it continues to appear healthy. On the
+  **Events** tab of the Edge host, look for the error `failed to configure the NIC VLAN`, which repeats every 60
+  seconds.
+
+- If the cluster VIP is outside the network that the Edge host can reach, the cluster deployment might stop with the
+  cluster in the **Provisioning** state.
+
+A default gateway on the VLAN does not replace the default route of the Edge host's management interface. The Edge host
+uses the VLAN route as its default route only when no default route with a higher priority exists.
+
+:::warning
+
+Make sure that the default gateway of the VLAN is in the same subnet as the VLAN IP address. A default gateway outside
+that subnet might break networking for the cluster.
+
+If the user data of the Edge host does not configure the NIC, the NIC carries only the VLAN and has no IP address of its
+own. Without an IP address, the NIC has no default route, and the Edge host might use the VLAN route as its default
+route instead. To keep the IP address and route of the NIC, configure the NIC in user data. For example, set
+`stylus.site.network.interfaces.<nic-name>.type` to `dhcp`, where `<nic-name>` is the name of the NIC. For more
+information, refer to [Site Network Parameters](../edge-configuration/installer-reference.md#site-network-parameters).
+
+:::
+
+The following limitations apply to VLAN sub-interfaces:
+
+- Only centrally managed Edge Native clusters support VLAN sub-interfaces.
+
+- Clusters that use an [overlay network](../networking/vxlan-overlay.md) do not support VLAN sub-interfaces.
+
+- You can configure one VLAN sub-interface for each Edge host.
+
+- The VLAN IP address, secondary IP addresses, and default gateway must be IPv4 addresses.
+
+- After the Edge host joins the cluster, you cannot change its VLAN ID or secondary IP addresses.

@@ -64,6 +64,10 @@ jobs:
       contents: read
       pull-requests: write # The Vale action posts review comments with this token.
     uses: spectrocloud/spectro-vale-pkg/.github/workflows/vale.yml@f674d01bcc2adb2b4820384290ab618a5a3dbde3 # v0.0.122
+    with:
+      # Pin the Vale version here instead of inheriting the reusable workflow's default.
+      # Keep in sync with vale_version in spellcheck-report.yaml. See DOC-3479.
+      version: "3.30.0"
 
   prettier:
     name: Check Code Formatting

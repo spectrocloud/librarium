@@ -228,6 +228,40 @@ iamAuthenticatorConfig:
 
 </details>
 
+### Configure EKS Access Entries
+
+The `iamAuthenticatorConfig` mappings use the `aws-auth` ConfigMap, which AWS has deprecated. Amazon EKS uses the
+mappings in the `config_map` and `api_and_config_map` authentication modes, and ignores them in the `api` mode. To grant
+IAM principals access through the Amazon EKS API instead, use the following parameters. Refer to
+[Grant Cluster Access with EKS Access Entries](../clusters/public-cloud/aws/eks-access-entries.md) for the fields of
+each access entry, the validation rules, and the steps to apply the change.
+
+| Parameter                         | Description                                                                                                                                                                |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `accessConfig.authenticationMode` | The authentication mode of the cluster: `api_and_config_map` or `api`. The mode can only move toward `api`. Omit `accessConfig` to keep the `config_map` mode.             |
+| `accessEntries`                   | A list of access entries. Each entry has the ARN of an IAM principal and, optionally, an access entry type, a Kubernetes username, Kubernetes groups, and access policies. |
+
+<details>
+
+<summary> Example </summary>
+
+```yaml
+accessConfig:
+  authenticationMode: api_and_config_map
+accessEntries:
+  - principalARN: arn:aws:iam::000000000000:role/Developer
+    kubernetesGroups:
+      - developers
+    accessPolicies:
+      - policyARN: arn:aws:eks::aws:cluster-access-policy/AmazonEKSViewPolicy
+        accessScope:
+          type: namespace
+          namespaces:
+            - dev-*
+```
+
+</details>
+
 ## Configure Managed Machine Pool Settings
 
 The following sections relate to the customizable options within the `managedMachinePool.*` section.
@@ -458,17 +492,18 @@ nodeCustomization:
 You must ensure the AWS IAM user or role performing these actions has sufficient privileges. The following table is an
 overview of the permissions required for each configuration section.
 
-| Configuration Section                                                                                               | IAM Permissions Required                                                                                                                                                                                                                                  |
-| ------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| [Disable IAM OIDC Identity Provider](#disable-iam-oidc-identity-provider)                                           | `iam:CreateOpenIDConnectProvider` <br /> `iam:DeleteOpenIDConnectProvider` <br /> `iam:GetOpenIDConnectProvider` <br /> `iam:TagOpenIDConnectProvider`                                                                                                    |
-| [Configure Logging](#configure-logging)                                                                             | `logs:CreateLogGroup` <br /> `logs:CreateLogStream` <br /> `logs:PutLogEvents` <br /> `eks:UpdateClusterConfig`                                                                                                                                           |
-| [Configure IAM Roles for Service Accounts](#configure-iam-roles-for-service-accounts)                               | `iam:CreateRole` <br /> `iam:AttachRolePolicy` <br /> `iam:PassRole` <br /> `iam:GetRole` <br /> `iam:ListRoles` <br /> `iam:ListRolePolicies`                                                                                                            |
-| [Configure Security Group Overrides](#configure-security-group-overrides)                                           | `ec2:DescribeSecurityGroups` <br /> `ec2:CreateSecurityGroup` <br /> `ec2:AuthorizeSecurityGroupIngress` <br /> `ec2:AuthorizeSecurityGroupEgress` <br /> `ec2:DeleteSecurityGroup`                                                                       |
-| [Configure OIDC Identity Provider](#configure-oidc-identity-provider)                                               | `eks:AssociateIdentityProviderConfig` <br /> `eks:DisassociateIdentityProviderConfig` <br /> `eks:DescribeIdentityProviderConfig` <br /> `iam:CreateOpenIDConnectProvider` <br /> `iam:DeleteOpenIDConnectProvider` <br /> `iam:TagOpenIDConnectProvider` |
-| [Configure Additional Control Plane Policies](#configure-additional-control-plane-policies)                         | `iam:AttachRolePolicy` <br /> `iam:DetachRolePolicy` <br /> `iam:PassRole`                                                                                                                                                                                |
-| [Map IAM Identities to Kubernetes RBAC Groups](#map-iam-identities-to-kubernetes-rbac-groups)                       | Depending on the [cluster authentication mode](https://docs.aws.amazon.com/eks/latest/userguide/grant-k8s-access.html#set-cam), EKS API mode may require `eks:DescribeCluster` and `eks:UpdateClusterConfig`.                                             |
-| [Configure Custom IAM Role and Policies for Worker Nodes](#configure-custom-iam-role-and-policies-for-worker-nodes) | `iam:CreateRole` <br /> `iam:AttachRolePolicy` <br /> `iam:PassRole` <br /> `iam:GetRole` <br /> `iam:ListRoles`                                                                                                                                          |
-| [Configure OIDC-Based Authentication in Kubeconfig](#configure-oidc-based-authentication-in-kubeconfig)             | `eks:DescribeCluster`                                                                                                                                                                                                                                     |
+| Configuration Section                                                                                               | IAM Permissions Required                                                                                                                                                                                                                                                                                                           |
+| ------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| [Disable IAM OIDC Identity Provider](#disable-iam-oidc-identity-provider)                                           | `iam:CreateOpenIDConnectProvider` <br /> `iam:DeleteOpenIDConnectProvider` <br /> `iam:GetOpenIDConnectProvider` <br /> `iam:TagOpenIDConnectProvider`                                                                                                                                                                             |
+| [Configure Logging](#configure-logging)                                                                             | `logs:CreateLogGroup` <br /> `logs:CreateLogStream` <br /> `logs:PutLogEvents` <br /> `eks:UpdateClusterConfig`                                                                                                                                                                                                                    |
+| [Configure IAM Roles for Service Accounts](#configure-iam-roles-for-service-accounts)                               | `iam:CreateRole` <br /> `iam:AttachRolePolicy` <br /> `iam:PassRole` <br /> `iam:GetRole` <br /> `iam:ListRoles` <br /> `iam:ListRolePolicies`                                                                                                                                                                                     |
+| [Configure Security Group Overrides](#configure-security-group-overrides)                                           | `ec2:DescribeSecurityGroups` <br /> `ec2:CreateSecurityGroup` <br /> `ec2:AuthorizeSecurityGroupIngress` <br /> `ec2:AuthorizeSecurityGroupEgress` <br /> `ec2:DeleteSecurityGroup`                                                                                                                                                |
+| [Configure OIDC Identity Provider](#configure-oidc-identity-provider)                                               | `eks:AssociateIdentityProviderConfig` <br /> `eks:DisassociateIdentityProviderConfig` <br /> `eks:DescribeIdentityProviderConfig` <br /> `iam:CreateOpenIDConnectProvider` <br /> `iam:DeleteOpenIDConnectProvider` <br /> `iam:TagOpenIDConnectProvider`                                                                          |
+| [Configure Additional Control Plane Policies](#configure-additional-control-plane-policies)                         | `iam:AttachRolePolicy` <br /> `iam:DetachRolePolicy` <br /> `iam:PassRole`                                                                                                                                                                                                                                                         |
+| [Map IAM Identities to Kubernetes RBAC Groups](#map-iam-identities-to-kubernetes-rbac-groups)                       | Depending on the [cluster authentication mode](https://docs.aws.amazon.com/eks/latest/userguide/grant-k8s-access.html#set-cam), EKS API mode may require `eks:DescribeCluster` and `eks:UpdateClusterConfig`.                                                                                                                      |
+| [Configure EKS Access Entries](#configure-eks-access-entries)                                                       | `eks:CreateAccessEntry` <br /> `eks:DeleteAccessEntry` <br /> `eks:DescribeAccessEntry` <br /> `eks:UpdateAccessEntry` <br /> `eks:ListAccessEntries` <br /> `eks:AssociateAccessPolicy` <br /> `eks:DisassociateAccessPolicy` <br /> `eks:ListAssociatedAccessPolicies` <br /> `eks:UpdateClusterConfig` <br /> `eks:TagResource` <br /> `iam:PassRole` |
+| [Configure Custom IAM Role and Policies for Worker Nodes](#configure-custom-iam-role-and-policies-for-worker-nodes) | `iam:CreateRole` <br /> `iam:AttachRolePolicy` <br /> `iam:PassRole` <br /> `iam:GetRole` <br /> `iam:ListRoles`                                                                                                                                                                                                                   |
+| [Configure OIDC-Based Authentication in Kubeconfig](#configure-oidc-based-authentication-in-kubeconfig)             | `eks:DescribeCluster`                                                                                                                                                                                                                                                                                                              |
 
 ### Core IAM Policies Coverage
 
