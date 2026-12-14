@@ -41,7 +41,7 @@
     "axios": "1.20.0"
   },
   "dependencies": {
-    "@ant-design/icons": "^6.3.2",
+    "@ant-design/icons": "^6.3.4",
     "@commitlint/cli": "^21.2.2",
     "@commitlint/config-conventional": "^20.4.2",
     "@docusaurus/core": "^3.9.2",

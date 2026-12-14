@@ -156,8 +156,12 @@ sudo kubectl --namespace traefik patch svc traefik --type='json' \
 
 ## "Model artifacts verified" step remains at "not present" after model loads
 
+<!-- vale Google.EmDash = NO -->
+
 **Symptom.** After a model is uploaded, deployed, and serving requests successfully, the appliance console's model
 boot-sequence view shows _Model artifacts verified_ stuck at _No model artifacts present yet — nothing to verify_.
+
+<!-- vale Google.EmDash = YES -->
 
 **Workaround.** This is a cosmetic reporting gap and does not affect model serving. Use the vLLM pod status and a
 successful `GET /v1/models` response as the ground truth that the model is ready. Replace `<token>` with an API token

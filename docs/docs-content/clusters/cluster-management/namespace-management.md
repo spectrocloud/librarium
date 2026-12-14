@@ -12,8 +12,8 @@ namespaces are:
 
 <br />
 
-- They can be used to partition resources among multiple users via resource quota – where each namespace has its own set
-  of resources – without having to set up multiple physical clusters.
+- They can be used to partition resources among multiple users via resource quota, where each namespace has its own set
+  of resources, without having to set up multiple physical clusters.
 
 - You can configure Role-Based Access Control (RBAC) based on namespaces. For information about configuring namespaces
   and RBAC, check out [RBAC and NS Support](cluster-rbac.md).
