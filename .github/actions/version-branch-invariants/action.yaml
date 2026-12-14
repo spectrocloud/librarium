@@ -1,10 +1,6 @@
 name: "Version branch invariants"
 description: "Check that a version branch keeps itself out of search engine indexes: the static/robots.txt content and the noIndex property in docusaurus.config.js."
 inputs:
-  directory:
-    description: "Directory that holds static/robots.txt and docusaurus.config.js."
-    required: false
-    default: "."
   fail_on_drift:
     description: "Fail the step when the branch violates the invariant. Set to false when the caller repairs the branch instead of reporting it."
     required: false
@@ -26,7 +22,6 @@ runs:
       id: check
       shell: bash
       env:
-        DIRECTORY: ${{ inputs.directory }}
         FAIL_ON_DRIFT: ${{ inputs.fail_on_drift }}
       run: |
         set -euo pipefail
@@ -34,7 +29,7 @@ runs:
         robots_drift=false
         noindex_drift=false
 
-        robots_file="${DIRECTORY}/static/robots.txt"
+        robots_file="static/robots.txt"
         if [ ! -f "$robots_file" ]; then
           printf '::error file=static/robots.txt::static/robots.txt is missing from the version branch.\n'
           robots_drift=true
@@ -46,7 +41,7 @@ runs:
         # The noIndex property is inserted next to trailingSlash in the top-level config object, so a top-level
         # property is the only place it counts. This matches the check in scripts/noindex_docusaurus_config.js,
         # which treats the property as present whatever its value.
-        if ! grep -Eq '^[[:space:]]*noIndex:' "${DIRECTORY}/docusaurus.config.js"; then
+        if ! grep -Eq '^[[:space:]]*noIndex:' "docusaurus.config.js"; then
           printf '::error file=docusaurus.config.js::docusaurus.config.js must set the noIndex property.\n'
           noindex_drift=true
         fi

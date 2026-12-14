@@ -140,6 +140,27 @@ jobs:
             [[ "$1" =~ ^version-[0-9]+-[0-9]+$ ]]
           }
 
+          # Succeeds when the branch carries the enforcement backport: the check action and the commit action.
+          # A scheduled run takes this workflow from the default branch, but the composite actions come from the
+          # branch it checks out, so a branch that predates the backport has nothing to run and nothing to commit
+          # with. Report it with a notice instead of failing every week.
+          # Any API error other than a 404 fails the job, so a rate limit or a broken token cannot silently skip
+          # a branch.
+          enforcement_present() {
+            local names
+            if names="$(gh api "repos/${REPO}/contents/.github/actions?ref=$1" --jq '.[].name' 2>&1)"; then
+              grep -qx 'version-branch-invariants' <<< "$names" && grep -qx 'commit-changes' <<< "$names"
+              return
+            fi
+            case "$names" in
+              *"HTTP 404"*) return 1 ;;
+              *)
+                printf '::error::Could not read .github/actions on %s: %s\n' "$1" "$names"
+                exit 1
+                ;;
+            esac
+          }
+
           if [ "$EVENT_NAME" = "push" ]; then
             selected="$PUSHED_BRANCH"
             if ! is_version_branch "$selected"; then
@@ -152,12 +173,26 @@ jobs:
               exit 1
             fi
             selected="$INPUT_BRANCH"
+            if ! enforcement_present "$selected"; then
+              printf '::notice::Skipping %s: it does not have the enforcement backport yet.\n' "$selected"
+              selected=""
+            fi
           else
             # List every version-X-Y branch on the remote, including branches below the build floor, because a
             # frozen version branch is still a live site that search engines must not index.
-            selected="$(gh api --paginate "repos/${REPO}/git/matching-refs/heads/version-" --jq '.[].ref' \
+            candidates="$(gh api --paginate "repos/${REPO}/git/matching-refs/heads/version-" --jq '.[].ref' \
               | sed 's#^refs/heads/##' \
               | grep -E '^version-[0-9]+-[0-9]+$' || true)"
+
+            selected=""
+            while IFS= read -r candidate; do
+              [ -n "$candidate" ] || continue
+              if enforcement_present "$candidate"; then
+                selected="${selected}${candidate}"$'\n'
+              else
+                printf '::notice::Skipping %s: it does not have the enforcement backport yet.\n' "$candidate"
+              fi
+            done <<< "$candidates"
           fi
 
           # A JSON array for the enforce matrix. An empty selection skips the enforce job.
