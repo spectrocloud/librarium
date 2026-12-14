@@ -280,7 +280,7 @@ jobs:
             echo "::error::The Slack webhook secret for $channel is empty, so nothing was posted."
             exit 1
           fi
-          text=$(node "$AGENT_DIR/slack-message.mjs" "$WORK/research.json" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          text=$(node "$AGENT_DIR/slack-message.mjs" "$WORK/research.json" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" "$GITHUB_EVENT_NAME")
           jq -n --arg text "$text" '{text: $text}' | curl -sS --fail-with-body -H "Content-Type: application/json" --data @- "$webhook"
           echo
           echo "Posted to $channel:"

@@ -60,7 +60,8 @@ flowchart TD
    `needs-human`.
 5. `job-summary.mjs` writes the findings to the summary page of the run.
 6. A `live` run on `master` posts the counts and the run link to #private-team-docs, whether the schedule or a person
-   started it. The `moved-links` and `empty` cases are tests, and so is a `live` run of another branch, so they post to
+   started it. The message from a run started by hand says so, because it can list the same links as the Monday report.
+   The `moved-links` and `empty` cases are tests, and so is a `live` run of another branch, so they post to
    #private-docs-bot-test. Pull request runs never post. When a scheduled run fails, a notice with the run link goes to
    #private-team-docs.
 7. In the `moved-links` eval, `check-answer-key.mjs` compares the findings with the URLs that a person chose when they
@@ -206,8 +207,8 @@ node --test ".github/link-fix-agent/test/*.test.mjs"
 
 ```bash hideClipboard title="Example Output"
 ✔ slackMessage says so when the report lists no broken links (0.035833ms)
-ℹ tests 34
+ℹ tests 35
 ℹ suites 0
-ℹ pass 34
+ℹ pass 35
 ℹ fail 0
 ```

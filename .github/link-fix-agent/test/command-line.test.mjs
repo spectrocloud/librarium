@@ -39,12 +39,17 @@ function runScript(script, args) {
   return spawnSync(process.execPath, [path.join(AGENT, script), ...args], { encoding: "utf8" });
 }
 
-// The team reads this message every Monday, so the command line must write it exactly.
-test("slack-message.mjs writes the message for the saved findings", (t) => {
+// The workflow passes the GitHub event name. A run started by hand must say so, and the Monday run must not.
+test("slack-message.mjs labels a run started by hand from the event name", (t) => {
   const [research] = writeFiles(t, RESULTS);
+  const counts = "1 URL. 1 moved, 0 false positives, 0 need a person.";
   assert.equal(
-    runScript("slack-message.mjs", [research, RUN]).stdout,
-    `Broken link research for this week: 1 URL. 1 moved, 0 false positives, 0 need a person.\nFindings: ${RUN}`
+    runScript("slack-message.mjs", [research, RUN, "workflow_dispatch"]).stdout,
+    `Broken link research, run by hand: ${counts}\nFindings: ${RUN}`
+  );
+  assert.equal(
+    runScript("slack-message.mjs", [research, RUN, "schedule"]).stdout,
+    `Broken link research for this week: ${counts}\nFindings: ${RUN}`
   );
 });
 
