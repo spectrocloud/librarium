@@ -108,16 +108,20 @@ missing minor.
 | **Source Version** | **Target Version** |    **Support**     |
 | :----------------: | :----------------: | :----------------: |
 |       4.9.68       |      4.10.48       | :white_check_mark: |
+|       4.9.63       |      4.10.58       | :white_check_mark: |
 |       4.9.63       |      4.10.48       | :white_check_mark: |
 |       4.9.63       |      4.10.27       | :white_check_mark: |
 |       4.9.63       |      4.10.25       | :white_check_mark: |
+|       4.9.60       |      4.10.58       | :white_check_mark: |
 |       4.9.60       |      4.10.48       | :white_check_mark: |
 |       4.9.60       |      4.10.27       | :white_check_mark: |
 |       4.9.60       |      4.10.25       | :white_check_mark: |
+|       4.9.59       |      4.10.58       | :white_check_mark: |
 |       4.9.59       |      4.10.48       | :white_check_mark: |
 |       4.9.59       |      4.10.27       | :white_check_mark: |
 |       4.9.59       |      4.10.25       | :white_check_mark: |
 |       4.9.59       |      4.10.17       | :white_check_mark: |
+|       4.9.54       |      4.10.58       | :white_check_mark: |
 |       4.9.54       |      4.10.48       | :white_check_mark: |
 |       4.9.54       |      4.10.27       | :white_check_mark: |
 |       4.9.54       |      4.10.25       | :white_check_mark: |
@@ -125,6 +129,7 @@ missing minor.
 |       4.9.54       |      4.10.16       | :white_check_mark: |
 |       4.9.54       |      4.10.14       | :white_check_mark: |
 |       4.9.54       |      4.10.13       | :white_check_mark: |
+|       4.9.53       |      4.10.58       | :white_check_mark: |
 |       4.9.53       |      4.10.48       | :white_check_mark: |
 |       4.9.53       |      4.10.27       | :white_check_mark: |
 |       4.9.53       |      4.10.25       | :white_check_mark: |
@@ -132,6 +137,7 @@ missing minor.
 |       4.9.53       |      4.10.16       | :white_check_mark: |
 |       4.9.53       |      4.10.14       | :white_check_mark: |
 |       4.9.53       |      4.10.13       | :white_check_mark: |
+|       4.9.51       |      4.10.58       | :white_check_mark: |
 |       4.9.51       |      4.10.48       | :white_check_mark: |
 |       4.9.51       |      4.10.27       | :white_check_mark: |
 |       4.9.51       |      4.10.25       | :white_check_mark: |
@@ -670,7 +676,9 @@ after a few hours.
 
 | **Source Version** | **Target Version** |    **Support**     |
 | :----------------: | :----------------: | :----------------: |
+|       4.9.68       |      4.10.58       | :white_check_mark: |
 |       4.9.68       |      4.10.48       | :white_check_mark: |
+|       4.9.51       |      4.10.58       | :white_check_mark: |
 |       4.9.51       |      4.10.48       | :white_check_mark: |
 |       4.9.51       |      4.10.45       | :white_check_mark: |
 |       4.9.51       |      4.10.44       | :white_check_mark: |
@@ -1231,25 +1239,30 @@ after a few hours.
 
 | **Source Version** | **Target Version** |    **Support**     |
 | :----------------: | :----------------: | :----------------: |
+|       4.9.68       |      4.10.58       | :white_check_mark: |
 |       4.9.68       |      4.10.48       | :white_check_mark: |
 |       4.9.68       |      4.10.45       | :white_check_mark: |
 |       4.9.68       |      4.10.44       | :white_check_mark: |
+|       4.9.64       |      4.10.58       | :white_check_mark: |
 |       4.9.64       |      4.10.48       | :white_check_mark: |
 |       4.9.64       |      4.10.45       | :white_check_mark: |
 |       4.9.64       |      4.10.44       | :white_check_mark: |
 |       4.9.64       |      4.10.33       | :white_check_mark: |
+|       4.9.63       |      4.10.58       | :white_check_mark: |
 |       4.9.63       |      4.10.48       | :white_check_mark: |
 |       4.9.63       |      4.10.45       | :white_check_mark: |
 |       4.9.63       |      4.10.44       | :white_check_mark: |
 |       4.9.63       |      4.10.33       | :white_check_mark: |
 |       4.9.63       |      4.10.27       | :white_check_mark: |
 |       4.9.63       |      4.10.25       | :white_check_mark: |
+|       4.9.60       |      4.10.58       | :white_check_mark: |
 |       4.9.60       |      4.10.48       | :white_check_mark: |
 |       4.9.60       |      4.10.45       | :white_check_mark: |
 |       4.9.60       |      4.10.44       | :white_check_mark: |
 |       4.9.60       |      4.10.33       | :white_check_mark: |
 |       4.9.60       |      4.10.27       | :white_check_mark: |
 |       4.9.60       |      4.10.25       | :white_check_mark: |
+|       4.9.59       |      4.10.58       | :white_check_mark: |
 |       4.9.59       |      4.10.48       | :white_check_mark: |
 |       4.9.59       |      4.10.45       | :white_check_mark: |
 |       4.9.59       |      4.10.44       | :white_check_mark: |
@@ -1257,6 +1270,7 @@ after a few hours.
 |       4.9.59       |      4.10.27       | :white_check_mark: |
 |       4.9.59       |      4.10.25       | :white_check_mark: |
 |       4.9.59       |      4.10.17       | :white_check_mark: |
+|       4.9.51       |      4.10.58       | :white_check_mark: |
 |       4.9.51       |      4.10.48       | :white_check_mark: |
 |       4.9.51       |      4.10.45       | :white_check_mark: |
 |       4.9.51       |      4.10.44       | :white_check_mark: |
