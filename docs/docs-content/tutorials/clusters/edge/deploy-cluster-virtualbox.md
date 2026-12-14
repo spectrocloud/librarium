@@ -372,7 +372,7 @@ Kubernetes version must match the version used in the provider images.
 
 | **Pack Name**         | **Version** | **Registry** | **Layer**  |
 | --------------------- | ----------- | ------------ | ---------- |
-| Palette Optimized K3S | 1.29.6      | Public Repo  | Kubernetes |
+| Palette Optimized K3s | 1.29.6      | Public Repo  | Kubernetes |
 
 Click **Values** under **Pack Details**, and replace the predefined **cluster-cidr** and **service-cidr** IP CIDRs if
 they overlap with your network. For example, you can set the **cluster-cidr** parameter to `"100.64.0.0/18"` and

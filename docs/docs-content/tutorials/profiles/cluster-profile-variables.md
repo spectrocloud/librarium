@@ -218,9 +218,9 @@ Open a terminal window and set the `KUBECONFIG` environment variable to the file
 export KUBECONFIG=~/Downloads/admin.aws-profile-variables.kubeconfig
 ```
 
-Use the following command to get a listing of the default pod deployment for the Wordpress app. Three pods are displayed
+Use the following command to get a listing of the default pod deployment for the WordPress app. Three pods are displayed
 similar to the following output: one for MariaDB, one for WordPress database memory cache and one for the WordPress web
-server. The row highlighted in the output is an example of the Wordpress web server.
+server. The row highlighted in the output is an example of the WordPress web server.
 
 ```shell
 kubectl get pods --namespace wordpress
@@ -246,7 +246,7 @@ memory cache, and one for the WordPress web server. This is the default deployme
 </Tabs>
 
 Select the **Overview** tab to verify that the WordPress pack was deployed successfully. Click on the `:80` port to
-launch the default Wordpress application.
+launch the default WordPress application.
 
 ![Image that shows new port available for WordPress](/tutorials/deploy-cluster-profile-variables/clusters_cluster-management_deploy-cluster-profile-variables-default-port-wordpress.webp)
 
@@ -274,7 +274,7 @@ to create a new namespace and three new replicas for WordPress under the new nam
 resources. It will also cause the WordPress application to open a new HTTP port.
 
 Select the **Overview** tab to verify that the WordPress pack was deployed successfully. Click on the `:9090` port to
-launch the default Wordpress application.
+launch the default WordPress application.
 
 ![Image that shows new port available for WordPress](/tutorials/deploy-cluster-profile-variables/clusters_cluster-management_deploy-cluster-profile-variables-validate-overview.webp)
 
@@ -284,9 +284,9 @@ launch the default Wordpress application.
 
 Return to your terminal window.
 
-Use the following command to get a listing of the default pod deployment for the Wordpress app. Five pods are displayed
+Use the following command to get a listing of the default pod deployment for the WordPress app. Five pods are displayed
 similar to the following output: one for MariaDB, one for WordPress database memory cache and three for the WordPress
-web server. The rows highlighted in the output are an example of the Wordpress web server.
+web server. The rows highlighted in the output are an example of the WordPress web server.
 
 ```shell
 kubectl get pods --namespace wordpress
@@ -584,9 +584,9 @@ Open a terminal window and set the `KUBECONFIG` environment variable to the file
 export KUBECONFIG=~/Downloads/admin.aws-profile-var-tf.kubeconfig
 ```
 
-Use the following command to get a listing of the default pod deployment for the Wordpress app. Three pods are displayed
+Use the following command to get a listing of the default pod deployment for the WordPress app. Three pods are displayed
 similar to the following output: one for MariaDB, one for WordPress database memory cache and one for the WordPress web
-server. The row highlighted in the output is an example of the Wordpress web server.
+server. The row highlighted in the output is an example of the WordPress web server.
 
 ```shell
 kubectl get pods --namespace wordpress
@@ -665,9 +665,9 @@ resources were deployed successfully, you can use either the Palette's UI or the
 <TabItem label="Access Cluster with CLI" value="Access Cluster with CLI">
 Return to your terminal window.
 
-Use the following command to get a listing of the default pod deployment for the Wordpress app. Five pods are displayed
+Use the following command to get a listing of the default pod deployment for the WordPress app. Five pods are displayed
 similar to the following output: one for MariaDB, one for WordPress database memory cache and three for the WordPress
-web server. The rows highlighted in the output are an example of the Wordpress web server.
+web server. The rows highlighted in the output are an example of the WordPress web server.
 
 ```shell
 kubectl get pods --namespace wordpress
