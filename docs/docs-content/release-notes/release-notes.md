@@ -504,14 +504,16 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
 <!-- RELEASE DATE: December 13, 2026 -->
 <!-- RELEASE MANAGEMENT APPLIANCE: 4.10.58 -->
 <!-- RELEASE ARTIFACT STUDIO:  -->
-<!-- RELEASE TERRAFORM VERSION:  -->
+<!-- RELEASE TERRAFORM VERSION: 0.30.9 -->
 
 The following components have been updated for Palette version 4.10.58.
 
-| Component                                                                                             | Version |
-| ----------------------------------------------------------------------------------------------------- | ------- |
-| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) | 4.10.58 |
-| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)        | 4.10.58 |
+| Component                                                                                                         | Version |
+| ----------------------------------------------------------------------------------------------------------------- | ------- |
+| [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) | 0.30.9  |
+| [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) | 0.30.9  |
+| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md)             | 4.10.58 |
+| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)                    | 4.10.58 |
 
 <!-- BEGIN COMPONENT UPDATES BODY: DOC-3580. DO NOT DELETE. -->
 
@@ -861,15 +863,17 @@ This release delivers version 4.10.27 of the PaletteAI VM Launchpad appliance, w
 
 <!-- COMPONENT UPDATES TICKET: DOC-3496 -->
 <!-- RELEASE DATE: November 27, 2026 -->
-<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE MANAGEMENT APPLIANCE: 4.10.48 -->
 <!-- RELEASE ARTIFACT STUDIO: 4.10.10 -->
 <!-- RELEASE TERRAFORM VERSION:  -->
 
 The following components have been updated for Palette version 4.10.13 - 4.10.48.
 
-| Component                                          | Version |
-| -------------------------------------------------- | ------- |
-| [Artifact Studio](../downloads/artifact-studio.md) | 4.10.10 |
+| Component                                                                                             | Version |
+| ----------------------------------------------------------------------------------------------------- | ------- |
+| [Artifact Studio](../downloads/artifact-studio.md)                                                    | 4.10.10 |
+| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) | 4.10.48 |
+| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)        | 4.10.48 |
 
 <!-- BEGIN COMPONENT UPDATES BODY: DOC-3496. DO NOT DELETE. -->
 
@@ -1070,7 +1074,7 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 <!-- COMPONENT UPDATES TICKET: DOC-3450 -->
 <!-- RELEASE DATE: November 20, 2026 -->
-<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE MANAGEMENT APPLIANCE: 4.10.45 -->
 <!-- RELEASE ARTIFACT STUDIO: 4.10.9 -->
 <!-- RELEASE TERRAFORM VERSION: 0.30.7 -->
 
@@ -1081,6 +1085,8 @@ The following components have been updated for Palette version 4.10.13 - 4.10.44
 | [Artifact Studio](../downloads/artifact-studio.md)                                                                | 4.10.9  |
 | [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) | 0.30.7  |
 | [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) | 0.30.7  |
+| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md)             | 4.10.45 |
+| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)                    | 4.10.45 |
 
 <!-- BEGIN COMPONENT UPDATES BODY: DOC-3450. DO NOT DELETE. -->
 
