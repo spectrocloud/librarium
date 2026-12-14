@@ -259,11 +259,10 @@ jobs:
           echo "The summary links to the README for how to read it: $readme"
 
       # Only counts and the run link go to Slack, so no text from a web page reaches
-      # the channel. The Monday schedule always goes to the team, without checking
-      # the branch name. A manual live run on master reports on the docs as they
-      # are, so it goes to the team too. The recorded cases and a live run of
-      # another branch are tests. A test must never fall back to the team channel,
-      # so it stops when the test channel's secret is empty.
+      # the channel. slack-routing.mjs picks the channel, and its unit tests cover
+      # each case. Anything but "team" goes to the test channel. A test must never
+      # fall back to the team channel, so it stops when the test channel's secret
+      # is empty.
       - name: Post the findings to Slack
         if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         env:
@@ -271,7 +270,8 @@ jobs:
           TEST_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_TEST_WEBHOOK }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == "schedule" || ( "$CASE" == "live" && "$GITHUB_REF" == "refs/heads/master" ) ]]; then
+          target=$(node "$AGENT_DIR/slack-routing.mjs" channel)
+          if [[ "$target" == "team" ]]; then
             webhook="$TEAM_WEBHOOK" channel="#private-team-docs"
           else
             webhook="$TEST_WEBHOOK" channel="#private-docs-bot-test"
@@ -296,31 +296,42 @@ jobs:
         if: ${{ matrix.case == 'moved-links' }}
         run: node "$AGENT_DIR/check-answer-key.mjs" "$AGENT_DIR/test-cases/moved-links/answer-key.json" "$WORK/research.json"
 
-  # A failed run that reports to the team would otherwise tell nobody: the Monday
-  # run, and a manual live run on master. This covers the unit tests and the
-  # research. A Monday run that reaches its time limit counts too, because GitHub
-  # marks it as cancelled, not failed. A manual run counts only a failure, because
-  # GitHub also marks a run as cancelled when the person who started it cancels it.
+  # A failed run that reports to the team would otherwise tell nobody. This job
+  # starts for any failed or cancelled run that is not a pull request, which
+  # covers the unit tests, the research, and a run that reaches its time limit.
+  # slack-routing.mjs then decides whether the run sends a notice, and its unit
+  # tests cover each case.
   report-failure:
     name: Report a failed team run to Slack
     needs: [test, research]
-    if: >-
-      always() && (
-        (github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')))
-        || (github.event_name == 'workflow_dispatch' && inputs.case == 'live' && github.ref == 'refs/heads/master' && contains(needs.*.result, 'failure'))
-      )
+    if: ${{ always() && github.event_name != 'pull_request' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      # A scheduled run has no inputs, and it checks the docs as they are.
+      CASE: ${{ inputs.case || 'live' }}
+      NEEDS_RESULTS: ${{ toJSON(needs.*.result) }}
     steps:
+      - name: Checkout the agent's scripts
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: .github/link-fix-agent
+
+      - name: Setup Nodejs
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
       - name: Post the failure to Slack
         env:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
-            what="Broken link research failed this week."
-          else
-            what="Broken link research, run by hand, failed."
+          text=$(node "$AGENT_DIR/slack-routing.mjs" failure "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID")
+          if [[ -z "$text" ]]; then
+            echo "This run sends no failure notice. Only the Monday run and a manual live run on master do."
+            exit 0
           fi
-          text="$what Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           jq -n --arg text "$text" '{text: $text}' | curl -sS --fail-with-body -H "Content-Type: application/json" --data @- "$SLACK_WEBHOOK_URL"
+          echo "Posted to #private-team-docs: $text"
