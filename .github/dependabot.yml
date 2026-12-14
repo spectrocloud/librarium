@@ -16,6 +16,20 @@ updates:
     commit-message:
       prefix: "chore:"
 
+  # The link fix agent's Claude Agent SDK. Dependabot pull requests get no secrets, so they run only the
+  # agent's unit tests. Before you merge one, run the moved-links case by hand on its branch, as
+  # .github/link-fix-agent/README.md describes.
+  - package-ecosystem: "npm"
+    directory: "/.github/link-fix-agent"
+    schedule:
+      interval: "monthly"
+    # Only propose versions released at least 7 days ago.
+    cooldown:
+      default-days: 7
+    target-branch: "master"
+    commit-message:
+      prefix: "chore:"
+
   - package-ecosystem: "github-actions"
     directory: "/" # Root directory of the repository
     schedule:
