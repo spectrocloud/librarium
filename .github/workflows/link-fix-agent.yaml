@@ -6,10 +6,10 @@ name: "Link Fix Agent"
 # report replaced the broken-link list that the URL checks workflow used to post.
 #
 # Slack: the live case on master posts the counts and the run link to
-# #private-team-docs, whether the schedule or a person started it, and a post
-# about a failed scheduled run goes there too. The moved-links and empty cases
-# are tests, and so is a live run of another branch, so they post to
-# #private-docs-bot-test.
+# #private-team-docs, whether the schedule or a person started it, and a notice
+# about a failed run goes there too. A run started by hand says so in its
+# message. The moved-links and empty cases are tests, and so is a live run of
+# another branch, so they post to #private-docs-bot-test.
 #
 # Cases: live checks the docs as they are. moved-links runs the eval, and empty
 # runs the smoke test. Both use a recorded report from
@@ -296,13 +296,19 @@ jobs:
         if: ${{ matrix.case == 'moved-links' }}
         run: node "$AGENT_DIR/check-answer-key.mjs" "$AGENT_DIR/test-cases/moved-links/answer-key.json" "$WORK/research.json"
 
-  # A failed Monday run would otherwise tell nobody. This covers the unit tests,
-  # the research, and a run that reaches its time limit, which GitHub marks as
-  # cancelled, not failed.
+  # A failed run that reports to the team would otherwise tell nobody: the Monday
+  # run, and a manual live run on master. This covers the unit tests and the
+  # research. A Monday run that reaches its time limit counts too, because GitHub
+  # marks it as cancelled, not failed. A manual run counts only a failure, because
+  # GitHub also marks a run as cancelled when the person who started it cancels it.
   report-failure:
-    name: Report a failed scheduled run to Slack
+    name: Report a failed team run to Slack
     needs: [test, research]
-    if: ${{ always() && github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
+    if: >-
+      always() && (
+        (github.event_name == 'schedule' && (contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')))
+        || (github.event_name == 'workflow_dispatch' && inputs.case == 'live' && github.ref == 'refs/heads/master' && contains(needs.*.result, 'failure'))
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
@@ -311,5 +317,10 @@ jobs:
           SLACK_WEBHOOK_URL: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
         run: |
           set -euo pipefail
-          text="Broken link research failed this week. Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+            what="Broken link research failed this week."
+          else
+            what="Broken link research, run by hand, failed."
+          fi
+          text="$what Details: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID"
           jq -n --arg text "$text" '{text: $text}' | curl -sS --fail-with-body -H "Content-Type: application/json" --data @- "$SLACK_WEBHOOK_URL"
