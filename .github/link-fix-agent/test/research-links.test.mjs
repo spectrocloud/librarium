@@ -290,7 +290,7 @@ async function runMain(t, researcher) {
 }
 
 // The whole run as the workflow starts it, with each researcher played by a stand-in. Each unique URL gets
-// one researcher with the workflow's settings, and research.json keeps the pages, the answer, and the cost.
+// one researcher with the research settings, and research.json keeps the pages, the answer, and the cost.
 test("main researches each URL once and saves every finding with its pages and cost", async (t) => {
   const { results, calls, error, lines } = await runMain(t, async function* (options) {
     yield startup(options);
