@@ -7,12 +7,16 @@ name: "Link Fix Agent"
 #
 # Slack: a scheduled run posts the counts and the run link to #private-team-docs,
 # and a post about a failed scheduled run goes there too. A manual run is a test,
-# so it posts to #private-docs-bot-test. Pull request runs never post.
+# so it posts to #private-docs-bot-test.
 #
 # Cases: live checks the docs as they are. moved-links runs the eval, and empty
 # runs the smoke test. Both use a recorded report from
 # .github/link-fix-agent/test-cases/. The eval compares the findings with the
 # URLs that a person chose when they fixed the same report by hand.
+#
+# API costs: only the Monday schedule and a person who runs the workflow by hand
+# start researchers. A pull request runs only the unit tests, which have no
+# network and no API key, so it costs nothing and never posts to Slack.
 #
 # SECURITY: each researcher runs in an empty folder with only the web tools, so
 # it can neither read nor change the repository. research-links.mjs stops the
@@ -70,15 +74,27 @@ jobs:
       - name: Install the agent's packages
         run: npm ci --prefix "$AGENT_DIR" --ignore-scripts --no-audit --no-fund
 
-      - name: Run the unit tests
-        run: node --test "$AGENT_DIR/test/*.test.mjs"
+      # The unit tests run in a network namespace of their own, which has no
+      # network, so no test can reach the API or a web page. This job has no API
+      # key either. The request to the API first proves that the sandbox is
+      # offline. runuser drops root, so the tests run as the usual runner user.
+      - name: Run the unit tests with no network
+        run: |
+          set -euo pipefail
+          if sudo unshare --net -- curl -sS --max-time 5 -o /dev/null https://api.anthropic.com 2> /dev/null; then
+            echo "::error::The sandbox reached the network, so the unit tests did not run."
+            exit 1
+          fi
+          echo "The sandbox has no network: a request to api.anthropic.com failed, as it should."
+          sudo unshare --net -- runuser -u "$(whoami)" -- "$(command -v node)" --test "$AGENT_DIR/test/*.test.mjs"
 
   research:
     name: Research broken links (${{ matrix.case }})
     needs: test
-    # Pull request runs need the repo secrets, so only branches in this
-    # repository get them, and Dependabot pull requests do not.
-    if: ${{ github.event_name != 'pull_request' || (github.event.pull_request.head.repo.full_name == github.repository && github.event.pull_request.user.login != 'dependabot[bot]') }}
+    # Researchers cost API money, so only the Monday schedule and a person who
+    # runs the workflow by hand start them. A pull request stops after the unit
+    # tests.
+    if: ${{ github.event_name != 'pull_request' }}
     runs-on: ubuntu-latest
     # Building the live report takes about 8 minutes, and each researcher stops
     # after 10 minutes.
@@ -86,9 +102,9 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        # A pull request runs the moved-links eval and the empty smoke test. The
-        # schedule checks the docs as they are.
-        case: ${{ fromJSON(github.event_name == 'pull_request' && '["moved-links","empty"]' || github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.case) || '["live"]') }}
+        # A manual run uses the case that the person picked. The schedule checks
+        # the docs as they are.
+        case: ${{ fromJSON(github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.case) || '["live"]') }}
     env:
       CASE: ${{ matrix.case }}
     steps:
@@ -166,7 +182,7 @@ jobs:
       - name: Write the findings to the summary
         if: ${{ steps.report.outputs.count != '0' }}
         env:
-          README_REF: ${{ github.event.pull_request.head.sha || github.sha }}
+          README_REF: ${{ github.sha }}
         run: |
           set -euo pipefail
           readme="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/blob/$README_REF/$AGENT_DIR/README.md#read-the-weekly-report"
