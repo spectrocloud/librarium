@@ -177,8 +177,14 @@ export async function runResearcher(
   return { folder, init, result, stopped };
 }
 
-async function main([reportPath, researchPath]) {
-  const { MODEL, RESEARCH_TOOLS, RESEARCH_BUDGET_USD } = process.env;
+/**
+ * Researches every URL in the report at reportPath and saves the findings to researchPath. Rejects when a
+ * researcher did not start as set up, or when no researcher returned a valid answer, and then saves nothing.
+ * `env` holds MODEL, RESEARCH_TOOLS, and RESEARCH_BUDGET_USD. `query` is the SDK's, and the unit tests pass
+ * a stand-in.
+ */
+export async function main([reportPath, researchPath], { env = process.env, query = sdkQuery } = {}) {
+  const { MODEL, RESEARCH_TOOLS, RESEARCH_BUDGET_USD } = env;
   const setup = { model: MODEL, tools: RESEARCH_TOOLS, budgetUsd: Number(RESEARCH_BUDGET_USD) };
   const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
   const groups = groupReport(report);
@@ -189,7 +195,7 @@ async function main([reportPath, researchPath]) {
   const runs = await Promise.all(
     groups.map(async (group) => {
       // An API error, a spent budget, or the time limit can end a run with no answer.
-      const run = await runResearcher(researchPrompt(group), setup);
+      const run = await runResearcher(researchPrompt(group), setup, { query });
       const output = run.result?.structured_output;
       const answer = acceptAnswer(output);
       // The result message reports what the run cost. A run that stopped early has no result message.
