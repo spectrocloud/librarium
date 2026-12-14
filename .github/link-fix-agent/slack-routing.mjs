@@ -46,7 +46,7 @@ if (process.argv[1] === fileURLToPath(import.meta.url)) {
   if (command === "channel") {
     process.stdout.write(findingsChannel(run));
   } else if (command === "failure") {
-    const results = JSON.parse(process.env.NEEDS_RESULTS ?? "[]");
+    const results = JSON.parse(process.env.NEEDS_RESULTS);
     process.stdout.write(failureNotice({ ...run, results }, runUrl) ?? "");
   } else {
     process.stderr.write("Usage: node slack-routing.mjs channel | failure <run URL>\n");

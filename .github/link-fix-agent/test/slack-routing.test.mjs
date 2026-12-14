@@ -64,5 +64,7 @@ test("slack-routing.mjs reads the run from the environment", () => {
   const failed = { ...byHand, CASE: "live", NEEDS_RESULTS: '[\n  "success",\n  "failure"\n]' };
   assert.equal(run(["failure", RUN], failed).stdout, `Broken link research, run by hand, failed. Details: ${RUN}`);
   assert.equal(run(["failure", RUN], { ...failed, CASE: "empty" }).stdout, "");
+  // Without the job results, the failure command must fail, not stay quiet about a failed run.
+  assert.notEqual(run(["failure", RUN], { ...failed, NEEDS_RESULTS: undefined }).status, 0);
   assert.equal(run(["unknown"], byHand).status, 2);
 });
