@@ -12,6 +12,7 @@ import {
   hasExactTools,
   isValidAnswer,
   main,
+  readSettings,
   researchPrompt,
   runResearcher,
   startupProblem,
@@ -260,9 +261,6 @@ test("acceptAnswer keeps only the three answer fields and stores the parsed URL"
   });
 });
 
-// The settings that the workflow passes to main, as environment variables.
-const ENV = { MODEL: "claude-opus-5-5", RESEARCH_TOOLS: "WebFetch,WebSearch", RESEARCH_BUDGET_USD: "1" };
-
 // Two URLs: one that two pages use with different anchors, and one that a single page uses.
 const REPORT = [
   { url: "https://a.example/page#one", status: 404, parent: "docs/x.md" },
@@ -283,7 +281,7 @@ async function runMain(t, researcher) {
   const { calls, query } = fakeQuery(researcher);
   let error = null;
   try {
-    await main([reportPath, researchPath], { env: ENV, query });
+    await main([reportPath, researchPath], { setup: SETUP, query });
   } catch (caught) {
     error = caught;
   }
@@ -357,4 +355,29 @@ test("main fails and saves nothing when no researcher returns a valid answer", a
   });
   assert.match(error?.message, /No researcher returned a valid answer/);
   assert.equal(results, null);
+});
+
+// The settings file decides which tools each researcher gets, and the startup check compares against it.
+// Pinning the tools here means a change to them shows up as a failing test, not only as a line in a diff.
+test("readSettings reads the repository's settings, which give researchers only the web tools", () => {
+  const settings = readSettings();
+  assert.equal(settings.tools, "WebFetch,WebSearch");
+  assert.equal(typeof settings.model, "string");
+  assert.ok(settings.budgetUsd > 0);
+});
+
+// The file is part of the repository, so a malformed one is a bug. The run stops and names the field.
+test("readSettings stops on a malformed settings file and names the field", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "link-fix-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "research-settings.json");
+  for (const [settings, field] of [
+    [{ tools: "WebFetch,WebSearch", budgetUsd: 1 }, /"model"/],
+    [{ model: "claude-opus-5-5", tools: ["WebFetch"], budgetUsd: 1 }, /"tools"/],
+    [{ model: "claude-opus-5-5", tools: "WebFetch,WebSearch", budgetUsd: "1" }, /"budgetUsd"/],
+    [{ model: "claude-opus-5-5", tools: "WebFetch,WebSearch", budgetUsd: 0 }, /"budgetUsd"/],
+  ]) {
+    fs.writeFileSync(file, JSON.stringify(settings));
+    assert.throws(() => readSettings(file), field, JSON.stringify(settings));
+  }
 });

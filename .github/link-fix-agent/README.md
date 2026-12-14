@@ -99,7 +99,7 @@ The researcher is an AI agent, so it can be wrong. Before you change a link, tak
 | ---------------------------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
 | 90-minute job limit          | `timeout-minutes` in the workflow               | GitHub stops the job. The run loses every finding, because the script saves the findings only after every researcher finishes. Research takes about 10 minutes at most, because each researcher stops after 10 minutes.                                                                                                  |
 | 10-minute researcher limit   | `runResearcher` in `research-links.mjs`         | The researcher stops, and its URL becomes `needs-human`. The log says that the researcher reached the time limit. The other researchers keep going. If the researcher stopped before it reported how it started, the startup check stops the whole run instead.                                                          |
-| $1 budget per researcher     | `RESEARCH_BUDGET_USD` in the workflow           | The researcher stops, and its URL becomes `needs-human`.                                                                                                                                                                                                                                                                 |
+| $1 budget per researcher     | `budgetUsd` in `research-settings.json`         | The researcher stops, and its URL becomes `needs-human`.                                                                                                                                                                                                                                                                 |
 | Researcher error             | `runResearcher` in `research-links.mjs`         | An error after a researcher starts, such as an API error, stops only that researcher. Its URL becomes `needs-human`, and the log shows the error.                                                                                                                                                                        |
 | Startup check                | `startupProblem` in `research-links.mjs`        | Each researcher reports the tools, model, and folder that it started with. A researcher that starts with any tool besides WebFetch and WebSearch, on another model, or outside its empty folder stops the whole run. A researcher that reports nothing stops the run too, because nothing then shows which tools it had. |
 | Answer check                 | `acceptAnswer` in `research-links.mjs`          | An answer that breaks the schema becomes `needs-human`. A `moved` answer needs an `http` or `https` URL. Only the answer's three fields go on, with the URL as parsed, so no other field and no hidden line break reaches the findings.                                                                                  |
@@ -124,6 +124,7 @@ The researcher is an AI agent, so it can be wrong. Before you change a link, tak
 | `check-answer-key.mjs`              | Grades the `moved-links` eval against the hand fix in commit 516ac87b5                                |
 | `prompts/research.md`               | The instructions for each researcher                                                                  |
 | `prompts/research.schema.json`      | The shape of the answer that each researcher returns                                                  |
+| `research-settings.json`            | The model, the tools, and the budget for each researcher                                              |
 | `test-cases/`                       | The recorded reports for the `moved-links` eval and the `empty` smoke test, and the eval's answer key |
 | `test/`                             | The unit tests for the scripts                                                                        |
 | `package.json`, `package-lock.json` | Pin the Claude Agent SDK, which includes Claude Code                                                  |
@@ -183,8 +184,8 @@ node --test ".github/link-fix-agent/test/*.test.mjs"
 
 ```bash hideClipboard title="Example Output"
 ✔ slackMessage says so when the report lists no broken links (0.035833ms)
-ℹ tests 28
+ℹ tests 30
 ℹ suites 0
-ℹ pass 28
+ℹ pass 30
 ℹ fail 0
 ```

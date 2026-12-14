@@ -47,10 +47,8 @@ permissions:
 
 env:
   NODE_VERSION: "24"
-  MODEL: "claude-opus-5-5"
-  # Each researcher handles one URL, with only these tools and this budget.
-  RESEARCH_TOOLS: "WebFetch,WebSearch"
-  RESEARCH_BUDGET_USD: "1"
+  # research-settings.json in this folder holds the model, the tools, and the
+  # budget for each researcher.
   AGENT_DIR: .github/link-fix-agent
 
 jobs:
