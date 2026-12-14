@@ -1220,9 +1220,9 @@ This advisory will be updated to reflect availability of the fixes described abo
 ### Resources
 
 - [Common Vulnerabilities and Exposures (CVE) - CVE-2025-14847](https://www.cve.org/CVERecord?id=CVE-2025-14847)
-- [MongoDB Community Hub - Important MongoDB patch available](https://www.mongodb.com/community/forums/t/important-mongodb-patch-available/332977)
+- [MongoDB Jira - SERVER-115508: Make minimally sized buffers for uncompressed Messages](https://jira.mongodb.org/browse/SERVER-115508)
 - [NIST: National Vulnerability Database - CVE-2025-14847 Detail](https://nvd.nist.gov/vuln/detail/CVE-2025-14847)
-- [Upwind - CVE-2025-14847: MongoDB zlib Compression Memory Disclosure](https://www.upwind.io/feed/cve-2025-14847-mongodb-zlib-memory-disclosure)
+- [Wiz - MongoBleed: Critical MongoDB Vulnerability CVE-2025-14847](https://www.wiz.io/blog/mongobleed-cve-2025-14847-exploited-in-the-wild-mongodb)
 
 ## Security Advisory 006.1 - Shai Hulud npm Supply Chain Attack - Supplemental Update
 
