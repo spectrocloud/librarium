@@ -468,7 +468,7 @@ Customers are encouraged to implement the following actions to further reduce po
 ## Security Advisory 014 - Linux Kernel "Dirty Frag" and "Fragnesia" Privilege Escalation Vulnerabilities
 
 - **Release Date**: May 14, 2026
-- **Last Updated**: December 9, 2026
+- **Last Updated**: December 14, 2026
 - **Severity**: HIGH
 - **CVEs**: [CVE-2026-43284](https://nvd.nist.gov/vuln/detail/CVE-2026-43284),
   [CVE-2026-43500](https://nvd.nist.gov/vuln/detail/CVE-2026-43500), and
@@ -528,6 +528,12 @@ If you cannot update the kernel immediately, apply the following temporary mitig
 
 1. Block or unload the ESP, IPsec, and RxRPC kernel modules on nodes that do not use them.
 2. Restrict local access to cluster nodes to trusted administrators.
+3. Keep untrusted workloads away from the affected network interfaces. Do not run them with host network access, and
+   drop the `CAP_NET_RAW` and `CAP_NET_ADMIN` capabilities. This removes the main path from a pod to the ESP and IPsec
+   interfaces. RxRPC requires no capabilities, so also block the RxRPC socket family for untrusted workloads with a
+   seccomp or AppArmor profile, such as an AppArmor rule that denies `network rxrpc`. Refer to
+   [Restrict a Container's Syscalls with seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/) and
+   [Restrict a Container's Access to Resources with AppArmor](https://kubernetes.io/docs/tutorials/security/apparmor/).
 
 ### References
 
@@ -539,7 +545,7 @@ If you cannot update the kernel immediately, apply the following temporary mitig
 ## Security Advisory 013 - Linux Kernel "Copy Fail" Privilege Escalation Vulnerability
 
 - **Release Date**: May 4, 2026
-- **Last Updated**: December 9, 2026
+- **Last Updated**: December 14, 2026
 - **Severity**: HIGH
 - **CVE**: [CVE-2026-31431](https://nvd.nist.gov/vuln/detail/CVE-2026-31431)
 
@@ -592,7 +598,15 @@ Move all cluster nodes to a kernel that contains the fix. The action depends on 
 If you cannot update the kernel immediately, apply the following temporary mitigations.
 
 1. Disable or block the `algif_aead` kernel module on nodes that do not use it.
-2. Restrict access to the AF_ALG socket family to trusted workloads.
+2. Block the AF_ALG socket family for untrusted workloads with a seccomp or AppArmor profile. AF_ALG requires no
+   capabilities, so a profile is the only control at the pod level. Refer to
+   [Restrict a Container's Syscalls with seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/) and
+   [Restrict a Container's Access to Resources with AppArmor](https://kubernetes.io/docs/tutorials/security/apparmor/).
+
+   The default seccomp profile in containerd blocks AF_ALG from versions 1.7.32, 2.0.9, 2.2.4, and 2.3.1 onward within
+   each release line, and in every 2.4 release. Kubernetes applies this profile only to pods that set the seccomp
+   profile type to `RuntimeDefault`, or to all pods when the Kubelet `seccompDefault` setting is enabled. Releases in
+   the 2.1 line, and releases earlier than those versions, do not block AF_ALG even when a pod sets `RuntimeDefault`.
 
 ### References
 
