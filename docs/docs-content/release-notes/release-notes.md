@@ -502,9 +502,16 @@ The [Palette CLI](../automation/palette-cli/palette-cli.md) version correspondin
 
 <!-- COMPONENT UPDATES TICKET: DOC-3580 -->
 <!-- RELEASE DATE: December 13, 2026 -->
-<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE MANAGEMENT APPLIANCE: 4.10.58 -->
 <!-- RELEASE ARTIFACT STUDIO:  -->
 <!-- RELEASE TERRAFORM VERSION:  -->
+
+The following components have been updated for Palette version 4.10.58.
+
+| Component                                                                                             | Version |
+| ----------------------------------------------------------------------------------------------------- | ------- |
+| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) | 4.10.58 |
+| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)        | 4.10.58 |
 
 <!-- BEGIN COMPONENT UPDATES BODY: DOC-3580. DO NOT DELETE. -->
 
