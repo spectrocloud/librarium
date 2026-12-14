@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import fs from "node:fs";
+import os from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -10,6 +11,8 @@ import {
   groupReport,
   hasExactTools,
   isValidAnswer,
+  main,
+  readSettings,
   researchPrompt,
   runResearcher,
   startupProblem,
@@ -26,7 +29,7 @@ function fakeQuery(researcher) {
     calls,
     query: (args) => {
       calls.push(args);
-      return researcher(args.options);
+      return researcher(args.options, args.prompt);
     },
   };
 }
@@ -256,4 +259,125 @@ test("acceptAnswer keeps only the three answer fields and stores the parsed URL"
     newUrl: "",
     evidence: "The researcher returned no valid answer.",
   });
+});
+
+// Two URLs: one that two pages use with different anchors, and one that a single page uses.
+const REPORT = [
+  { url: "https://a.example/page#one", status: 404, parent: "docs/x.md" },
+  { url: "https://a.example/page#two", status: 404, parent: "docs/y.md" },
+  { url: "https://b.example/", status: 410, parent: "docs/z.md" },
+];
+
+// Runs main on REPORT in a new temporary folder, with a stand-in for each researcher and with its log
+// captured. Resolves with the saved findings (null when main saved none), the SDK calls, the log lines, and
+// the error that main rejected with (null when it finished).
+async function runMain(t, researcher) {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "link-fix-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const reportPath = path.join(dir, "link_report.json");
+  const researchPath = path.join(dir, "research.json");
+  fs.writeFileSync(reportPath, JSON.stringify(REPORT));
+  const log = t.mock.method(console, "log", () => {});
+  const { calls, query } = fakeQuery(researcher);
+  let error = null;
+  try {
+    await main([reportPath, researchPath], { setup: SETUP, query });
+  } catch (caught) {
+    error = caught;
+  }
+  const results = fs.existsSync(researchPath) ? JSON.parse(fs.readFileSync(researchPath, "utf8")) : null;
+  return { results, calls, error, lines: log.mock.calls.map((call) => call.arguments[0]) };
+}
+
+// The whole run as the workflow starts it, with each researcher played by a stand-in. Each unique URL gets
+// one researcher with the research settings, and research.json keeps the pages, the answer, and the cost.
+test("main researches each URL once and saves every finding with its pages and cost", async (t) => {
+  const { results, calls, error, lines } = await runMain(t, async function* (options) {
+    yield startup(options);
+    yield RESULT;
+  });
+  assert.equal(error, null);
+  assert.deepEqual(
+    calls.map(({ prompt }) => prompt.split("\n")[0]),
+    ["Broken URL: https://a.example/page", "Broken URL: https://b.example/"]
+  );
+  for (const { options } of calls) {
+    assert.equal(options.model, "claude-opus-5-5");
+    assert.deepEqual(options.tools, ["WebFetch", "WebSearch"]);
+    assert.equal(options.maxBudgetUsd, 1);
+  }
+  const answer = { outcome: "moved", newUrl: "https://new.example/", evidence: "Title", costUsd: 0.04 };
+  assert.deepEqual(results, [
+    { url: "https://a.example/page", statuses: [404], pages: ["docs/x.md", "docs/y.md"], ...answer },
+    { url: "https://b.example/", statuses: [410], pages: ["docs/z.md"], ...answer },
+  ]);
+  assert.ok(lines.includes("Starting 2 researchers."));
+});
+
+// The security guard, wired into the run. One researcher that starts with a tool it was not given stops the
+// whole run, even when every answer looks right, and no findings are saved for anyone to act on.
+test("main stops the whole run and saves nothing when a researcher starts with another tool", async (t) => {
+  const { results, error } = await runMain(t, async function* (options, prompt) {
+    const init = startup(options);
+    if (prompt.startsWith("Broken URL: https://b.example/")) init.tools.push("Bash");
+    yield init;
+    yield RESULT;
+  });
+  assert.match(error?.message, /^The researcher for https:\/\/b\.example\/ did not start as set up: .*tools/);
+  assert.equal(results, null);
+});
+
+// An API error ends one researcher. The others keep their answers, only that URL becomes needs-human, and
+// the log says why it stopped.
+test("main keeps going when one researcher fails, and only its URL needs a person", async (t) => {
+  const { results, error, lines } = await runMain(t, async function* (options, prompt) {
+    yield startup(options);
+    if (prompt.startsWith("Broken URL: https://b.example/")) throw new Error("API Error: 529 overloaded");
+    yield RESULT;
+  });
+  assert.equal(error, null);
+  assert.deepEqual(
+    results.map(({ url, outcome, costUsd }) => [url, outcome, costUsd]),
+    [
+      ["https://a.example/page", "moved", 0.04],
+      ["https://b.example/", "needs-human", null],
+    ]
+  );
+  assert.ok(lines.some((line) => line.includes('stopped early: "API Error: 529 overloaded"')));
+});
+
+// When no researcher answers, the cause is the Claude key or the API, not the links. The run fails, so the
+// team gets the failure notice instead of a report that says every link needs a person.
+test("main fails and saves nothing when no researcher returns a valid answer", async (t) => {
+  const { results, error } = await runMain(t, async function* (options) {
+    yield startup(options);
+    yield { type: "result", subtype: "error_max_budget_usd", total_cost_usd: 1 };
+  });
+  assert.match(error?.message, /No researcher returned a valid answer/);
+  assert.equal(results, null);
+});
+
+// The settings file decides which tools each researcher gets, and the startup check compares against it.
+// Pinning the tools here means a change to them shows up as a failing test, not only as a line in a diff.
+test("readSettings reads the repository's settings, which give researchers only the web tools", () => {
+  const settings = readSettings();
+  assert.equal(settings.tools, "WebFetch,WebSearch");
+  assert.equal(typeof settings.model, "string");
+  assert.ok(settings.budgetUsd > 0);
+});
+
+// The file is part of the repository, so a malformed one is a bug. The run stops and names the field.
+test("readSettings stops on a malformed settings file and names the field", (t) => {
+  const dir = fs.mkdtempSync(path.join(os.tmpdir(), "link-fix-test-"));
+  t.after(() => fs.rmSync(dir, { recursive: true, force: true }));
+  const file = path.join(dir, "research-settings.json");
+  for (const [settings, field] of [
+    [{ tools: "WebFetch,WebSearch", budgetUsd: 1 }, /"model"/],
+    [{ model: "claude-opus-5-5", tools: ["WebFetch"], budgetUsd: 1 }, /"tools"/],
+    [{ model: "claude-opus-5-5", tools: "WebFetch,WebSearch", budgetUsd: "1" }, /"budgetUsd"/],
+    [{ model: "claude-opus-5-5", tools: "WebFetch,WebSearch", budgetUsd: 0 }, /"budgetUsd"/],
+  ]) {
+    fs.writeFileSync(file, JSON.stringify(settings));
+    assert.throws(() => readSettings(file), field, JSON.stringify(settings));
+  }
 });

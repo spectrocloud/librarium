@@ -8,10 +8,10 @@
 // prompts/research.schema.json describes.
 //
 // Usage: node research-links.mjs <link_report.json> <research.json>
-// Env: MODEL, RESEARCH_TOOLS, RESEARCH_BUDGET_USD.
-// Exit 1 when a researcher did not start as set up: with tools other than
-// RESEARCH_TOOLS, on a model other than MODEL, outside its empty folder, or
-// without a startup message that shows how it started.
+// Settings: research-settings.json holds the model, the tools, and the budget.
+// Exit 1 when a researcher did not start as set up: with other tools, on
+// another model, outside its empty folder, or without a startup message that
+// shows how it started.
 
 import fs from "node:fs";
 import os from "node:os";
@@ -22,7 +22,9 @@ import { query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 
 import { costLine } from "./job-summary.mjs";
 
-const PROMPTS = path.join(path.dirname(fileURLToPath(import.meta.url)), "prompts");
+const AGENT_DIR = path.dirname(fileURLToPath(import.meta.url));
+const PROMPTS = path.join(AGENT_DIR, "prompts");
+const SETTINGS = path.join(AGENT_DIR, "research-settings.json");
 const OUTCOMES = new Set(["moved", "false-positive", "needs-human"]);
 // A run with an output schema answers through this tool. It is an output channel, not a capability.
 const OUTPUT_TOOL = "StructuredOutput";
@@ -177,9 +179,24 @@ export async function runResearcher(
   return { folder, init, result, stopped };
 }
 
-async function main([reportPath, researchPath]) {
-  const { MODEL, RESEARCH_TOOLS, RESEARCH_BUDGET_USD } = process.env;
-  const setup = { model: MODEL, tools: RESEARCH_TOOLS, budgetUsd: Number(RESEARCH_BUDGET_USD) };
+/**
+ * Reads the researcher settings: the model, the comma-separated tools, and the budget in US dollars. The
+ * file is part of the repository, so a malformed one is a bug, and the run stops with what is wrong.
+ */
+export function readSettings(file = SETTINGS) {
+  const { model, tools, budgetUsd } = JSON.parse(fs.readFileSync(file, "utf8"));
+  if (typeof model !== "string" || !model) throw new Error(`${file}: "model" must be a model name.`);
+  if (typeof tools !== "string" || !tools) throw new Error(`${file}: "tools" must list the tools, comma-separated.`);
+  if (!Number.isFinite(budgetUsd) || budgetUsd <= 0) throw new Error(`${file}: "budgetUsd" must be a number above 0.`);
+  return { model, tools, budgetUsd };
+}
+
+/**
+ * Researches every URL in the report at reportPath and saves the findings to researchPath. Rejects when a
+ * researcher did not start as set up, or when no researcher returned a valid answer, and then saves nothing.
+ * `setup` holds the researcher settings. `query` is the SDK's, and the unit tests pass a stand-in.
+ */
+export async function main([reportPath, researchPath], { setup = readSettings(), query = sdkQuery } = {}) {
   const report = JSON.parse(fs.readFileSync(reportPath, "utf8"));
   const groups = groupReport(report);
   console.log(`The report lists ${report.length} broken links on ${groups.length} unique URLs.`);
@@ -189,7 +206,7 @@ async function main([reportPath, researchPath]) {
   const runs = await Promise.all(
     groups.map(async (group) => {
       // An API error, a spent budget, or the time limit can end a run with no answer.
-      const run = await runResearcher(researchPrompt(group), setup);
+      const run = await runResearcher(researchPrompt(group), setup, { query });
       const output = run.result?.structured_output;
       const answer = acceptAnswer(output);
       // The result message reports what the run cost. A run that stopped early has no result message.
