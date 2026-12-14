@@ -26,6 +26,10 @@ const AGENT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PROMPTS = path.join(AGENT_DIR, "prompts");
 const SETTINGS = path.join(AGENT_DIR, "research-settings.json");
 const OUTCOMES = new Set(["moved", "false-positive", "needs-human"]);
+// swap-urls.mjs writes each new URL into Markdown and MDX pages, so a new URL may hold only characters that end
+// no link and start no formatting or code there: no parentheses, brackets, braces, quotes, pipes, asterisks,
+// backticks, or spaces.
+const SAFE_URL = /^https?:\/\/[\w\-.~:/?#@!$&+,;=%]+$/;
 // A run with an output schema answers through this tool. It is an output channel, not a capability.
 const OUTPUT_TOOL = "StructuredOutput";
 // The time limit stops a stalled researcher, and the others keep going. A researcher that stalls before its
@@ -80,15 +84,16 @@ export function startupProblem(init, { tools, model, folder }) {
 }
 
 /**
- * True when an agent's answer has the schema's shape. The answer comes from an
- * agent that read untrusted web pages, so it is checked before anyone sees it.
+ * True when an agent's answer has the schema's shape, and a moved answer's URL, as parsed, is safe to write
+ * into the docs. The answer comes from an agent that read untrusted web pages, so it is checked before anyone
+ * sees it.
  */
 export function isValidAnswer(answer) {
   if (!answer || !OUTCOMES.has(answer.outcome)) return false;
   if (typeof answer.newUrl !== "string" || typeof answer.evidence !== "string") return false;
   if (answer.outcome !== "moved") return answer.newUrl === "";
   try {
-    return ["http:", "https:"].includes(new URL(answer.newUrl).protocol);
+    return SAFE_URL.test(new URL(answer.newUrl).href);
   } catch {
     return false;
   }

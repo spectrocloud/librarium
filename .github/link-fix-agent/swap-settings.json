@@ -1,0 +1,9 @@
+{
+  "files": [
+    ":(glob)docs/**/*.md",
+    ":(glob)docs/**/*.mdx",
+    ":(glob)_partials/**/*.md",
+    ":(glob)_partials/**/*.mdx",
+    ":(exclude)docs/deprecated/"
+  ]
+}

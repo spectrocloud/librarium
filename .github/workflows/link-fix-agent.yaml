@@ -1,8 +1,9 @@
 name: "Link Fix Agent"
 
 # Checks the docs' external links every Monday, researches each broken one with
-# its own agent, and writes the findings to the run's summary page. A person
-# makes the edits. Nothing in this workflow writes to the repository. This
+# its own agent, and writes the findings to the run's summary page. A script
+# swaps each moved link, and the live case on master opens a pull request with
+# the swaps, which a person reviews and merges. No agent edits the docs. This
 # report replaced the broken-link list that the URL checks workflow used to post.
 #
 # Slack: the live case on master posts the counts and the run link to
@@ -14,7 +15,10 @@ name: "Link Fix Agent"
 # Cases: live checks the docs as they are. moved-links runs the eval, and empty
 # runs the smoke test. Both use a recorded report from
 # .github/link-fix-agent/test-cases/. The eval compares the findings with the
-# URLs that a person chose when they fixed the same report by hand.
+# URLs that a person chose when they fixed the same report by hand, and the
+# swaps with the lines that the person changed. Every case other than live on
+# master is a test, so it shows the pull request that it would open instead of
+# opening it.
 #
 # API costs: researchers start on the Monday schedule, on a run that a person
 # starts, and on a pull request that changes a file in
@@ -27,7 +31,10 @@ name: "Link Fix Agent"
 # SECURITY: each researcher runs in an empty folder with only the web tools, so
 # it can neither read nor change the repository. research-links.mjs stops the
 # run when a researcher's startup message shows any other tool, another model,
-# or another folder, or when a researcher sends no startup message.
+# or another folder, or when a researcher sends no startup message. The
+# workflow's GITHUB_TOKEN can only read. Only the step that opens the pull
+# request gets a token that can write, from Vault, after every researcher has
+# finished and the diff check has passed.
 
 on:
   schedule:
@@ -152,6 +159,8 @@ jobs:
         case: ${{ fromJSON(github.event_name == 'pull_request' && '["moved-links"]' || github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.case) || '["live"]') }}
     env:
       CASE: ${{ matrix.case }}
+      # The commit in which a person fixed the moved-links report by hand.
+      HAND_FIX: 516ac87b5e6c46634519291b6237175e6987b15a
     steps:
       # A Dependabot update of the SDK is new code that nobody has read yet, so
       # it must not get the API key. GitHub gives a run that Dependabot starts no
@@ -184,8 +193,13 @@ jobs:
         with:
           node-version: ${{ env.NODE_VERSION }}
 
+      # DOCS is the checkout whose links the swap fixes. The moved-links eval
+      # points it at the docs as they were before the hand fix.
       - name: Prepare workspace
-        run: echo "WORK=$RUNNER_TEMP/link-fix" >> "$GITHUB_ENV" && mkdir -p "$RUNNER_TEMP/link-fix"
+        run: |
+          mkdir -p "$RUNNER_TEMP/link-fix"
+          echo "WORK=$RUNNER_TEMP/link-fix" >> "$GITHUB_ENV"
+          echo "DOCS=$GITHUB_WORKSPACE" >> "$GITHUB_ENV"
 
       # The three external link checks from the Makefile, merged into one report.
       # The developer portal check writes "file:url" lines, not JSON.
@@ -285,6 +299,140 @@ jobs:
           echo
           echo "Posted to $channel:"
           echo "$text" | sed 's/^/  /'
+
+      # The eval swaps the moved links in the docs as they were before the hand
+      # fix, so that its changes can be compared with the hand fix.
+      - name: Check out the docs before the hand fix
+        if: ${{ matrix.case == 'moved-links' }}
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=2 origin "$HAND_FIX"
+          git worktree add --detach "$WORK/docs" "$HAND_FIX^"
+          echo "DOCS=$WORK/docs" >> "$GITHUB_ENV"
+          echo "Checked out the docs from before the hand fix $HAND_FIX in $WORK/docs."
+
+      - name: Swap the moved links
+        id: swap
+        if: ${{ steps.report.outputs.count != '0' }}
+        run: |
+          set -euo pipefail
+          node "$AGENT_DIR/swap-urls.mjs" "$WORK/research.json" "$DOCS" "$WORK/fixes.json"
+          fixes=$(jq length "$WORK/fixes.json")
+          echo "fixes=$fixes" >> "$GITHUB_OUTPUT"
+          if [[ "$fixes" == 0 ]]; then
+            printf '## Pull Request\n\nNo moved link appears in the docs that the swap may change, so this run needs no pull request.\n' >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      # The commit takes every changed file that git tracks, so the check reads
+      # the checkout as it is. It then also catches a file that an earlier step
+      # changed, such as the link report build.
+      - name: Check that only the swaps changed the docs
+        if: ${{ steps.swap.outcome == 'success' }}
+        run: node "$AGENT_DIR/check-link-fix-diff.mjs" "$WORK/research.json" "$DOCS"
+
+      - name: Write the pull request text
+        id: pr
+        if: ${{ steps.swap.outputs.fixes > 0 }}
+        run: |
+          set -euo pipefail
+          node "$AGENT_DIR/write-pr-text.mjs" "$WORK/research.json" "$WORK/fixes.json" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$WORK/pr-body.md"
+          echo "title=docs: fix broken external links ($(date -u '+%b %-d') report)" >> "$GITHUB_OUTPUT"
+          echo "Wrote the pull request body to $WORK/pr-body.md."
+
+      # The runs that post to #private-team-docs open the pull request: a live
+      # run on master, scheduled or started by hand. Every other run is a test.
+      - name: Decide whether this run opens the pull request
+        id: route
+        if: ${{ steps.swap.outputs.fixes > 0 }}
+        run: echo "audience=$(node "$AGENT_DIR/slack-routing.mjs" channel)" >> "$GITHUB_OUTPUT"
+
+      - name: Show the pull request that this test would open
+        if: ${{ steps.route.outputs.audience == 'test' }}
+        env:
+          TITLE: ${{ steps.pr.outputs.title }}
+        run: |
+          set -euo pipefail
+          # With no context lines, every diff line starts with a fixed prefix, so
+          # no line from a docs page can close the code block.
+          changes=$(git -C "$DOCS" diff --no-color -U0)
+          {
+            echo "## Pull Request"
+            echo
+            echo "This run is a test, so it opened no pull request. It would open the following one."
+            echo
+            echo "**Title:** $TITLE"
+            echo
+            echo "**Body:**"
+            echo
+            sed 's/^/> /' "$WORK/pr-body.md"
+            echo
+            echo "**Changes:**"
+            echo
+            echo '```diff'
+            echo "$changes"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+          echo "This run is a test, so it opened no pull request. The Summary tab shows the one it would open, titled \"$TITLE\". Its changes:"
+          echo "$changes"
+
+      # Vault issues the organization's GitHub token, as for the other docs
+      # workflows that open pull requests. A pull request that GITHUB_TOKEN
+      # opened would start no checks.
+      - name: Get a GitHub token from Vault
+        id: vault
+        if: ${{ steps.route.outputs.audience == 'team' }}
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
+        with:
+          url: https://vault.prism.spectrocloud.com
+          method: approle
+          roleId: ${{ secrets.VAULT_ROLE_ID }}
+          secretId: ${{ secrets.VAULT_SECRET_ID }}
+          # Keeps the token in this step's outputs, so only the next step gets it.
+          exportEnv: false
+          secrets: /providers/github/organizations/spectrocloud/token?org_name=spectrocloud token | VAULT_GITHUB_TOKEN
+
+      # Each run opens a new branch and pull request. --no-verify skips the git
+      # hooks that npm ci installed for people. The pull request's own checks
+      # format and test it.
+      - name: Open the pull request
+        if: ${{ steps.route.outputs.audience == 'team' }}
+        env:
+          GH_TOKEN: ${{ steps.vault.outputs.VAULT_GITHUB_TOKEN }}
+          TITLE: ${{ steps.pr.outputs.title }}
+        run: |
+          set -euo pipefail
+          branch="link-fix-agent/$(date -u +%F)-$GITHUB_RUN_ID"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git commit --no-verify -qam "$TITLE"
+          gh auth setup-git
+          git push --no-verify origin "HEAD:refs/heads/$branch"
+          url=$(gh pr create --base master --head "$branch" --title "$TITLE" --body-file "$WORK/pr-body.md")
+          printf '## Pull Request\n\nThe swaps are in %s.\n' "$url" >> "$GITHUB_STEP_SUMMARY"
+          echo "Opened $url"
+
+      # The eval passes when every file that the hand fix changed now matches it
+      # line for line. A moved link that the person left as it was can change
+      # other files. The step lists them without failing, as the answer key
+      # ignores a moved finding that it does not list.
+      - name: Compare the swaps with the hand fix
+        if: ${{ matrix.case == 'moved-links' }}
+        run: |
+          set -euo pipefail
+          hand_fixed="$WORK/hand-fixed.txt"
+          git diff --name-only "$HAND_FIX^" "$HAND_FIX" > "$hand_fixed"
+          if ! xargs git -C "$DOCS" diff --quiet "$HAND_FIX" -- < "$hand_fixed"; then
+            echo "::error::The swaps differ from the hand fix in $HAND_FIX in these lines:"
+            xargs git -C "$DOCS" diff --no-color -U0 "$HAND_FIX" -- < "$hand_fixed"
+            exit 1
+          fi
+          echo "The swaps match the hand fix line for line in all $(wc -l < "$hand_fixed") files that it changed." | tee -a "$GITHUB_STEP_SUMMARY"
+          others=$(git -C "$DOCS" diff --name-only | grep -vxF -f "$hand_fixed" || true)
+          if [[ -n "$others" ]]; then
+            echo "The swaps also changed these files, which the hand fix left as they were:"
+            echo "$others" | sed 's/^/  /'
+          fi
 
       # The moved-links eval runs real researchers on the live web and needs an
       # exact URL match with the hand fix. Its report comes from the weekly URL

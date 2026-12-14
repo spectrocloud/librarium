@@ -185,7 +185,8 @@ test("isValidAnswer accepts each outcome in the schema's shape", () => {
 
 // Answers come from an agent that read untrusted web pages, so they are checked before anyone sees them.
 // Unknown outcomes and javascript: URLs fail. A URL on an answer that is not moved fails too, because the
-// summary would still show it. A rejected answer becomes needs-human.
+// summary would still show it. So does a new URL that the swap could not write into a page safely. A
+// rejected answer becomes needs-human.
 test("isValidAnswer rejects answers that break the schema", () => {
   for (const answer of [
     undefined,
@@ -193,6 +194,10 @@ test("isValidAnswer rejects answers that break the schema", () => {
     { outcome: "moved", newUrl: "", evidence: "No URL" },
     { outcome: "moved", newUrl: "not a url", evidence: "" },
     { outcome: "moved", newUrl: "javascript:alert(1)", evidence: "" },
+    // Characters that would end a Markdown link, break a table row, or start an MDX expression.
+    { outcome: "moved", newUrl: "https://en.wikipedia.org/wiki/Bond_(finance)", evidence: "" },
+    { outcome: "moved", newUrl: "https://new.example/?view=a|b", evidence: "" },
+    { outcome: "moved", newUrl: "https://new.example/#{section}", evidence: "" },
     { outcome: "needs-human", newUrl: "https://new.example/", evidence: "" },
     { outcome: "needs-human", newUrl: "" },
   ]) {
