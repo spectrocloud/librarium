@@ -84,7 +84,7 @@ single API call.
 1. Open your MCP client.
 
 2. Send a query asking for the status of a cluster. For example, you can ask "What is the current status of the
-   `<cluster-name>` cluster?".
+   `<cluster-name>` cluster?"
 
    Replace the placeholder with your cluster name.
 

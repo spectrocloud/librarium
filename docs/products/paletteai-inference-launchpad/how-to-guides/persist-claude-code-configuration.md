@@ -275,4 +275,7 @@ platform Certificate Authority (CA) certificate to your login keychain.
 
 ## Next Steps
 
-To look up each variable, refer to [Claude Code Configuration](../reference/claude-code-reference.md).
+- To look up each variable, refer to [Claude Code Configuration](../reference/claude-code-reference.md).
+
+- To stop the Claude Code tools on your machine from reaching the internet when external inferencing is off, refer to
+  [Disable Claude Code Outbound Tools](./disable-claude-code-outbound-tools.md).
