@@ -70,11 +70,11 @@ changes until someone on the docs team makes the edits.
 The top of the report says what to do. Below it, each link that needs action shows its outcome, the old URL, the new URL
 for a moved link, the pages that use it, and the agent's evidence. False positives sit in a collapsed block at the end.
 
-| Outcome        | What it means                                                                                                                                                                                                                                                                                                                                                     | What to do                                                                                                                                     |
-| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Needs a person | The content is gone, the site blocked every fetch, or the researcher could not find where the content went. A URL that looks like a sign-in or support portal but never loaded counts here too. The evidence lists where the researcher looked. A researcher that stalls or fails also ends up here, with the evidence "The researcher returned no valid answer." | Research the link yourself. Replace it, point to a different source, or remove it and reword the sentence around it.                           |
-| Moved          | The same content exists at a new address. The new URL ends in a section anchor when the content fills one section of a larger page.                                                                                                                                                                                                                               | Check the new URL, as the next section describes, then replace the old URL with it on every page under **Used on**.                            |
-| False positive | The link works for a person. A later fetch loaded the real page, or landed on a sign-in or console page that a person would use.                                                                                                                                                                                                                                  | No edit. If the same link shows up every week, consider adding it to the link checker's `skip` list in `linkinator/linkinator-ci.config.json`. |
+| Outcome        | What it means                                                                                                                                                                                                                                                                                                                                                     | What to do                                                                                                                                                               |
+| -------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Needs a person | The content is gone, the site blocked every fetch, or the researcher could not find where the content went. A URL that looks like a sign-in or support portal but never loaded counts here too. The evidence lists where the researcher looked. A researcher that stalls or fails also ends up here, with the evidence "The researcher returned no valid answer." | Research the link yourself. Replace it, point to a different source, or remove it and reword the sentence around it.                                                     |
+| Moved          | The same content exists at a new address. The new URL ends in a section anchor when the content fills one section of a larger page.                                                                                                                                                                                                                               | Check the new URL as described in [Check a Finding Before You Edit](#check-a-finding-before-you-edit), then replace the old URL with it on every page under **Used on**. |
+| False positive | The link works for a person. A later fetch loaded the real page, or landed on a sign-in or console page that a person would use.                                                                                                                                                                                                                                  | No edit. If the same link shows up every week, consider adding it to the link checker's `skip` list in `linkinator/linkinator-ci.config.json`.                           |
 
 ### Check a Finding Before You Edit
 
@@ -156,15 +156,15 @@ workflow**. Pick a case. The `live` case checks the docs as they are. The `moved
 
 <!-- vale Vale.Spelling = NO -->
 
-To follow a run, open the job and expand its steps. The log shows the following:
+To follow a run, open the job and expand its steps. The following table lists what the log of each step shows.
 
-- **Count the broken links:** how many broken links the report lists, with the status, URL, and page of each.
-- **Research the broken links:** each finding as soon as its researcher finishes, with its outcome, new URL, and
-  evidence.
-- **Write the findings to the summary:** how many findings went to the job summary file, the count for each outcome, and
-  the link to the Summary tab of the run, where the findings appear in full.
-- **Post the findings to Slack:** on scheduled and manual runs, the channel and the message that went to it.
-- **Compare with the answer key:** in the `moved-links` eval, how many new URLs match the hand fix.
+| Step                                  | What the log shows                                                                                                                                             |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **Count the broken links**            | How many broken links the report lists, with the status, URL, and page of each.                                                                                |
+| **Research the broken links**         | Each finding as soon as its researcher finishes, with its outcome, new URL, and evidence.                                                                      |
+| **Write the findings to the summary** | How many findings went to the job summary file, the count for each outcome, and the link to the **Summary** tab of the run, where the findings appear in full. |
+| **Post the findings to Slack**        | On scheduled and manual runs, the channel and the message that went to it.                                                                                     |
+| **Compare with the answer key**       | In the `moved-links` eval, how many new URLs match the hand fix.                                                                                               |
 
 <!-- vale Vale.Spelling = YES -->
 

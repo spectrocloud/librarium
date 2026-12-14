@@ -43,8 +43,8 @@ status in `evidence`. Judge only what you fetched: a URL that looks like a sign-
 - The new page must cover the same topic as the old one, not just the same product. Put its title in `evidence`, and the
   section's heading when you add an anchor.
 - A redirect to a homepage or a generic docs landing page is not a move.
-- An anchor in `newUrl` must appear on the page you fetched, as a heading link or a table of contents link. If you can't
-  find it, leave the anchor off and name the section in `evidence`.
+- An anchor in `newUrl` must appear on the page you fetched, as a heading link or a table of contents link. If you
+  cannot find it, leave the anchor off and name the section in `evidence`.
 
 ## Answer
 

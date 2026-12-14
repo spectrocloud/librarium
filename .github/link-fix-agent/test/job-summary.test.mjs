@@ -34,7 +34,7 @@ test("jobSummary opens with what to do, then lists the links that need action, w
       "## Broken Link Research",
       "",
       "Every Monday, a link check flags external links in the docs that might be broken. An AI agent looked into " +
-        "each one, and its findings are below. Nothing in the docs changes until someone on the docs team makes " +
+        "each one, and its findings follow. Nothing in the docs changes until someone on the docs team makes " +
         "the edits.",
       "",
       "**Action needed:** fix 1 link.",
