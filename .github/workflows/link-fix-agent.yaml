@@ -151,15 +151,23 @@ jobs:
     env:
       CASE: ${{ matrix.case }}
     steps:
-      # GitHub gives pull requests from Dependabot and from forks no API key. A
-      # Dependabot update of the SDK is new code that nobody has read yet, so it
-      # should not get the key. A person reads it, then runs the eval by hand.
+      # A Dependabot update of the SDK is new code that nobody has read yet, so
+      # it must not get the API key. GitHub gives a run that Dependabot starts no
+      # key, but a run that a person starts on the same pull request, such as
+      # with Update branch, gets the repository's secrets. So the step stops
+      # every pull request that Dependabot opened. Pull requests from forks get
+      # no key at all. A person reads the change, then runs the eval by hand.
       - name: Check for the API key
         env:
           ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_LINK_FIX_API_KEY }}
+          PR_AUTHOR: ${{ github.event.pull_request.user.login }}
         run: |
+          if [[ "$PR_AUTHOR" == "dependabot[bot]" ]]; then
+            echo "::error::Dependabot opened this pull request, so its eval does not get the API key. Read the update, then run the moved-links case by hand on this branch."
+            exit 1
+          fi
           if [[ -z "$ANTHROPIC_API_KEY" ]]; then
-            echo "::error::This run has no API key. Pull requests from Dependabot and from forks get none. Read the change, then run the moved-links case by hand on this branch."
+            echo "::error::This run has no API key. Pull requests from forks get none. Read the change, then run the moved-links case by hand on a branch in this repository."
             exit 1
           fi
           echo "The API key is set."
