@@ -34,6 +34,10 @@ on:
       - ".github/workflows/link-fix-agent.yaml"
       - ".github/link-fix-agent/**"
 
+concurrency:
+  group: link-fix-agent-${{ github.ref }}
+  cancel-in-progress: false
+
 permissions:
   contents: read
 

@@ -26,6 +26,7 @@ updates:
     # Only propose versions released at least 7 days ago.
     cooldown:
       default-days: 7
+    open-pull-requests-limit: 10
     target-branch: "master"
     commit-message:
       prefix: "chore:"
