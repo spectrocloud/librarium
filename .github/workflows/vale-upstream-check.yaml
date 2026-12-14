@@ -11,7 +11,8 @@
 #      reports which rules gain error-level findings.
 #
 # Posts to Slack only when an unheld pin is behind upstream or the two Vale pins disagree, plus a step
-# summary on every run. A release that has been decided against is parked in HOLD below.
+# summary on every run. Releases that have been decided against are parked in HOLD below, and a held
+# package reports again once upstream passes the recorded version.
 # Runs every Monday at 09:00 UTC, and on demand from the Actions tab.
 
 name: Vale Upstream Check
@@ -33,10 +34,10 @@ jobs:
     name: Check Vale and package releases
     runs-on: ubuntu-latest
     env:
-      # A release that has been decided against is parked here as pkg@vX.Y.Z. That exact release neither alerts
-      # nor joins the dry run, and the next release alerts again. write-good v0.5.1 is parked until the
-      # write-good.ThereIs decision in DOC 3479.
-      HOLD: "write-good@v0.5.1"
+      # Releases that have been decided against are parked here as pkg@vX.Y.Z. A held package stays quiet, and
+      # stays out of the dry run, until upstream publishes something newer than the recorded version; then it
+      # alerts again. write-good is held through v0.5.2 while the write-good.ThereIs decision in DOC-3479 stands.
+      HOLD: "write-good@v0.5.2"
 
     steps:
       - name: Checkout Repository
@@ -55,8 +56,14 @@ jobs:
 
           add() { lines="${lines}$1"$'\n'; }
           is_held() {
+            # $1 is the package and $2 the newest release. An entry holds while the package matches and the newest
+            # release is at or below the version in the entry, so a newer upstream release reports again. A bare
+            # package name holds it at any version.
             for hold in $HOLD; do
-              [ "$hold" = "$1@$2" ] && return 0
+              [ "${hold%%@*}" = "$1" ] || continue
+              max=${hold#*@}
+              [ "$max" = "$hold" ] && return 0
+              [ "$(printf '%s\n%s\n' "$2" "$max" | sort -V | tail -1)" = "$max" ] && return 0
             done
             return 1
           }
