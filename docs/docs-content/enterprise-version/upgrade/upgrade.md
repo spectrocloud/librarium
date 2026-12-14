@@ -81,7 +81,8 @@ lists the Kubernetes version bundled with each recent Palette release.
 | 4.10.13                                                                                                        |  1.35.6   |        Not applicable        |
 | 4.10.14, 4.10.16, 4.10.17                                                                                      |  1.35.6   |            1.35.6            |
 | 4.10.25, 4.10.27, 4.10.33                                                                                      |  1.35.6   |            1.35.8            |
-| 4.10.44 and later                                                                                              |  1.35.10  |           1.35.10            |
+| 4.10.44, 4.10.45, 4.10.48                                                                                      |  1.35.10  |           1.35.10            |
+| 4.10.58 and later                                                                                              |  1.35.12  |           1.35.12            |
 
 On EC binary installations, direct upgrades from any `4.8.x` release to `4.9.23` or later are not supported. The `4.8.x`
 series ships Kubernetes `1.32.9`, and `4.9.23` and later ship Kubernetes `1.34.6`, which skips `1.33.x`. The upgrade
