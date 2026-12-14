@@ -5,9 +5,11 @@ name: "Link Fix Agent"
 # makes the edits. Nothing in this workflow writes to the repository. This
 # report replaced the broken-link list that the URL checks workflow used to post.
 #
-# Slack: a scheduled run posts the counts and the run link to #private-team-docs,
-# and a post about a failed scheduled run goes there too. A manual run is a test,
-# so it posts to #private-docs-bot-test.
+# Slack: the live case on master posts the counts and the run link to
+# #private-team-docs, whether the schedule or a person started it, and a post
+# about a failed scheduled run goes there too. The moved-links and empty cases
+# are tests, and so is a live run of another branch, so they post to
+# #private-docs-bot-test.
 #
 # Cases: live checks the docs as they are. moved-links runs the eval, and empty
 # runs the smoke test. Both use a recorded report from
@@ -33,7 +35,7 @@ on:
   workflow_dispatch:
     inputs:
       case:
-        description: "live checks the docs now. moved-links runs the eval. empty runs the smoke test."
+        description: "live checks the docs now and posts to #private-team-docs, or to #private-docs-bot-test when run from a branch other than master. moved-links runs the eval and empty runs the smoke test. Both use recorded reports and post to #private-docs-bot-test."
         type: choice
         options: [live, moved-links, empty]
         default: live
@@ -257,8 +259,11 @@ jobs:
           echo "The summary links to the README for how to read it: $readme"
 
       # Only counts and the run link go to Slack, so no text from a web page reaches
-      # the channel. A manual run must never fall back to the team channel, so it
-      # stops when the test channel's secret is empty.
+      # the channel. The Monday schedule always goes to the team, without checking
+      # the branch name. A manual live run on master reports on the docs as they
+      # are, so it goes to the team too. The recorded cases and a live run of
+      # another branch are tests. A test must never fall back to the team channel,
+      # so it stops when the test channel's secret is empty.
       - name: Post the findings to Slack
         if: ${{ github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' }}
         env:
@@ -266,7 +271,7 @@ jobs:
           TEST_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_TEST_WEBHOOK }}
         run: |
           set -euo pipefail
-          if [[ "$GITHUB_EVENT_NAME" == "schedule" ]]; then
+          if [[ "$GITHUB_EVENT_NAME" == "schedule" || ( "$CASE" == "live" && "$GITHUB_REF" == "refs/heads/master" ) ]]; then
             webhook="$TEAM_WEBHOOK" channel="#private-team-docs"
           else
             webhook="$TEST_WEBHOOK" channel="#private-docs-bot-test"

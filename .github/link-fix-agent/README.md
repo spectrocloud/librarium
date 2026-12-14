@@ -41,6 +41,10 @@ flowchart TD
 
 <!-- vale Vale.Spelling = NO -->
 <!-- Vale.Spelling does not know "eval", the software term for a test with known-good answers. -->
+<!-- vale spectrocloud-docs-internal.inclusive = NO -->
+<!-- vale Google.OxfordComma = NO -->
+<!-- The inclusive rule flags `master`, the name of this repository's default branch. Google.OxfordComma reads the
+"whether ... or ..." clause in item 6 as a list. -->
 
 1. The workflow starts on Mondays at 14:00 UTC. Its report replaces the broken-link list that the URL checks workflow
    used to post. It also starts when someone runs it by hand, and when a pull request changes a file that can change the
@@ -55,12 +59,15 @@ flowchart TD
    run, and so does a researcher that never reported how it started. A missing or malformed answer becomes
    `needs-human`.
 5. `job-summary.mjs` writes the findings to the summary page of the run.
-6. A scheduled run posts the counts and the run link to #private-team-docs. A manual run is a test, so it posts to
+6. A `live` run on `master` posts the counts and the run link to #private-team-docs, whether the schedule or a person
+   started it. The `moved-links` and `empty` cases are tests, and so is a `live` run of another branch, so they post to
    #private-docs-bot-test. Pull request runs never post. When a scheduled run fails, a notice with the run link goes to
    #private-team-docs.
 7. In the `moved-links` eval, `check-answer-key.mjs` compares the findings with the URLs that a person chose when they
    fixed that report by hand.
 
+<!-- vale Google.OxfordComma = YES -->
+<!-- vale spectrocloud-docs-internal.inclusive = YES -->
 <!-- vale Vale.Spelling = YES -->
 
 ## Read the Weekly Report
@@ -108,7 +115,7 @@ The researcher is an AI agent, so it can be wrong. Before you change a link, tak
 | No answers at all          | `main` in `research-links.mjs`                  | When no researcher returns a valid answer, the run fails. The cause is then the Claude key or the API, so a scheduled run posts the failure notice instead of a report.                                                                                                                                                       |
 | Safe summary               | `jobSummary` in `job-summary.mjs`               | The new URL shows as one link and the evidence as plain text, so text planted on a web page cannot add links or formatting.                                                                                                                                                                                                   |
 | Safe log                   | `findingLog` in `research-links.mjs`            | The new URL and the evidence appear in the log only as one line after a label, so text planted on a web page cannot start a line that GitHub runs as a workflow command.                                                                                                                                                      |
-| Safe Slack message         | `slackMessage` in `slack-message.mjs`           | Only counts and the run link go to Slack, so no text from a web page reaches the channel. A manual run stops when the test channel's secret is empty, rather than post to the team channel.                                                                                                                                   |
+| Safe Slack message         | `slackMessage` in `slack-message.mjs`           | Only counts and the run link go to Slack, so no text from a web page reaches the channel. A test run stops when the test channel's secret is empty, rather than post to the team channel.                                                                                                                                     |
 | Paid test on pull requests | `needs-eval.mjs` and `eval-triggers.json`       | A pull request starts researchers only when it changes a file in `eval-triggers.json`: the prompt, the research settings, or the Claude Agent SDK. It then runs the `moved-links` eval, and a newer push cancels the older run. Any other pull request runs only the unit tests.                                              |
 | API key check              | The **Check for the API key** step              | A run without the API key stops at once, and pull requests from forks get no key. A pull request that Dependabot opened stops too, even when a person's push, such as **Update branch**, gives its run the key. A Dependabot update of the SDK then runs with the key only after a person reads it and runs the eval by hand. |
 | Offline unit tests         | The **Run the unit tests with no network** step | The unit tests run in a network namespace that has no network, and their job has no API key. The step first proves that a request to the API fails.                                                                                                                                                                           |
@@ -161,9 +168,15 @@ why those changes run the eval. A Dependabot update of the SDK is code that nobo
 the API key check, even after a person updates the branch. Read the update, then run the `moved-links` case by hand on
 its branch. On **Run workflow**, select the Dependabot branch under **Use workflow from**.
 
+<!-- vale spectrocloud-docs-internal.inclusive = NO -->
+<!-- The inclusive rule flags `master`, the name of this repository's default branch. -->
+
 To run the agent by hand, open the **Actions** tab of the repository, select **Link Fix Agent**, and select **Run
-workflow**. Pick a case. The `live` case checks the docs as they are. The `moved-links` case runs the eval, and the
-`empty` case runs the smoke test.
+workflow**. Pick a case. The `live` case checks the docs as they are and posts the findings to #private-team-docs, like
+the Monday run. A `live` run of a branch other than `master` is a test, so it posts to #private-docs-bot-test. The
+`moved-links` case runs the eval, and the `empty` case runs the smoke test. Both post to #private-docs-bot-test.
+
+<!-- vale spectrocloud-docs-internal.inclusive = YES -->
 
 <!-- vale alex.ProfanityUnlikely = YES -->
 <!-- vale Vale.Spelling = YES -->
