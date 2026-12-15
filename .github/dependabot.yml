@@ -8,6 +8,24 @@ updates:
     directory: "/"
     schedule:
       interval: "monthly"
+    # Only propose versions released at least 7 days ago. Dependabot also reads min-release-age from .npmrc.
+    cooldown:
+      default-days: 7
+    open-pull-requests-limit: 10
+    target-branch: "master"
+    commit-message:
+      prefix: "chore:"
+
+  # The link fix agent's Claude Agent SDK. Its pull requests run the agent's unit tests, and the eval stops
+  # at the API key check, because an SDK update that nobody has read yet must not get the key. Read the
+  # update, then run the moved-links case by hand on its branch, as .github/link-fix-agent/README.md describes.
+  - package-ecosystem: "npm"
+    directory: "/.github/link-fix-agent"
+    schedule:
+      interval: "monthly"
+    # Only propose versions released at least 7 days ago.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     target-branch: "master"
     commit-message:
@@ -17,6 +35,9 @@ updates:
     directory: "/" # Root directory of the repository
     schedule:
       interval: "monthly"
+    # Only propose versions released at least 7 days ago.
+    cooldown:
+      default-days: 7
     open-pull-requests-limit: 10
     target-branch: "master"
     commit-message:

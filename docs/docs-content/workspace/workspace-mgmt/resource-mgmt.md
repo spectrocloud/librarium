@@ -8,10 +8,10 @@ tags: ["workspace", "resource-management"]
 ---
 
 Workspaces give you a unified view of resource consumption in specified namespaces across all clusters in the workspace.
-Additionally, you can implement resource quotas for the workspace as a whole, or for individual namespaces. The resource
-quotas are implemented using the native Kubernetes ResourceQuota object. Refer to the
-[Kubernetes documentation](https://kubernetes.io/docs/concepts/policy/resource-quotas) to learn more about resource
-quotas.
+Additionally, you can implement resource quotas for the workspace as a whole, or for individual namespaces. Palette
+enforces namespace quotas with the Kubernetes ResourceQuota and LimitRange objects. Refer to
+[Resource Quotas](https://kubernetes.io/docs/concepts/policy/resource-quotas/) and
+[Limit Ranges](https://kubernetes.io/docs/concepts/policy/limit-range/) in the Kubernetes documentation to learn more.
 
 ## Monitor Resource Consumption
 
@@ -40,9 +40,21 @@ workspace.
 
 ## Implement Resource Quotas
 
-You can implement resource quotas on an entire workspace or implement them on individual namespaces. Resource quotas are
-implemented through Kubernetes' native ResourceQuota object. For more information about resource quotas in Kubernetes,
-refer to [Kubernetes documentation](https://kubernetes.io/docs/concepts/policy/resource-quotas/).
+You can implement resource quotas on an entire workspace or on individual namespaces.
+
+Palette enforces namespace resource quotas with the following Kubernetes objects in each namespace, on every cluster in
+the workspace.
+
+| **Object**    | **Name**                      | **Description**                                                                                                                                                                                                                                                            |
+| ------------- | ----------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| ResourceQuota | `spectro-workspace`           | Sets the `limits.cpu`, `limits.memory`, and `nvidia.com/gpu` hard limits from the **CPU Allocation**, **Memory Allocation**, and **GPU Allocation** values for that cluster. Palette applies it when you set at least one value and sets only the limits that you specify. |
+| LimitRange    | `spectro-default-limit-range` | Assigns a default limit of 0.5 CPU and 512 Mi memory, and a default request of 0.1 CPU and 64 Mi memory, to each container that does not set its own. Palette applies it when you set a CPU or memory allocation.                                                          |
+
+The **Workspace Quota** is not a Kubernetes object. Instead, Palette rejects namespace allocations whose total, across
+all namespaces and clusters in the workspace, exceeds the workspace quota.
+
+Palette treats each GB in **Memory Allocation** as 1 Gi, so a value of 1 GB appears as `1Gi` in the ResourceQuota. If a
+workload needs more than 0.5 CPU or 512 Mi memory per container, set resource limits in its manifest.
 
 ### Prerequisites
 
@@ -71,15 +83,26 @@ refer to [Kubernetes documentation](https://kubernetes.io/docs/concepts/policy/r
 
 <!-- vale off -->
 
-7. Under **Workspace Quota**, you can specify the amount of CPU, memory, and GPU that the entire workspace is allowed to
-   consume. The default value is 0, which imposes no limit.
+7. Under **Workspace Quota**, use **Maximum CPU**, **Maximum Memory**, and **Maximum GPU** to set the total CPUs, memory
+   in GB, and GPUs that the entire workspace can consume. The default value is 0, which imposes no limit.
 
    ![Workspace Settings pane displaying Workspace Quota section of Namespaces tab](/workspace-management_resource-management_4-7.webp)
 
-8. If you want to limit resource use based on namespaces, click on the three-dot menu and select **Edit**. Enter the
-   desired CPU, memory, and GPU limits in the **CPU Allocation**, **Memory Allocation**, and **GPU Allocation** columns.
-   These will populate the same values in the **Cluster Quota**. You can alter these to be lower or higher than the
-   **Namespace quote** as long as the total values are lower than the **Workspace Quota**.
+8. _(Optional)_ To limit resource use per namespace, select the three-dot menu on the namespace, and then select
+   **Edit**. In the **Edit Namespace** dialog box, enter the CPU, memory, and GPU limits in the **CPU Allocation**,
+   **Memory Allocation**, and **GPU Allocation** fields. Set **CPU Allocation** and **Memory Allocation** together, or
+   leave both empty. The **Cluster quota** table shows the same values for each cluster in the workspace.
+
+   :::danger
+
+   If you select **Remove** from the three-dot menu of a namespace, Palette handles each cluster based on whether
+   Palette created the namespace on that cluster. On clusters where Palette created the namespace, Palette deletes the
+   namespace and all the resources in it. On clusters where the namespace existed before you added it to the workspace,
+   Palette removes only the resource quota, and the namespace remains.
+
+   To keep the namespace and remove only its resource quota, set its allocations to 0 instead.
+
+   :::
 
    When using **GPU Allocation** you must use a whole number and must select the vendor from the dropdown. You must also
    ensure that the appropriate GPU device plugin is installed and compatible with your nodes to enforce the quota as
@@ -119,6 +142,10 @@ refer to [Kubernetes documentation](https://kubernetes.io/docs/concepts/policy/r
    | Namespace 2 | 3 Gi, 3 CPU, 3 GPUs  | 1 Gi, 1 CPU, 1 GPU   |
 
    ![Workspace Settings pane displaying Workspace Quota section with values within quota](/workspace-management_workspace-within-quota_4-7.webp)
+
+9. If you edited a namespace, select **Confirm** in the **Edit Namespace** dialog box.
+
+10. Select **Save Changes**.
 
 <!-- vale on -->
 

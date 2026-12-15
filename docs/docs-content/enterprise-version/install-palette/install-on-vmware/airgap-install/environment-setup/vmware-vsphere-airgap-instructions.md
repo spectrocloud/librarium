@@ -400,8 +400,8 @@ The default container runtime for OVAs is [Podman](https://podman.io/), not Dock
 :::warning
 
 If you encounter an error message during the OVA deployment stating unable to retrieve manifest or certificate, refer to
-this [known issue](https://kb.vmware.com/s/article/79986) from VMware's knowledge base for guidance on how to resolve
-the issue.
+this [known issue](https://knowledge.broadcom.com/external/article/318572/unable-to-retrieve-manifest-or-certifica.html)
+from Broadcom's knowledge base for guidance on how to resolve the issue.
 
 :::
 

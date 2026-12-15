@@ -9,6 +9,16 @@ tags: ["edge"]
 
 You can reboot, shut down and reset an Edge host from Local UI.
 
+:::warning
+
+On PaletteAI VM Launchpad clusters, drain the Edge host with `kubectl` before you reboot or shut it down from Local UI.
+Local UI drains the host first, but if that drain fails, the host still powers off, and Local UI does not report the
+failure. Any virtual machines (VMs) on the host then stop instead of live-migrating to other nodes. Refer to
+[Host Maintenance](../../../../vm-management/vm-launchpad/infrastructure/host-maintenance.md) and
+[Known Issues](../../../../release-notes/known-issues.md).
+
+:::
+
 ## Reboot Edge Host
 
 You can reboot the Edge host from Local UI. Doing so will cause you to temporarily lose access to Local UI while the
@@ -18,7 +28,10 @@ Edge host is rebooting.
 
 - Network access to the Edge device’s IP and port where Local UI is exposed. The default port is 5080.
 
-- Credentials to log in to Local UI. Any Operating System (OS) user can be used to log into Local UI.
+- Credentials to log in to Local UI. Any OS user can be used to log into Local UI.
+
+- On PaletteAI VM Launchpad clusters, you have drained the host with `kubectl`. Refer to
+  [Host Maintenance](../../../../vm-management/vm-launchpad/infrastructure/host-maintenance.md).
 
 ### Instructions
 
@@ -94,6 +107,9 @@ You can shut down the Edge host from Local UI.
 
 - Credentials to log in to Local UI. Any OS user can be used to log into Local UI.
 
+- On PaletteAI VM Launchpad clusters, you have drained the host with `kubectl`. Refer to
+  [Host Maintenance](../../../../vm-management/vm-launchpad/infrastructure/host-maintenance.md).
+
 ### Instructions
 
 1. Log in to [Local UI](./access-console.md#log-in-to-local-ui).
@@ -108,5 +124,5 @@ You can shut down the Edge host from Local UI.
 
 1. After confirming, a message displays that the Edge host will shut down.
 
-2. Verify that the Edge host has shut down by observing the hardware has stopped. If your Edge host is a Virtual Machine
-   (VM), observe on the VM platform that the VM is powered off.
+2. Verify that the Edge host has shut down by observing that the hardware has stopped. If your Edge host is a VM,
+   observe on the VM platform that the VM is powered off.

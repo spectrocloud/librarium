@@ -94,11 +94,15 @@ Use the steps below to add an AWS cloud account using dynamic Security Token Ser
   category="clusters-aws-account-setup"
   name="aws-dynamic-credentials-enablement-1"
   partition="AWS"
-  option="or Palette VerteX"
+  edition="Palette or Palette VerteX"
   stsGuides="both"
 />
 
-9. <PartialsComponent category="clusters-aws-account-setup" name="aws-static-dynamic-credentials-enablement-2" />
+9. <PartialsComponent
+     category="clusters-aws-account-setup"
+     name="aws-static-dynamic-credentials-enablement-2"
+     edition="Palette or Palette VerteX"
+   />
 
 #### Validate
 
@@ -215,7 +219,7 @@ Use the steps below to add an AWS GovCloud account using dynamic STS credentials
   edition="Palette VerteX"
 />
 
-1. <PartialsComponent
+9. <PartialsComponent
      category="clusters-aws-account-setup"
      name="aws-static-dynamic-credentials-enablement-2"
      edition="Palette VerteX"

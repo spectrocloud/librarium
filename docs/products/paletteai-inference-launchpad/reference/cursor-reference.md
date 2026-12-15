@@ -23,7 +23,7 @@ Set the following in Cursor under **Settings** > **Models**.
 | **OpenAI API Key**           | The API token generated in the console. It begins with `lpai_`.                                                                                    | `lpai_YOUR_TOKEN`                      |
 | **Override OpenAI Base URL** | The PaletteAI Inference Launchpad inference endpoint. Use the appliance address with the `/v1` path appended.                                      | `https://amd.spectrocloud.com:8443/v1` |
 | Model list                   | The model Cursor requests. Enable a GPT model, and then select it in chat.                                                                         | `gpt-5.6`                              |
-| **Add model**                | The control that adds a model name Cursor does not already list, such as a uniquely named alias an operator created on a client's **Routing** tab. | `launchpad-glm52`                      |
+| **Add model**                | The control that adds a model name Cursor does not already list, such as a uniquely named alias an operator created on a client's **Routing** tab. | `launchpad-glm53`                      |
 
 ## Endpoint URL
 
@@ -46,6 +46,15 @@ both are limits of Cursor's bring-your-own-key support rather than of the applia
 - An appliance that presents only a platform-issued certificate is not trusted by Cursor's cloud. Importing the platform
   CA into your operating system trust store lets Cursor on your machine trust the appliance, but it does not change what
   Cursor's cloud trusts.
+
+## Usage Fees
+
+On Cursor Teams and Enterprise plans, Cursor can charge a usage fee on requests made with your own API key. Cursor calls
+this fee the Cursor Token Rate. The `lpai_` token that you enter in the **OpenAI API Key** field counts as your own API
+key. As a result, Cursor can charge the fee on the requests it sends to the appliance, even when the appliance serves
+the model. The appliance's [estimated savings](../explanation/estimated-savings.md) do not include this fee. For the
+rate, the models it covers, and its exemptions, refer to Cursor's
+[Team Pricing](https://cursor.com/docs/account/teams/pricing#cursor-token-rate) documentation.
 
 ## Platform CA Certificate
 

@@ -66,6 +66,9 @@ check whether your upgrade path skips a Kubernetes minor version.
 
 | **Palette Version** | **Kubernetes Version** |
 | ------------------- | ---------------------- |
+| 4.10.58             | 1.35.12                |
+| 4.10.48             | 1.35.10                |
+| 4.10.45             | 1.35.10                |
 | 4.10.44             | 1.35.10                |
 | 4.10.33             | 1.35.8                 |
 | 4.10.27             | 1.35.8                 |
@@ -73,6 +76,7 @@ check whether your upgrade path skips a Kubernetes minor version.
 | 4.10.17             | 1.35.6                 |
 | 4.10.16             | 1.35.6                 |
 | 4.10.14             | 1.35.6                 |
+| 4.9.68              | 1.34.13                |
 | 4.9.36              | 1.34.9                 |
 | 4.9.14              | 1.34.6                 |
 | 4.9.5               | 1.34.6                 |

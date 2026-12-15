@@ -53,7 +53,7 @@ Raise the ceiling on one window from **Quota Usage**. For what **Increase limit*
    :::warning
 
    **Confirm & Apply** raises the ceiling for the current window immediately and for every window that follows. The
-   dialog does not undo the change. To lower a cap after raising it, edit the client from **Access & Policy** as
+   dialog does not undo the change. To lower a cap after raising it, edit the client from **Access Management** as
    described in [Edit or Remove a Quota](./manage-client-quotas.md#edit-or-remove-a-quota).
 
    :::
@@ -92,8 +92,8 @@ on the client detail view, refer to
   and export field on the **Usage** page.
 - [Usage Pricing](../explanation/usage-pricing.md) explains how the estimated cost and cached tokens on the **By
   Client** tab are calculated.
-- [Estimated Savings](../explanation/estimated-savings.md) explains how the estimated savings in the **By Client**
-  export are calculated.
+- [Estimated Savings](../explanation/estimated-savings.md) explains how the estimated savings in the **Savings** column
+  of the **By Client** tab and in its export are calculated.
 
 ## Next Steps
 

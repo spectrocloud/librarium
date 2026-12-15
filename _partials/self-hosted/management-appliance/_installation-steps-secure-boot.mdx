@@ -15,9 +15,9 @@ partial_name: installation-steps-secure-boot
   You also need the `MOK.der` certificate file on your local computer.
   Skip to step 4 if you have already downloaded the certificate file.
 
-  1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/).
-  2. Select the version corresponding to your {props.edition} installer. Then, select **Show Artifacts**. The artifact list appears.
-  3. **Download** the **MOK Key for Secure Boot** file.
+  1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) and sign in. In the header, select **Appliances**. Then, on the card for your appliance, select **Download**.
+  2. Under **Select Version**, choose the version corresponding to your {props.edition} installer.
+  3. Under **Downloads**, select **Download** next to **{props.edition === "VM Launchpad" ? "MOK Key for Secure Boot" : "Machine Owner Key"}**.
   4. Power on or reboot the server. When prompted during Power-On Self-Test (POST), press **F9** to enter **System Utilities**.
   5. Select **System Configuration** and press **ENTER**.
   6. Select **BIOS/Platform Configuration (RBSU)** > **Server Security** > **Secure Boot Settings** > **Advanced Secure Boot Options**.
@@ -37,9 +37,9 @@ partial_name: installation-steps-secure-boot
   Before you begin, you need the `MOK.der` certificate file on your local computer.
   Skip to step 4 if you have already downloaded the certificate file.
   
-  1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/).
-  2. Select the version corresponding to your {props.edition} installer. Then, select **Show Artifacts**. The artifact list appears.
-  3. **Download** the **MOK Key for Secure Boot** file.
+  1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) and sign in. In the header, select **Appliances**. Then, on the card for your appliance, select **Download**.
+  2. Under **Select Version**, choose the version corresponding to your {props.edition} installer.
+  3. Under **Downloads**, select **Download** next to **{props.edition === "VM Launchpad" ? "MOK Key for Secure Boot" : "Machine Owner Key"}**.
   4. Power on the server. Execute the following command to create a virtual CD/DVD drive containing an ISO file with the `MOK.der` certificate. Alternatively, you can save the file to a FAT32-formatted USB drive.
 
      ```

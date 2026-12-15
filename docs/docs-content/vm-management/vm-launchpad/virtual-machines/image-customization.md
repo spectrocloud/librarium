@@ -76,10 +76,11 @@ When you select **Finalize** on a builder VM, VM Launchpad applies the template 
    - `rhel/centos/fedora` builders display RHEL-family templates.
    - `windows` builders display Windows templates.
    - `other` builders display any templates for a guest OS not supported by the other templates.
-3. You select a finalization template (or "None" for basic finalization).
-4. The system stops the VM, ejects media, starts the VM, waits for the guest agent, and then runs the selected
-   template's script through cloud-init or a similar mechanism.
-5. When the script completes, the system stops the VM and cleans up the builder. The DataVolume is the sealed golden
+3. You select a finalization template, or **None** to keep the disk as it is. Windows builder VMs default to **None**.
+   For more information, refer to [Template Selection Priority](#template-selection-priority).
+4. The system stops the VM and ejects the install media. If you selected a template, the system then starts the VM,
+   waits for the guest agent, and runs the template's script inside the VM.
+5. The system stops the VM, if it is still running, and cleans up the builder. The DataVolume is the sealed golden
    image.
 
 ## Template Selection Priority
@@ -88,10 +89,14 @@ When you open the finalization page, the system picks a default template in this
 
 1. **Pre-selected from builder**: If the builder VM has an annotation with a template ID, the system selects that
    template.
-2. **Match by guest OS**: The first template whose `osType` matches the guest OS. For example, `ubuntu` matches Ubuntu
-   and `windows` matches Windows.
+2. **Match by guest OS**: The first template whose `osType` matches the guest OS. For example, `ubuntu` matches Ubuntu.
 3. **First built-in**: The first built-in template.
 4. **First available**: The first template in the list.
+
+For a Windows builder VM, only **Pre-selected from builder** applies. If the builder VM has no pre-selected template,
+the system selects **None**. The [built-in Windows auto-install scripts](#built-in-auto-install-scripts) run `sysprep`
+with `/generalize /oobe /shutdown` at the end of the installation, so the disk is already generalized. Select the
+**Windows** template only if your own `Autounattend.xml` does not run `sysprep`.
 
 You can override the selection before starting finalization.
 

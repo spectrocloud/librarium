@@ -55,7 +55,7 @@ Unified Kernel Image (UKI) deployments and two-node clusters do not support syst
 
 Airgapped clusters that pull their Kubernetes packs from an external registry, such as Zot, do not support systemd
 extensions when you populate that registry with pack bundles from
-[Artifact Studio](../../../../../downloads/artifact-studio.md#download-a-pack-bundle). These pack bundles do not include
+[Artifact Studio](../../../../../downloads/artifact-studio-v2.md#build-a-pack-bundle). These pack bundles do not include
 the systemd extension images, so the Palette Edge agent cannot pull them from the registry.
 
 ## Build Provider Images

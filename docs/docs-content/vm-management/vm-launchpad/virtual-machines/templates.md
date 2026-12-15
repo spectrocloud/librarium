@@ -213,9 +213,9 @@ templates, use a sealed and generalized golden image as the source.
 
     <TabItem value="host-devices" label="Host Devices">
 
-    | **Setting**                | **Description**                                                                                               |
-    | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
-    | **PCI or GPU passthrough** | Attach PCI or GPU devices discovered and registered in KubeVirt. Use **Cluster Device Management** if needed. |
+    | **Setting**                | **Description**                                                                                                                                                                                                                          |
+    | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **PCI or GPU passthrough** | Attach PCI or GPU devices discovered and registered in KubeVirt. To register devices, use **Cluster Device Management** or the [Host Devices](../kubevirt-configuration.md#host-devices) section of the **KubeVirt Configuration** page. |
 
     </TabItem>
 
