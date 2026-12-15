@@ -602,7 +602,7 @@ with the administrator account that you created in the Palette TUI.
 
 3. Confirm the signer of the GPU driver modules. Select the tab for the GPU brand of your appliance.
 
-   <Tabs groupId="gpu-brand">
+   <Tabs groupId="vendor">
 
    <TabItem label="AMD" value="amd">
 
@@ -631,7 +631,7 @@ with the administrator account that you created in the Palette TUI.
 4. _(Optional)_ Confirm that the kernel loaded the storage and GPU driver modules and that each GPU is visible. Select
    the tab for the GPU brand of your appliance.
 
-   <Tabs groupId="gpu-brand">
+   <Tabs groupId="vendor">
 
    <TabItem label="AMD" value="amd">
 
