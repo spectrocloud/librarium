@@ -297,12 +297,12 @@ for instructions.
 
     In the **Nodes** section, take the following steps.
 
-    - Select **Add item**, select **By node name**, and then select a node.
-    - Under **Storage**, select the data disks of that node in **Devices**. The list shows only the disks on the
-      selected node.
-    - Expand the collapsed fields, open the **System Metadata Device** drop-down menu, select **Other path**, and enter
-      `/dev/disk/by-partlabel/csi-metadata-partition`. The appliance installer creates a partition with this label on
-      the operating system disk of every node.
+    1. Select **Add item**, select **By node name**, and then select a node.
+    2. Under **Storage**, select the data disks of that node in **Devices**. The list shows only the disks on the
+       selected node.
+    3. Expand the collapsed fields, open the **System Metadata Device** drop-down menu, select **Other path**, and enter
+       `/dev/disk/by-partlabel/csi-metadata-partition`. The appliance installer creates a partition with this label on
+       the operating system disk of every node.
 
     Disk names such as `/dev/nvme0n1` can also change when a node reboots. Before you save, confirm that each disk you
     select in **Devices** is the one you intend. The list identifies each disk by its size and model; it does not show
