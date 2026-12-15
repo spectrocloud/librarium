@@ -79,7 +79,6 @@
   },
   "devDependencies": {
     "@argos-ci/cli": "^6.11.0",
-    "@argos-ci/playwright": "^7.10.3",
     "@playwright/test": "^1.65.2",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
