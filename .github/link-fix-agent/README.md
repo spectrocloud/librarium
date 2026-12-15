@@ -37,14 +37,17 @@ flowchart TD
 
     save --> summary["job-summary.mjs writes the findings to the summary page"]
     summary --> slack["Post the counts and the run link to Slack, on scheduled and manual runs"]
-    nothing --> slack
+    nothing --> slackEmpty["Post the counts and the run link to Slack, on scheduled and manual runs, then stop"]
     slack --> swap["swap-urls.mjs swaps each moved URL in the docs"]
     swap --> diff{"check-link-fix-diff.mjs: did anything change besides the swaps?"}
     diff -- "Yes" --> halt2["Stop the run, with no pull request"]
-    diff -- "No" --> team{"live run on master?"}
+    diff -- "No" --> changed{"Did the swaps change any file?"}
+    changed -- "No" --> nopr["Summary page says that no pull request opens"]
+    changed -- "Yes" --> team{"live run on master?"}
     team -- "Yes" --> pr["Open a pull request with the swaps, the evidence, and the links that need a person"]
     team -- "No" --> show["Summary page shows the pull request that the run would open"]
     show --> movedcase{"moved-links case?"}
+    nopr --> movedcase
     movedcase -- "Yes" --> key["Compare the swaps and the findings with the hand fix"]
   end
 ```
