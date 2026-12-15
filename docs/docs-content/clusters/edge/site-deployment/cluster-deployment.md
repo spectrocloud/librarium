@@ -60,6 +60,9 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 - One or more registered Edge host. For more information about Edge host registration, refer to
   [Edge Host Registration](./site-installation/edge-host-registration.md).
 - An [Edge Native](./model-profile.md) cluster profile.
+- If your cluster profile uses the Palette Optimized K3s pack, ensure that exactly one component in the profile provides
+  the Container Network Interface (CNI). For more information, refer to
+  [K3s Network Configuration](../architecture/architecture.md#k3s-network-configuration).
 - If you are using more than one Edge host to form a cluster, the hosts in the same cluster must be on the same network.
 - One IP address is required for the cluster's Virtual IP (VIP) address .
 - At least one IP address is required for each Edge host.
