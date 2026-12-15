@@ -11,7 +11,8 @@
 #      reports which rules gain error-level findings.
 #
 # Posts to Slack only when an unheld pin is behind upstream or the two Vale pins disagree, plus a step
-# summary on every run. A release that has been decided against is parked in HOLD below.
+# summary on every run. Releases that have been decided against are parked in HOLD below, and a held
+# package alerts again once upstream passes the version in its entry.
 # Runs every Monday at 09:00 UTC, and on demand from the Actions tab.
 
 name: Vale Upstream Check
@@ -33,10 +34,11 @@ jobs:
     name: Check Vale and package releases
     runs-on: ubuntu-latest
     env:
-      # A release that has been decided against is parked here as pkg@vX.Y.Z. That exact release neither alerts
-      # nor joins the dry run, and the next release alerts again. write-good v0.5.1 is parked until the
-      # write-good.ThereIs decision in DOC 3479.
-      HOLD: "write-good@v0.5.1"
+      # Releases that have been decided against are parked here as pkg@vX.Y.Z, separated by spaces. A held
+      # package stays quiet, and stays out of the dry run, until upstream publishes something newer than the
+      # version in the entry; then it alerts again. write-good is held through v0.5.2 while the write-good.ThereIs
+      # decision in DOC-3479 stands.
+      HOLD: "write-good@v0.5.2"
 
     steps:
       - name: Checkout Repository
@@ -55,8 +57,18 @@ jobs:
 
           add() { lines="${lines}$1"$'\n'; }
           is_held() {
+            # $1 is the package and $2 the newest release. An entry holds while the package matches and the newest
+            # release is at or below the version in the entry, so a newer upstream release alerts again. A bare
+            # package name holds it at any version. Versions compare with or without their v prefix, so an entry
+            # written either way behaves the same.
             for hold in $HOLD; do
-              [ "$hold" = "$1@$2" ] && return 0
+              [ "${hold%%@*}" = "$1" ] || continue
+              max=${hold#*@}
+              [ "$max" = "$hold" ] && { held_through="any version"; return 0; }
+              if [ "$(printf '%s\n%s\n' "${2#v}" "${max#v}" | sort -V | tail -1)" = "${max#v}" ]; then
+                held_through=$max
+                return 0
+              fi
             done
             return 1
           }
@@ -91,7 +103,7 @@ jobs:
             if [ "$pinned" != "$latest" ]; then
               if is_held "$pkg" "$latest"; then
                 held_skip="${held_skip}${pkg} "
-                add ":pause_button: ${pkg} ${latest} is held, pinned ${pinned}"
+                add ":pause_button: ${pkg} is held through ${held_through} (latest ${latest}), pinned ${pinned}"
               else
                 changed=true
                 pkg_changed=true
@@ -164,7 +176,7 @@ jobs:
           git ls-files 'docs/**/*.md' | xargs vale --minAlertLevel=error --output=line > /tmp/pinned.txt 2> /tmp/pinned.err || true
 
           # The dry run resolves each package to its latest release, reusing the repository config. A held
-          # release keeps its pin, so its known rule changes do not show up in every other package's delta.
+          # package keeps its pin, so its known rule changes do not show up in every other package's delta.
           mkdir -p /tmp/upstream/styles
           cp .vale.ini /tmp/upstream/.vale.ini
           sed -i 's|^StylesPath = .*|StylesPath = /tmp/upstream/styles|' /tmp/upstream/.vale.ini

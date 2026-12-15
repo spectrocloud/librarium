@@ -66,8 +66,8 @@ jobs:
     uses: spectrocloud/spectro-vale-pkg/.github/workflows/vale.yml@a2294b3e8a4bc82fab9a1077febbfbe63fb8548b # v0.0.124
     with:
       # Pin the Vale version here instead of inheriting the reusable workflow's default.
-      # Keep in sync with vale_version in spellcheck-report.yaml. See DOC-3479.
-      version: "3.30.0"
+      # Keep in sync with vale_version in spellcheck-report.yaml. See DOC-3479, DOC-3637.
+      version: "3.31.0"
 
   prettier:
     name: Check Code Formatting
