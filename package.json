@@ -111,7 +111,7 @@
     "linkinator": "^8.1.0",
     "lint-staged": "^17.6.0",
     "prettier": "3.5.3",
-    "semantic-release": "^25.0.8",
+    "semantic-release": "^26.0.2",
     "ts-jest": "^29.4.15",
     "typescript": "^5.7.2",
     "typescript-plugin-css-modules": "^5.3.1",
