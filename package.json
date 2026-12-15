@@ -78,7 +78,6 @@
     "semver": "^7.8.6"
   },
   "devDependencies": {
-    "@argos-ci/cli": "^6.11.0",
     "@playwright/test": "^1.65.2",
     "@semantic-release/changelog": "^7.0.0",
     "@semantic-release/exec": "^7.1.0",
