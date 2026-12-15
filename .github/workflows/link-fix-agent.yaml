@@ -65,6 +65,8 @@ env:
   # research-settings.json in this folder holds the model, the tools, and the
   # budget for each researcher.
   AGENT_DIR: .github/link-fix-agent
+  # The commit in which a person fixed the moved-links report by hand.
+  HAND_FIX: 516ac87b5e6c46634519291b6237175e6987b15a
 
 jobs:
   test:
@@ -100,6 +102,55 @@ jobs:
           fi
           echo "The sandbox has no network: a request to api.anthropic.com failed, as it should."
           sudo unshare --net -- runuser -u "$(whoami)" -- "$(command -v node)" --test "$AGENT_DIR/test/*.test.mjs"
+
+  # Swaps the links from a recorded research file in the docs as they were
+  # before the hand fix, with no researcher and no API key. The research file
+  # holds the answers from a real moved-links eval run. A pull request that
+  # changes the swap, the diff check, or the files that the swap may change
+  # then shows for free whether the swaps still match the hand fix exactly, and
+  # which links they leave for a person. The job installs no packages, because
+  # these scripts use only Node.js. It runs on pull requests and on runs that a
+  # person starts, not on the Monday schedule, because the code on master
+  # already passed it.
+  swap-test:
+    name: Swap test with recorded research
+    if: ${{ github.event_name != 'schedule' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    env:
+      CASES: .github/link-fix-agent/test-cases/moved-links
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Setup Nodejs
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+
+      - name: Check out the docs before the hand fix
+        run: |
+          set -euo pipefail
+          git fetch --no-tags --depth=2 origin "$HAND_FIX"
+          git worktree add --detach "$RUNNER_TEMP/docs" "$HAND_FIX^"
+
+      # fixes.json in the test case holds the expected result: the files that
+      # each swap changes and the pages where it leaves the old URL.
+      - name: Swap the recorded research and compare it with the hand fix
+        run: |
+          set -euo pipefail
+          docs="$RUNNER_TEMP/docs"
+          node "$AGENT_DIR/swap-urls.mjs" "$CASES/research.json" "$docs" "$RUNNER_TEMP/fixes.json"
+          node "$AGENT_DIR/check-link-fix-diff.mjs" "$CASES/research.json" "$docs"
+          node "$AGENT_DIR/check-hand-fix.mjs" "$docs" "$HAND_FIX"
+          # jq -S compares the JSON, not its layout, which Prettier may change.
+          if ! diff -u <(jq -S . "$CASES/fixes.json") <(jq -S . "$RUNNER_TEMP/fixes.json"); then
+            echo "::error::The swaps differ from $CASES/fixes.json, as shown above."
+            exit 1
+          fi
+          echo "The swaps match $CASES/fixes.json."
 
   # On a pull request, lists the changed files that can change the answers. The
   # research job runs the eval when there are any.
@@ -159,8 +210,6 @@ jobs:
         case: ${{ fromJSON(github.event_name == 'pull_request' && '["moved-links"]' || github.event_name == 'workflow_dispatch' && format('["{0}"]', inputs.case) || '["live"]') }}
     env:
       CASE: ${{ matrix.case }}
-      # The commit in which a person fixed the moved-links report by hand.
-      HAND_FIX: 516ac87b5e6c46634519291b6237175e6987b15a
     steps:
       # A Dependabot update of the SDK is new code that nobody has read yet, so
       # it must not get the API key. GitHub gives a run that Dependabot starts no
@@ -252,6 +301,7 @@ jobs:
         run: npm ci --prefix "$AGENT_DIR" --ignore-scripts --no-audit --no-fund
 
       - name: Research the broken links
+        id: research
         if: ${{ steps.report.outputs.count != '0' }}
         env:
           ANTHROPIC_API_KEY: ${{ secrets.CLAUDE_LINK_FIX_API_KEY }}
@@ -420,34 +470,25 @@ jobs:
 
       # The eval passes when every file that the hand fix changed now matches it
       # line for line. A moved link that the person left as it was can change
-      # other files. The step lists them without failing, as the answer key
-      # ignores a moved finding that it does not list.
+      # other files. check-hand-fix.mjs lists them without failing, as the answer
+      # key ignores a moved finding that it does not list.
       - name: Compare the swaps with the hand fix
         if: ${{ matrix.case == 'moved-links' }}
         run: |
           set -euo pipefail
-          hand_fixed="$WORK/hand-fixed.txt"
-          git diff --name-only "$HAND_FIX^" "$HAND_FIX" > "$hand_fixed"
-          if ! xargs git -C "$DOCS" diff --quiet "$HAND_FIX" -- < "$hand_fixed"; then
-            echo "::error::The swaps differ from the hand fix in $HAND_FIX in these lines:"
-            xargs git -C "$DOCS" diff --no-color -U0 "$HAND_FIX" -- < "$hand_fixed"
-            exit 1
-          fi
-          echo "The swaps match the hand fix line for line in all $(wc -l < "$hand_fixed") files that it changed." | tee -a "$GITHUB_STEP_SUMMARY"
-          others=$(git -C "$DOCS" diff --name-only | grep -vxF -f "$hand_fixed" || true)
-          if [[ -n "$others" ]]; then
-            echo "The swaps also changed these files, which the hand fix left as they were:"
-            echo "$others" | sed 's/^/  /'
-          fi
+          node "$AGENT_DIR/check-hand-fix.mjs" "$DOCS" "$HAND_FIX" | tee "$WORK/hand-fix.txt"
+          head -n 1 "$WORK/hand-fix.txt" >> "$GITHUB_STEP_SUMMARY"
 
       # The moved-links eval runs real researchers on the live web and needs an
       # exact URL match with the hand fix. Its report comes from the weekly URL
       # checks run of November 2, 2026, and its answer key holds the new URLs that
       # a person chose when they fixed that report by hand in 516ac87b5. The model
       # can answer differently, or a page can move again and make the answer key
-      # stale. A failure is a reason to look, not proof of a bug.
+      # stale. A failure is a reason to look, not proof of a bug. The grade runs
+      # even when an earlier step failed, as long as the research finished, so
+      # the eval always shows how the new URLs compare.
       - name: Compare with the answer key
-        if: ${{ matrix.case == 'moved-links' }}
+        if: ${{ !cancelled() && matrix.case == 'moved-links' && steps.research.outcome == 'success' }}
         run: node "$AGENT_DIR/check-answer-key.mjs" "$AGENT_DIR/test-cases/moved-links/answer-key.json" "$WORK/research.json"
 
   # A failed run that reports to the team would otherwise tell nobody. This job
