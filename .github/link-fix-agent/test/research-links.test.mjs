@@ -62,6 +62,18 @@ test("groupReport gives each URL one entry, without its #fragment, with every st
   ]);
 });
 
+// The developer portal check writes URLs as the docs spell them, and linkinator writes them as it parsed them.
+// One researcher per urlKey means one new URL per key, which is what swap-urls.mjs matches the docs on.
+test("groupReport groups two spellings of one URL into one entry", () => {
+  const report = [
+    { url: "https://Support.broadcom.com", status: null, parent: "./docs/x.md" },
+    { url: "https://support.broadcom.com/", status: 403, parent: "docs/y.md" },
+  ];
+  assert.deepEqual(groupReport(report), [
+    { url: "https://support.broadcom.com/", statuses: [null, 403], pages: ["./docs/x.md", "docs/y.md"] },
+  ]);
+});
+
 // The prompt is the researcher's only input about the link, so this test pins its exact text. The developer
 // portal check records no status, which the prompt shows as "not recorded".
 test("researchPrompt lists the URL, its statuses, and the pages that use it", () => {
@@ -179,6 +191,15 @@ test("hasExactTools ignores the output tool and rejects any other extra or missi
 test("isValidAnswer accepts each outcome in the schema's shape", () => {
   assert.equal(isValidAnswer({ outcome: "moved", newUrl: "https://new.example/page", evidence: "Title" }), true);
   assert.equal(isValidAnswer({ outcome: "moved", newUrl: "https://new.example/page#part", evidence: "Section" }), true);
+  // A new URL with a character that would break a page stays valid, so the summary keeps the researcher's URL and
+  // evidence. swap-urls.mjs leaves such a URL for a person.
+  for (const newUrl of [
+    "https://en.wikipedia.org/wiki/Bond_(finance)",
+    "https://new.example/?view=a|b",
+    "https://new.example/#{section}",
+  ]) {
+    assert.equal(isValidAnswer({ outcome: "moved", newUrl, evidence: "Title" }), true, newUrl);
+  }
   assert.equal(isValidAnswer({ outcome: "false-positive", newUrl: "", evidence: "200 on retry" }), true);
   assert.equal(isValidAnswer({ outcome: "needs-human", newUrl: "", evidence: "Gone" }), true);
 });
@@ -193,6 +214,9 @@ test("isValidAnswer rejects answers that break the schema", () => {
     { outcome: "moved", newUrl: "", evidence: "No URL" },
     { outcome: "moved", newUrl: "not a url", evidence: "" },
     { outcome: "moved", newUrl: "javascript:alert(1)", evidence: "" },
+    // A user name or password before the host makes the URL look like another site's in the diff.
+    { outcome: "moved", newUrl: "https://techdocs.broadcom.com@evil.example/vsphere-tags.html", evidence: "" },
+    { outcome: "moved", newUrl: "https://user:secret@new.example/", evidence: "" },
     { outcome: "needs-human", newUrl: "https://new.example/", evidence: "" },
     { outcome: "needs-human", newUrl: "" },
   ]) {

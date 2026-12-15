@@ -34,12 +34,14 @@ test("jobSummary opens with what to do, then lists the links that need action, w
       "## Broken Link Research",
       "",
       "Every Monday, a link check flags external links in the docs that might be broken. An AI agent looked into " +
-        "each one, and its findings follow. Nothing in the docs changes until someone on the docs team makes " +
-        "the edits.",
+        "each one, and its findings follow. A script swaps each moved link in a pull request, shown at the end " +
+        "of this summary. Nothing in the docs changes until someone on the docs team merges it or makes the " +
+        "edits.",
       "",
       "**Action needed:** fix 1 link.",
       "",
-      "- 1 moved. Replace the old URL with the new one.",
+      "- 1 moved. The Pull Request section at the end of this summary lists the swaps, and any moved link that " +
+        "the script could not swap.",
       "",
       `The agent can be wrong, so check each finding before you edit. [How to read this report](${README})`,
       "",
