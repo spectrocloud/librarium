@@ -98,7 +98,8 @@ cluster does not initialize. Refer to
    :::warning
 
    If you select **Local disks (software-defined)**, Portworx claims and formats the disks and devices that you select
-   in the **Storage** section. Confirm that each disk carries nothing you need before you save the storage cluster.
+   in the **Storage** and **Nodes** sections. Confirm that each disk carries nothing you need before you save the
+   storage cluster.
 
    :::
 
