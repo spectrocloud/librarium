@@ -311,16 +311,22 @@ jobs:
           echo "DOCS=$WORK/docs" >> "$GITHUB_ENV"
           echo "Checked out the docs from before the hand fix $HAND_FIX in $WORK/docs."
 
+      # A run whose swaps changed no file opens no pull request. Every moved
+      # link in its findings then needs a person.
       - name: Swap the moved links
         id: swap
         if: ${{ steps.report.outputs.count != '0' }}
         run: |
           set -euo pipefail
           node "$AGENT_DIR/swap-urls.mjs" "$WORK/research.json" "$DOCS" "$WORK/fixes.json"
-          fixes=$(jq length "$WORK/fixes.json")
-          echo "fixes=$fixes" >> "$GITHUB_OUTPUT"
-          if [[ "$fixes" == 0 ]]; then
-            printf '## Pull Request\n\nNo moved link appears in the docs that the swap may change, so this run needs no pull request.\n' >> "$GITHUB_STEP_SUMMARY"
+          changed=$(jq '[.[].files[]] | unique | length' "$WORK/fixes.json")
+          echo "changed=$changed" >> "$GITHUB_OUTPUT"
+          if [[ "$changed" == 0 ]]; then
+            message="The swap changed no docs file, so this run opens no pull request."
+            if [[ "$(jq length "$WORK/fixes.json")" != 0 ]]; then
+              message+=" Fix each moved link in the findings above by hand."
+            fi
+            printf '## Pull Request\n\n%s\n' "$message" >> "$GITHUB_STEP_SUMMARY"
           fi
 
       # The commit takes every changed file that git tracks, so the check reads
@@ -332,7 +338,7 @@ jobs:
 
       - name: Write the pull request text
         id: pr
-        if: ${{ steps.swap.outputs.fixes > 0 }}
+        if: ${{ steps.swap.outputs.changed > 0 }}
         run: |
           set -euo pipefail
           node "$AGENT_DIR/write-pr-text.mjs" "$WORK/research.json" "$WORK/fixes.json" "$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" > "$WORK/pr-body.md"
@@ -343,7 +349,7 @@ jobs:
       # run on master, scheduled or started by hand. Every other run is a test.
       - name: Decide whether this run opens the pull request
         id: route
-        if: ${{ steps.swap.outputs.fixes > 0 }}
+        if: ${{ steps.swap.outputs.changed > 0 }}
         run: echo "audience=$(node "$AGENT_DIR/slack-routing.mjs" channel)" >> "$GITHUB_OUTPUT"
 
       - name: Show the pull request that this test would open

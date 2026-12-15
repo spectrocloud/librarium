@@ -15,7 +15,6 @@ const NEW_URLS = new Map([[OLD, NEW]]);
 
 test("isSwapOnly accepts a line with its moved URLs swapped, and a line that did not change", () => {
   assert.equal(isSwapOnly(`See the [guide](${OLD}).`, `See the [guide](${NEW}).`, NEW_URLS), true);
-  assert.equal(isSwapOnly(`See the [guide](${OLD}#a).`, `See the [guide](${NEW}).`, NEW_URLS), true);
   assert.equal(isSwapOnly("No links here.", "No links here.", NEW_URLS), true);
 });
 
@@ -35,6 +34,15 @@ test("isSwapOnly rejects a line that changed beyond a swap from the research", (
     isSwapOnly(`[guide](${OLD}).`, `[guide](${withParenthesis}).`, new Map([[OLD, withParenthesis]])),
     false
   );
+});
+
+// The check passes only the swaps that swap-urls.mjs would make, so a swap from any other step cannot slip
+// through: none for an old URL with a #fragment, and none to a new URL that fails SAFE_URL, such as one with a
+// pipe, which does not split the line.
+test("isSwapOnly rejects a swap of an old URL with a #fragment, and a swap to an unsafe new URL", () => {
+  assert.equal(isSwapOnly(`See the [guide](${OLD}#a).`, `See the [guide](${NEW}).`, NEW_URLS), false);
+  const withPipe = `${NEW}?view=a|b`;
+  assert.equal(isSwapOnly(`[guide](${OLD})`, `[guide](${withPipe})`, new Map([[OLD, withPipe]])), false);
 });
 
 test("otherChanges lists added, deleted, and reshaped files, and each line beyond a swap", () => {

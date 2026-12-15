@@ -8,6 +8,7 @@ import fs from "node:fs";
 import { fileURLToPath } from "node:url";
 
 import { evidenceBlock } from "./job-summary.mjs";
+import { SAFE_URL } from "./swap-urls.mjs";
 
 const code = (text) => `\`${text}\``;
 
@@ -17,28 +18,41 @@ function fixSection({ url, newUrl, evidence, files }) {
   return [`### ${url}`, `New URL: <${newUrl}>`, "", changed, "", evidenceBlock(evidence)].join("\n");
 }
 
+/** Writes one moved link that the swap left on some pages, with its new URL and those pages. */
+function leftLine({ url, newUrl, left }) {
+  const unsafe = SAFE_URL.test(newUrl) ? "" : " The new URL has a character that would break the page.";
+  return `- ${url} moved to <${newUrl}>. The swap left it on ${left.map(code).join(", ")}.${unsafe}`;
+}
+
+/** Writes one link that the researcher found no new URL for, with the pages that use it. */
+function needsPersonLine({ url, pages }) {
+  return `- ${url} has no new URL. Used on ${pages.map(code).join(", ")}.`;
+}
+
 /**
  * Builds the body from the research, the fixes that swap-urls.mjs made, and the link to the run. The body
  * says which part an agent did and which part a script did, and gives the reviewer only what they need to
  * decide. The false positives stay on the run's summary page.
  */
 export function prBody(results, fixes, runUrl) {
+  const swaps = fixes.filter(({ files }) => files.length);
+  const left = fixes.filter(({ left }) => left.length);
   const needsPerson = results.filter(({ outcome }) => outcome === "needs-human");
-  const changedFiles = [...new Set(fixes.flatMap(({ files }) => files))].sort();
+  const changedFiles = [...new Set(swaps.flatMap(({ files }) => files))].sort();
   return [
     "## 📝 Describe the Change",
     "This pull request fixes the moved links from the weekly check of the docs' external links. An AI agent " +
-      "researched each broken link and found the new URL. A script then swapped the old URL for the new one in " +
-      `every docs page that uses it. No agent edited the docs. The [run summary](${runUrl}) has every finding.`,
+      "researched each broken link and found the new URL. A script then swapped the old URLs for the new ones. " +
+      `No agent edited the docs. The [run summary](${runUrl}) has every finding.`,
     "The agent can be wrong. Before you approve, open each new URL and check that it covers the same topic as " +
       "the old one.",
     "## Moved Links",
-    ...fixes.map(fixSection),
-    ...(needsPerson.length
+    ...swaps.map(fixSection),
+    ...(left.length || needsPerson.length
       ? [
           "## Needs a Person",
-          "This pull request leaves these links as they are. Research each one by hand.",
-          needsPerson.map(({ url, pages }) => `- ${url}, used on ${pages.map(code).join(", ")}`).join("\n"),
+          "This pull request leaves these links as they are. Fix each one by hand.",
+          [...left.map(leftLine), ...needsPerson.map(needsPersonLine)].join("\n"),
         ]
       : []),
     "---",

@@ -12,23 +12,24 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { URL_PATTERN, urlKey } from "./swap-urls.mjs";
+import { SAFE_URL, URL_PATTERN, urlKey } from "./swap-urls.mjs";
 
 // URL_PATTERN as one capturing group, so that split() keeps each URL at an odd index.
 const URL_SPLIT = new RegExp(`(${URL_PATTERN.source})`);
 
 /**
  * True when `after` is `before` with zero or more of its URLs swapped for their new URLs in `newUrls`, a Map
- * from old URL to new URL, and with no other change. A new URL that holds a character that ends a URL splits
- * into more parts, so it fails too.
+ * from old URL to new URL, and with no other change. A swap passes only where swapUrls would make it: the old
+ * URL has no #fragment, and the new URL passes SAFE_URL. A new URL that holds a character that ends a URL
+ * splits into more parts, so it fails too.
  */
 export function isSwapOnly(before, after, newUrls) {
   const oldParts = before.split(URL_SPLIT);
   const newParts = after.split(URL_SPLIT);
   if (oldParts.length !== newParts.length) return false;
-  return oldParts.every(
-    (part, i) => part === newParts[i] || (i % 2 === 1 && newUrls.get(urlKey(part)) === newParts[i])
-  );
+  const isAllowedSwap = (oldUrl, newUrl) =>
+    !oldUrl.includes("#") && SAFE_URL.test(newUrl) && newUrls.get(urlKey(oldUrl)) === newUrl;
+  return oldParts.every((part, i) => part === newParts[i] || (i % 2 === 1 && isAllowedSwap(part, newParts[i])));
 }
 
 /**

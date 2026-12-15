@@ -40,7 +40,8 @@ test("jobSummary opens with what to do, then lists the links that need action, w
       "",
       "**Action needed:** fix 1 link.",
       "",
-      "- 1 moved. Check the new URL in the pull request.",
+      "- 1 moved. The Pull Request section at the end of this summary lists the swaps, and any moved link that " +
+        "the script could not swap.",
       "",
       `The agent can be wrong, so check each finding before you edit. [How to read this report](${README})`,
       "",

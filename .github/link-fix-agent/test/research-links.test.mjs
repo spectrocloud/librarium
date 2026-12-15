@@ -179,14 +179,22 @@ test("hasExactTools ignores the output tool and rejects any other extra or missi
 test("isValidAnswer accepts each outcome in the schema's shape", () => {
   assert.equal(isValidAnswer({ outcome: "moved", newUrl: "https://new.example/page", evidence: "Title" }), true);
   assert.equal(isValidAnswer({ outcome: "moved", newUrl: "https://new.example/page#part", evidence: "Section" }), true);
+  // A new URL with a character that would break a page stays valid, so the summary keeps the researcher's URL and
+  // evidence. swap-urls.mjs leaves such a URL for a person.
+  for (const newUrl of [
+    "https://en.wikipedia.org/wiki/Bond_(finance)",
+    "https://new.example/?view=a|b",
+    "https://new.example/#{section}",
+  ]) {
+    assert.equal(isValidAnswer({ outcome: "moved", newUrl, evidence: "Title" }), true, newUrl);
+  }
   assert.equal(isValidAnswer({ outcome: "false-positive", newUrl: "", evidence: "200 on retry" }), true);
   assert.equal(isValidAnswer({ outcome: "needs-human", newUrl: "", evidence: "Gone" }), true);
 });
 
 // Answers come from an agent that read untrusted web pages, so they are checked before anyone sees them.
 // Unknown outcomes and javascript: URLs fail. A URL on an answer that is not moved fails too, because the
-// summary would still show it. So does a new URL that the swap could not write into a page safely. A
-// rejected answer becomes needs-human.
+// summary would still show it. A rejected answer becomes needs-human.
 test("isValidAnswer rejects answers that break the schema", () => {
   for (const answer of [
     undefined,
@@ -194,10 +202,6 @@ test("isValidAnswer rejects answers that break the schema", () => {
     { outcome: "moved", newUrl: "", evidence: "No URL" },
     { outcome: "moved", newUrl: "not a url", evidence: "" },
     { outcome: "moved", newUrl: "javascript:alert(1)", evidence: "" },
-    // Characters that would end a Markdown link, break a table row, or start an MDX expression.
-    { outcome: "moved", newUrl: "https://en.wikipedia.org/wiki/Bond_(finance)", evidence: "" },
-    { outcome: "moved", newUrl: "https://new.example/?view=a|b", evidence: "" },
-    { outcome: "moved", newUrl: "https://new.example/#{section}", evidence: "" },
     { outcome: "needs-human", newUrl: "https://new.example/", evidence: "" },
     { outcome: "needs-human", newUrl: "" },
   ]) {

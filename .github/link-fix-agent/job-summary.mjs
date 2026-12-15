@@ -63,7 +63,10 @@ export function jobSummary(results, readmeUrl) {
           ? [`- ${plural(needsHuman.length, "needs", "need")} a person to research the link.`]
           : []),
         ...(moved.length
-          ? [`- ${moved.length} moved. Check the new ${moved.length === 1 ? "URL" : "URLs"} in the pull request.`]
+          ? [
+              `- ${moved.length} moved. The Pull Request section at the end of this summary lists the swaps, and ` +
+                "any moved link that the script could not swap.",
+            ]
           : []),
       ]
     : ["**Action needed:** none. Every flagged link works for a person."];

@@ -36,17 +36,50 @@ test("swapUrls swaps the whole URL in links, attributes, and plain text", () => 
 // the shorter one must leave the longer one alone.
 test("swapUrls leaves a longer URL that starts with the old one as it is", () => {
   const text = `[a](${OLD}/install) and [b](${OLD}?topic=x)`;
-  assert.deepEqual(swapUrls(text, new Map([[OLD, NEW]])), { text, swapped: new Set() });
+  assert.deepEqual(swapUrls(text, new Map([[OLD, NEW]])), { text, swapped: new Set(), left: new Set() });
 });
 
-// The old section may not exist on the new page, so the old anchor goes. The new URL keeps its own anchor.
-test("swapUrls replaces the old anchor with the new URL as the researcher gave it", () => {
-  assert.equal(swapUrls(`[a](${OLD}#install)`, new Map([[OLD, NEW]])).text, `[a](${NEW})`);
-  assert.equal(swapUrls(`[a](${OLD}#install)`, new Map([[OLD, `${NEW}#setup`]])).text, `[a](${NEW}#setup)`);
+// The researcher sees the URL without its #fragment, so it never learns which section the docs pointed to. Two
+// links to different sections of the old page would otherwise both land on the one new URL. The moved-links
+// report has such a link: docs.kubecost.com/architecture/pricing-sources-matrix#cloud-provider-on-demand-api.
+test("swapUrls leaves an old URL with a #fragment for a person", () => {
+  for (const newUrl of [NEW, `${NEW}#setup`]) {
+    const text = `[a](${OLD}#install) and [b](${OLD})`;
+    assert.deepEqual(swapUrls(text, new Map([[OLD, newUrl]])), {
+      text: `[a](${OLD}#install) and [b](${newUrl})`,
+      swapped: new Set([OLD]),
+      left: new Set([OLD]),
+    });
+  }
+});
+
+// A parenthesis ends a Markdown link, a pipe ends a table cell, and a brace starts an MDX expression, so the swap
+// never writes such a new URL. The research keeps it, and the pull request lists the link for a person.
+test("swapUrls leaves an old URL whose new URL would break the page", () => {
+  for (const newUrl of ["https://en.wikipedia.org/wiki/Bond_(finance)", `${NEW}?view=a|b`, `${NEW}#{section}`]) {
+    const text = `[a](${OLD})`;
+    assert.deepEqual(
+      swapUrls(text, new Map([[OLD, newUrl]])),
+      { text, swapped: new Set(), left: new Set([OLD]) },
+      newUrl
+    );
+  }
+});
+
+// In "see https://old.example/guide." URL_PATTERN takes the full stop into the URL, so the URL does not match the
+// link checker's. The swap must not miss it without a word, so it reports the URL as left.
+test("swapUrls reports an old URL with punctuation right after it as left", () => {
+  for (const text of [`See ${OLD}.`, `See ${OLD}, then`, `**${OLD}**`, `| ${OLD}| row |`, `${OLD}\\_`]) {
+    assert.deepEqual(swapUrls(text, new Map([[OLD, NEW]])), { text, swapped: new Set(), left: new Set([OLD]) }, text);
+  }
 });
 
 test("swapUrls reports no swap when the new URL is the text already there", () => {
-  assert.deepEqual(swapUrls(`[a](${OLD})`, new Map([[OLD, OLD]])).swapped, new Set());
+  assert.deepEqual(swapUrls(`[a](${OLD})`, new Map([[OLD, OLD]])), {
+    text: `[a](${OLD})`,
+    swapped: new Set(),
+    left: new Set(),
+  });
 });
 
 // swap-settings.json is the policy for which files the swap may change. docs/deprecated/ stays as it is, because
@@ -63,10 +96,14 @@ test("swapFiles lists the Markdown and MDX files under docs/ and _partials/, exc
   assert.deepEqual(swapFiles(dir).sort(), ["_partials/_c.mdx", "docs/a.md", "docs/deep/b.mdx"]);
 });
 
-test("swap-urls.mjs swaps the moved URLs and saves each fix with the files that it changed", (t) => {
+// Each moved link ends up in fixes.json with the files that the swap changed and the pages where it left the
+// old URL, so the pull request can list every link that still needs a person.
+test("swap-urls.mjs swaps the moved URLs and saves each moved link with its changed files and left pages", (t) => {
+  const PAREN = "https://en.wikipedia.org/wiki/Bond_(finance)";
   const dir = gitRepo(t, {
-    "docs/a.md": `[a](${OLD})\n[b](https://gone.example/)\n`,
-    "_partials/_b.mdx": `[a](${OLD}#part)\n`,
+    "docs/a.md": `[a](${OLD})\n[b](https://gone.example/)\n[p](https://paren.example/)\n`,
+    "docs/b.md": `See ${OLD}.\n`,
+    "_partials/_b.mdx": `[a](${OLD})\n[a](${OLD}#part)\n`,
     "docs/deprecated/c.md": `[a](${OLD})\n`,
   });
   const research = path.join(dir, "research.json");
@@ -74,8 +111,9 @@ test("swap-urls.mjs swaps the moved URLs and saves each fix with the files that 
   fs.writeFileSync(
     research,
     JSON.stringify([
-      { url: OLD, outcome: "moved", newUrl: NEW, evidence: "Title", pages: ["docs/a.md"] },
-      { url: "https://missing.example/", outcome: "moved", newUrl: NEW, evidence: "Title", pages: ["docs/x.md"] },
+      { url: OLD, outcome: "moved", newUrl: NEW, evidence: "Title", pages: ["docs/a.md", "docs/b.md"] },
+      { url: "https://missing.example/", outcome: "moved", newUrl: NEW, evidence: "Title", pages: ["./docs/x.md"] },
+      { url: "https://paren.example/", outcome: "moved", newUrl: PAREN, evidence: "Title", pages: ["./docs/a.md"] },
       { url: "https://gone.example/", outcome: "needs-human", newUrl: "", evidence: "404", pages: ["docs/a.md"] },
     ])
   );
@@ -83,18 +121,32 @@ test("swap-urls.mjs swaps the moved URLs and saves each fix with the files that 
     encoding: "utf8",
   });
   assert.equal(run.status, 0, run.stderr);
-  assert.equal(fs.readFileSync(path.join(dir, "docs/a.md"), "utf8"), `[a](${NEW})\n[b](https://gone.example/)\n`);
-  assert.equal(fs.readFileSync(path.join(dir, "_partials/_b.mdx"), "utf8"), `[a](${NEW})\n`);
+  assert.equal(
+    fs.readFileSync(path.join(dir, "docs/a.md"), "utf8"),
+    `[a](${NEW})\n[b](https://gone.example/)\n[p](https://paren.example/)\n`
+  );
+  assert.equal(fs.readFileSync(path.join(dir, "docs/b.md"), "utf8"), `See ${OLD}.\n`);
+  assert.equal(fs.readFileSync(path.join(dir, "_partials/_b.mdx"), "utf8"), `[a](${NEW})\n[a](${OLD}#part)\n`);
   assert.equal(fs.readFileSync(path.join(dir, "docs/deprecated/c.md"), "utf8"), `[a](${OLD})\n`);
   assert.deepEqual(JSON.parse(fs.readFileSync(fixes, "utf8")), [
-    { url: OLD, newUrl: NEW, evidence: "Title", files: ["_partials/_b.mdx", "docs/a.md"] },
+    {
+      url: OLD,
+      newUrl: NEW,
+      evidence: "Title",
+      files: ["_partials/_b.mdx", "docs/a.md"],
+      left: ["_partials/_b.mdx", "docs/b.md"],
+    },
+    { url: "https://missing.example/", newUrl: NEW, evidence: "Title", files: [], left: ["docs/x.md"] },
+    { url: "https://paren.example/", newUrl: PAREN, evidence: "Title", files: [], left: ["docs/a.md"] },
   ]);
   assert.equal(
     run.stdout,
     [
       `Swapped ${OLD} in 2 files.`,
-      "Found https://missing.example/ in no file that the swap may change, so nothing changed for it.",
-      `Saved 1 fix to ${fixes}.`,
+      `Left ${OLD} for a person on _partials/_b.mdx, docs/b.md.`,
+      "Left https://missing.example/ for a person on docs/x.md.",
+      "Left https://paren.example/ for a person on docs/a.md.",
+      `Saved the swaps for 3 moved links to ${fixes}.`,
       "",
     ].join("\n")
   );

@@ -21,12 +21,21 @@ const FIXES = [
     newUrl: "https://new.example/a",
     evidence: "Redirects to the new page, title `A`. Thanks @someone.",
     files: ["docs/a.md", "_partials/_a.mdx"],
+    left: ["docs/e.md"],
+  },
+  {
+    url: "https://old.example/b",
+    newUrl: "https://en.wikipedia.org/wiki/Bond_(finance)",
+    evidence: "Title",
+    files: [],
+    left: ["docs/f.md"],
   },
 ];
 
 // Pins the body that a reviewer reads. It says which part an agent did and which part a script did, and it
 // lists only what the reviewer needs: each fix with its evidence, the links that need a person, and the changed
-// pages. The evidence sits in a plain-text block, so a mention or a link in web text does not render or notify
+// pages. A moved link that the swap left on a page needs a person too, with its new URL, so no moved link is lost
+// between the job summary and the pull request. The evidence sits in a plain-text block, so a mention or a link in web text does not render or notify
 // anyone, and backticks become quotes, so the text cannot close the block.
 test("prBody lists each fix with its evidence, the links that need a person, and the changed pages", () => {
   assert.equal(
@@ -35,8 +44,8 @@ test("prBody lists each fix with its evidence, the links that need a person, and
       "## 📝 Describe the Change",
       "",
       "This pull request fixes the moved links from the weekly check of the docs' external links. An AI agent " +
-        "researched each broken link and found the new URL. A script then swapped the old URL for the new one in " +
-        `every docs page that uses it. No agent edited the docs. The [run summary](${RUN}) has every finding.`,
+        "researched each broken link and found the new URL. A script then swapped the old URLs for the new ones. " +
+        `No agent edited the docs. The [run summary](${RUN}) has every finding.`,
       "",
       "The agent can be wrong. Before you approve, open each new URL and check that it covers the same topic as " +
         "the old one.",
@@ -56,9 +65,12 @@ test("prBody lists each fix with its evidence, the links that need a person, and
       "",
       "## Needs a Person",
       "",
-      "This pull request leaves these links as they are. Research each one by hand.",
+      "This pull request leaves these links as they are. Fix each one by hand.",
       "",
-      "- https://gone.example/, used on `docs/b.md`, `_partials/_c.mdx`",
+      "- https://old.example/a moved to <https://new.example/a>. The swap left it on `docs/e.md`.",
+      "- https://old.example/b moved to <https://en.wikipedia.org/wiki/Bond_(finance)>. The swap left it on " +
+        "`docs/f.md`. The new URL has a character that would break the page.",
+      "- https://gone.example/ has no new URL. Used on `docs/b.md`, `_partials/_c.mdx`.",
       "",
       "---",
       "",
@@ -80,7 +92,7 @@ test("prBody leaves out the Needs a Person section when every link has a fix or 
   assert.doesNotMatch(
     prBody(
       RESULTS.filter(({ outcome }) => outcome !== "needs-human"),
-      FIXES,
+      [{ ...FIXES[0], left: [] }],
       RUN
     ),
     /Needs a Person/
