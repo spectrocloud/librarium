@@ -34,6 +34,14 @@ Use the following steps to create a new host cluster so that you can add Edge ho
   host. If the NIC carries a virtual local area network (VLAN), every Edge host must use the same VLAN ID, and the VLAN
   must reach all Edge hosts in the cluster.
 
+- After you add an Edge host to a node pool, you cannot change its NIC settings. These include the NIC that the Edge
+  host uses and its static IP address, default gateway, subnet mask, DNS server, VLAN ID, and secondary IP addresses. To
+  change the NIC settings of an Edge host in a worker pool,
+  [delete the node pool](../../cluster-management/node-pool.md#delete-a-node-pool) and create it again with the new
+  settings.
+
+  <!-- TODO(DOC-3653): Add the supported steps for control plane hosts and single-node clusters, and for removing and re-adding a single host, after engineering confirms. -->
+
 <!-- prettier-ignore-start -->
 
 - For multi-node clusters, do not use the
@@ -310,6 +318,14 @@ node pool.
   layer, select the same NIC on every Edge host. If the NIC carries a VLAN, every Edge host must use the same VLAN ID,
   and the VLAN must reach all Edge hosts in the cluster.
 
+- After you add an Edge host to a node pool, you cannot change its NIC settings. These include the NIC that the Edge
+  host uses and its static IP address, default gateway, subnet mask, DNS server, VLAN ID, and secondary IP addresses. To
+  change the NIC settings of an Edge host in a worker pool,
+  [delete the node pool](../../cluster-management/node-pool.md#delete-a-node-pool) and create it again with the new
+  settings.
+
+  <!-- TODO(DOC-3653): Add the supported steps for control plane hosts and single-node clusters, and for removing and re-adding a single host, after engineering confirms. -->
+
 ### Prerequisites
 
 - An existing Edge cluster.
@@ -541,4 +557,5 @@ The following limitations apply to VLAN sub-interfaces:
 
 - The VLAN IP address, secondary IP addresses, and default gateway must be IPv4 addresses.
 
-- After the Edge host joins the cluster, you cannot change its VLAN ID or secondary IP addresses.
+- After you add an Edge host to a node pool, you cannot change its VLAN ID, secondary IP addresses, or other NIC
+  settings.

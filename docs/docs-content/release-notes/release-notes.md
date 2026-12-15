@@ -45,6 +45,30 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 #### Breaking Changes {#breaking-changes-edge-4.11.0}
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13098 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3653 -->
+
+- Palette [API](/api/introduction) requests that set a virtual local area network (VLAN) ID on the network interface
+  card (NIC) of an Edge host now fail with the HTTP 400 status code and the `EdgeNativeNicVlanFieldsMissing` error code
+  if the NIC does not also have a NIC name, an IP address, and a subnet mask. Previously, Palette accepted these
+  requests, but the Edge host did not create the
+  [VLAN sub-interface](../clusters/edge/site-deployment/cluster-deployment.md#vlan-sub-interfaces). Update any
+  automation that sets the `vlanId` field so that it also sets the `nicName`, `ip`, and `subnet` fields. If you
+  configure VLANs only in the Palette UI, no action is required.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13099 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3653 -->
+
+- Node pool updates that change the NIC settings of an Edge host that is already in the pool now fail with the HTTP 400
+  status code and the `EdgeNativeMachinePoolEdgeHostNicUpdateForbidden` error code. Previously, Palette reported success
+  but kept the existing settings, because it applies the NIC settings of an Edge host only when you add the host to a
+  node pool. Affected settings include the NIC name, IP address, default gateway, subnet mask, DNS server, VLAN ID, and
+  secondary IP addresses. To change the NIC settings of an Edge host in a worker pool,
+  [delete the node pool](../clusters/cluster-management/node-pool.md#delete-a-node-pool) and create it again with the
+  new settings.
+
+  <!-- TODO(DOC-3653): Add the supported steps for control plane hosts and single-node clusters, and for removing and re-adding a single host, after engineering confirms. -->
+
 #### Upgrade Notes {#upgrade-notes-edge-4.11.0}
 
 #### Features
