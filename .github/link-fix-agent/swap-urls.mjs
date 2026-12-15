@@ -42,6 +42,23 @@ export function urlKey(text) {
 }
 
 /**
+ * Maps the urlKey of each moved finding in the research to its new URL. research-links.mjs groups the report
+ * by urlKey, so two moved findings with one key mean a bug, and the run stops. One Map entry would otherwise
+ * hold only the last of their new URLs.
+ */
+export function movedUrls(results) {
+  const newUrls = new Map();
+  for (const { url, newUrl, outcome } of results) {
+    if (outcome !== "moved") continue;
+    const key = urlKey(url);
+    if (newUrls.has(key))
+      throw new Error(`Two moved findings share the URL ${key}, so the swap cannot pick its new URL.`);
+    newUrls.set(key, newUrl);
+  }
+  return newUrls;
+}
+
+/**
  * Swaps every whole URL in `text` whose urlKey is a key of `newUrls`, a Map from old URL to new URL. Returns
  * the text, the old URLs that it swapped, and the old URLs that it found but left for a person. A longer URL
  * that starts with an old one stays as it is. The swap leaves an old URL as it is when:
@@ -85,8 +102,9 @@ export function swapFiles(docsDir, settingsFile = SETTINGS) {
  * the report's pages for the URL that the swap did not change.
  */
 export function main([researchPath, docsDir, fixesPath]) {
-  const moved = JSON.parse(fs.readFileSync(researchPath, "utf8")).filter(({ outcome }) => outcome === "moved");
-  const newUrls = new Map(moved.map(({ url, newUrl }) => [urlKey(url), newUrl]));
+  const results = JSON.parse(fs.readFileSync(researchPath, "utf8"));
+  const newUrls = movedUrls(results);
+  const moved = results.filter(({ outcome }) => outcome === "moved");
   const changedFiles = new Map(moved.map(({ url }) => [urlKey(url), []]));
   const leftPages = new Map(moved.map(({ url }) => [urlKey(url), new Set()]));
   for (const file of swapFiles(docsDir)) {

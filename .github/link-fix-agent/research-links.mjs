@@ -21,6 +21,7 @@ import { fileURLToPath } from "node:url";
 import { query as sdkQuery } from "@anthropic-ai/claude-agent-sdk";
 
 import { costLine } from "./job-summary.mjs";
+import { urlKey } from "./swap-urls.mjs";
 
 const AGENT_DIR = path.dirname(fileURLToPath(import.meta.url));
 const PROMPTS = path.join(AGENT_DIR, "prompts");
@@ -33,13 +34,14 @@ const OUTPUT_TOOL = "StructuredOutput";
 const RESEARCH_TIMEOUT_MS = 10 * 60 * 1000;
 
 /**
- * Groups the report by URL, without the #fragment, so each page gets one researcher.
- * The report lists a URL once for each docs page that uses it.
+ * Groups the report by urlKey: the URL as parsed, without the #fragment. Each page then gets one researcher,
+ * however the link checks spelled its URL, and swap-urls.mjs matches the docs on the same key. The report lists
+ * a URL once for each docs page that uses it.
  */
 export function groupReport(report) {
   const groups = new Map();
   for (const { url, status, parent } of report) {
-    const key = url.split("#")[0];
+    const key = urlKey(url);
     const group = groups.get(key) ?? { url: key, statuses: [], pages: [] };
     if (!group.statuses.includes(status)) group.statuses.push(status);
     if (parent && !group.pages.includes(parent)) group.pages.push(parent);
@@ -80,17 +82,19 @@ export function startupProblem(init, { tools, model, folder }) {
 }
 
 /**
- * True when an agent's answer has the schema's shape, and a moved answer has an http or https URL. The answer
- * comes from an agent that read untrusted web pages, so it is checked before anyone sees it. A URL with a
- * character that would break a page stays valid, so the summary shows it. swap-urls.mjs then leaves it for a
- * person.
+ * True when an agent's answer has the schema's shape, and a moved answer has an http or https URL with no
+ * user name or password. The answer comes from an agent that read untrusted web pages, so it is checked before
+ * anyone sees it. A user name can make a URL look like another site's: the host of
+ * https://docs.vendor.example@attacker.example/ is attacker.example. A URL with a character that would break a
+ * page stays valid, so the summary shows it. swap-urls.mjs then leaves it for a person.
  */
 export function isValidAnswer(answer) {
   if (!answer || !OUTCOMES.has(answer.outcome)) return false;
   if (typeof answer.newUrl !== "string" || typeof answer.evidence !== "string") return false;
   if (answer.outcome !== "moved") return answer.newUrl === "";
   try {
-    return ["http:", "https:"].includes(new URL(answer.newUrl).protocol);
+    const url = new URL(answer.newUrl);
+    return ["http:", "https:"].includes(url.protocol) && url.username === "" && url.password === "";
   } catch {
     return false;
   }

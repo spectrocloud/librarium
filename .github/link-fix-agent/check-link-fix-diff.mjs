@@ -12,7 +12,7 @@ import fs from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
-import { SAFE_URL, URL_PATTERN, urlKey } from "./swap-urls.mjs";
+import { SAFE_URL, URL_PATTERN, movedUrls, urlKey } from "./swap-urls.mjs";
 
 // URL_PATTERN as one capturing group, so that split() keeps each URL at an odd index.
 const URL_SPLIT = new RegExp(`(${URL_PATTERN.source})`);
@@ -72,8 +72,7 @@ function readChanges(docsDir) {
 
 /** Checks the checkout at `docsDir` against the moved findings in the research, and returns the exit code. */
 export function main([researchPath, docsDir]) {
-  const moved = JSON.parse(fs.readFileSync(researchPath, "utf8")).filter(({ outcome }) => outcome === "moved");
-  const newUrls = new Map(moved.map(({ url, newUrl }) => [urlKey(url), newUrl]));
+  const newUrls = movedUrls(JSON.parse(fs.readFileSync(researchPath, "utf8")));
   const changes = readChanges(docsDir);
   const problems = otherChanges(changes, newUrls);
   if (problems.length) {

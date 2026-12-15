@@ -5,7 +5,7 @@ import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { swapFiles, swapUrls, urlKey } from "../swap-urls.mjs";
+import { movedUrls, swapFiles, swapUrls, urlKey } from "../swap-urls.mjs";
 import { gitRepo } from "./git-repo.mjs";
 
 const AGENT = path.join(path.dirname(fileURLToPath(import.meta.url)), "..");
@@ -16,6 +16,26 @@ test("urlKey drops the fragment and parses the URL as the link checker does", ()
   assert.equal(urlKey("https://Old.example/guide#setup"), OLD);
   assert.equal(urlKey("https://old.example"), "https://old.example/");
   assert.equal(urlKey("https://a:b:c"), "https://a:b:c");
+});
+
+test("movedUrls maps each moved finding's urlKey to its new URL", () => {
+  const results = [
+    { url: "https://Old.example/guide", outcome: "moved", newUrl: NEW },
+    { url: "https://gone.example/", outcome: "needs-human", newUrl: "" },
+  ];
+  assert.deepEqual(movedUrls(results), new Map([[OLD, NEW]]));
+});
+
+// research-links.mjs groups the report by urlKey, so this cannot happen without a bug. If it did, one Map entry
+// would hold only the last new URL, while the pull request listed both.
+test("movedUrls stops the run when two moved findings share a urlKey", () => {
+  const results = [
+    { url: "https://Example.com/a", outcome: "moved", newUrl: "https://new.example/a" },
+    { url: "https://example.com/a", outcome: "moved", newUrl: "https://new.example/b" },
+  ];
+  assert.throws(() => movedUrls(results), {
+    message: "Two moved findings share the URL https://example.com/a, so the swap cannot pick its new URL.",
+  });
 });
 
 // The swap writes into Markdown and MDX, so it must find each URL where a link ends it, and only whole URLs.
