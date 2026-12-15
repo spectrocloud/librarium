@@ -48,7 +48,7 @@ A policy or a client selects an endpoint that already exists, and it can never d
 the appliance needs, because the address lives on the endpoint. A policy that named an endpoint nobody set up would
 reach nothing, and a local model would answer its requests instead. An endpoint that is not set up therefore does not
 appear in the endpoint list of a policy or a client. When no endpoint is set up at all, the **External access** step of
-a policy, or the **Egress** step of a client, says so and names who adds one.
+a policy or a client says so and names who adds one.
 
 A policy or a client that already names an endpoint keeps that endpoint on screen, even after the endpoint stops being
 offered. The rule that can no longer be reached stays visible, so an operator can act on it.
@@ -97,9 +97,10 @@ that split. Four are set on a policy or a client; the fifth is appliance-wide.
    external model, lowering the client's or the policy's complexity threshold moves more requests to the external model;
    raising it does the reverse. Refer to [Routing Behavior](routing-behavior.md#categories-and-complexity-bands).
 
-3. **Per-endpoint egress budget.** A daily cost cap per client per endpoint. With `on_exceed=local`, an exhausted budget
-   serves locally instead and stamps `X-AIBox-Frontier: budget-exhausted` on the response. With `on_exceed=refuse`, the
-   appliance returns HTTP 429.
+3. **Per-endpoint external access budget.** Requests, tokens, and cost limits over hour and day windows, per client per
+   endpoint. With **On exceed** set to **Serve locally**, an exhausted budget serves locally instead and stamps
+   `X-AIBox-Frontier: budget-exhausted` on the response. With **Refuse the request**, the appliance returns HTTP 429. To
+   see which budget applies, refer to [Quota Precedence](clients-and-quotas.md#quota-precedence).
 
 4. **Egress capability toggle.** A single **Enable external inferencing** switch on each policy, and on each client that
    overrides its policy. Off pauses external access without deleting any key; on restores egress with the same setup.

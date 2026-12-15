@@ -111,6 +111,13 @@ All active limits apply together. When a client reaches a limit, the appliance r
 `429 Too Many Requests` and names the dimension and window that tripped. It does not queue or slow the requests. It
 blocks them until the window resets and the client is back under the limit.
 
+Above the per-client limits sits a single switch, quota enforcement, that covers the whole appliance. It decides whether
+a limit refuses a request or the appliance ignores it. A new appliance starts with enforcement on. While enforcement is
+off, the appliance honors no client's limits, though it keeps every limit you have set. Two things must hold before the
+appliance limits a client: enforcement on for the appliance, and a window limit on the client. To read the current
+setting or change it, refer to
+[Set and Manage Client Quotas](../how-to-guides/manage-client-quotas.md#check-quota-enforcement).
+
 ### Quota Precedence {#quota-precedence}
 
 A quota can cap the models that the appliance serves locally, or one external endpoint. For one client and one external
@@ -121,17 +128,10 @@ endpoint, the appliance applies the first budget it finds:
 3. The endpoint default, from **Settings** > **External access** > **Ext. Inference Endpoints**.
 4. Unlimited.
 
-A client budget wins over a policy budget, even when the client budget is higher. The endpoint default is the
-appliance-wide fallback for clients whose policy states no budget for that endpoint. A policy or a client sets an **On
-exceed** answer for each endpoint: **Serve locally** or **Refuse the request**. Refer to
+A client budget wins over a policy budget, even when the client budget is higher. The endpoint default applies only when
+neither the client nor its policy states a budget for that endpoint. For each endpoint, a policy or a client also sets
+**On exceed** to **Serve locally** or **Refuse the request**. Refer to
 [Set Endpoint Default Limits](../how-to-guides/register-an-external-inference-endpoint.md#set-endpoint-default-limits).
-
-Above the per-client limits sits a single switch, quota enforcement, that covers the whole appliance. It decides whether
-a limit refuses a request or the appliance ignores it. A new appliance starts with enforcement on. While enforcement is
-off, the appliance honors no client's limits, though it keeps every limit you have set. Two things must hold before the
-appliance limits a client: enforcement on for the appliance, and a window limit on the client. To read the current
-setting or change it, refer to
-[Set and Manage Client Quotas](../how-to-guides/manage-client-quotas.md#check-quota-enforcement).
 
 ### Utilization and Consumption
 

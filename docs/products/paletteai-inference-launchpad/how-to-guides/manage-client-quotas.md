@@ -62,32 +62,19 @@ clearing a backlog, and turn it back on afterward.
 
 5. Select **Add Limit**.
 
-6. Choose the dimension to limit: **Requests**, **Tokens**, or **Cost**.
+6. Choose **Requests**, **Tokens**, or **Cost** as the dimension to limit.
 
-7. Choose the window the limit applies over: **Hour** or **Day**. Day limits reset at midnight UTC. Hour limits reset at
-   the top of each UTC hour.
+7. Choose **Hour** or **Day** as the window that the limit applies over. Day limits reset at midnight UTC. Hour limits
+   reset at the top of each UTC hour.
 
 8. Enter the limit for that dimension and window.
 
 9. Repeat the previous steps for each limit you want. For example, add a tokens-per-day limit and a cost-per-day limit.
 
-   In the **Add client** wizard, a row can also cap an external endpoint. Set **Model** to the endpoint, then set the
-   dimension, window, and limit. Set **On exceed** to **Serve locally** or **Refuse the request**. For the external
-   endpoint flow, refer to
-   [Manage a Client's Model Access](./manage-client-model-access.md#allow-a-client-to-reach-external-models).
-
 10. Save the client.
 
 Each row limits one dimension over one window. A window with no row stays uncapped. All active limits apply together.
 When a window is full, new requests are blocked until it resets.
-
-### Endpoint Default Limits
-
-For an external endpoint, the appliance applies the first budget it finds: the client's own budget, then the policy
-budget, then the endpoint default. The endpoint default is set under **Settings** > **External access** > **Ext.
-Inference Endpoints**. When none of the three states a budget, the endpoint is unlimited for the client. For the
-endpoint steps, refer to
-[Set Endpoint Default Limits](./register-an-external-inference-endpoint.md#set-endpoint-default-limits).
 
 Per-second and per-minute windows are not offered when you add a limit. A client that already has a second or minute
 limit still displays that row, and the appliance still enforces it. To remove such a limit, delete the row and save the
@@ -138,3 +125,4 @@ For the full sequence, including what **Reached limit** and the preview dialog s
 
 - [Manage a Client's Model Access](./manage-client-model-access.md)
 - [View Client Usage](./view-client-usage.md)
+- [Quota Precedence](../explanation/clients-and-quotas.md#quota-precedence)

@@ -109,12 +109,14 @@ endpoint settings instead, override the policy when you create the client.
 
 9. Repeat steps 6 through 8 for each endpoint the client can use.
 
-10. Select **Next step** to leave **External access**. On the **Quotas** step, select **Add Limit**. Set **Model** to
-    the endpoint, and then choose a **Dimension**, a **Window**, and a **Limit**. Set **On exceed** to **Serve locally**
-    to fall back to a local model when the limit is reached, or to **Refuse the request** to reject the request. For the
-    dimensions and windows, refer to [Set and Manage Client Quotas](./manage-client-quotas.md).
+10. Select **Next step**.
 
-11. Complete the remaining steps of the wizard, and then select **Create client**.
+11. _(Optional)_ On the **Quotas** step, select **Add Limit**. Set **Model** to the endpoint, and then choose a
+    **Dimension**, a **Window**, and a **Limit**. Set **On exceed** to **Serve locally** to fall back to a local model
+    when the limit is reached, or to **Refuse the request** to reject the request. For the dimensions and windows, refer
+    to [Set and Manage Client Quotas](./manage-client-quotas.md).
+
+12. Complete the remaining steps of the wizard, and then select **Create client**.
 
 ### Recommended Setup for Enterprise Anthropic
 
@@ -129,8 +131,8 @@ mental model behind each choice, refer to [External Inferencing](../explanation/
 2. Set the tier map so `claude-opus-*` routes to an `anthropic / <model>` target and `claude-sonnet-*` and
    `claude-haiku-*` route to a local model. This captures most of the intended traffic mix because Claude Code defaults
    to Sonnet for cheap-tier turns and reserves Opus for hard work.
-3. On the client's **Quotas** step, set a **Cost** limit over **Day** for the endpoint. Divide the monthly cap you
-   agreed with finance by the days in the billing period.
+3. On the **Quotas** step of the policy or the client, set a **Cost** limit over **Day** for the endpoint. Divide the
+   monthly cap you agreed with finance by the days in the billing period.
 4. Set **On exceed** to **Serve locally** so the client falls back to a local model when the budget runs out, instead of
    returning HTTP 429.
 5. Leave **Enable external inferencing** on for the policies and clients that need external access, and off for every

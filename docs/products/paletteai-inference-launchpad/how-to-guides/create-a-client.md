@@ -35,8 +35,8 @@ grants model access, and optionally issues the client's first API token.
 
 3. Select **Add client**. The **Add client** wizard opens on the **Overview** step.
 
-4. On the **Overview** step, enter a **Client name**. To give the client its own external access, default model, and
-   routing settings instead of its policy's, turn on **Override policy settings**. Then select **Next step**. The
+4. On the **Overview** step, enter a **Client name**. To give the client its own external access, quotas, default model,
+   and routing settings instead of its policy's, turn on **Override policy settings**. Then select **Next step**. The
    appliance assigns the client an immutable identifier and registers it as active.
 
 5. _(Optional)_ On the **API keys** step, select **Add API Token**. In the **Add API token** dialog, optionally enter a
@@ -50,8 +50,8 @@ grants model access, and optionally issues the client's first API token.
    [Manage a Client's Model Access](./manage-client-model-access.md#allow-a-client-to-reach-external-models).
 
 7. _(Optional, override policy settings only)_ On the **Quotas** step, add usage limits for the client. Set **Model** to
-   **Local** or to an external endpoint, then choose a **Dimension**, a **Window**, and a **Limit**. Set **On exceed**
-   for an external endpoint. Then select **Next step**. For details, refer to
+   **Local** or to an external endpoint, and then choose a **Dimension**, a **Window**, and a **Limit**. Set **On
+   exceed** for an external endpoint. Then select **Next step**. For details, refer to
    [Set and Manage Client Quotas](./manage-client-quotas.md).
 
 8. _(Override policy settings only)_ On the **Model management** step, select the model in the **Default model**
@@ -66,8 +66,8 @@ grants model access, and optionally issues the client's first API token.
 
 10. Select **Create client**.
 
-11. When the console reveals the token, select **Copy**. The token begins with `lpai_`. To read the connection steps for
-    a coding assistant without leaving the dialog, select **Connect Agent**.
+11. _(If you added a token)_ When the console reveals the token, select **Copy**. The token begins with `lpai_`. To read
+    the connection steps for a coding assistant without leaving the dialog, select **Connect Agent**.
 
 :::warning
 

@@ -90,7 +90,7 @@ follow that policy.
 2. From the left main menu, select **Access Management**, and then select the **Policies** tab.
 
 3. Select **Create Policy** to start a new policy, or open the three-dot menu on a policy's row and select **Edit**. For
-   a new policy, complete the **Overview** and **Quotas** steps.
+   a new policy, complete the **Overview** step.
 
 4. Go to the **External access** step of the wizard, or the **External access** section of the policy's page.
 

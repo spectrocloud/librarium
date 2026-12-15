@@ -216,10 +216,10 @@ model is exposed as an [OpenAI-compatible endpoint](#openai-compatible-api) at p
 
 ### Endpoint Default
 
-A [quota](#quota) stored on an [external inference endpoint](#external-inference-endpoint). It applies to a client only
-when neither the client nor its policy states a budget for that endpoint. A platform administrator sets the endpoint
-default in the endpoint editor under **Limits**, across requests, tokens, and cost over hour and day windows. The
-endpoint row states the result as **endpoint default**. Refer to
+Usage limits stored on an [external inference endpoint](#external-inference-endpoint). They apply to a client only when
+neither the client nor its policy states a budget for that endpoint. A platform administrator sets them in **Limits** in
+the endpoint editor, with requests, tokens, or cost over an hour or day window. The endpoint row lists them after
+**endpoint default**. Refer to
 [Set Endpoint Default Limits](../how-to-guides/register-an-external-inference-endpoint.md#set-endpoint-default-limits).
 
 ### External Inference Endpoint
@@ -613,9 +613,10 @@ tokens (the number of tokens processed), and cost (the computed dollar spend). N
 Day windows reset at midnight UTC, and hour windows reset at the top of each UTC hour. Existing per-second and
 per-minute limits remain enforced until you remove them. There is no monthly window. When a client reaches a limit, the
 appliance rejects further requests with HTTP `429 Too Many Requests` until the window resets or an operator raises the
-ceiling. For an external endpoint, the appliance applies the client budget first, then the policy budget, then the
-[endpoint default](#endpoint-default). **Quota Usage** shows point-in-time utilization. **By Client** shows consumption
-over a selected data window. Refer to [Manage Client Quotas](../how-to-guides/manage-client-quotas.md) and
+ceiling. For an external endpoint, **On exceed** can serve the request on a local model instead. The appliance applies
+the client budget first, then the policy budget, then the [endpoint default](#endpoint-default). **Quota Usage** shows
+point-in-time utilization. **By Client** shows consumption over a selected data window. Refer to
+[Manage Client Quotas](../how-to-guides/manage-client-quotas.md) and
 [View Client Usage](../how-to-guides/view-client-usage.md).
 
 ## R
