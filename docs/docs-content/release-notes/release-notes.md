@@ -11,7 +11,7 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
-## January 10, 2027 - Release 4.11.0 {#release-notes-4.11.0}
+## January 17, 2027 - Release 4.11.0 {#release-notes-4.11.0}
 
 ### Security Notices
 
