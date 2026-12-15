@@ -31,15 +31,15 @@ test("failureNotice warns the team about a failed Monday run or a failed manual 
   const byHand = { event: "workflow_dispatch", caseName: "live", ref: MASTER };
   assert.equal(
     failureNotice({ ...monday, results: ["success", "failure"] }, RUN),
-    `Broken link research failed this week. Details: ${RUN}`
+    `The broken link run failed this week. Details: ${RUN}`
   );
   assert.equal(
     failureNotice({ ...monday, results: ["success", "cancelled"] }, RUN),
-    `Broken link research failed this week. Details: ${RUN}`
+    `The broken link run failed this week. Details: ${RUN}`
   );
   assert.equal(
     failureNotice({ ...byHand, results: ["success", "failure"] }, RUN),
-    `Broken link research, run by hand, failed. Details: ${RUN}`
+    `The broken link run, started by hand, failed. Details: ${RUN}`
   );
 });
 
@@ -62,7 +62,7 @@ test("slack-routing.mjs reads the run from the environment", () => {
   assert.equal(run(["channel"], { ...byHand, CASE: "live" }).stdout, "team");
   assert.equal(run(["channel"], { ...byHand, CASE: "moved-links" }).stdout, "test");
   const failed = { ...byHand, CASE: "live", NEEDS_RESULTS: '[\n  "success",\n  "failure"\n]' };
-  assert.equal(run(["failure", RUN], failed).stdout, `Broken link research, run by hand, failed. Details: ${RUN}`);
+  assert.equal(run(["failure", RUN], failed).stdout, `The broken link run, started by hand, failed. Details: ${RUN}`);
   assert.equal(run(["failure", RUN], { ...failed, CASE: "empty" }).stdout, "");
   // Without the job results, the failure command must fail, not stay quiet about a failed run.
   assert.notEqual(run(["failure", RUN], { ...failed, NEEDS_RESULTS: undefined }).status, 0);
