@@ -24,6 +24,15 @@ export function costLine(results) {
   );
 }
 
+/**
+ * Writes the agent's evidence as a plain-text block. The evidence comes from agents that read untrusted
+ * web pages, so links, mentions, and formatting in it must not render. Backticks become quotes, so the
+ * text cannot close the block.
+ */
+export function evidenceBlock(evidence) {
+  return ["The agent's evidence:", "", "```text", evidence.replaceAll("`", "'"), "```"].join("\n");
+}
+
 /** Writes one broken URL's section. */
 function section({ url, outcome, newUrl, evidence, pages }) {
   return [
@@ -31,11 +40,7 @@ function section({ url, outcome, newUrl, evidence, pages }) {
     ...(newUrl ? [`New URL: <${new URL(newUrl).href}>`, ""] : []),
     `Used on: ${pages.map((page) => `\`${page}\``).join(", ")}`,
     "",
-    "The agent's evidence:",
-    "",
-    "```text",
-    evidence.replaceAll("`", "'"),
-    "```",
+    evidenceBlock(evidence),
   ].join("\n");
 }
 
@@ -57,14 +62,20 @@ export function jobSummary(results, readmeUrl) {
         ...(needsHuman.length
           ? [`- ${plural(needsHuman.length, "needs", "need")} a person to research the link.`]
           : []),
-        ...(moved.length ? [`- ${moved.length} moved. Replace the old URL with the new one.`] : []),
+        ...(moved.length
+          ? [
+              `- ${moved.length} moved. The Pull Request section at the end of this summary lists the swaps, and ` +
+                "any moved link that the script could not swap.",
+            ]
+          : []),
       ]
     : ["**Action needed:** none. Every flagged link works for a person."];
   const sections = [
     "## Broken Link Research",
     "Every Monday, a link check flags external links in the docs that might be broken. An AI agent looked into " +
-      "each one, and its findings follow. Nothing in the docs changes until someone on the docs team makes " +
-      "the edits.",
+      "each one, and its findings follow. A script swaps each moved link in a pull request, shown at the end " +
+      "of this summary. Nothing in the docs changes until someone on the docs team merges it or makes the " +
+      "edits.",
     action.join("\n"),
     `The agent can be wrong, so check each finding before you edit. [How to read this report](${readmeUrl})`,
     costLine(results),
