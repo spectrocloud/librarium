@@ -35,10 +35,10 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13139 -->
 
 - Self-hosted Palette and Palette VerteX no longer provide the `GET /v1/system/config/domain` and
-  `PATCH /v1/system/config/domain` system [API endpoints](/api/introduction). Use
-  `PUT /v1/system/config/domain/certificates` to update the system address and certificates instead. Update any
-  automation, script, or integration that calls the removed endpoints before you upgrade, because those calls fail after
-  the upgrade.
+  `PATCH /v1/system/config/domain` system [API endpoints](/api/introduction). Instead, use
+  `GET /v1/system/config/domain/certificates` to view the system address and certificates, and
+  `PUT /v1/system/config/domain/certificates` to update them. Update any automation, script, or integration that calls
+  the removed endpoints before you upgrade, because those calls fail after the upgrade.
 
 ### Edge
 
