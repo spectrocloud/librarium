@@ -39,9 +39,9 @@ runs:
         fi
 
         # The noIndex property is inserted next to trailingSlash in the top-level config object, so a top-level
-        # property is the only place it counts. This matches the check in scripts/noindex_docusaurus_config.js,
-        # which treats the property as present whatever its value.
-        if ! grep -Eq '^[[:space:]]*noIndex:' "docusaurus.config.js"; then
+        # property is the only place it counts. Prettier indents top-level properties by two spaces, so the pattern
+        # matches only that property. Like scripts/noindex_docusaurus_config.js, it accepts any value.
+        if ! grep -Eq '^  noIndex:' "docusaurus.config.js"; then
           printf '::error file=docusaurus.config.js::docusaurus.config.js must set the noIndex property.\n'
           noindex_drift=true
         fi

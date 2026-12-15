@@ -92,12 +92,24 @@ jobs:
           # The pull request ref survives the head branch being deleted on merge.
           ref: refs/pull/${{ github.event.pull_request.number }}/head
 
+      - name: Checkout the invariant action
+        if: ${{ steps.gate.outputs.open == 'true' }}
+        # Load the action from the same commit as this workflow, not the pull request head, so a head branch cut
+        # before the action existed still has something to run.
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ github.sha }}
+          path: .workflow-src
+          sparse-checkout: .github/actions/version-branch-invariants
+          persist-credentials: false
+
       - name: Report on the robots.txt and noIndex invariant
         id: invariants
         if: ${{ steps.gate.outputs.open == 'true' }}
         # Read-only on purpose. A pull request that breaks the invariant is blocked by this required check, and the
         # enforce job repairs the branch after the merge.
-        uses: ./.github/actions/version-branch-invariants
+        uses: ./.workflow-src/.github/actions/version-branch-invariants
         with:
           fail_on_drift: true
 
@@ -182,7 +194,7 @@ jobs:
             # frozen version branch is still a live site that search engines must not index.
             candidates="$(gh api --paginate "repos/${REPO}/git/matching-refs/heads/version-" --jq '.[].ref' \
               | sed 's#^refs/heads/##' \
-              | grep -E '^version-[0-9]+-[0-9]+$' || true)"
+              | { grep -E '^version-[0-9]+-[0-9]+$' || true; })"
 
             selected=""
             while IFS= read -r candidate; do
@@ -268,7 +280,10 @@ jobs:
 
       - name: Install dependencies
         if: ${{ steps.invariants.outputs.noindex_drift == 'true' }}
-        run: npm ci
+        # --ignore-scripts keeps husky from installing the local git hooks, which would run the pre-commit hook
+        # (clean-api-docs loads docusaurus.config.js and needs the Algolia env, which this workflow does not set)
+        # inside the commit step.
+        run: npm ci --ignore-scripts
 
       - name: Restore the robots.txt file
         if: ${{ steps.invariants.outputs.robots_drift == 'true' }}
