@@ -57,3 +57,32 @@ test("the swap test uses no secret and installs no packages", () => {
   assert.doesNotMatch(text, /npm /);
   assert.match(text, /check-hand-fix\.mjs/);
 });
+
+// The workflow's GITHUB_TOKEN can only read, so the only token that can write is the one from Vault.
+test("the workflow's GITHUB_TOKEN can only read", () => {
+  const text = LINES.join("\n");
+  assert.match(text, /\npermissions:\n {2}contents: read\n/);
+  assert.equal(text.match(/permissions:/g).length, 1);
+});
+
+// The workflow's comments and the README promise each of these about the token that can write.
+test("only the step that opens the pull request reads the Vault token, after the research and the diff check", () => {
+  const all = ["test", "swap-test", "changes", "research", "report-failure"].flatMap((id) => steps(id));
+  const names = (pattern) => all.filter(({ text }) => pattern.test(text)).map(({ name }) => name);
+  assert.deepEqual(names(/secrets\.VAULT_/), ["Get a GitHub token from Vault"]);
+  assert.deepEqual(names(/steps\.vault\.outputs/), ["Open the pull request"]);
+  const vault = step("research", "Get a GitHub token from Vault");
+  assert.match(vault.text, /\n {10}exportEnv: false\n/);
+  for (const name of ["Get a GitHub token from Vault", "Open the pull request"]) {
+    assert.match(
+      step("research", name).text,
+      /\n {8}if: \$\{\{ steps\.route\.outputs\.audience == 'team' \}\}\n/,
+      name
+    );
+  }
+  const order = steps("research").map(({ name }) => name);
+  const at = (name) => order.indexOf(name);
+  assert.ok(at("Research the broken links") < at("Get a GitHub token from Vault"));
+  assert.ok(at("Check that only the swaps changed the docs") < at("Get a GitHub token from Vault"));
+  assert.equal(at("Get a GitHub token from Vault") + 1, at("Open the pull request"));
+});

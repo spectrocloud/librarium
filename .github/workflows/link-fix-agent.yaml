@@ -32,9 +32,11 @@ name: "Link Fix Agent"
 # it can neither read nor change the repository. research-links.mjs stops the
 # run when a researcher's startup message shows any other tool, another model,
 # or another folder, or when a researcher sends no startup message. The
-# workflow's GITHUB_TOKEN can only read. Only the step that opens the pull
-# request gets a token that can write, from Vault, after every researcher has
-# finished and the diff check has passed.
+# workflow's GITHUB_TOKEN can only read. The token that can write comes from
+# Vault after every researcher has finished and the diff check has passed, and
+# only the step that opens the pull request reads it. The live case installs
+# the docs site's npm packages earlier in the same job, as other docs workflows
+# that use this token do, so a compromised package could still reach it.
 
 on:
   schedule:
