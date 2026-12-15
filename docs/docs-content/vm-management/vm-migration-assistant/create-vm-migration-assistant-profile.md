@@ -85,9 +85,7 @@ Follow these steps to create a new add-on profile that will be applied to your e
   <details>
 
   <summary> How to add the device ownership parameter to your cluster profile </summary>
-
   1. Log in to [Palette](https://console.spectrocloud.com/).
-
   2. From the left main menu, select **Profiles**.
 
   3. Find and select the cluster profile linked to your VMO cluster.

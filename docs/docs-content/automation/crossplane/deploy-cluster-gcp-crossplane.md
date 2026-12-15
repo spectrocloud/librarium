@@ -156,8 +156,7 @@ how to use Crossplane to deploy a Palette-managed Kubernetes cluster in GCP.
     <Tabs>
 
     <TabItem value="crossplane" label="New Cluster Profile with Crossplane">
-
-    1.  <PartialsComponent category="crossplane" name="cluster-profile-warning" />
+1.  <PartialsComponent category="crossplane" name="cluster-profile-warning" />
 
         ```bash
         vi crossplane-gcp/cluster-profile-gcp.yaml

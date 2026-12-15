@@ -183,10 +183,8 @@ storage layers use IAM Roles for Service Accounts (IRSA) to obtain their AWS per
 
 6. Enter a **Cluster Name**, select your AWS **Cloud Account**, and select **Next**.
 
-7. <PartialsComponent category="cluster-templates" name="profile-vs-template" />
-
-   - Select the cluster profile that you configured in the
-     [Configure the Cluster Profile](#configure-the-cluster-profile) section.
+7. <PartialsComponent category="cluster-templates" name="profile-vs-template" />- Select the cluster profile that you
+   configured in the [Configure the Cluster Profile](#configure-the-cluster-profile) section.
 
 8. <PartialsComponent category="profiles" name="cluster-profile-variables-deployment" />
 

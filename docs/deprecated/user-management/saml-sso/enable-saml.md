@@ -58,7 +58,6 @@ To set up an OIDC-based SSO in Spectro Cloud Palette perform the following steps
 
    - **Issuer URL** - The URL of the OpenID identity provider.<br /> **Note**: For AWS users, Issuer URL needs to be
      generated in the format as described below: `https://cognito-idp.[REGION].amazonaws.com/[USER-POOL-ID]`
-
    * **Client ID** - The ID for the client application that makes authentication requests.
    * **Client Secret** - Enter the secret created by the IdP.
    * **Default Teams** - The default Palette Team(s) to which authenticated members are assigned automatically.

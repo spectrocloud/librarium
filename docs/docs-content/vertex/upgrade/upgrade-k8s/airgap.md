@@ -150,58 +150,56 @@ Kubernetes.
     <Tabs>
 
     <TabItem value="harbor" label="Harbor" default>
+- `OCI_IMAGE_REGISTRY`: The IP address or domain name of the `spectro-images` registry.
+- `OCI_IMAGE_BASE`: The namespace or repository that hosts the images.
+- `OCI_PACK_REGISTRY`: The IP address or domain name of the `spectro-packs` registry.
+- `OCI_PACK_BASE`: The namespace or repository that hosts the packages.
 
-    - `OCI_IMAGE_REGISTRY`: The IP address or domain name of the `spectro-images` registry.
-    - `OCI_IMAGE_BASE`: The namespace or repository that hosts the images.
-    - `OCI_PACK_REGISTRY`: The IP address or domain name of the `spectro-packs` registry.
-    - `OCI_PACK_BASE`: The namespace or repository that hosts the packages.
+    ```shell
+    export OCI_IMAGE_REGISTRY=<harbor-endpoint>
+    export OCI_IMAGE_BASE=spectro-images
+    export OCI_PACK_REGISTRY=<harbor-endpoint>
+    export OCI_PACK_BASE=spectro-packs
+    ```
 
-      ```shell
-      export OCI_IMAGE_REGISTRY=<harbor-endpoint>
-      export OCI_IMAGE_BASE=spectro-images
-      export OCI_PACK_REGISTRY=<harbor-endpoint>
-      export OCI_PACK_BASE=spectro-packs
-      ```
+    Consider the following example.
 
-      Consider the following example.
-
-      ```shell hideClipboard title="Example values"
-      export OCI_IMAGE_REGISTRY=example.internal.com
-      export OCI_IMAGE_BASE=spectro-images
-      export OCI_PACK_REGISTRY=10.10.100.48
-      export OCI_PACK_BASE=spectro-packs
-      ```
+    ```shell hideClipboard title="Example values"
+    export OCI_IMAGE_REGISTRY=example.internal.com
+    export OCI_IMAGE_BASE=spectro-images
+    export OCI_PACK_REGISTRY=10.10.100.48
+    export OCI_PACK_BASE=spectro-packs
+    ```
 
     </TabItem>
 
     <TabItem value="aws-ecr" label="AWS ECR">
+- `ECR_IMAGE_REGISTRY`: The IP address or domain name of the public `spectro-images` registry.
+- `ECR_IMAGE_BASE`: The namespace or repository that hosts the images.
+- `ECR_IMAGE_REGISTRY_REGION`: The AWS region where the ECR registry is located.
+- `ECR_PACK_REGISTRY`: The IP address or domain name of the public `spectro-packs` registry.
+- `ECR_PACK_BASE`: The namespace or repository that hosts the packages.
+- `ECR_PACK_REGISTRY_REGION`: The AWS region where the ECR registry is located.
 
-    - `ECR_IMAGE_REGISTRY`: The IP address or domain name of the public `spectro-images` registry.
-    - `ECR_IMAGE_BASE`: The namespace or repository that hosts the images.
-    - `ECR_IMAGE_REGISTRY_REGION`: The AWS region where the ECR registry is located.
-    - `ECR_PACK_REGISTRY`: The IP address or domain name of the public `spectro-packs` registry.
-    - `ECR_PACK_BASE`: The namespace or repository that hosts the packages.
-    - `ECR_PACK_REGISTRY_REGION`: The AWS region where the ECR registry is located.
+    ```shell
+    export ECR_IMAGE_REGISTRY=<ecr-endpoint>
+    export ECR_IMAGE_BASE=spectro-images
+    export ECR_IMAGE_REGISTRY_REGION=<ecr-region>
+    export ECR_PACK_REGISTRY=<ecr-endpoint>
+    export ECR_PACK_BASE=spectro-packs
+    export ECR_PACK_REGISTRY_REGION=<ecr-region>
+    ```
 
-      ```shell
-      export ECR_IMAGE_REGISTRY=<ecr-endpoint>
-      export ECR_IMAGE_BASE=spectro-images
-      export ECR_IMAGE_REGISTRY_REGION=<ecr-region>
-      export ECR_PACK_REGISTRY=<ecr-endpoint>
-      export ECR_PACK_BASE=spectro-packs
-      export ECR_PACK_REGISTRY_REGION=<ecr-region>
-      ```
+    Consider the following example.
 
-      Consider the following example.
-
-      ```shell hideClipboard title="Example values"
-      export ECR_IMAGE_REGISTRY=public.ecr.aws/1234567890
-      export ECR_IMAGE_BASE=spectro-images
-      export ECR_IMAGE_REGISTRY_REGION=us-east-1
-      export ECR_PACK_REGISTRY=123456789.dkr.ecr.us-east-1.amazonaws.com
-      export ECR_PACK_BASE=spectro-packs
-      export ECR_PACK_REGISTRY_REGION=us-east-1
-      ```
+    ```shell hideClipboard title="Example values"
+    export ECR_IMAGE_REGISTRY=public.ecr.aws/1234567890
+    export ECR_IMAGE_BASE=spectro-images
+    export ECR_IMAGE_REGISTRY_REGION=us-east-1
+    export ECR_PACK_REGISTRY=123456789.dkr.ecr.us-east-1.amazonaws.com
+    export ECR_PACK_BASE=spectro-packs
+    export ECR_PACK_REGISTRY_REGION=us-east-1
+    ```
 
     </TabItem>
 

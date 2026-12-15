@@ -150,16 +150,15 @@ Your cluster profile for hybrid nodes is now created and can be used in the
     <!-- prettier-ignore -->
     <details>
     <summary> Example </summary>
-
     1. Deploy a lightweight debug pod in your Amazon EKS cluster if one does not exist.
 
-       The following example command creates a pod named `debug-pod` using the Busybox image, which includes basic
-       networking utilities. The pod will stay alive for 1 hour (3600 seconds).
+    The following example command creates a pod named `debug-pod` using the Busybox image, which includes basic
+    networking utilities. The pod will stay alive for 1 hour (3600 seconds).
 
-       ```shell
-       export POD=debug-pod
-       kubectl run "$POD" --image=busybox --restart=Never -- sleep 3600
-       ```
+    ```shell
+    export POD=debug-pod
+    kubectl run "$POD" --image=busybox --restart=Never -- sleep 3600
+    ```
 
     2. From the debug pod in your Amazon EKS cluster, attempt to reach an active hybrid node.
 
@@ -193,15 +192,14 @@ Your cluster profile for hybrid nodes is now created and can be used in the
     <!-- prettier-ignore -->
     <details>
     <summary> Example </summary>
-
     1. From an edge host in your on-prem environment, attempt to reach your AWS VPC gateway or an AWS worker node.
 
-       Replace `<awsGatewayOrNode>` with the IP address of your AWS VPC gateway or AWS worker node, for example,
-       `10.100.0.1` or `10.100.0.27`.
+    Replace `<awsGatewayOrNode>` with the IP address of your AWS VPC gateway or AWS worker node, for example,
+    `10.100.0.1` or `10.100.0.27`.
 
-       ```shell
-       ping <awsGatewayOrNode>
-       ```
+    ```shell
+    ping <awsGatewayOrNode>
+    ```
 
     2. Check that the ping statistics from the output show a healthy connection.
 

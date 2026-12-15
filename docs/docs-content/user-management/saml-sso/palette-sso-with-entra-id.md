@@ -220,10 +220,8 @@ Use the following steps to enable OIDC SSO in Palette with Microsoft Entra ID.
     <details>
 
     <summary>Assign Groups to the Application</summary>
-
-    1. Navigate to the
-       [Microsoft Entra ID Enterprise applications page](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/StartboardApplicationsMenuBlade/~/AppAppsPreview).
-
+    1. Navigate to the [Microsoft Entra ID Enterprise applications
+    page](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/StartboardApplicationsMenuBlade/~/AppAppsPreview).
     2. Open the `palette-oidc` application and select **Users and groups**. Select **Add user/group**.
 
     3. On the **Add Assignment** page, under **Users and Groups**, select **None Selected**. Select the **Groups**
@@ -242,10 +240,8 @@ Use the following steps to enable OIDC SSO in Palette with Microsoft Entra ID.
     <details>
 
     <summary>Match Group IDs to Palette Teams</summary>
-
-    1. Navigate to the
-       [Microsoft Entra ID Groups page](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/GroupsManagementMenuBlade/~/AllGroups/menuId/AllGroups).
-
+    1. Navigate to the [Microsoft Entra ID Groups
+    page](https://entra.microsoft.com/#view/Microsoft_AAD_IAM/GroupsManagementMenuBlade/~/AllGroups/menuId/AllGroups).
     2. Find the groups you want to add to Palette and record each group's **Name** and **Object ID**. You will use this
        information in future steps to configure Palette.
 
@@ -281,9 +277,7 @@ Use the following steps to enable OIDC SSO in Palette with Microsoft Entra ID.
     <details>
 
     <summary>Match Group Names to Palette Teams</summary>
-
     1. Log in to [Palette](https://console.spectrocloud.com) as a Tenant Admin.
-
     2. From the left main menu, select **Users and Teams**.
     3. On the **Teams** tab, select **Create team**.
 

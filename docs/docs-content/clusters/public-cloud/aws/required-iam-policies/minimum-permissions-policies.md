@@ -140,10 +140,8 @@ roles.
    <Tabs queryString="cfn-stack">
 
    <TabItem label="AWS Console" value="aws-console">
-
-   1. Log in to the [AWS Management Console](https://aws.amazon.com/console/) and navigate to the **CloudFormation**
-      service.
-
+1. Log in to the [AWS Management Console](https://aws.amazon.com/console/) and navigate to the **CloudFormation**
+   service.
    2. Create a new stack by clicking on the **Create stack** button and selecting **With new resources (standard)**.
 
    3. Leave the **Choose an existing template** option selected, and under the **Specify template** section, select
@@ -164,24 +162,23 @@ roles.
    </TabItem>
 
    <TabItem label="AWS CLI" value="aws-cli">
+1. From the same directory where the `palette-cloudformation-input-template.yaml` file is located, execute the
+   following command to create the CloudFormation stack using AWS CLI. Replace `<aws-region>` with the AWS region you
+   are using for your cluster deployments.
 
-   1. From the same directory where the `palette-cloudformation-input-template.yaml` file is located, execute the
-      following command to create the CloudFormation stack using AWS CLI. Replace `<aws-region>` with the AWS region you
-      are using for your cluster deployments.
+   ```bash
+   aws cloudformation create-stack \
+     --stack-name cluster-api-provider-aws-sigs-k8s-io \
+     --template-body file://palette-cloudformation-input-template.yaml \
+     --capabilities CAPABILITY_NAMED_IAM \
+     --region <aws-region>
+   ```
 
-      ```bash
-      aws cloudformation create-stack \
-        --stack-name cluster-api-provider-aws-sigs-k8s-io \
-        --template-body file://palette-cloudformation-input-template.yaml \
-        --capabilities CAPABILITY_NAMED_IAM \
-        --region <aws-region>
-      ```
-
-      ```shell title="Example output"
-      {
-          "StackId": "arn:aws:cloudformation:us-west-1:123456789012:stack/cluster-api-provider-aws-sigs-k8s-io/8cc59d10-0364-11f1-83cd-0affdad4978f"
-      }
-      ```
+   ```shell title="Example output"
+   {
+       "StackId": "arn:aws:cloudformation:us-west-1:123456789012:stack/cluster-api-provider-aws-sigs-k8s-io/8cc59d10-0364-11f1-83cd-0affdad4978f"
+   }
+   ```
 
    2. Wait for the stack creation to complete. You can monitor the progress in the
       [CloudFormation console](https://console.aws.amazon.com/cloudformation/home).

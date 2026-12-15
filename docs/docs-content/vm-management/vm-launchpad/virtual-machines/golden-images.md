@@ -157,7 +157,6 @@ Create an empty DataVolume from **Infrastructure** > **Storage**.
    | **First Boot Device**        | Select **Disk**, **CD-ROM**, or **Network (PXE)**. If you select **Disk** and the builder VM cannot boot from the primary disk, it uses **CD-ROM** as the fallback boot location. |
    | **Second CD-ROM (optional)** | Attach a second ISO file to access driver files or response files.                                                                                                                |
    | **Install Guest Agent**      | Keep the default setting to automatically install the QEMU guest agent at first boot.                                                                                             |
-
    - For Ubuntu builds, 4 vCPUs and 8 GB of memory provide enough resources for the build. Keep **Install Guest Agent**
      selected because the QEMU guest agent must run unless your seal script handles the operating system in another way.
 

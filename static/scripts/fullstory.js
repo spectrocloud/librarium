@@ -40,7 +40,7 @@ window["_fs_namespace"] = "FS";
       {
         then: function (b, h) {
           return p(function (r, i) {
-            d.push([b, h, r, i]), j();
+            (d.push([b, h, r, i]), j());
           });
         },
       }
@@ -63,7 +63,7 @@ window["_fs_namespace"] = "FS";
         function h(h, d, j, r, i, c) {
           return b._api ? b._api(h, d, j, r, i, c) : (b.q && b.q.push([h, d, j, r, i, c]), null);
         }
-        return (b.q = []), b;
+        return ((b.q = []), b);
       })()),
     (y = function (b) {
       function h(h) {
@@ -72,16 +72,16 @@ window["_fs_namespace"] = "FS";
       var d = g.q;
       if (d) {
         for (var j = 0; j < d.length; j++) h(d[j]);
-        (d.length = 0), (d.push = h);
+        ((d.length = 0), (d.push = h));
       }
     }),
     (function () {
-      ((o = n.createElement(t)).async = !0),
+      (((o = n.createElement(t)).async = !0),
         (o.crossOrigin = "anonymous"),
         (o.src = "https://" + l),
         (o.onerror = function () {
           y("Error loading " + l);
-        });
+        }));
       var b = n.getElementsByTagName(t)[0];
       b && b.parentNode ? b.parentNode.insertBefore(o, b) : n.head.appendChild(o);
     })(),
@@ -97,15 +97,15 @@ window["_fs_namespace"] = "FS";
         d("user", b, h);
       }
       function r(b, h, d) {
-        j(
+        (j(
           {
             uid: b,
           },
           d
         ),
-          h && j(h, d);
+          h && j(h, d));
       }
-      (g.identify = r),
+      ((g.identify = r),
         (g.setUserVars = j),
         (g.identifyAccount = b),
         (g.clearUserCookie = b),
@@ -134,7 +134,7 @@ window["_fs_namespace"] = "FS";
         }),
         (g.consent = function (b) {
           h("setIdentity", { consent: !arguments.length || b });
-        });
+        }));
     })(),
     (s = "fetch"),
     (f = "XMLHttpRequest"),

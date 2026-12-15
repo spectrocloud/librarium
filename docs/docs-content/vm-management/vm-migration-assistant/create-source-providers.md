@@ -46,7 +46,6 @@ The remaining prerequisites depend on your source provider type.
   | [**Virtual Machine Interaction Privileges** (all)](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/defined-privileges/virtual-machine-interaction-privileges.html)                | Allow creating, cloning, modifying, customizing, and managing templates, virtual machines, their files, and customization specifications, as well as performing disk and deployment-related operations. |
   | **[Virtual machine.Snapshot management.Create snapshot](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/defined-privileges/virtual-machine-snapshot-management-privileges.html)** | Allows capturing the current state of a virtual machine as a snapshot.                                                                                                                                  |
   | **[Virtual machine.Snapshot management.Remove Snapshot](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/defined-privileges/virtual-machine-snapshot-management-privileges.html)** | Permits deletion of a snapshot from the snapshot history.                                                                                                                                               |
-
   - If you want to browse resources using the vCenter UI, you may require additional privileges. Refer to the
     [Required vCenter Server Privileges for Common Tasks](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/vsphere-permissions-and-user-management-tasks/required-privileges-for-common-tasks.html)
     documentation for more information.
@@ -112,10 +111,8 @@ The remaining prerequisites depend on your source provider type.
     <Tabs>
 
     <TabItem label="Non-Airgap" value="non-airgap">
-
-    1. Download the VDDK image from the [Broadcom Developer Portal](https://developer.broadcom.com/). A Broadcom account
-       with the appropriate product entitlements is required.
-
+1. Download the VDDK image from the [Broadcom Developer Portal](https://developer.broadcom.com/). A Broadcom account
+   with the appropriate product entitlements is required.
     2. Decompress the downloaded image.
 
        ```shell
@@ -152,10 +149,8 @@ The remaining prerequisites depend on your source provider type.
     </TabItem>
 
     <TabItem label="Airgap" value="airgap">
-
-    1. Download the VDDK image from the [Broadcom Developer Portal](https://developer.broadcom.com/). A Broadcom account
-       with the appropriate product entitlements is required.
-
+1. Download the VDDK image from the [Broadcom Developer Portal](https://developer.broadcom.com/). A Broadcom account
+   with the appropriate product entitlements is required.
     2. Copy or move the VDDK image to another Linux environment inside your airgap environment.
 
     3. Log in to the Linux environment inside your airgap environment where you copied the VDDK image.

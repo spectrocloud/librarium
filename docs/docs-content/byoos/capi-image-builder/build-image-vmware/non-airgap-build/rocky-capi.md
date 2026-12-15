@@ -201,12 +201,11 @@ This guide teaches you how to use the [CAPI Image Builder](../../capi-image-buil
     <details>
 
     <summary>Add Pre- and Post-Install Bash Scripts</summary>
-
     1. In the `output` directory, create the directories `custom_scripts/pre` and `custom_scripts/post`.
 
-       ```bash
-       mkdir -p custom_scripts/pre custom_scripts/post
-       ```
+    ```bash
+    mkdir -p custom_scripts/pre custom_scripts/post
+    ```
 
     2. Move any scripts that you want to be executed _before_ the build process to the `pre` directory. Move any scripts
        that you want to be executed _after_ the build process to the `post` directory. Ensure the scripts are
@@ -469,12 +468,11 @@ This guide teaches you how to use the [CAPI Image Builder](../../capi-image-buil
     <details>
 
     <summary>Add Pre- and Post-Install Bash Scripts</summary>
-
     1. In the `output` directory, create the directories `custom_scripts/pre` and `custom_scripts/post`.
 
-       ```bash
-       mkdir -p custom_scripts/pre custom_scripts/post
-       ```
+    ```bash
+    mkdir -p custom_scripts/pre custom_scripts/post
+    ```
 
     2. Move any scripts that you want to be executed _before_ the build process to the `pre` directory. Move any scripts
        that you want to be executed _after_ the build process to the `post` directory. Ensure the scripts are

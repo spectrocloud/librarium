@@ -234,17 +234,16 @@ Use these outputs to help [Match Disks](#match-disks) on the Palette VMO cluster
    <!-- prettier-ignore -->
    <details>
    <summary> Virtio Example </summary>
-
    1. Palette shows a disk named `disk-blk-3`.
    2. In `virsh dumpxml 1`, the same device appears as `/dev/disk-blk-3`.
 
-      ```xml hideClipboard
-      <disk …>
-       <source dev='/dev/disk-blk-3'/>
-       <target dev='vdc' bus='virtio'/> <!-- Virtio drive, so bus number is the identifiable factor. -->
-       <address … bus='0x09' …/>        <!-- Bus number is 0x09 in hexadecimal, which is 9 in decimal. -->
-      </disk>
-      ```
+   ```xml hideClipboard
+   <disk …>
+    <source dev='/dev/disk-blk-3'/>
+    <target dev='vdc' bus='virtio'/> <!-- Virtio drive, so bus number is the identifiable factor. -->
+    <address … bus='0x09' …/>        <!-- Bus number is 0x09 in hexadecimal, which is 9 in decimal. -->
+   </disk>
+   ```
 
    3. The `Get-PhysicalDisk` output lists `DeviceId 2` on `Bus 9`, matching the `bus` value from the `virsh dumpxml 1`
       output.
@@ -256,17 +255,16 @@ Use these outputs to help [Match Disks](#match-disks) on the Palette VMO cluster
    <!-- prettier-ignore -->
    <details>
    <summary> SCSI Example </summary>
-
    1. Palette shows a disk named `disk-scsi-4`.
    2. In `virsh dumpxml 1`, the same device appears as `/dev/disk-scsi-4`.
 
-      ```xml hideClipboard
-      <disk …>
-       <source dev='/dev/disk-scsi-4'/>
-       <target dev='sda' bus='scsi'/>   <!-- SCSI drive, so unit number is the identifiable factor. -->
-       <address … unit='0'/>
-      </disk>
-      ```
+   ```xml hideClipboard
+   <disk …>
+    <source dev='/dev/disk-scsi-4'/>
+    <target dev='sda' bus='scsi'/>   <!-- SCSI drive, so unit number is the identifiable factor. -->
+    <address … unit='0'/>
+   </disk>
+   ```
 
    3. The `Get-PhysicalDisk` output lists `DeviceId 3` on `LUN 0`, matching the `unit` value from the `virsh dumpxml 1`
       output.

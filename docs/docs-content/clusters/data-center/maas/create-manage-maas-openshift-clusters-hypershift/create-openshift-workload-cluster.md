@@ -66,30 +66,27 @@ in the HyperShift host cluster. Worker nodes are then provisioned as bare-metal 
   - <VersionedLink text="OpenShift" url="/integrations/packs/?pack=openshift&tab=main" /> pack for the Kubernetes layer.
     Ensure the OpenShift version is compatible with the HyperShift Operator version installed on the host cluster. Refer
     to the [HyperShift Operator (HO) Versioning
-    Support](https://hypershift-docs.netlify.app/reference/versioning-support/#ho) documentation for guidance.
-
-    - Ensure to set the Red Hat OpenShift pull secret in the `cluster.pullSecret` parameter of the OpenShift pack
-      values. This is required for the OpenShift installer to pull necessary images from Red Hat's container registry.
-      Obtain your pull secret from the
-      [Red Hat OpenShift Cluster Manager](https://console.redhat.com/openshift/install/pull-secret). The pull secret
-      must be Base64-encoded.
+    Support](https://hypershift-docs.netlify.app/reference/versioning-support/#ho) documentation for guidance. - Ensure
+    to set the Red Hat OpenShift pull secret in the `cluster.pullSecret` parameter of the OpenShift pack values. This is
+    required for the OpenShift installer to pull necessary images from Red Hat's container registry. Obtain your pull
+    secret from the [Red Hat OpenShift Cluster Manager](https://console.redhat.com/openshift/install/pull-secret). The
+    pull secret must be Base64-encoded.
 
       <details>
 
-      <summary> Example command to encode the pull secret in Base64 </summary>
+    <summary> Example command to encode the pull secret in Base64 </summary>
 
-      In this example, the pull secret is stored in a file named `pull-secret.txt`. The command reads the pull secret
-      from the file, encodes it in Base64 format, and sets it as the `OPENSHIFT_PULL_SECRET` environment variable. The
-      `--wrap 0` option for `base64` ensures that the output is a single line, which is necessary for proper formatting
-      in the OpenShift pack values.
+    In this example, the pull secret is stored in a file named `pull-secret.txt`. The command reads the pull secret from
+    the file, encodes it in Base64 format, and sets it as the `OPENSHIFT_PULL_SECRET` environment variable. The
+    `--wrap 0` option for `base64` ensures that the output is a single line, which is necessary for proper formatting in
+    the OpenShift pack values.
 
-      ```bash title="Base64 encode pull secret"
-      export OPENSHIFT_PULL_SECRET=$(cat pull-secret.txt | base64 --wrap 0)
-      echo $OPENSHIFT_PULL_SECRET
-      ```
+    ```bash title="Base64 encode pull secret"
+    export OPENSHIFT_PULL_SECRET=$(cat pull-secret.txt | base64 --wrap 0)
+    echo $OPENSHIFT_PULL_SECRET
+    ```
 
       </details>
-
     - We recommend to add the `cluster.controlPlaneHighAvailability` parameter to the OpenShift pack values and set it
       to `true`. This parameter is not present by default and must be added manually.
 

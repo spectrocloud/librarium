@@ -129,7 +129,6 @@ Take the following steps to install the Palette agent on an Edge host for the fi
   <summary>Rocky Linux 8 Configurations</summary>
 
   #### Configure rsync
-
   1. Enable SELinux to allow full rsync access.
 
      ```shell
@@ -181,7 +180,6 @@ Take the following steps to install the Palette agent on an Edge host for the fi
      ```
 
   #### Enable cgroup v2
-
   1.  Issue the following command to check if your kernel supports cgroup v2.
 
       ```shell
@@ -233,7 +231,6 @@ Take the following steps to install the Palette agent on an Edge host for the fi
       ```
 
   #### Configure firewalld (Cilium Only)
-
   1. (Optional) If you are using Cilium and have `firewalld` enabled, put the following commands into a shell script.
 
      ```shell

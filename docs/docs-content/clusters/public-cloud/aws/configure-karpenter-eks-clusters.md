@@ -953,13 +953,12 @@ reference the new node groups. If this is not done, Karpenter and critical workl
     <details>
 
     <summary> Click to display example steps to add Node Affinity configuration for CoreDNS </summary>
+1. Issue the following command to connect to your EKS cluster. Replace `<eks-cluster-name>` with the name of your
+   EKS cluster and `<aws-region>` with the AWS region where your cluster is located.
 
-    1. Issue the following command to connect to your EKS cluster. Replace `<eks-cluster-name>` with the name of your
-       EKS cluster and `<aws-region>` with the AWS region where your cluster is located.
-
-       ```bash
-       aws eks update-kubeconfig --name <eks-cluster-name> --region <aws-region>
-       ```
+    ```bash
+    aws eks update-kubeconfig --name <eks-cluster-name> --region <aws-region>
+    ```
 
     2. Issue the following command to edit the deployment of your critical workload. In this example, we edit the
        `kube-system/coredns` deployment. Replace `kube-system` and `coredns` with the namespace and name of your

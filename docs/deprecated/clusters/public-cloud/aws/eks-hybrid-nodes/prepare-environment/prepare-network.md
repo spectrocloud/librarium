@@ -119,13 +119,12 @@ documentation:
    <Tabs>
 
    <TabItem label="Private" value="private">
-
-   - [Associate the subnet or subnets with your route table](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html#AssociateSubnet)
-     explicitly.
-   - [Add a route](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html#AddRemoveRoutes) to your
-     NAT gateway.
-   - Ensure that a `local` route exists for your VPC CIDR.
-   - (Optional) Provide a **Name** tag for your route table, for example, `eks-hybrid-private-subnet-rt`.
+- [Associate the subnet or subnets with your route table](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html#AssociateSubnet)
+  explicitly.
+- [Add a route](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html#AddRemoveRoutes) to your
+  NAT gateway.
+- Ensure that a `local` route exists for your VPC CIDR.
+- (Optional) Provide a **Name** tag for your route table, for example, `eks-hybrid-private-subnet-rt`.
 
    <br />
 
@@ -143,13 +142,12 @@ documentation:
    </TabItem>
 
    <TabItem label="Public" value="public">
-
-   - [Associate the subnet or subnets with your route table](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html#AssociateSubnet)
-     explicitly.
-   - [Add a route](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html#AddRemoveRoutes) to your
-     internet gateway.
-   - Ensure that a `local` route exists for your VPC CIDR.
-   - (Optional) Provide a **Name** tag for your route table, for example, `eks-hybrid-public-subnet-rt`.
+- [Associate the subnet or subnets with your route table](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html#AssociateSubnet)
+  explicitly.
+- [Add a route](https://docs.aws.amazon.com/vpc/latest/userguide/WorkWithRouteTables.html#AddRemoveRoutes) to your
+  internet gateway.
+- Ensure that a `local` route exists for your VPC CIDR.
+- (Optional) Provide a **Name** tag for your route table, for example, `eks-hybrid-public-subnet-rt`.
 
    <br />
 
@@ -750,11 +748,9 @@ This section's primary focus is AWS Site-to-Site VPN, although some steps can be
     <Tabs>
 
     <TabItem label="Border Gateway Protocol (BGP)" value="bgp">
-
-    - Use BGP to share your remote node and pod CIDRs with AWS.
-
-      - If using AWS Direct Connect, this may be all that is required as AWS can route directly to individual
-        on-prem/remote nodes.
+- Use BGP to share your remote node and pod CIDRs with AWS.
+    - If using AWS Direct Connect, this may be all that is required as AWS can route directly to individual
+      on-prem/remote nodes.
 
     - Automate local route advertisement so your on-prem/remote routers dynamically learn each node’s CIDR, removing the
       need for manual route management.
@@ -780,11 +776,9 @@ This section's primary focus is AWS Site-to-Site VPN, although some steps can be
     </TabItem>
 
     <TabItem label="Static Routing" value="static">
-
-    - Static routes are configured during the
-      [Configure Hybrid Node Networking for VPN Solutions](../create-hybrid-node-pools.md#configure-hybrid-node-networking-for-vpn-solutions)
-      steps.
-
+- Static routes are configured during the
+  [Configure Hybrid Node Networking for VPN Solutions](../create-hybrid-node-pools.md#configure-hybrid-node-networking-for-vpn-solutions)
+  steps.
     - Optionally, you can define a unique VPN server IP for each hybrid node during the
       [Create Hybrid Node Pool](../create-hybrid-node-pools.md#create-hybrid-node-pool) steps to maintain granular
       routing control.

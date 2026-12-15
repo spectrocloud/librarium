@@ -269,23 +269,23 @@ workaround.
     ```yaml
     #cloud-config
     install:
-       grub_options:
-         extra_cmdline: "fips=1 selinux=0"
+      grub_options:
+        extra_cmdline: "fips=1 selinux=0"
 
     stylus:
-       site:
-         edgeHostToken: ********
-         paletteEndpoint: https://vertex.palette-devx.spectrocloud.com
-         projectName: Default
+      site:
+        edgeHostToken: ********
+        paletteEndpoint: https://vertex.palette-devx.spectrocloud.com
+        projectName: Default
 
     stages:
-       initramfs:
-          - name: "Core system setup"
-            users:
-               kairos:
-                  groups:
-                    - admin
-                  passwd: kairos
+      initramfs:
+        - name: "Core system setup"
+          users:
+            kairos:
+              groups:
+                - admin
+              passwd: kairos
     ```
 
     :::tip

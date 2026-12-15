@@ -382,10 +382,9 @@ guide for help with migrating workloads.
 
     To learn how to add an AWS account, review the [Add an AWS Account to Palette](add-aws-accounts.md) guide.
 
-7.  <PartialsComponent category="cluster-templates" name="profile-vs-template" />
-
-    - You can configure custom OpenID Connect (OIDC) for EKS clusters at the Kubernetes layer. Refer to the
-      [Access EKS Cluster](#access-eks-cluster) section for additional guidance.
+7.  <PartialsComponent category="cluster-templates" name="profile-vs-template" />- You can configure custom OpenID
+    Connect (OIDC) for EKS clusters at the Kubernetes layer. Refer to the [Access EKS Cluster](#access-eks-cluster)
+    section for additional guidance.
 
 8.  <PartialsComponent category="profiles" name="cluster-profile-variables-deployment" />
 
@@ -528,10 +527,8 @@ To access an Amazon EKS cluster using the
   <details>
 
   <summary> Example steps to install </summary>
-
-  1. Download the binary from the
-     [GitHub releases page](https://github.com/kubernetes-sigs/aws-iam-authenticator/releases).
-
+  1. Download the binary from the [GitHub releases
+  page](https://github.com/kubernetes-sigs/aws-iam-authenticator/releases).
   2. Move the binary to a directory included in your system's `PATH` and rename it to `aws-iam-authenticator`.
 
      ```bash title="Example command"

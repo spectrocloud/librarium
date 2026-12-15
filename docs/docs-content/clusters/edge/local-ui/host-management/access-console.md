@@ -150,23 +150,20 @@ UI or when TUI prompts you to change it. Otherwise, the expiry date is not clear
   <Tabs groupId="access-method">
 
   <TabItem value="Local UI">
-
-  - Through Local UI: The `stylus.disablePasswordUpdate` parameter is set to `false` in the installer configuration user
-    data. The default value of the parameter is `false`. For more information, refer to
-    [Installer Reference](../../edge-configuration/installer-reference.md#site-parameters).
+- Through Local UI: The `stylus.disablePasswordUpdate` parameter is set to `false` in the installer configuration user
+  data. The default value of the parameter is `false`. For more information, refer to
+  [Installer Reference](../../edge-configuration/installer-reference.md#site-parameters).
 
   </TabItem>
 
   <TabItem value="Terminal">
-
-  - None.
+- None.
 
   </TabItem>
 
   <TabItem value="API">
-
-  - Through the API: [curl](https://curl.se/docs/install.html) or another similar tool you can use to make HTTP requests
-    is installed on the machine you use to access the Edge Management API.
+- Through the API: [curl](https://curl.se/docs/install.html) or another similar tool you can use to make HTTP requests
+  is installed on the machine you use to access the Edge Management API.
 
   </TabItem>
 

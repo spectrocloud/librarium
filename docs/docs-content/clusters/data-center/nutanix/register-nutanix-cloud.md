@@ -305,14 +305,13 @@ cloud to Palette. Alternatively, you can use an API platform such as [Postman](h
    <details>
 
    <summary>Modify CAPI Version</summary>
-
    1. Export the paths to the optional component YAML files.
 
-      ```bash
-      export coreComponentsTemplate="/path/to/the/file/core-components.yaml"
-      export controlPlaneComponentsTemplate="/path/to/the/file/control-plane-components.yaml"
-      export bootstrapComponentsTemplate="/path/to/the/file/bootstrap-components.yaml"
-      ```
+   ```bash
+   export coreComponentsTemplate="/path/to/the/file/core-components.yaml"
+   export controlPlaneComponentsTemplate="/path/to/the/file/control-plane-components.yaml"
+   export bootstrapComponentsTemplate="/path/to/the/file/bootstrap-components.yaml"
+   ```
 
    2. Register the core component.
 

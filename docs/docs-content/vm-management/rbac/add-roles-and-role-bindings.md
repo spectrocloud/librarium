@@ -22,7 +22,6 @@ learn more about role-based Access Control (RBAC) in Palette, review the
 - A cluster profile with the **Virtual Machine Orchestrator** add-on pack configured. Check out the
   [Create a VMO Profile](../vmo-pack/create-vmo-profile.md) guide to learn more.
   <!-- prettier-ignore-start -->
-
   - Configure OpenID Connect (OIDC) at the Kubernetes layer of your cluster profile to allow you to create role bindings
     that map individual users or groups assigned within the OIDC provider's configuration to a role. Refer to the
     <VersionedLink text="Palette eXtended Kubernetes (PXK)" url="/integrations/packs/?pack=kubernetes&tab=custom" />

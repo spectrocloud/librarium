@@ -92,7 +92,6 @@ This migration method uses the [Palette CLI](../../../../automation/palette-cli/
   | [**Virtual Machine Interaction Privileges**](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/defined-privileges/virtual-machine-interaction-privileges.html)      | Allow creating, cloning, modifying, customizing, and managing templates, virtual machines, their files, and customization specifications, as well as performing disk and deployment-related operations. |
   | **[VirtualMachine.State.CreateSnapshot](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/defined-privileges/virtual-machine-snapshot-management-privileges.html)** | Allows capturing the current state of a virtual machine as a snapshot.                                                                                                                                  |
   | **[VirtualMachine.State.RemoveSnapshot](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-security/defined-privileges/virtual-machine-snapshot-management-privileges.html)** | Permits deletion of a snapshot from the snapshot history.                                                                                                                                               |
-
   - Migrations can be optionally accelerated by providing credentials for the ESXi hosts where the VMs reside.
 
 - One or more VMs hosted in VMware vSphere.
@@ -123,10 +122,8 @@ This migration method uses the [Palette CLI](../../../../automation/palette-cli/
     <!--prettier-ignore-->
     <details>
     <summary> Example steps to build and upload VDDK image </summary>
-
     1. Download the VDDK image from the [Broadcom Developer Portal](https://developer.broadcom.com/). A Broadcom account
        with the appropriate product entitlements is required.
-
     2. Decompress the downloaded image.
 
        ```shell

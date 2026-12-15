@@ -418,10 +418,8 @@ Use the steps below to add an AWS Secret or Top Secret cloud account using CAP/S
    <details>
 
    <summary> Custom CAP/SCAP endpoints </summary>
-
    1. Open a terminal on a host that can connect to the Palette VerteX management cluster.
-      [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/) must be installed on the host.
-
+   [kubectl](https://kubernetes.io/docs/tasks/tools/install-kubectl-linux/) must be installed on the host.
    2. Download the Palette VerteX management cluster's [Kubeconfig](../../cluster-management/kubeconfig.md) file.
 
    3. Open a terminal window and set the environment variable `KUBECONFIG` to point to the file you downloaded.

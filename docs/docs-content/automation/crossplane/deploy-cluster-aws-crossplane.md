@@ -157,8 +157,7 @@ how to use Crossplane to deploy a Palette-managed Kubernetes cluster in AWS.
     <Tabs>
 
     <TabItem value="crossplane" label="New Cluster Profile with Crossplane">
-
-    1.  <PartialsComponent category="crossplane" name="cluster-profile-warning" />
+1.  <PartialsComponent category="crossplane" name="cluster-profile-warning" />
 
         ```bash
         vi crossplane-aws/cluster-profile-aws.yaml

@@ -229,16 +229,10 @@ the image was not found.
    <details>
 
    <summary> Click to view the script operations </summary>
-
-   1. Decompresses the raw image.
-   2. Extends the disk size by 512 MB.
-   3. Attaches a loop device with a partition scan.
-   4. Relocates the GPT backup header.
-   5. Creates a new partition p5 after p4.
-   6. Formats p5 as ext4.
-   7. Copies the Ubuntu root filesystem directory into p5.
-   8. Copies the Curtin scripts into `/curtin`.
-   9. Compresses the new raw image to `*-with-ubuntu.raw.gz`.
+   1. Decompresses the raw image. 2. Extends the disk size by 512 MB. 3. Attaches a loop device with a partition scan.
+   4. Relocates the GPT backup header. 5. Creates a new partition p5 after p4. 6. Formats p5 as ext4. 7. Copies the
+   Ubuntu root filesystem directory into p5. 8. Copies the Curtin scripts into `/curtin`. 9. Compresses the new raw
+   image to `*-with-ubuntu.raw.gz`.
 
    The resulting partition layout is as follows:
 

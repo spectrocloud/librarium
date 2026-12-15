@@ -110,9 +110,7 @@ and search through your deployed clusters. You can also search your clusters by 
    <details>
 
    <summary>Configure Cluster Location</summary>
-
    1. Select the cluster to you want to update.
-
    2. Click on **Settings**. Then, select **Cluster Settings**. The **Settings** pane appears.
 
    3. Select the **Location** option. Search for the cluster location and click on **Save Changes**.
