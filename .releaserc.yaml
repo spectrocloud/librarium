@@ -12,6 +12,9 @@ plugins:
   - - "@semantic-release/github"
     - assets:
         - "*.zip"
-      # The PR comment step times out on large releases and fails the job
-      # after the release is already published. DOC-3633 / DOC-3642.
+      # Skips the GitHub plugin's success-step queries and with them the
+      # "included in version X" comments on PRs and issues and the `released`
+      # label. The associated-PR GraphQL query exceeds GitHub's execution limit
+      # on large releases and fails the job after the release is published.
+      # DOC-3633 / DOC-3642.
       successCommentCondition: false
