@@ -49,9 +49,9 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 <!-- https://spectrocloud.atlassian.net/browse/DOC-3653 -->
 
 - Palette [API](/api/introduction) requests that set a virtual local area network (VLAN) ID on the network interface
-  card (NIC) of an Edge host now fail with the HTTP 400 status code and the `EdgeNativeNicVlanFieldsMissing` error code
-  if the NIC does not also have a NIC name, an IP address, and a subnet mask. Previously, Palette accepted these
-  requests, but the Edge host did not create the
+  card (NIC) of an Edge host must now also set the NIC name, IP address, and subnet mask. Requests that omit any of
+  these values fail with the HTTP 400 status code and the `EdgeNativeNicVlanFieldsMissing` error code. Previously,
+  Palette accepted these requests, but the Edge host did not create the
   [VLAN sub-interface](../clusters/edge/site-deployment/cluster-deployment.md#vlan-sub-interfaces). Update any
   automation that sets the `vlanId` field so that it also sets the `nicName`, `ip`, and `subnet` fields. If you
   configure VLANs only in the Palette UI, no action is required.
@@ -61,14 +61,10 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 - Node pool updates that change the NIC settings of an Edge host that is already in the pool now fail with the HTTP 400
   status code and the `EdgeNativeMachinePoolEdgeHostNicUpdateForbidden` error code. Previously, Palette reported success
-  but kept the existing settings, because it applies the NIC settings of an Edge host only when you add the host to a
-  node pool. Affected settings include the NIC name, IP address, default gateway, subnet mask, DNS server, VLAN ID, and
-  secondary IP addresses. Updates that resend the current NIC settings unchanged still succeed. To change the NIC
-  settings of an Edge host in a worker pool,
-  [delete the node pool](../clusters/cluster-management/node-pool.md#delete-a-node-pool) and create it again with the
-  new settings. In a control plane pool with more than one Edge host, remove the Edge host from the pool, and then add
-  it back with the new settings. In a single-node cluster, Palette does not support changing the NIC settings of the
-  Edge host, so re-create the cluster with the new settings.
+  but kept the existing settings. Affected settings include the NIC name, IP address, default gateway, subnet mask, DNS
+  server, VLAN ID, and secondary IP addresses. Updates that resend the current NIC settings unchanged still succeed. To
+  change the NIC settings of an Edge host, refer to the steps for each pool type in
+  [Create Cluster Definition](../clusters/edge/site-deployment/cluster-deployment.md#limitations).
 
 #### Upgrade Notes {#upgrade-notes-edge-4.11.0}
 
