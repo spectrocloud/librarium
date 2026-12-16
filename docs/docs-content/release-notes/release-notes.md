@@ -21,6 +21,22 @@ tags: ["release-notes"]
 
 #### Breaking Changes {#breaking-changes-4.11.0}
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12003 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13135 -->
+
+- Palette [API](/api/introduction#response-codes) requests that fail a permission or validation check now return an HTTP
+  `4xx` response instead of an HTTP `500` response. Error codes and response bodies are unchanged.
+
+  | Request                                                                                                           | Status code |
+  | ----------------------------------------------------------------------------------------------------------------- | ----------- |
+  | Fails a permission check with the `UnAuthorizedAdminAccess` error code                                            | `401`       |
+  | Fails any other permission check                                                                                  | `403`       |
+  | Fails validation with an `InvalidName`, `InvalidParam`, or `ShouldBeInBetween` error code                         | `400`       |
+  | `POST /v1/apiKeys` or `PUT /v1/roles/{uid}` request without a `spec`, returning the `ShouldNotBeEmpty` error code | `400`       |
+
+  Update any automation, retry logic, tests, alerting rules, and direct Palette Go SDK integrations that expect an HTTP
+  `500` response for these requests.
+
 #### Upgrade Notes {#upgrade-notes-4.11.0}
 
 #### Features
