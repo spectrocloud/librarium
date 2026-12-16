@@ -63,11 +63,12 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
   status code and the `EdgeNativeMachinePoolEdgeHostNicUpdateForbidden` error code. Previously, Palette reported success
   but kept the existing settings, because it applies the NIC settings of an Edge host only when you add the host to a
   node pool. Affected settings include the NIC name, IP address, default gateway, subnet mask, DNS server, VLAN ID, and
-  secondary IP addresses. To change the NIC settings of an Edge host in a worker pool,
+  secondary IP addresses. Updates that resend the current NIC settings unchanged still succeed. To change the NIC
+  settings of an Edge host in a worker pool,
   [delete the node pool](../clusters/cluster-management/node-pool.md#delete-a-node-pool) and create it again with the
-  new settings.
-
-  <!-- TODO(DOC-3653): Add the supported steps for control plane hosts and single-node clusters, and for removing and re-adding a single host, after engineering confirms. -->
+  new settings. In a control plane pool with more than one Edge host, remove the Edge host from the pool, and then add
+  it back with the new settings. In a single-node cluster, Palette does not support changing the NIC settings of the
+  Edge host, so re-create the cluster with the new settings.
 
 #### Upgrade Notes {#upgrade-notes-edge-4.11.0}
 
