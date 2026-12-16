@@ -12,3 +12,6 @@ plugins:
   - - "@semantic-release/github"
     - assets:
         - "*.zip"
+      # The PR comment step times out on large releases and fails the job
+      # after the release is already published. DOC-3633 / DOC-3642.
+      successCommentCondition: false
