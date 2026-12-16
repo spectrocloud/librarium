@@ -21,6 +21,17 @@ tags: ["release-notes"]
 
 #### Breaking Changes {#breaking-changes-4.11.0}
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12339 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13137 -->
+
+- To improve security, Palette rejects team names that start with `system:`. Creating or renaming a team with such a
+  name fails with the `InvalidName` error code, and SSO team synchronization no longer creates these teams. Existing
+  teams whose names start with `system:` are not renamed or removed.
+
+- To improve security, the `GET /v1/cloudaccounts/cloudTypes/{cloudType}` [API endpoint](/api/introduction) now masks
+  the credentials of custom cloud accounts and returns `********` for every value, as the other cloud account endpoints
+  do. Update any automation that reads these credentials from the endpoint.
+
 #### Upgrade Notes {#upgrade-notes-4.11.0}
 
 #### Features
