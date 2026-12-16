@@ -57,6 +57,8 @@ variable values directly; those come from the template.
 
   - It is not already attached to a cluster template.
 
+  - It does not use a custom cloud, such as [Nutanix](../clusters/data-center/nutanix/nutanix.md).
+
 - Your Palette account role must include the following permissions:
 
   - `cluster.update`

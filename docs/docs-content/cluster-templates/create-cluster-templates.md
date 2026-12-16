@@ -18,6 +18,8 @@ allow environment overrides where necessary.
 
 - Detaching a cluster from a cluster template is not supported at this time.
 
+- Cluster templates do not support custom clouds, such as [Nutanix](../clusters/data-center/nutanix/nutanix.md).
+
 ## Prerequisites
 
 - The `clusterTemplate.create` permission to create cluster templates. Refer to our

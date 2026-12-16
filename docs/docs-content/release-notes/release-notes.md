@@ -21,6 +21,21 @@ tags: ["release-notes"]
 
 #### Breaking Changes {#breaking-changes-4.11.0}
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-9575 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13133 -->
+
+- [Cluster templates](../cluster-templates/cluster-templates.md) no longer support custom clouds, such as Nutanix. You
+  cannot create a cluster template for a custom cloud. For existing cluster templates that use a custom cloud, you
+  cannot deploy clusters from them or change their cluster profiles. These requests fail with the
+  `ClusterTemplateCustomCloudUnsupported` error code. Attaching a cluster that uses a custom cloud to a cluster template
+  fails with the `ClusterNotEligibleForAttach` error code.
+
+  Clusters that use a custom cloud and are already attached to a cluster template keep running, but they no longer
+  receive template updates. If any cluster attached to a cluster template uses a custom cloud, **Upgrade now** fails and
+  does not update any of the template's clusters. To manage one of these clusters through its cluster profiles instead
+  of the template, detach it from the template. Refer to
+  [Modify Cluster Templates](../cluster-templates/modify-cluster-templates.md#limitations) for more information.
+
 #### Upgrade Notes {#upgrade-notes-4.11.0}
 
 #### Features

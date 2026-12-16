@@ -26,6 +26,22 @@ flexible, version-driven management.
 
 ![Diagram showing how cluster templates reference profiles and policies as objects](/cluster-templates_modify-cluster-templates_cluster-template-links.webp)
 
+## Limitations
+
+- Cluster templates do not support custom clouds, such as [Nutanix](../clusters/data-center/nutanix/nutanix.md). The
+  following restrictions apply to cluster templates and attached clusters that use a custom cloud:
+
+  - You cannot change the cluster profiles of a cluster template that uses a custom cloud or deploy clusters from it.
+
+  - Scheduled template updates skip clusters that use a custom cloud. These clusters keep running, and Palette updates
+    the template's other clusters as usual.
+
+  - If the cluster template or any of its attached clusters uses a custom cloud, [**Upgrade now**](#overview-tab) fails
+    and does not update any cluster.
+
+  To manage a cluster that uses a custom cloud through its cluster profiles instead of the template, or to update the
+  template's other clusters with **Upgrade now**, detach the cluster from the template.
+
 ## Prerequisites
 
 - The `clusterTemplate.update` permission to modify cluster templates. Refer to our

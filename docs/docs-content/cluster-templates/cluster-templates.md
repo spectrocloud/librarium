@@ -113,6 +113,9 @@ guide.
 
 - Rollbacks are not supported at this time.
 
+- Cluster templates do not support custom clouds, such as [Nutanix](../clusters/data-center/nutanix/nutanix.md). For
+  more information, refer to [Modify Cluster Templates](./modify-cluster-templates.md#limitations).
+
 ## Next Steps
 
 Before you can use cluster templates to deploy clusters, you must first create a cluster template. To create a cluster
