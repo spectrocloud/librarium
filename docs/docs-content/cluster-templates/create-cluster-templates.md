@@ -132,7 +132,7 @@ following differences:
 
 Cluster profile variable values are assigned during the cluster deployment flow. To bring an existing cluster under a
 cluster template, refer to [Attach an Existing Cluster to a Cluster Template](./attach-cluster-to-template.md). To
-remove a cluster from its cluster template, refer to
+detach a cluster from its cluster template, refer to
 [Detach a Cluster from a Cluster Template](./detach-cluster-from-template.md).
 
 <PartialsComponent category="clusters" name="cluster-deployment-guides" />
