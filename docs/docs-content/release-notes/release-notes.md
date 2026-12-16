@@ -34,7 +34,8 @@ tags: ["release-notes"]
   | Fails validation with the `InvalidName`, `InvalidParam`, or `ShouldBeInBetween` error code                            | `400`       |
   | `POST /v1/apiKeys` or `PUT /v1/roles/{uid}` request without a `spec`, which returns the `ShouldNotBeEmpty` error code | `400`       |
 
-  Update any automation, retry logic, tests, and alerting rules that expect an HTTP `500` response for these responses.
+  Update any automation, retry logic, tests, alerting rules, and direct Palette SDK integrations that expect an HTTP
+  `500` response for these responses.
 
 #### Upgrade Notes {#upgrade-notes-4.11.0}
 
