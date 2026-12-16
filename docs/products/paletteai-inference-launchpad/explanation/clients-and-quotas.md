@@ -27,6 +27,8 @@ keywords:
   ]
 ---
 
+import ThemedImage from "@theme/ThemedImage";
+
 AI coding assistants such as Claude Code, Cursor, OpenAI Codex, and OpenCode make up many of the workloads that connect
 to a PaletteAI Inference Launchpad appliance, sending their requests to the appliance instead of to a cloud provider. A
 single appliance can serve many of these assistants at once, along with other workloads such as an internal chatbot or a
@@ -140,6 +142,19 @@ model on a client's turn. The client's workspace must follow a policy that offer
 more than one model call. The model can ask for searches or page reads in up to four rounds. After each round, the
 appliance calls the model again with the results. The last call writes the answer, so one turn makes up to five model
 calls.
+
+The following diagram shows how one turn runs.
+
+<p>
+  <ThemedImage
+    className="markdown-image"
+    alt="Flowchart of one web search turn. Each model call either answers the client or asks for a round of searches or page reads. After each round, a check of the token and cost limits either loops back to the next model call or stops the turn with HTTP 429."
+    sources={{
+      light: "/assets/docs/images/clients-and-quotas_web-search-turn.webp",
+      dark: "/assets/docs/images/clients-and-quotas_web-search-turn-dark.webp",
+    }}
+  />
+</p>
 
 The turn counts as one request, however many model calls it makes. The tokens and estimated cost of every call count
 against the client's quotas. A turn that searches uses more tokens and costs more than a turn that produces the same
