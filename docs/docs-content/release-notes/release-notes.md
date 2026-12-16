@@ -29,7 +29,7 @@ tags: ["release-notes"]
   upgrade. Before you upgrade, update any automation, script, or integration that calls the removed endpoints. Use
   `GET /v1/system/config/domain/certificates` to view the system address and certificates, and
   `PUT /v1/system/config/domain/certificates` to update them.
-  
+
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12003 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13135 -->
 
