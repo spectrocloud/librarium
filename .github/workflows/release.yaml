@@ -314,6 +314,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # semantic-release pushes the release tag over the checkout's persisted GITHUB_TOKEN credentials.
+    outputs:
+      released: ${{ steps.release-check.outputs.released }}
     steps:
       - id: checkout
         name: Checkout Repository
@@ -350,6 +352,21 @@ jobs:
           echo "CURRENT_STEP=release" >> $GITHUB_ENV
           npx semantic-release
 
+      # A tag on HEAD means a release was published, even when a later step of
+      # semantic-release fails and the job exits non-zero. Downstream jobs gate
+      # on this output instead of the release job's result. See DOC-3643.
+      - name: Check whether a release was published
+        id: release-check
+        if: ${{ always() }}
+        run: |
+          tags="$(git tag --points-at HEAD)"
+          echo "Tags at HEAD: ${tags:-none}"
+          if [ -n "$tags" ]; then
+            echo "released=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "released=false" >> "$GITHUB_OUTPUT"
+          fi
+
       - name: Slack Notification on Failure
         if: ${{ failure() }}
         uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
@@ -365,7 +382,7 @@ jobs:
   post-release-processing:
     name: "Post Release Processing"
     needs: [release]
-    if: ${{ always() && needs.release.result == 'success' }}
+    if: ${{ always() && needs.release.outputs.released == 'true' }}
     permissions:
       contents: read
       actions: read # Must cover what post_release.yaml requests.
@@ -381,6 +398,6 @@ jobs:
   algolia-crawler:
     name: "Algolia Crawler"
     needs: [release]
-    if: ${{ always() && needs.release.result == 'success' }}
+    if: ${{ always() && needs.release.outputs.released == 'true' }}
     uses: ./.github/workflows/aloglia_crawler.yaml
     secrets: inherit
