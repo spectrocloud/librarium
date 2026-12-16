@@ -64,8 +64,9 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 - Edge hosts in appliance mode that use Palette eXtended Kubernetes Edge (PXK-E), including FIPS-compliant PXK-E, now
   start the Kubelet as `/usr/bin/kubelet`, a symbolic link to `/usr/local/bin/kubelet`. Security scanners that look for
-  the Kubelet at the standard kubeadm path, such as the DISA Kubernetes STIG SCAP benchmark, can now find it. The change
-  does not affect the Kubelet binary, version, configuration, or flags.
+  the Kubelet at the standard kubeadm path can now find it. One example is the Security Content Automation Protocol
+  (SCAP) benchmark for the Defense Information Systems Agency (DISA) Kubernetes Security Technical Implementation Guide
+  (STIG). The change does not affect the Kubelet binary, version, configuration, or flags.
 
 #### Bug Fixes
 
