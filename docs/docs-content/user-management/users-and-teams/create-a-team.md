@@ -12,10 +12,10 @@ that grants them access to resources. By grouping users together, you can manage
 
 ## Team Name Requirements
 
-Team names cannot start with `system:`. Palette uses team names as Kubernetes OpenID Connect (OIDC) group names for your
+Team names cannot start with `system:`. Palette uses team names as Kubernetes OpenID Connect group names for your
 clusters, and the `system:` prefix is reserved for Kubernetes system groups. Palette rejects requests that create or
-rename a team with a name that starts with `system:` and returns the `InvalidName` error code. SSO team synchronization
-does not create teams with a name that starts with `system:`.
+rename a team with this prefix and returns the `InvalidName` error code. SSO team synchronization does not create such
+teams.
 
 Existing teams whose names start with `system:` are not renamed or removed.
 
