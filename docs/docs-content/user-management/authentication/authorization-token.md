@@ -62,6 +62,8 @@ any scripts and integrations that call it to use `POST /v1/auth/refresh` instead
 
 :::
 
+The following example shows how to refresh the authorization token.
+
 ```bash
 curl --location 'https://api.spectrocloud.com/v1/auth/refresh' \
 --header 'Content-Type: application/json' \
@@ -76,25 +78,16 @@ Replace `<authorization-token>` with your current authorization token.
 The response contains a new authorization token, which is valid for the tenant's session timeout from the time of the
 refresh. Use the new authorization token in the `Authorization` header to make API requests.
 
-You cannot refresh an expired token. If your token has expired, request a new one. Refer to
-[Acquire Authorization Token](#acquire-authorization-token).
-
-The following example shows how to refresh the authorization token. The token in the request body is shortened.
-
-```bash hideClipboard
-curl --location 'https://api.spectrocloud.com/v1/auth/refresh' \
---header 'Content-Type: application/json' \
---header 'Accept: application/json' \
---data-raw '{
-  "token": "eyJhbGc.........."
-}'
-```
+The following example shows the response to a refresh request. The token in the response is shortened.
 
 ```json hideClipboard
 {
   "Authorization": "eyJhbGc.........."
 }
 ```
+
+You cannot refresh an expired token. If your token has expired, request a new one. Refer to
+[Acquire Authorization Token](#acquire-authorization-token).
 
 ## Authorization Tokens and Passkeys
 
