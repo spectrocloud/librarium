@@ -45,7 +45,7 @@ Use the following steps to create a new host cluster so that you can add Edge ho
     the new settings.
 
   - In a control plane pool with only one Edge host, such as in a single-node cluster, Palette does not support changing
-    them. Set them before you create the cluster, or re-create the cluster with the new settings.
+    these settings. Set them before you create the cluster, or re-create the cluster with the new settings.
 
 <!-- prettier-ignore-start -->
 
