@@ -21,6 +21,16 @@ tags: ["release-notes"]
 
 #### Breaking Changes {#breaking-changes-4.11.0}
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12003 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13135 -->
+
+- Palette API requests that are refused for permission or validation reasons now return a `4xx` status code instead of
+  `500`. Permission refusals return `403`, except `UnAuthorizedAdminAccess`, which returns `401`. Validation refusals
+  (`InvalidName`, `InvalidParam`, and `ShouldBeInBetween`) return `400`. `POST /v1/apiKeys` and `PUT /v1/roles/{uid}`
+  requests without a `spec` return `400` with the `ShouldNotBeEmpty` error code. Error codes and response bodies are
+  unchanged. Update any automation, retry logic, tests, and alerting rules that expect a `500` status code for these
+  responses.
+
 #### Upgrade Notes {#upgrade-notes-4.11.0}
 
 #### Features

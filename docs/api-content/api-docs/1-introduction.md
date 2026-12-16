@@ -93,9 +93,9 @@ The API returns standard HTTP response codes:
 | 200           | Request succeeded. The response payload will vary depending upon the API. Refer to the respective API response schema.                  |
 | 201           | A resource was successfully created. The response payload contains the `uid` of the created resource.                                   |
 | 204           | Response without any content for a successful operation. These operations include update, delete and the other actions on the resource. |
-| 400           | Bad request. The request does not adhere to the API request payload schema.                                                             |
-| 401           | Missing authorization token or invalid authorization token.                                                                             |
-| 403           | The API operation is forbidden for the user.                                                                                            |
+| 400           | Bad request. The request does not adhere to the API request payload schema or contains invalid parameters or values.                    |
+| 401           | Missing authorization token or invalid authorization token. Also returned when a system API is called without admin access.             |
+| 403           | The API operation is forbidden for the user. Also returned when a sign-in attempt involves an inactive tenant or an inactive user.      |
 | 404           | The resource or the dependent resource is not found for the operation.                                                                  |
 | 500           | Operational error. For 500 error code, the server responds with an explicit error code and an error message.                            |
 
