@@ -51,7 +51,7 @@ Use the authorization token in the `Authorization` header to make API requests.
 
 ## Refresh Authorization Token
 
-To refresh the authorization token, use the `v1/auth/refresh` endpoint with a POST request, and provide your current
+To refresh the authorization token, use the `v1/auth/refresh` endpoint with a POST request and provide your current
 authorization token in the request body. Palette does not issue a separate refresh token.
 
 :::warning
