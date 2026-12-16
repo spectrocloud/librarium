@@ -57,7 +57,7 @@ authorization token in the request body. Palette does not issue a separate refre
 :::warning
 
 The `GET /v1/auth/refresh/{token}` endpoint, which takes the authorization token in the URL path, is deprecated. Update
-any scripts and integrations that call it to use `POST /v1/auth/refresh` instead. Refer to the
+any scripts and integrations that call the deprecated endpoint to use `POST /v1/auth/refresh` instead. Refer to the
 [Deprecations](../../release-notes/announcements.md#deprecations) table for the removal timeline.
 
 :::
