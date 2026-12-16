@@ -30,11 +30,11 @@ export function findingsChannel({ event, caseName, ref }) {
  */
 export function failureNotice({ event, caseName, ref, results }, runUrl) {
   if (event === "schedule" && (results.includes("failure") || results.includes("cancelled"))) {
-    return `Broken link research failed this week. Details: ${runUrl}`;
+    return `The broken link run failed this week. Details: ${runUrl}`;
   }
   if (event === "workflow_dispatch" && results.includes("failure")) {
     if (findingsChannel({ event, caseName, ref }) === "team") {
-      return `Broken link research, run by hand, failed. Details: ${runUrl}`;
+      return `The broken link run, started by hand, failed. Details: ${runUrl}`;
     }
   }
   return null;
