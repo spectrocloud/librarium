@@ -9,7 +9,7 @@ name: Post Release Processing
 
 on:
   # Refresh the fallback packs and CVE artifacts even when no release runs.
-  # Twice weekly keeps them inside the 7-day artifact retention window. See DOC-3645.
+  # Twice weekly with 14-day retention leaves slack for a missed run. See DOC-3645.
   schedule:
     - cron: '0 6 * * 2,5'
   workflow_call:
@@ -33,6 +33,10 @@ env:
 permissions:
   contents: read
   actions: read # The cached-build fallback lists and downloads artifacts from earlier runs.
+
+concurrency:
+  group: post-release-processing
+  cancel-in-progress: false
 
 jobs:
 
@@ -79,7 +83,7 @@ jobs:
             build/packs
             .docusaurus/packs-integrations
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
 
       - name: Upload Built Security Bulletins
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -87,7 +91,7 @@ jobs:
           name: "security-bulletins"
           path: .docusaurus/security-bulletins/default/data.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
 
       - name: Upload Built Pack CVEs
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
@@ -95,4 +99,16 @@ jobs:
           name: "pack-cves"
           path: .docusaurus/pack-cves/default/data.json
           if-no-files-found: error
-          retention-days: 7
+          retention-days: 14
+
+      - name: Slack Notification on Failure
+        if: ${{ failure() }}
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
+          SLACK_USERNAME: "spectromate"
+          SLACK_ICON_EMOJI: ":robot_panic:"
+          SLACK_COLOR: "danger"
+          SLACKIFY_MARKDOWN: true
+          ENABLE_ESCAPES: true
+          SLACK_MESSAGE: "Post Release Processing failed for `${{ github.workflow }}` in `${{ github.repository }}`. [View details](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
