@@ -26,7 +26,7 @@ tags: ["release-notes"]
 
 - Self-hosted Palette and Palette VerteX no longer provide the `GET /v1/system/config/domain` and
   `PATCH /v1/system/config/domain` system [API endpoints](/api/introduction), so calls to these endpoints fail after you
-  upgrade. Before you upgrade, update any automation, script, or integration that calls them to use
+  upgrade. Before you upgrade, update any automation, script, or integration that calls the removed endpoints. Use
   `GET /v1/system/config/domain/certificates` to view the system address and certificates, and
   `PUT /v1/system/config/domain/certificates` to update them.
 
