@@ -31,6 +31,14 @@ tags: ["release-notes"]
 
 #### Deprecations and Removals
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12360 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13138 -->
+
+- Palette removes the deprecated `POST /v1/users/kubectl/session`, `GET /v1/users/kubectl/session/{sessionUid}`, and
+  `DELETE /v1/users/kubectl/session/{sessionUid}` [API endpoints](/api/introduction). They supported web-based
+  `kubectl`, which Palette no longer provides, and have no replacement. Remove any calls to them from your automation,
+  scripts, and integrations.
+
 ### Edge
 
 <!-- release-notes-edge-callout-4.11.0-start -->
