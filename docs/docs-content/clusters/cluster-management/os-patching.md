@@ -34,8 +34,8 @@ The following options are available for OS patching:
 You can use a combination of these options to patch the operating system to the latest version. For example, you can
 patch OS on boot, set up scheduled patching every month, and also perform on-demand patches at any given point in time.
 
-All three options run on tainted nodes. OS patching tolerates any taint with the `NoSchedule` or `NoExecute` effect. For
-more information, refer to
+OS patching tolerates any taint with the `NoSchedule` or `NoExecute` effect, so all three options run on tainted nodes.
+For more information, refer to
 [Tolerations for Node Maintenance Tasks](./node-pool.md#tolerations-for-node-maintenance-tasks).
 
 Palette offers the option to provide custom node drain configuration, which gives you fine-grained control of drain

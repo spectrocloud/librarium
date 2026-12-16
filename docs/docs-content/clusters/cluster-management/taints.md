@@ -17,8 +17,9 @@ you plan to run conformance scans on the cluster, review the
 [conformance scan node pool requirements](./compliance-scan.md#node-pool-requirements) before you apply taints.
 
 Node maintenance tasks that Palette runs, such as OS patching and certificate renewal, tolerate any taint with the
-`NoSchedule` or `NoExecute` effect and run on tainted nodes. Other Palette system pods do not. For more information,
-refer to [Tolerations for Node Maintenance Tasks](./node-pool.md#tolerations-for-node-maintenance-tasks).
+`NoSchedule` or `NoExecute` effect and run on tainted nodes. Other pods on the cluster, including Palette system pods,
+do not. For more information, refer to
+[Tolerations for Node Maintenance Tasks](./node-pool.md#tolerations-for-node-maintenance-tasks).
 
 :::tip
 

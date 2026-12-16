@@ -118,8 +118,8 @@ pool.
 
 Palette runs maintenance tasks on individual nodes, such as OS patching and certificate renewal. These tasks tolerate
 any taint with the `NoSchedule` or `NoExecute` effect, so they run on tainted nodes without any change to your taints or
-cluster profile. The tolerations match every such taint on a node, whether you apply it to a node pool, to a single
-node, or with `kubectl`, and they apply on every cluster type where the task runs.
+cluster profile. The tolerations match the taint whether you apply it to a node pool, to a single node, or with
+`kubectl`. They apply on every cluster type where the task runs.
 
 Node maintenance tasks include the following:
 
@@ -141,7 +141,7 @@ following:
   that these pods can run, or [dedicate a node pool for system pods](#dedicated-system-pod-pool) on EKS and GKE
   clusters.
 
-- Backup pods and SBOM scan pods. For conformance scans, refer to the
+- Backup pods, SBOM scan pods, and conformance scan pods. For conformance scans, refer to the
   [conformance scan node pool requirements](./compliance-scan.md#node-pool-requirements).
 
 - Pods from the packs in your cluster profile. A pack's pods tolerate a custom taint only if the pack includes a
@@ -213,7 +213,7 @@ You set node-level taints and labels in the Palette UI on each host row inside t
 Native node pool. The controls are available both during cluster creation and when you edit a node pool on an existing
 cluster.
 
-:::info
+:::warning
 
 Do not apply node-level taints with the `NoSchedule` or `NoExecute` effect to every node in a cluster. Palette relies on
 system pods that run continuously to carry out cluster operations and report cluster status back to Palette. These pods
@@ -221,10 +221,11 @@ tolerate the control-plane taint and a small set of named taints, but do not tol
 no node accepts them, they stay Pending, cluster operations fail, and the cluster does not report ready. Leave at least
 one node untainted, or apply only the `PreferNoSchedule` effect on the affected nodes.
 
-Node maintenance tasks, such as certificate renewal and Edge host upgrades, tolerate custom taints and run on tainted
-nodes. Refer to [Tolerations for Node Maintenance Tasks](#tolerations-for-node-maintenance-tasks).
-
 :::
+
+Node maintenance tasks, such as certificate renewal and Edge host upgrades, tolerate node-level taints with the
+`NoSchedule` or `NoExecute` effect and run on tainted nodes. For more information, refer to
+[Tolerations for Node Maintenance Tasks](#tolerations-for-node-maintenance-tasks).
 
 ### How Pool-level and Node-level Values Interact
 
