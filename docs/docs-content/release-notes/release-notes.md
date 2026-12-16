@@ -24,12 +24,17 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12003 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13135 -->
 
-- Palette API requests that are refused for permission or validation reasons now return a `4xx` status code instead of
-  `500`. Permission refusals return `403`, except `UnAuthorizedAdminAccess`, which returns `401`. Validation refusals
-  (`InvalidName`, `InvalidParam`, and `ShouldBeInBetween`) return `400`. `POST /v1/apiKeys` and `PUT /v1/roles/{uid}`
-  requests without a `spec` return `400` with the `ShouldNotBeEmpty` error code. Error codes and response bodies are
-  unchanged. Update any automation, retry logic, tests, and alerting rules that expect a `500` status code for these
-  responses.
+- Palette [API](/api/introduction#response-codes) requests that fail a permission or validation check now return an HTTP
+  `4xx` response instead of an HTTP `500` response. Error codes and response bodies are unchanged.
+
+  | Request                                                                                                               | Status code |
+  | --------------------------------------------------------------------------------------------------------------------- | ----------- |
+  | Fails a permission check with the `UnAuthorizedAdminAccess` error code                                                | `401`       |
+  | Fails any other permission check                                                                                      | `403`       |
+  | Fails validation with the `InvalidName`, `InvalidParam`, or `ShouldBeInBetween` error code                            | `400`       |
+  | `POST /v1/apiKeys` or `PUT /v1/roles/{uid}` request without a `spec`, which returns the `ShouldNotBeEmpty` error code | `400`       |
+
+  Update any automation, retry logic, tests, and alerting rules that expect an HTTP `500` response for these responses.
 
 #### Upgrade Notes {#upgrade-notes-4.11.0}
 
