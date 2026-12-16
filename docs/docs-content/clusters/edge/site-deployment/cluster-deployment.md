@@ -257,8 +257,8 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 
     :::warning
 
-    After you create the cluster, you will not be able to change the IP address or NIC of your existing Edge hosts
-    unless you remove and re-add them back to the cluster.
+    After you create the cluster, you cannot change the IP address or other NIC settings of its Edge hosts. To change
+    them, refer to the steps for each pool type in [Limitations](#limitations).
 
     :::
 
@@ -480,8 +480,8 @@ avoid dropping below quorum while you swap a host. Refer to
 
 :::warning
 
-After you add the Edge host to your cluster, you will not be able to change its IP address unless you remove and re-add
-them back to the cluster.
+After you add the Edge host to your cluster, you cannot change its IP address or other NIC settings. To change them,
+refer to the steps for each pool type in [Limitations](#limitations-1).
 
 :::
 
