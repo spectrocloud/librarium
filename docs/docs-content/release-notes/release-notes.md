@@ -24,11 +24,12 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12190 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13136 -->
 
-- To improve security, Palette now validates the URL of webhook alert channels when you create or update them. Palette
-  rejects URLs that point to loopback, link-local, cloud metadata, private, carrier-grade NAT (CGNAT), or reserved
-  addresses, URLs that cannot be resolved, and URLs that include user credentials. Rejected requests fail with a `400`
-  status code. Self-hosted Palette and Palette VerteX accept private and CGNAT addresses. Existing webhooks are not
-  affected.
+- To improve security, Palette now validates webhook URLs when you create or update a webhook. Palette rejects URLs that
+  include user credentials, URLs whose hostname does not resolve, and URLs that point to loopback, link-local, cloud
+  metadata, private, carrier-grade NAT (CGNAT), or reserved addresses. Rejected requests fail with an HTTP 400 response.
+  Self-hosted Palette and Palette VerteX accept private and CGNAT addresses. Palette does not validate existing webhooks
+  until you update them. Before you create or update a webhook, check that its URL meets the
+  [URL requirements](../clusters/cluster-management/health-alerts.md#url-requirements).
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12190 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13136 -->
@@ -36,9 +37,10 @@ tags: ["release-notes"]
 - To improve security, the `PUT /v1/projects/{uid}/preferences/clusterSettings/nodesAutoRemediationSetting`,
   `GET /v1/projects/{uid}/preferences/clusterSettings`, and `POST` and `PUT /v1/projects/{uid}/macros` Palette
   [API endpoints](/api/introduction) now check the caller's permissions on the project in the request path. Requests
-  from callers without the required permission on that project return `403`, or `404` when the project is not visible to
-  the caller. For the cluster settings endpoints, a `ProjectUid` header that differs from the project UID in the path
-  returns `403`. Updating existing project macros requires the `macro.update` permission.
+  from callers without the required permission on that project fail with an HTTP 403 response, or with an HTTP 404
+  response when the project is not visible to the caller. For the cluster settings endpoints, requests with a
+  `ProjectUid` header that differs from the project UID in the path also fail with an HTTP 403 response. Updating
+  existing project macros requires the `macro.update` permission.
 
 #### Upgrade Notes {#upgrade-notes-4.11.0}
 

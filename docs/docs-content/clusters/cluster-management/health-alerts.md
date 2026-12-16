@@ -52,7 +52,8 @@ The Palette Management Server relies on the following to trigger Cluster-health 
 
     - **Alert type** - ClusterHealth
     - **Method** - POST to Post the alert message to the hooked target
-    - **URL** - URL of the target to be hooked to receive alerts
+    - **URL** - URL of the target to be hooked to receive alerts. The URL must meet the
+      [URL requirements](#url-requirements).
     - **Body** - JSON formatted alert message
     - **Headers** - Optional header as key-value pair depending on the target
     - **Active** - Enable to Disable the Webhook
@@ -61,10 +62,16 @@ The Palette Management Server relies on the following to trigger Cluster-health 
 
 ### URL Requirements
 
-Palette validates the webhook URL when you create or update a webhook. Palette rejects URLs that include user
-credentials or that point to a loopback, link-local, cloud metadata, private, carrier-grade NAT (CGNAT), or reserved
-address, or that use a hostname that does not resolve. Palette returns an HTTP `400` status code for a rejected URL and
-does not save the webhook.
+Palette validates the webhook URL when you create or update a webhook, and rejects the URL in the following cases:
 
-Self-hosted Palette and Palette VerteX accept private and CGNAT addresses. Palette SaaS rejects them. Existing webhooks
-that you saved before you upgrade are not affected.
+- The URL includes user credentials.
+
+- The URL uses a hostname that does not resolve.
+
+- The URL points to a loopback, link-local, cloud metadata, or reserved address.
+
+- The URL points to a private or carrier-grade NAT (CGNAT) address. This applies only to Palette SaaS. Self-hosted
+  Palette and Palette VerteX accept these addresses.
+
+Palette does not save a webhook with a rejected URL, and the request fails with an HTTP 400 response. Palette does not
+validate existing webhooks until you update them.
