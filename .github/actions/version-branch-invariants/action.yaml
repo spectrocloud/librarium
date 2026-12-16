@@ -1,0 +1,67 @@
+name: "Version branch invariants"
+description: "Check that a version branch keeps itself out of search engine indexes: the static/robots.txt content and the noIndex property in docusaurus.config.js."
+inputs:
+  fail_on_drift:
+    description: "Fail the step when the branch violates the invariant. Set to false when the caller repairs the branch instead of reporting it."
+    required: false
+    default: "false"
+outputs:
+  robots_drift:
+    description: "'true' when static/robots.txt is missing or does not hold the expected content."
+    value: ${{ steps.check.outputs.robots_drift }}
+  noindex_drift:
+    description: "'true' when docusaurus.config.js does not set the noIndex property."
+    value: ${{ steps.check.outputs.noindex_drift }}
+  drift:
+    description: "'true' when the branch violates either part of the invariant."
+    value: ${{ steps.check.outputs.drift }}
+runs:
+  using: "composite"
+  steps:
+    - name: Check static/robots.txt and docusaurus.config.js
+      id: check
+      shell: bash
+      env:
+        FAIL_ON_DRIFT: ${{ inputs.fail_on_drift }}
+      run: |
+        set -euo pipefail
+
+        robots_drift=false
+        noindex_drift=false
+
+        robots_file="static/robots.txt"
+        if [ ! -f "$robots_file" ]; then
+          printf '::error file=static/robots.txt::static/robots.txt is missing from the version branch.\n'
+          robots_drift=true
+        elif ! grep -Fxq 'User-agent: *' "$robots_file" || ! grep -Fxq 'Disallow: /' "$robots_file"; then
+          printf '::error file=static/robots.txt::static/robots.txt must contain "User-agent: *" and "Disallow: /".\n'
+          robots_drift=true
+        fi
+
+        # The noIndex property is inserted next to trailingSlash in the top-level config object, so a top-level
+        # property is the only place it counts. Prettier indents top-level properties by two spaces, so the pattern
+        # matches only that property. Like scripts/noindex_docusaurus_config.js, it accepts any value.
+        if ! grep -Eq '^  noIndex:' "docusaurus.config.js"; then
+          printf '::error file=docusaurus.config.js::docusaurus.config.js must set the noIndex property.\n'
+          noindex_drift=true
+        fi
+
+        drift=false
+        if [ "$robots_drift" = true ] || [ "$noindex_drift" = true ]; then
+          drift=true
+        fi
+
+        {
+          printf 'robots_drift=%s\n' "$robots_drift"
+          printf 'noindex_drift=%s\n' "$noindex_drift"
+          printf 'drift=%s\n' "$drift"
+        } >> "$GITHUB_OUTPUT"
+
+        if [ "$drift" = true ]; then
+          printf 'The version branch violates the robots.txt or noIndex invariant.\n' >> "$GITHUB_STEP_SUMMARY"
+          if [ "$FAIL_ON_DRIFT" = true ]; then
+            exit 1
+          fi
+        else
+          printf 'The version branch satisfies the robots.txt and noIndex invariant.\n' >> "$GITHUB_STEP_SUMMARY"
+        fi
