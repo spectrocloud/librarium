@@ -48,7 +48,8 @@ To make changes to a linked cluster profile, you must
 profile and [update the version referenced](./modify-cluster-templates.md#update-cluster-profile-version) in the cluster
 template. This ensures that all clusters using the cluster template have identical software stacks, preventing
 configuration drift that can naturally occur with inline, on-the-fly updates, or by using different cluster profile
-versions. Each cluster can be attached to only one cluster template at a time, further guarding against drift.
+versions. Each cluster can be attached to only one cluster template at a time, further guarding against drift. To end a
+template's governance of a cluster, [detach the cluster](./detach-cluster-from-template.md) from the template.
 
 A cluster profile version cannot be linked to a cluster template if that profile version is already being used by a
 cluster that is not attached to a cluster template. Likewise, if deploying a cluster using the cluster profile workflow,
@@ -108,8 +109,6 @@ For more information, refer to our
 guide.
 
 ## Limitations
-
-- Detaching a cluster from a cluster template is not supported at this time.
 
 - Rollbacks are not supported at this time.
 

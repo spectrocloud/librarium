@@ -14,10 +14,6 @@ fleet of clusters. By referencing [cluster profiles](../profiles/cluster-profile
 and [macros](../clusters/cluster-management/macros.md), clusters attached to cluster templates remain consistent and
 allow environment overrides where necessary.
 
-## Limitations
-
-- Detaching a cluster from a cluster template is not supported at this time.
-
 ## Prerequisites
 
 - The `clusterTemplate.create` permission to create cluster templates. Refer to our
@@ -135,8 +131,9 @@ following differences:
 - When viewing the cluster attached to the cluster template, an additional **Templates** tab is available.
 
 Cluster profile variable values are assigned during the cluster deployment flow. To bring an existing cluster under a
-cluster template, refer to [Attach an Existing Cluster to a Cluster Template](./attach-cluster-to-template.md). After a
-cluster template is attached to a cluster, it cannot be detached.
+cluster template, refer to [Attach an Existing Cluster to a Cluster Template](./attach-cluster-to-template.md). To
+remove a cluster from its cluster template, refer to
+[Detach a Cluster from a Cluster Template](./detach-cluster-from-template.md).
 
 <PartialsComponent category="clusters" name="cluster-deployment-guides" />
 

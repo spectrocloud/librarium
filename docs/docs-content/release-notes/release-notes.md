@@ -25,6 +25,15 @@ tags: ["release-notes"]
 
 #### Features
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-11951 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12949 -->
+
+- You can now detach a cluster from its [cluster template](../cluster-templates/cluster-templates.md). The cluster keeps
+  its current configuration, and Palette creates a new version of each cluster profile that the cluster uses. Detaching
+  does not repave the cluster or change its workloads. You can also cancel a pending attachment before the template
+  applies its configuration to the cluster. Refer to
+  [Detach a Cluster from a Cluster Template](../cluster-templates/detach-cluster-from-template.md) for more information.
+
 #### Improvements
 
 #### Bug Fixes
