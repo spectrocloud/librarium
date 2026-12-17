@@ -11,6 +11,12 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## December 18, 2026 - PaletteAI VM Launchpad TBD {#vm-launchpad-tbd}
+
+<!-- VM LAUNCHPAD RELEASE NOTES TICKET: DOC-3664 -->
+
+This release delivers version TBD of the PaletteAI VM Launchpad appliance, which runs on Palette TBD.
+
 ## December 13, 2026 - Release 4.10.58 {#release-notes-4.10.c}
 
 ### Security Notices
