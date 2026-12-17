@@ -354,10 +354,13 @@ jobs:
 
       # A tag on HEAD that exists on origin means a release was published, even
       # when a later step of semantic-release fails and the job exits non-zero.
-      # Downstream jobs run when the release job succeeds, as before, and also
-      # when it failed after publishing a release. They must keep running on
-      # days with no release so the pack and CVE fallback artifacts do not
-      # expire and search stays indexed. See DOC-3643.
+      # HEAD can also carry a tag from an earlier run, so released=true does not
+      # always mean this run published a release. Downstream jobs run when the
+      # release job succeeds (except on a cancelled run) and also when it failed
+      # but a release was published. They must keep running on days with no
+      # release so the pack and CVE fallback artifacts do not expire and search
+      # stays indexed. If origin cannot be reached, the release is treated as
+      # published so a transient error does not skip the jobs. See DOC-3643.
       - name: Check whether a release was published
         id: release-check
         if: ${{ !cancelled() }}
@@ -369,7 +372,22 @@ jobs:
             if [ -z "$tag" ]; then
               continue
             fi
-            if [ -n "$(git ls-remote --tags origin "refs/tags/${tag}")" ]; then
+            on_origin=""
+            checked=false
+            for attempt in 1 2 3; do
+              if on_origin="$(git ls-remote --tags origin "refs/tags/${tag}")"; then
+                checked=true
+                break
+              fi
+              echo "::warning::git ls-remote failed for ${tag} (attempt ${attempt} of 3)."
+              if [ "$attempt" -lt 3 ]; then
+                sleep 10
+              fi
+            done
+            if [ "$checked" = "false" ]; then
+              echo "::warning::Could not check whether ${tag} is on origin. Treating the release as published so the post-release jobs run."
+              published=true
+            elif [ -n "$on_origin" ]; then
               echo "Tag ${tag} exists on origin."
               published=true
             else
