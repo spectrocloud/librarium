@@ -286,8 +286,6 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
-            template: "api.mustache",
-            // Customize API MDX with mustache template
             hideSendButton: true,
           },
           emc: {
@@ -298,8 +296,6 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
-            template: "api.mustache",
-            // Customize API MDX with mustache template
             hideSendButton: true,
           },
           artifactStudio: {
@@ -310,8 +306,6 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
-            template: "api.mustache",
-            // Customize API MDX with mustache template
             hideSendButton: true,
           },
         },
