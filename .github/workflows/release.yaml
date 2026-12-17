@@ -354,8 +354,10 @@ jobs:
 
       # A tag on HEAD that exists on origin means a release was published, even
       # when a later step of semantic-release fails and the job exits non-zero.
-      # Downstream jobs gate on this output instead of the release job's result.
-      # See DOC-3643.
+      # Downstream jobs run when the release job succeeds, as before, and also
+      # when it failed after publishing a release. They must keep running on
+      # days with no release so the pack and CVE fallback artifacts do not
+      # expire and search stays indexed. See DOC-3643.
       - name: Check whether a release was published
         id: release-check
         if: ${{ !cancelled() }}
@@ -391,7 +393,7 @@ jobs:
   post-release-processing:
     name: "Post Release Processing"
     needs: [release]
-    if: ${{ !cancelled() && needs.release.outputs.released == 'true' }}
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.outputs.released == 'true') }}
     permissions:
       contents: read
       actions: read # Must cover what post_release.yaml requests.
@@ -407,6 +409,6 @@ jobs:
   algolia-crawler:
     name: "Algolia Crawler"
     needs: [release]
-    if: ${{ !cancelled() && needs.release.outputs.released == 'true' }}
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.outputs.released == 'true') }}
     uses: ./.github/workflows/aloglia_crawler.yaml
     secrets: inherit
