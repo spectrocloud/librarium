@@ -155,8 +155,8 @@ To run an already deployed model on additional nodes, change the model's nodes f
 
 1. From the left main menu, select **Cluster**, and then select the **Models** tab.
 
-2. On the model's row, open the three-dot menu and select **Serving configuration**. The nodes and the GPU width open on
-   the placement that the model already has.
+2. On the model's row, open the three-dot menu and select **Run configuration**. The nodes and the GPU width open on the
+   placement that the model already has.
 
 3. In **Nodes**, select each additional node. **Save** becomes available after you change a value.
 
