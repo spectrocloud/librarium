@@ -64,6 +64,9 @@ clearing a backlog, and turn it back on afterward.
 
 6. Choose the dimension to limit: **requests**, **tokens**, or **cost**.
 
+   - To cap what [web search turns](../explanation/clients-and-quotas.md#web-search-turns) spend, choose **Tokens** or
+     **Cost**, not **Requests**.
+
 7. Choose the window the limit applies over: **hour** or **day**. Day limits reset at midnight UTC. Hour limits reset at
    the top of each UTC hour.
 

@@ -49,6 +49,11 @@ Usage** tab, which reports configured limits rather than usage over a period.
 | **total tokens**  | Input tokens plus output tokens across every request in the period.                                                                                                                                                                                                                                   |
 | **est. cost**     | The estimated cost of every request in the period, both local and external. The appliance multiplies each request's tokens by the per-model rates in effect when it served the request, with cached prompt tokens at the cache-read rate. Refer to [How Cost Is Calculated](#how-cost-is-calculated). |
 
+A turn that searches the web as a tool can make up to five model calls. The token tiles and **est. cost** include every
+call, and **requests** counts the turn once. The **By Model**, **By Client**, and **Quota Usage** tabs count the turn
+the same way. The console shows one total for the turn, not a figure for each call. Refer to
+[Usage Pricing: Web Search Turns](../explanation/usage-pricing.md#web-search-turns).
+
 ### How Cost Is Calculated
 
 Every model carries four rates, each in dollars per 1 million tokens. The estimated cost of a request is the sum of each
@@ -274,6 +279,9 @@ set the limits themselves, refer to [Set and Manage Client Quotas](../how-to-gui
 
 Each meter reads as a percentage followed by its window, such as `62% /hr`. Meters that do not fit the column width
 collapse behind a `+N` chip that lists the rest. These columns sort, and the table sorts by client name by default.
+
+A meter can read above 100 percent after the appliance stops a web search turn partway. Refer to
+[Clients and Quotas: Web Search Turns](../explanation/clients-and-quotas.md#web-search-turns).
 
 A dimension with no configured limit reports a state instead of meters.
 

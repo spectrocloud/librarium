@@ -27,6 +27,8 @@ keywords:
   ]
 ---
 
+import ThemedImage from "@theme/ThemedImage";
+
 AI coding assistants such as Claude Code, Cursor, OpenAI Codex, and OpenCode make up many of the workloads that connect
 to a PaletteAI Inference Launchpad appliance, sending their requests to the appliance instead of to a cloud provider. A
 single appliance can serve many of these assistants at once, along with other workloads such as an internal chatbot or a
@@ -132,6 +134,43 @@ consumed.
 A client at 100% of a limit shows **Reached limit**. Further requests are throttled until the window resets or an
 operator raises the ceiling. For every field the console reports on **Quota Usage** and the other **Usage** tabs, refer
 to [Usage Metrics Reference](../reference/usage-metrics-reference.md#quota-usage-tab).
+
+### Web Search Turns
+
+If **When to search** is **Model decides (offered as a tool)**, the appliance offers the search and reader tools to the
+model on a client's turn. The client's workspace must follow a policy that offers the web tools. One turn can then make
+more than one model call. The model can ask for searches or page reads in up to four rounds. After each round, the
+appliance calls the model again with the results. The last call writes the answer, so one turn makes up to five model
+calls.
+
+The following diagram shows how one turn runs.
+
+<p>
+  <ThemedImage
+    className="markdown-image"
+    alt="Flowchart of one web search turn. Each model call either answers the client or asks for a round of searches or page reads. After each round, a check of the token and cost limits either loops back to the next model call or stops the turn with HTTP 429."
+    sources={{
+      light: "/assets/docs/images/clients-and-quotas_web-search-turn.webp",
+      dark: "/assets/docs/images/clients-and-quotas_web-search-turn-dark.webp",
+    }}
+  />
+</p>
+
+The turn counts as one request, however many model calls it makes. The tokens and estimated cost of every call count
+against the client's quotas. A turn that searches uses more tokens and costs more than a turn that produces the same
+answer without a search.
+
+Before each model call after the first, the appliance checks whether the client's token and cost limits can hold the
+next call. If they cannot, the appliance stops the turn. The client receives HTTP `429 Too Many Requests` with the
+reason for the stop. The client receives no part of the answer. A request limit cannot stop a turn partway, because the
+calls after the first add no request.
+
+The model calls that already ran stay charged. These charges can push the client above its limit. The client's
+consumption on **Quota Usage** can then read above 100%, and the client shows **Reached limit** until the window resets
+or an operator raises the limit.
+
+Only models on the appliance get the web tools, so none of this applies to a turn that goes to an external provider. To
+offer the web tools, refer to [Configure Web Tools](../how-to-guides/configure-web-tools.md).
 
 ### Historical Reporting
 

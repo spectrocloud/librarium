@@ -220,6 +220,17 @@ its own.
 On the **Overview** page, the **Vision preprocessing** card counts **images read by an external model**. For which
 clients the external reader serves, refer to [An External Reader](./vision-preprocessing.md#an-external-reader).
 
+### Web Search Turns
+
+When the model searches the web or reads a page as a tool, one turn can make more than one model call. The estimated
+cost of the turn is the sum of the cost of each call. The appliance prices every call at the rates of the model that ran
+it, the same way it prices any request.
+
+On the **Usage** page, the turn shows as one request with one total. Its tokens and estimated cost include every call,
+so a turn that searches costs more than a turn that produces the same answer without a search. The console does not list
+the calls one by one. For how these calls count against a client's quotas, refer to
+[Clients and Quotas: Web Search Turns](./clients-and-quotas.md#web-search-turns).
+
 ## How It Fits Together
 
 A single coding-agent turn served on the appliance ties these ideas together.
