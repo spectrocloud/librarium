@@ -20,7 +20,7 @@ appliance supports UEFI Secure Boot, and content uploads no longer fill the oper
 
 - External access quotas now work the same way as local quotas. A policy, a client, or an external inference endpoint
   can limit external requests, tokens, and cost over **Hour** and **Day** windows. These limits replace the **Daily
-  limit** field. Refer to [Quotas](./explanation/clients-and-quotas.md#quotas) for more information.
+  limit** field. Refer to [Quota Precedence](./explanation/clients-and-quotas.md#quota-precedence) for more information.
 
 <!-- vale Vale.Spelling = NO -->
 
