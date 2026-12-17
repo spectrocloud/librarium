@@ -8,6 +8,81 @@ tags: ["paletteai-inference-launchpad", "release-notes"]
 keywords: ["launchpad", "ai", "release notes", "changelog"]
 ---
 
+## Version 1.4.0 - December XX, 2026 {#version-1-4-0}
+
+PaletteAI Inference Launchpad 1.4.0 gives administrators tighter control over cost and access, makes coding assistants
+more useful, and makes the appliance more secure and reliable. Administrators can now cap external access by the hour or
+the day, and usage counts every model call in a web search turn. All clients, including coding assistants, can now
+search the web. Chat answers can use connected knowledge sources. Administrators can also set the default model. The
+appliance supports UEFI Secure Boot, and content uploads no longer fill the operating system disk.
+
+### New Features {#new-features-1-4-0}
+
+- External access quotas now work the same way as local quotas. A policy, a client, or an external inference endpoint
+  can limit external requests, tokens, and cost over **Hour** and **Day** windows. These limits replace the **Daily
+  limit** field. Refer to [Quotas](./explanation/clients-and-quotas.md#quotas) for more information.
+
+<!-- vale Vale.Spelling = NO -->
+
+- Every client type, including Claude Code and OpenAI Codex, can now search the web and read web pages. Tavily and Brave
+  Search are new search providers. Searches and page reads leave the appliance. Refer to
+  [Configure Web Tools](./how-to-guides/configure-web-tools.md) for more information.
+
+<!-- vale Vale.Spelling = YES -->
+
+- Answers to chat clients can now use content from connected knowledge sources. A knowledge source is a Model Context
+  Protocol (MCP) server. A platform administrator adds sources under **Settings** > **External access** > **Knowledge
+  Sources**. A model can call only the read-only tools that the administrator allows. A policy can add its own sources
+  and turn off the sources added in **Settings** for its clients.
+
+- A platform administrator can now set a default model for the appliance, a policy, or one client. The default model
+  answers a request when routing does not choose a model. Refer to
+  [Set the Default Model](./how-to-guides/set-the-default-model.md) for more information.
+
+- Each new workspace member now gets a default client, such as **Default (jo)**. The member only needs to create an API
+  token. Refer to [Default Clients](./explanation/clients-and-quotas.md#default-clients) for more information.
+
+- A platform administrator can now set the cache read share that the **Estimated savings** card assumes for the frontier
+  model. The savings figure can then match a provider bill. Refer to
+  [Set the Estimated Savings Cache Read Share](./how-to-guides/set-the-estimated-savings-cache-read-share.md) for more
+  information.
+
+- The appliance now supports UEFI Secure Boot on NVIDIA and AMD GPU servers. If the Secure Boot key `mok.der` is not
+  enrolled, the storage and GPU components do not start. Refer to
+  [Enroll the Secure Boot Key](./how-to-guides/install-the-appliance.md#enroll-the-secure-boot-key-secure-boot-only) for
+  more information.
+
+### Improvements {#improvements-1-4-0}
+
+- Every model call in a web search turn now counts toward the client's tokens, cost, and quotas. The turn still counts
+  as one request. A turn that would exceed a token or cost limit stops with HTTP `429`. Refer to
+  [Web Search Turns](./explanation/clients-and-quotas.md#web-search-turns) for more information.
+
+- The **Thinking** column in a policy's or a client's routing now lists only the reasoning depths that the chosen model
+  supports. Refer to [Reasoning Depth](./explanation/thinking-directive.md) for more information.
+
+- The PaletteAI Inference Launchpad Management API now has a published reference. You can use the API to automate
+  appliance console tasks. Refer to
+  [PaletteAI Inference Launchpad Management API](/api/introduction#paletteai-inference-launchpad-management-api) for
+  more information.
+
+- Content bundle uploads now stage on the **Data volume group** at `/opt/data/spectrocloud`, so they no longer fill the
+  operating system disk.
+
+### Upgrade {#upgrade-1-4-0}
+
+To upgrade a running 1.3.0 appliance to 1.4.0, refer to [Upgrade the Platform](./how-to-guides/upgrade-the-platform.md).
+The upgrade has the following effects:
+
+- The appliance creates a default client for each workspace member who has never had a client in that workspace.
+
+- A stored reasoning depth that a model does not support resets to the model's default.
+
+- With an assumed cache read share, savings for a window that includes requests from before the upgrade show as a lower
+  bound. Refer to [Lower Bound Figures](./explanation/estimated-savings.md#lower-bound-figures) for more information.
+
+- On the first boot after the upgrade, the appliance moves the content bundle to the **Data volume group**.
+
 ## Version 1.3.0 - November 22, 2026 {#version-1-3-0}
 
 PaletteAI Inference Launchpad 1.3.0 gives administrators more control over how the appliance answers requests and who
