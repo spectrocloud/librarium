@@ -160,7 +160,7 @@ To run an already deployed model on additional nodes, change the model's nodes f
 
 3. In **Nodes**, select each additional node. **Save** becomes available after you change a value.
 
-4. Select **Save**. A confirmation states how the model restarts:
+4. Select **Save**. A confirmation states how the model redeploys:
 
    - If the model runs on one node, it is unavailable until the restart finishes.
 
