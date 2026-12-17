@@ -160,8 +160,14 @@ To run an already deployed model on additional nodes, change the model's nodes f
 
 3. In **Nodes**, select each additional node. **Save** becomes available after you change a value.
 
-4. Select **Save**. A confirmation states that the model redeploys and stops serving until its engine comes back. Select
-   **Save** again to confirm.
+4. Select **Save**. A confirmation states how the model restarts:
+
+   - If the model runs on one node, it is unavailable until the restart finishes.
+
+   - If the model already runs on two or more nodes, it redeploys one node at a time and keeps running on its other
+     nodes.
+
+   Select **Save** again to confirm.
 
 ## Remove a Model from a Node
 
