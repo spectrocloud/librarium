@@ -66,6 +66,18 @@ appliance supports UEFI Secure Boot, and content uploads no longer fill the oper
   [PaletteAI Inference Launchpad Management API](/api/introduction#paletteai-inference-launchpad-management-api) for
   more information.
 
+- A model that runs on two or more nodes now redeploys one node at a time when you change its **Run configuration**. The
+  model keeps running on its other nodes during the change. Refer to
+  [Add a Model to More Nodes](./how-to-guides/deploy-a-model.md#add-a-model-to-more-nodes) for more information.
+
+- When you open **GPU sharing** for a running model, you can now add or remove a node and set its share. A node that you
+  add now starts on its own default share instead of copying another node's share. Refer to
+  [Share a GPU Between Models](./how-to-guides/share-a-gpu-between-models.md#change-a-running-models-gpu-memory-share)
+  for more information.
+
+- The appliance now runs Kubernetes 1.34.13 with newer NVIDIA and AMD GPU software. The update also includes the GPU
+  drivers in the appliance operating system image.
+
 - Content bundle uploads now stage on the **Data volume group** at `/opt/data/spectrocloud`, so they no longer fill the
   operating system disk.
 
