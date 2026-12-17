@@ -938,7 +938,7 @@
           "tenancy"
         ],
         "summary": "Change what a policy allows.",
-        "description": "Takes effect immediately for every workspace that follows it, which re-derives the budget of every client in those workspaces that does not override one. A field left out is left alone.",
+        "description": "Takes effect immediately for every workspace that follows it, which re-derives the budget of every client in those workspaces that does not override one. A field left out is left alone.\nA section as a whole is applied only when the body names it, so a null for a whole section leaves it alone rather than deleting it. The clears this API supports are stated: an empty list, an empty string, zero, or a null on a field whose schema allows one.\nTwo routing sections do not follow a plain merge. `categories` and `categoryEfforts` replace the stored map when present, so a key the body drops is removed. An all-empty `switchyard` pair removes the stored pair.",
         "operationId": "updatePolicy",
         "requestBody": {
           "required": true,
@@ -4718,7 +4718,7 @@
             }
           },
           "409": {
-            "description": "Another write landed first and this one was built on what came before it. Read the integrations again and re-apply the change.",
+            "description": "The write was held, or another write landed first. A new source is refused while external access is blocked, because the box would reach a destination it has not reached yet. Otherwise the change was built on what came before it: read the integrations again and re-apply it.",
             "content": {
               "application/json": {
                 "schema": {
@@ -7081,14 +7081,14 @@
           },
           "categories": {
             "type": "object",
-            "description": "The model each classified category routes to for this client, one category at a time. A category not named here stays on the box's default model.",
+            "description": "The model each classified category routes to for this client, one category at a time. A category not named here stays on the box's default model. A patch replaces the stored map, so a key it drops is removed.",
             "additionalProperties": {
               "type": "string"
             }
           },
           "categoryEfforts": {
             "type": "object",
-            "description": "This client's reasoning depth, one category at a time, keyed exactly like categories. A category not named here runs at the directive the alias lookup resolved, which is not the same as \"off\".",
+            "description": "This client's reasoning depth, one category at a time, keyed exactly like categories. A category not named here runs at the directive the alias lookup resolved, which is not the same as \"off\". A patch replaces the stored map, so a key it drops is removed.",
             "additionalProperties": {
               "type": "string"
             }
@@ -7098,7 +7098,8 @@
             "format": "double",
             "minimum": 0,
             "maximum": 1,
-            "description": "This client's own simple/complex boundary; absent uses the one default cut."
+            "nullable": true,
+            "description": "This client's own simple/complex boundary; absent uses the one default cut. Null withdraws a stored boundary."
           },
           "preferredModel": {
             "type": "string",
@@ -7144,7 +7145,7 @@
       "V1SwitchyardPair": {
         "type": "object",
         "additionalProperties": false,
-        "description": "The two models a Switchyard row chooses between.",
+        "description": "The two models a Switchyard row chooses between. An all-empty pair removes a stored pair when a patch names it.",
         "properties": {
           "efficient": {
             "type": "string",
@@ -7873,6 +7874,41 @@
           "models": {
             "type": "integer",
             "description": "Models currently deployed."
+          },
+          "router": {
+            "$ref": "#/components/schemas/V1RouterRestarts"
+          }
+        }
+      },
+      "V1RouterRestarts": {
+        "type": "object",
+        "description": "How often the router, which serves every inference request, has stopped and restarted. Every request fails while it restarts. Absent when the router pods cannot be read, which is not the same as no restarts.",
+        "required": [
+          "pods",
+          "restarts"
+        ],
+        "properties": {
+          "pods": {
+            "type": "integer",
+            "description": "Router pods running now."
+          },
+          "restarts": {
+            "type": "integer",
+            "description": "Container restarts across the router pods since each pod was created. An upgrade replaces the pods and starts the count again."
+          },
+          "since": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the oldest running router pod was created."
+          },
+          "lastReason": {
+            "type": "string",
+            "description": "Why the router last stopped, as Kubernetes reports it, such as OOMKilled when it ran out of memory. Absent when it has not restarted."
+          },
+          "lastAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "When the router last stopped. Absent when it has not restarted."
           }
         }
       },
@@ -8836,7 +8872,7 @@
       },
       "V1PolicySpec": {
         "type": "object",
-        "description": "What the clients of an assigned workspace may spend, reach and share. A policy carries the same shape a client overrides with, so an operator who knows one editor knows the other: limits, externalInferencing and routing are the client's own fields. webTools and prefixCache are the workspace-wide answers about the box's web search and page reader, and about the engine's prompt cache. Each defaults closed.",
+        "description": "What the clients of an assigned workspace may spend, reach and share. A policy carries the same shape a client overrides with, so an operator who knows one editor knows the other: limits, externalInferencing and routing are the client's own fields. webTools, knowledgeSources and prefixCache are the workspace-wide answers about the box's web search and page reader, its connected knowledge sources, and the engine's prompt cache. Web tools default closed; knowledge sources default open.",
         "properties": {
           "limits": {
             "$ref": "#/components/schemas/V1ClientQuotaSpec"
@@ -8850,10 +8886,13 @@
           "defaultModel": {
             "type": "string",
             "nullable": true,
-            "description": "The default for the clients of this policy's workspaces. Absent inherits the system default, then the election."
+            "description": "The default for the clients of this policy's workspaces. Absent inherits the system default, then the election. An empty value withdraws the default, so the system default is inherited. The value \"auto\" asks for the election explicitly, ignoring the system default."
           },
           "webTools": {
             "$ref": "#/components/schemas/V1PolicyWebTools"
+          },
+          "knowledgeSources": {
+            "$ref": "#/components/schemas/V1PolicyKnowledgeSources"
           },
           "recording": {
             "$ref": "#/components/schemas/V1PolicyRecording"
@@ -8864,6 +8903,23 @@
           "workspaces": {
             "type": "array",
             "description": "The workspaces that follow this policy.",
+            "items": {
+              "type": "string"
+            }
+          }
+        }
+      },
+      "V1PolicyKnowledgeSources": {
+        "type": "object",
+        "description": "A workspace's answer about the box's system-wide knowledge sources. A source that names this policy is not governed by this section.",
+        "properties": {
+          "enabled": {
+            "type": "boolean",
+            "description": "Whether this workspace's clients are offered the sources registered in Settings. Absent offers them."
+          },
+          "disabled": {
+            "type": "array",
+            "description": "The IDs of system-wide sources this workspace's clients are not offered, so one source can be withheld while the switch stays on. A source that names this policy is not governed by this list.",
             "items": {
               "type": "string"
             }
@@ -9000,10 +9056,13 @@
               "defaultModel": {
                 "type": "string",
                 "nullable": true,
-                "description": "The default for the clients of this policy's workspaces. Absent inherits the system default, then the election."
+                "description": "The default for the clients of this policy's workspaces. Absent inherits the system default, then the election. An empty value withdraws the default, so the system default is inherited. The value \"auto\" asks for the election explicitly, ignoring the system default."
               },
               "webTools": {
                 "$ref": "#/components/schemas/V1PolicyWebTools"
+              },
+              "knowledgeSources": {
+                "$ref": "#/components/schemas/V1PolicyKnowledgeSources"
               },
               "recording": {
                 "$ref": "#/components/schemas/V1PolicyRecording"
@@ -9035,10 +9094,13 @@
               "defaultModel": {
                 "type": "string",
                 "nullable": true,
-                "description": "The default for the clients of this policy's workspaces. Absent inherits the system default, then the election."
+                "description": "The default for the clients of this policy's workspaces. Absent inherits the system default, then the election. An empty value withdraws the default, so the system default is inherited. The value \"auto\" asks for the election explicitly, ignoring the system default."
               },
               "webTools": {
                 "$ref": "#/components/schemas/V1PolicyWebTools"
+              },
+              "knowledgeSources": {
+                "$ref": "#/components/schemas/V1PolicyKnowledgeSources"
               },
               "recording": {
                 "$ref": "#/components/schemas/V1PolicyRecording"
@@ -10561,6 +10623,35 @@
           },
           "switchyard": {
             "$ref": "#/components/schemas/V1SwitchyardStatus"
+          },
+          "install": {
+            "$ref": "#/components/schemas/V1InstallSettings"
+          }
+        }
+      },
+      "V1InstallSettings": {
+        "type": "object",
+        "description": "What the installation set up, and what the box uses until an operator writes a different value. A field appears here only while the corresponding `spec` field is absent: an operator who clears a setting has decided it, and the installation's value does not come back.",
+        "properties": {
+          "vision": {
+            "$ref": "#/components/schemas/V1InstallVision"
+          },
+          "cache": {
+            "$ref": "#/components/schemas/V1CacheSettings"
+          }
+        }
+      },
+      "V1InstallVision": {
+        "type": "object",
+        "description": "The image preprocessor the installation configured, reported beside `spec.vision` while `spec` does not carry it. A read never places it in `spec`. Saving the card writes the value shown, which then stands as the operator's own.",
+        "properties": {
+          "engine": {
+            "type": "string",
+            "description": "The engine address the installation named, which arms the stage until an operator clears it."
+          },
+          "model": {
+            "type": "string",
+            "description": "The model the installation named for reading an image."
           }
         }
       },
@@ -10666,12 +10757,52 @@
               "type": "string"
             }
           },
-          "clients": {
+          "policies": {
             "type": "array",
-            "description": "Which clients may use it. Empty means every client.",
+            "description": "The policies this source is scoped to. Empty is system-wide, offered while a client's policy leaves its knowledge switch on.",
             "items": {
               "type": "string"
             }
+          },
+          "clients": {
+            "type": "array",
+            "deprecated": true,
+            "description": "Which clients may use it, an extra narrowing beside policies. No console authors it; a saved value is still honoured.",
+            "items": {
+              "type": "string"
+            }
+          },
+          "health": {
+            "$ref": "#/components/schemas/V1KnowledgeSourceHealth"
+          },
+          "checking": {
+            "type": "boolean",
+            "description": "Whether the operator has not yet checked this version of the source. While true the last answer may describe an older spec."
+          }
+        }
+      },
+      "V1KnowledgeSourceHealth": {
+        "type": "object",
+        "description": "The last answer the source gave, decided by the operator's check and repeated on its refresh interval. Absent means no check has run yet.",
+        "required": [
+          "state"
+        ],
+        "properties": {
+          "state": {
+            "type": "string",
+            "enum": [
+              "Healthy",
+              "CredentialRefused",
+              "Unreachable"
+            ]
+          },
+          "checkedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "reason": {
+            "type": "string",
+            "description": "One operator-facing sentence about a source that is not healthy. It never carries a credential."
           }
         }
       },
@@ -10940,9 +11071,17 @@
               "type": "string"
             }
           },
+          "policies": {
+            "type": "array",
+            "description": "The policies this source is scoped to. Empty is system-wide, offered while a client's policy leaves its knowledge switch on.",
+            "items": {
+              "type": "string"
+            }
+          },
           "clients": {
             "type": "array",
-            "description": "Which clients may use it. Empty means every client.",
+            "deprecated": true,
+            "description": "Which clients may use it, an extra narrowing beside policies. No console authors it; a saved value is still honoured.",
             "items": {
               "type": "string"
             }
@@ -11758,6 +11897,10 @@
           },
           "readyReplicas": {
             "type": "integer"
+          },
+          "recovering": {
+            "type": "boolean",
+            "description": "Whether this box is bringing back a model it has already served, rather than deploying it for the first time. Only for a model this box runs, and only while its engine is Pending or Provisioning. A model that has passed a smoke test keeps that verdict across a restart, so a recovered engine reads differently from a first deploy. The verdict is not earned again after a change to the model's spec, so a model whose spec has changed since its smoke test never reads as recovering, and its later restarts read as deploys."
           },
           "stale": {
             "type": "boolean",
