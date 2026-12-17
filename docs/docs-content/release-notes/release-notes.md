@@ -73,6 +73,16 @@ tags: ["release-notes"]
   `kubectl`, which Palette no longer provides, and have no replacement. Remove any calls to them from your automation,
   scripts, and integrations.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12707 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3564 -->
+
+- The `GET /v1/auth/refresh/{token}` Palette [API endpoint](/api/introduction) is now deprecated. Use the new
+  `POST /v1/auth/refresh` endpoint instead, which takes the authorization token in the request body so that the token
+  does not appear in the request URL. Update any scripts and integrations that refresh authorization tokens through the
+  deprecated endpoint. Refer to
+  [Refresh Authorization Token](../user-management/authentication/authorization-token.md#refresh-authorization-token)
+  for an example request, and to the [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+
 ### Edge
 
 <!-- release-notes-edge-callout-4.11.0-start -->
