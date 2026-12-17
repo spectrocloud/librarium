@@ -1,0 +1,129 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Quota Precedence",
+    "locale": "en",
+    "output": "clients-and-quotas-quota-precedence.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "frontend": {
+          "label": "Client budget"
+        },
+        "database": {
+          "label": "Policy budget"
+        },
+        "cloud": {
+          "label": "Endpoint default"
+        },
+        "external": {
+          "label": "Unlimited"
+        }
+      }
+    },
+    "viewBox": [680, 548]
+  },
+  "components": [
+    {
+      "id": "client_budget",
+      "type": "frontend",
+      "label": "1. Client budget",
+      "sublabel": "for the endpoint?",
+      "pos": [40, 40],
+      "size": [250, 64],
+      "icon": "decision"
+    },
+    {
+      "id": "client_applies",
+      "type": "frontend",
+      "label": "Client budget applies",
+      "pos": [390, 40],
+      "size": [250, 64],
+      "icon": "success"
+    },
+    {
+      "id": "policy_budget",
+      "type": "database",
+      "label": "2. Policy budget",
+      "sublabel": "for the endpoint?",
+      "pos": [40, 160],
+      "size": [250, 64],
+      "icon": "decision"
+    },
+    {
+      "id": "policy_applies",
+      "type": "database",
+      "label": "Policy budget applies",
+      "pos": [390, 160],
+      "size": [250, 64],
+      "icon": "success"
+    },
+    {
+      "id": "endpoint_default",
+      "type": "cloud",
+      "label": "3. Endpoint default?",
+      "pos": [40, 280],
+      "size": [250, 64],
+      "icon": "decision"
+    },
+    {
+      "id": "endpoint_applies",
+      "type": "cloud",
+      "label": "Endpoint default applies",
+      "pos": [390, 280],
+      "size": [250, 64],
+      "icon": "success"
+    },
+    {
+      "id": "unlimited",
+      "type": "external",
+      "label": "4. Unlimited",
+      "pos": [40, 400],
+      "size": [250, 64],
+      "icon": "success"
+    }
+  ],
+  "connections": [
+    {
+      "from": "client_budget",
+      "to": "client_applies",
+      "label": "yes",
+      "variant": "default"
+    },
+    {
+      "from": "client_budget",
+      "to": "policy_budget",
+      "label": "no",
+      "variant": "emphasis",
+      "labelAt": [165, 132]
+    },
+    {
+      "from": "policy_budget",
+      "to": "policy_applies",
+      "label": "yes",
+      "variant": "default"
+    },
+    {
+      "from": "policy_budget",
+      "to": "endpoint_default",
+      "label": "no",
+      "variant": "emphasis",
+      "labelAt": [165, 252]
+    },
+    {
+      "from": "endpoint_default",
+      "to": "endpoint_applies",
+      "label": "yes",
+      "variant": "default"
+    },
+    {
+      "from": "endpoint_default",
+      "to": "unlimited",
+      "label": "no",
+      "variant": "emphasis",
+      "labelAt": [165, 372]
+    }
+  ]
+}
