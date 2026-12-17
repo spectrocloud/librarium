@@ -26,6 +26,7 @@ They cover design decisions, component relationships, and trade-offs rather than
 | [Semantic Router Guard](./semantic-router-guard.md)         | The two checks the semantic router makes on each request it reads, and when it refuses a request with HTTP `403`.                      |
 | [Mid-Task Model Switching](./mid-task-model-switching.md)   | How the hard turns of a coding assistant's task move to a capable model, the switching settings, and when the efficient model answers. |
 | [External Inferencing](./frontier-providers.md)             | Where endpoints are set up, which key the appliance sends, the levers that keep external traffic occasional, and bursting.             |
+| [Knowledge Sources](./knowledge-sources.md)                 | How a model uses a knowledge source, which clients and turns can use a source, and what happens when one fails.                        |
 | [Model Certification](./model-certification.md)             | What certified means, how models are certified, and how to choose models for your use case.                                            |
 | [Model Recipes](./model-recipes.md)                         | What a model recipe contains, why recipes exist, and why the model is not in the catalog between the two uploads.                      |
 | [Inference Engines](./inference-engines.md)                 | What an inference engine is, automatic engine selection, the supported kinds, and engine arguments.                                    |

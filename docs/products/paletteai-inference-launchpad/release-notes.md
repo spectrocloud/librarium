@@ -33,7 +33,8 @@ appliance supports UEFI Secure Boot, and content uploads no longer fill the oper
 - Answers to chat clients can now use content from connected knowledge sources. A knowledge source is a Model Context
   Protocol (MCP) server. A platform administrator adds sources under **Settings** > **External access** > **Knowledge
   Sources**. A model can call only the read-only tools that the administrator allows. A policy can add its own sources
-  and turn off the sources added in **Settings** for its clients.
+  and turn off the sources added in **Settings** for its clients. Refer to
+  [Add a Knowledge Source](./how-to-guides/add-a-knowledge-source.md) for more information.
 
 - A platform administrator can now set a default model for the appliance, a policy, or one client. The default model
   answers a request when routing does not choose a model. Refer to
