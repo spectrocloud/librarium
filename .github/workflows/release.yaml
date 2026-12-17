@@ -314,6 +314,8 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # semantic-release pushes the release tag over the checkout's persisted GITHUB_TOKEN credentials.
+    outputs:
+      released: ${{ steps.release-check.outputs.released }}
     steps:
       - id: checkout
         name: Checkout Repository
@@ -350,6 +352,50 @@ jobs:
           echo "CURRENT_STEP=release" >> $GITHUB_ENV
           npx semantic-release
 
+      # A tag on HEAD that exists on origin means a release was published, even
+      # when a later step of semantic-release fails and the job exits non-zero.
+      # HEAD can also carry a tag from an earlier run, so released=true does not
+      # always mean this run published a release. Downstream jobs run when the
+      # release job succeeds (except on a cancelled run) and also when it failed
+      # but a release was published. They must keep running on days with no
+      # release so the pack and CVE fallback artifacts do not expire and search
+      # stays indexed. If origin cannot be reached, the release is treated as
+      # published so a transient error does not skip the jobs. See DOC-3643.
+      - name: Check whether a release was published
+        id: release-check
+        if: ${{ !cancelled() }}
+        run: |
+          tags="$(git tag --points-at HEAD)"
+          echo "Tags at HEAD: ${tags:-none}"
+          published=false
+          while read -r tag; do
+            if [ -z "$tag" ]; then
+              continue
+            fi
+            on_origin=""
+            checked=false
+            for attempt in 1 2 3; do
+              if on_origin="$(git ls-remote --tags origin "refs/tags/${tag}")"; then
+                checked=true
+                break
+              fi
+              echo "::warning::git ls-remote failed for ${tag} (attempt ${attempt} of 3)."
+              if [ "$attempt" -lt 3 ]; then
+                sleep 10
+              fi
+            done
+            if [ "$checked" = "false" ]; then
+              echo "::warning::Could not check whether ${tag} is on origin. Treating the release as published so the post-release jobs run."
+              published=true
+            elif [ -n "$on_origin" ]; then
+              echo "Tag ${tag} exists on origin."
+              published=true
+            else
+              echo "Tag ${tag} is not on origin."
+            fi
+          done <<< "$tags"
+          echo "released=${published}" >> "$GITHUB_OUTPUT"
+
       - name: Slack Notification on Failure
         if: ${{ failure() }}
         uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
@@ -365,7 +411,7 @@ jobs:
   post-release-processing:
     name: "Post Release Processing"
     needs: [release]
-    if: ${{ always() && needs.release.result == 'success' }}
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.outputs.released == 'true') }}
     permissions:
       contents: read
       actions: read # Must cover what post_release.yaml requests.
@@ -381,6 +427,6 @@ jobs:
   algolia-crawler:
     name: "Algolia Crawler"
     needs: [release]
-    if: ${{ always() && needs.release.result == 'success' }}
+    if: ${{ !cancelled() && (needs.release.result == 'success' || needs.release.outputs.released == 'true') }}
     uses: ./.github/workflows/aloglia_crawler.yaml
     secrets: inherit
