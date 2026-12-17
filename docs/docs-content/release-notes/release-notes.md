@@ -11,6 +11,80 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## DATE PENDING - Release 4.10.59
+
+<!-- PATCH RELEASE TICKET: DOC-3654 -->
+<!-- PATCH RELEASE VERSION: 4.10.59 -->
+<!-- PATCH RELEASE CANDIDATES: PEM-13037 PEM-13164 PEM-13108 PEM-13088 PE-10573 PE-10543 PE-10462 PE-10453 PCOM-1395 -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13037 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13164 -->
+
+- Applied security fixes to improve the platform's security posture.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13088 -->
+
+- Fixed an issue that could cause Palette to intermittently return `Cluster '<uid>' is not found` for a newly created
+  cluster for up to an hour after creation.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13108 -->
+
+- Fixed an issue that caused cluster usage details to overlap the help and product tour icons in the Palette UI.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1395 -->
+
+- Fixed an issue that could cause a new installation of the
+  [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) or
+  [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md) to remain in the
+  `Provisioning` state. When this occurred, the `mongo-0` pod did not start and reported
+  `secret hubble-system/spectro-mongodb-replicaset-key key mongo.key is empty`.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10453 -->
+
+- Fixed an issue that caused [kube-vip](../clusters/edge/networking/kubevip.md) to restart repeatedly on IPv4-only Edge
+  clusters that use a Fully Qualified Domain Name (FQDN) as the cluster's virtual IP (VIP) address. When this occurred,
+  kube-vip logged `error getting IPv6 address: address not found` and did not claim the VIP, and nodes could not join
+  the cluster.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10462 -->
+
+- Fixed an issue that could cause CoreDNS pods on Edge clusters that use Canonical Kubernetes to enter the
+  `CrashLoopBackOff` state after a host reboot or a Kubernetes upgrade. This occurred on Edge hosts that define network
+  interfaces in
+  [`stylus.site.network.interfaces`](../clusters/edge/edge-configuration/installer-reference.md#site-network-parameters).
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10543 -->
+
+- Fixed an issue that could cause Edge clusters to lose the Kubernetes Metrics API when an agent upgrade replaced the
+  metrics server. When this occurred, `kubectl top` returned `Metrics API not available`.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10573 -->
+
+- Fixed an issue that caused Edge hosts joining a cluster to restart registration repeatedly when Palette returned a
+  `ResourceNotFound` error for that cluster. When this occurred, the host logged
+  `invalid memory address or nil pointer dereference`.
+
+### Edge
+
+:::info
+
+The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.59 Palette release is 4.10.22.
+
+:::
+
+### Automation
+
+:::info
+
+The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.59 Palette release is
+4.10.22. Refer to [CLI Tools](/downloads/cli-tools/) for the download URL and checksum.
+
+:::
+
 ## December 13, 2026 - Release 4.10.58 {#release-notes-4.10.c}
 
 ### Security Notices
