@@ -83,6 +83,8 @@ The upgrade has the following effects:
 
 - On the first boot after the upgrade, the appliance moves the content bundle to the **Data volume group**.
 
+- Every model restarts once, one node at a time. A model that runs on one node is unavailable during its restart.
+
 ## Version 1.3.0 - November 22, 2026 {#version-1-3-0}
 
 PaletteAI Inference Launchpad 1.3.0 gives administrators more control over how the appliance answers requests and who
