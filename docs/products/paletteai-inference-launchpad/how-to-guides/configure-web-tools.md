@@ -90,7 +90,7 @@ follow that policy.
 2. From the left main menu, select **Access Management**, and then select the **Policies** tab.
 
 3. Select **Create Policy** to start a new policy, or open the three-dot menu on a policy's row and select **Edit**. For
-   a new policy, complete the **Overview** and **Quotas** steps.
+   a new policy, complete the **Overview** step.
 
 4. Go to the **External access** step of the wizard, or the **External access** section of the policy's page.
 
@@ -144,4 +144,4 @@ appliance runs only its own search and reader tools.
   [Access and Policy Reference](../reference/access-and-policy-reference.md).
 
 - To learn how external access affects every request, refer to
-  [Sovereignty and Egress](../explanation/clients-and-quotas.md#sovereignty-and-egress).
+  [Sovereignty and External Access](../explanation/clients-and-quotas.md#sovereignty-and-egress).

@@ -283,7 +283,7 @@ requests. A client that cannot reach the endpoint keeps its images on the applia
 Sovereignty sits above the per-client controls as an appliance-wide switch that overrides every client's egress. While
 it is armed, no request leaves the box regardless of what any client is permitted to do, so an operator holds residency
 for the whole appliance rather than one client at a time. Refer to
-[Sovereignty and Egress](./clients-and-quotas.md#sovereignty-and-egress).
+[Sovereignty and External Access](./clients-and-quotas.md#sovereignty-and-egress).
 
 The **Usage** page reports what share of traffic stayed on the appliance and what share went off the box, and it pairs
 the two per client rather than summing them into one figure. Refer to

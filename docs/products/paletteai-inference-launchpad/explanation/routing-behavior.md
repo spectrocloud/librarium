@@ -221,8 +221,8 @@ empty. If a category has banded rules but no fallback model, the console warns y
 
 A rule can name a model the appliance serves locally, or an external model from an endpoint the policy or client lists,
 written as `<endpoint> / <model>`. Every rule that sends a request off the appliance still follows the client's external
-inferencing settings and daily limit. A rule that names an external model works only for a client with external
-inferencing enabled.
+inferencing settings and its budget for that endpoint. A rule that names an external model works only for a client with
+external inferencing enabled.
 
 <!-- vale off -->
 
