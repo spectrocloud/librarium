@@ -21,6 +21,15 @@ tags: ["release-notes"]
 
 #### Breaking Changes {#breaking-changes-4.11.0}
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12525 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13139 -->
+
+- Self-hosted Palette and Palette VerteX no longer provide the `GET /v1/system/config/domain` and
+  `PATCH /v1/system/config/domain` system [API endpoints](/api/introduction), so calls to these endpoints fail after you
+  upgrade. Before you upgrade, update any automation, script, or integration that calls the removed endpoints. Use
+  `GET /v1/system/config/domain/certificates` to view the system address and certificates, and
+  `PUT /v1/system/config/domain/certificates` to update them.
+
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12003 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13135 -->
 
@@ -46,6 +55,15 @@ tags: ["release-notes"]
 #### Bug Fixes
 
 #### Deprecations and Removals
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12525 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13139 -->
+
+- Self-hosted Palette and Palette VerteX no longer provide the `GET /v1/system/config/domain` and
+  `PATCH /v1/system/config/domain` system [API endpoints](/api/introduction). Instead, use
+  `GET /v1/system/config/domain/certificates` to view the system address and certificates, and
+  `PUT /v1/system/config/domain/certificates` to update them. Update any automation, script, or integration that calls
+  the removed endpoints before you upgrade, because those calls fail after the upgrade.
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12360 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13138 -->
