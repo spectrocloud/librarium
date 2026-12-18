@@ -196,10 +196,10 @@ templates, use a sealed and generalized golden image as the source.
 
     <TabItem value="memory" label="Memory">
 
-    | **Setting**                   | **Description**                                                |
-    | ----------------------------- | -------------------------------------------------------------- |
-    | **Hugepages**                 | Enable large memory pages and set the page size to 2Mi or 1Gi. |
-    | **Overcommit Guest Overhead** | Exclude per-VM overhead from the memory request.               |
+    | **Setting**                   | **Description**                                                                                                                                                                                                                                                                                                  |
+    | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **Hugepages**                 | Enable large memory pages and enter the **Page Size** as a number and a unit (`Ki`, `Mi`, or `Gi`), such as `512Mi`. The guest memory must be divisible by the page size. If no schedulable node in the current cluster supports the page size, the wizard shows a warning but still lets you save the template. |
+    | **Overcommit Guest Overhead** | Exclude per-VM overhead from the memory request.                                                                                                                                                                                                                                                                 |
 
     </TabItem>
 

@@ -61,8 +61,8 @@ This release delivers version TBD of the PaletteAI VM Launchpad appliance, which
   number and a unit (Ki, Mi, or Gi). Previously, you could choose only 2Mi or 1Gi. You can use sizes such as 512Mi
   without editing the VM YAML. The wizard lists the page sizes that your schedulable nodes support and does not accept a
   size that no node supports. If your nodes support the size but none has hugepages of that size allocated, the wizard
-  shows a warning. A VM's guest memory must be divisible by the page size. Templates whose memory is not divisible by
-  the page size show a warning instead of an error. Refer to
+  shows a warning. A VM's guest memory must be divisible by the page size. In the template wizard, a page size that no
+  node supports shows a warning instead of an error. Refer to
   [Create a Virtual Machine](../vm-management/vm-launchpad/virtual-machines/creating.md#create-a-virtual-machine).
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1679 -->
