@@ -215,7 +215,11 @@ jobs:
     name: Visual Comparison
     needs: [run-ci, create-assets]
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    # The API documentation shards take longer than the docs shards. On the Docusaurus
+    # 3.10.2 upgrade (run 50143444054) shards 1 and 2 had not finished after 45 minutes
+    # and were cancelled, so the report never published. At 90 minutes (run 50293090293)
+    # the slowest shard took 88 minutes, so allow ample headroom above that.
+    timeout-minutes: 120
     # `actions: read` is required: scripts/screenshot_artifacts.sh lists the repository's
     # artifacts through the Actions API to find the newest unexpired reference screenshots.
     permissions:
