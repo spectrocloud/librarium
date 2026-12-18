@@ -291,7 +291,8 @@ turn. It sends up to 256 characters of the client's current question to the sear
 
 Knowledge sources can also send data off the appliance. A knowledge source is a Model Context Protocol (MCP) server that
 holds your own content. When a model calls one of the source's tools, the appliance sends the call to that server. A
-client can use a source only while the client's policy permits egress.
+client can use a source only while the client's policy permits egress. Refer to
+[Knowledge Sources](./knowledge-sources.md).
 
 Sovereignty sits above the per-client controls as an appliance-wide switch that overrides every client's egress. It also
 turns off the web tools and knowledge sources. While it is armed, no request leaves the box regardless of what any
