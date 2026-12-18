@@ -28,8 +28,8 @@ tags: ["release-notes"]
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13088 -->
 
-- Fixed an issue that could cause Palette to intermittently return `Cluster '<uid>' is not found` for a newly created
-  cluster for up to an hour after creation.
+- Fixed an issue that could cause Palette to intermittently return the `Cluster '<uid>' is not found` error for up to an
+  hour after you created a cluster.
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13108 -->
 
