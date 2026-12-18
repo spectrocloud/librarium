@@ -187,6 +187,16 @@ To configure the Cilium pack for a Canonical Kubernetes cluster, complete the fo
      - "192.168.0.0/16"
    ```
 
+## Replace kube-proxy on PXK Clusters
+
+<!-- prettier-ignore-start -->
+
+To replace kube-proxy with Cilium on <VersionedLink text="Palette eXtended Kubernetes (PXK)" url="/integrations/packs/?pack=kubernetes" /> clusters,
+select **Replace kube-proxy with eBPF** in the **Kube-proxy replacement** preset group, and skip the kube-proxy
+installation in the PXK pack when you create the cluster. For more information, refer to the PXK pack's <VersionedLink text="Skip kube-proxy Installation" url="/integrations/packs/?pack=kubernetes&tab=custom#skip-kube-proxy-installation" /> section.
+
+<!-- prettier-ignore-end -->
+
 ## Terraform
 
 You can reference the Cilium pack in Terraform with the following data resource.

@@ -1133,6 +1133,48 @@ In this example, Palette is used as the IDP, and all users in the `dev-east-2` w
 </TabItem>
 </Tabs>
 
+## Skip kube-proxy Installation
+
+PXK installs kube-proxy on every cluster by default. If your CNI pack can replace kube-proxy, such as Cilium with
+kube-proxy replacement, you can skip the kube-proxy installation when you create a cluster on AWS, Azure, Google Cloud,
+Apache CloudStack, Canonical MAAS, or VMware vSphere.
+
+:::info
+
+You can only skip the kube-proxy installation when you create a cluster. Adding `skipPhases` to the cluster profile of
+an existing cluster does not remove kube-proxy from the cluster.
+
+:::
+
+To skip the kube-proxy installation, complete the following steps.
+
+1. In the Kubernetes layer of your cluster profile, add the following `initConfiguration` section under the
+   `kubeadmconfig` parameter. Palette ignores `skipPhases` in other layers, such as the OS layer.
+
+   ```yaml
+   kubeadmconfig:
+     initConfiguration:
+       skipPhases:
+         - addon/kube-proxy
+   ```
+
+2. Configure your CNI pack to replace kube-proxy. For the Cilium pack, in the **Presets** panel, locate the **Kube-proxy
+   replacement** group and select **Replace kube-proxy with eBPF**.
+
+3. Deploy a cluster that uses the cluster profile.
+
+4. After the cluster is deployed, issue the following command to confirm that kube-proxy is not installed.
+
+   ```shell
+   kubectl get daemonset kube-proxy --namespace kube-system
+   ```
+
+   ```shell hideClipboard
+   Error from server (NotFound): daemonsets.apps "kube-proxy" not found
+   ```
+
+Upgrading the cluster's Kubernetes version does not reinstall kube-proxy.
+
 ## Terraform
 
 You can reference Kubernetes in Terraform with the following code snippet.
