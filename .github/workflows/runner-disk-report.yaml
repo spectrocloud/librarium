@@ -119,7 +119,7 @@ jobs:
           out "${diag_count} files. The five largest:"
           out ""
           out '```text'
-          find "${runner_dir}/_diag" -type f -printf '%s %f\n' 2>/dev/null | sort -rn | head -5 | numfmt --to=iec --field=1 | tee -a "${GITHUB_STEP_SUMMARY}"
+          find "${runner_dir}/_diag" -type f -printf '%s %f\n' 2>/dev/null | sort -rn 2>/dev/null | head -5 | numfmt --to=iec --field=1 | tee -a "${GITHUB_STEP_SUMMARY}"
           out '```'
           out ""
 
@@ -127,6 +127,64 @@ jobs:
           out ""
           journal="$("${as_root[@]}" journalctl --disk-usage 2>/dev/null)"
           out "${journal:-This job cannot read the journal size.}"
+          out ""
+
+          out "### Git Clone"
+          out ""
+          clone="${GITHUB_WORKSPACE}"
+          packs="${clone}/.git/objects/pack"
+          if [ -d "${clone}/.git" ]; then
+            gc_config="$(git -C "${clone}" config --local --get-regexp '^(gc|maintenance)\.' 2>/dev/null | tr '\n' ' ')"
+            shallow_lines=0
+            if [ -f "${clone}/.git/shallow" ]; then
+              shallow_lines="$(wc -l < "${clone}/.git/shallow")"
+            fi
+            out "| Item | Value |"
+            out "| --- | --- |"
+            out "| Created | $(stat -c %y "${clone}/.git/description" 2>/dev/null | cut -d. -f1) |"
+            out "| Shallow | $(git -C "${clone}" rev-parse --is-shallow-repository 2>/dev/null) (${shallow_lines} shallow commits) |"
+            out "| Remote branches | $(git -C "${clone}" for-each-ref refs/remotes 2>/dev/null | wc -l) |"
+            out "| Tags | $(git -C "${clone}" for-each-ref refs/tags 2>/dev/null | wc -l) |"
+            out "| gc and maintenance settings | ${gc_config:-none (Git defaults apply)} |"
+            out "| gc.log (an automatic gc failed) | $([ -f "${clone}/.git/gc.log" ] && echo present || echo absent) |"
+            out ""
+            out '```text'
+            git -C "${clone}" count-objects -vH 2>&1 | tee -a "${GITHUB_STEP_SUMMARY}"
+            out '```'
+            out ""
+            if [ -f "${clone}/.git/gc.log" ]; then
+              out "First lines of gc.log:"
+              out ""
+              out '```text'
+              head -20 "${clone}/.git/gc.log" | tee -a "${GITHUB_STEP_SUMMARY}"
+              out '```'
+              out ""
+            fi
+            out "Pack files by month (month, count, total size):"
+            out ""
+            out '```text'
+            find "${packs}" -name '*.pack' -printf '%TY-%Tm %s\n' 2>/dev/null \
+              | awk '{ n[$1]++; s[$1] += $2 } END { for (m in n) printf "%s %d %.0f\n", m, n[m], s[m] }' \
+              | sort | numfmt --to=iec --field=3 | tee -a "${GITHUB_STEP_SUMMARY}"
+            out '```'
+            out ""
+            out "Pack files from the last 14 days (day, count, total size):"
+            out ""
+            out '```text'
+            find "${packs}" -name '*.pack' -newermt '14 days ago' -printf '%TY-%Tm-%Td %s\n' 2>/dev/null \
+              | awk '{ n[$1]++; s[$1] += $2 } END { for (d in n) printf "%s %d %.0f\n", d, n[d], s[d] }' \
+              | sort | numfmt --to=iec --field=3 | tee -a "${GITHUB_STEP_SUMMARY}"
+            out '```'
+            out ""
+            out "The ten largest pack files (size, date):"
+            out ""
+            out '```text'
+            find "${packs}" -name '*.pack' -printf '%s %TY-%Tm-%Td\n' 2>/dev/null | sort -rn 2>/dev/null | head -10 \
+              | numfmt --to=iec --field=1 | tee -a "${GITHUB_STEP_SUMMARY}"
+            out '```'
+          else
+            out "No clone at \`${clone}\`."
+          fi
           out ""
 
           # The slow scans run last, so a timeout still leaves the sections above in the log.
@@ -162,11 +220,11 @@ jobs:
 
           out "### Largest Directories"
           out ""
-          out "Directories of 500 MB or more, up to four levels below each mount."
+          out "Directories of 500 MB or more, up to seven levels below each mount."
           out ""
           out '```text'
           for mount in "${mounts[@]}"; do
-            timeout 120 "${as_root[@]}" du -xh --max-depth=4 --threshold=500M "${mount}" 2>/dev/null | sort -rh | head -30 | tee -a "${GITHUB_STEP_SUMMARY}"
+            timeout 120 "${as_root[@]}" du -xh --max-depth=7 --threshold=500M "${mount}" 2>/dev/null | sort -rh 2>/dev/null | head -40 | tee -a "${GITHUB_STEP_SUMMARY}"
           done
           out '```'
           out ""
