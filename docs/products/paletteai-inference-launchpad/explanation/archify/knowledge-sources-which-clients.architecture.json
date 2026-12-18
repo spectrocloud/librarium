@@ -26,8 +26,8 @@
     {
       "id": "external_inferencing",
       "type": "database",
-      "label": "Policy permits",
-      "sublabel": "external inferencing?",
+      "label": "Enable external inferencing",
+      "sublabel": "on in the client's policy?",
       "pos": [40, 40],
       "size": [250, 64],
       "icon": "decision"
@@ -43,8 +43,8 @@
     {
       "id": "own_source",
       "type": "database",
-      "label": "Source added to",
-      "sublabel": "the client's policy?",
+      "label": "The client's policy",
+      "sublabel": "added the source?",
       "pos": [40, 160],
       "size": [250, 64],
       "icon": "decision"
@@ -60,8 +60,8 @@
     {
       "id": "settings_source",
       "type": "database",
-      "label": "Source added in",
-      "sublabel": "Settings?",
+      "label": "The source's row",
+      "sublabel": "reads all clients?",
       "pos": [40, 280],
       "size": [250, 64],
       "icon": "decision"
@@ -78,8 +78,8 @@
     {
       "id": "policy_offers",
       "type": "database",
-      "label": "Policy offers the",
-      "sublabel": "Settings source?",
+      "label": "Policy switches",
+      "sublabel": "on for the source?",
       "pos": [40, 400],
       "size": [250, 64],
       "icon": "decision"
