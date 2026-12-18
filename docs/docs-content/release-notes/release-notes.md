@@ -11,7 +11,7 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
-## DATE PENDING - Release 4.10.59
+## December 17, 2026 - Release 4.10.59
 
 <!-- PATCH RELEASE TICKET: DOC-3654 -->
 <!-- PATCH RELEASE VERSION: 4.10.59 -->
