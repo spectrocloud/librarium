@@ -66,8 +66,7 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PE-10573 -->
 
 - Fixed an issue that caused Edge hosts joining a cluster to restart registration repeatedly when Palette returned a
-  `ResourceNotFound` error for that cluster. When this occurred, the host logged
-  `invalid memory address or nil pointer dereference`.
+  `ResourceNotFound` error for that cluster. The host logged `invalid memory address or nil pointer dereference`.
 
 ### Edge
 
