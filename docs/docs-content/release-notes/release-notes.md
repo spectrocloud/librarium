@@ -43,6 +43,31 @@ tags: ["release-notes"]
   `ProjectUid` header that differs from the project UID in the path also fail with an HTTP 403 response. Updating
   existing project macros requires the `macro.update` permission.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12525 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13139 -->
+
+- Self-hosted Palette and Palette VerteX no longer provide the `GET /v1/system/config/domain` and
+  `PATCH /v1/system/config/domain` system [API endpoints](/api/introduction), so calls to these endpoints fail after you
+  upgrade. Before you upgrade, update any automation, script, or integration that calls the removed endpoints. Use
+  `GET /v1/system/config/domain/certificates` to view the system address and certificates, and
+  `PUT /v1/system/config/domain/certificates` to update them.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12003 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13135 -->
+
+- Palette [API](/api/introduction#response-codes) requests that fail a permission or validation check now return an HTTP
+  `4xx` response instead of an HTTP `500` response. Error codes and response bodies are unchanged.
+
+  | Request                                                                                                           | Status code |
+  | ----------------------------------------------------------------------------------------------------------------- | ----------- |
+  | Fails a permission check with the `UnAuthorizedAdminAccess` error code                                            | `401`       |
+  | Fails any other permission check                                                                                  | `403`       |
+  | Fails validation with an `InvalidName`, `InvalidParam`, or `ShouldBeInBetween` error code                         | `400`       |
+  | `POST /v1/apiKeys` or `PUT /v1/roles/{uid}` request without a `spec`, returning the `ShouldNotBeEmpty` error code | `400`       |
+
+  Update any automation, retry logic, tests, alerting rules, and direct Palette Go SDK integrations that expect an HTTP
+  `500` response for these requests.
+
 #### Upgrade Notes {#upgrade-notes-4.11.0}
 
 #### Features
@@ -52,6 +77,33 @@ tags: ["release-notes"]
 #### Bug Fixes
 
 #### Deprecations and Removals
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12525 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13139 -->
+
+- Self-hosted Palette and Palette VerteX no longer provide the `GET /v1/system/config/domain` and
+  `PATCH /v1/system/config/domain` system [API endpoints](/api/introduction). Instead, use
+  `GET /v1/system/config/domain/certificates` to view the system address and certificates, and
+  `PUT /v1/system/config/domain/certificates` to update them. Update any automation, script, or integration that calls
+  the removed endpoints before you upgrade, because those calls fail after the upgrade.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12360 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13138 -->
+
+- Palette removes the deprecated `POST /v1/users/kubectl/session`, `GET /v1/users/kubectl/session/{sessionUid}`, and
+  `DELETE /v1/users/kubectl/session/{sessionUid}` [API endpoints](/api/introduction). They supported web-based
+  `kubectl`, which Palette no longer provides, and have no replacement. Remove any calls to them from your automation,
+  scripts, and integrations.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12707 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3564 -->
+
+- The `GET /v1/auth/refresh/{token}` Palette [API endpoint](/api/introduction) is now deprecated. Use the new
+  `POST /v1/auth/refresh` endpoint instead, which takes the authorization token in the request body so that the token
+  does not appear in the request URL. Update any scripts and integrations that refresh authorization tokens through the
+  deprecated endpoint. Refer to
+  [Refresh Authorization Token](../user-management/authentication/authorization-token.md#refresh-authorization-token)
+  for an example request, and to the [Deprecations](./announcements.md#deprecations) table for the removal timeline.
 
 ### Edge
 
