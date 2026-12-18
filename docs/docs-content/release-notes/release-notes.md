@@ -61,7 +61,7 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PE-10543 -->
 
 - Fixed an issue that could cause Edge clusters to lose the Kubernetes Metrics API when an agent upgrade replaced the
-  metrics server. When this occurred, `kubectl top` returned `Metrics API not available`.
+  metrics server. `kubectl top` returned `Metrics API not available`.
 
 <!-- https://spectrocloud.atlassian.net/browse/PE-10573 -->
 
