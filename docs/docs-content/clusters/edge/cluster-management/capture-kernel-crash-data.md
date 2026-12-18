@@ -9,10 +9,10 @@ sidebar_position: 50
 tags: ["edge", "troubleshooting"]
 ---
 
-When the kernel of an Edge host panics, the host reboots, and the state of the crashed kernel is lost. To keep the data
-you need to find the cause, Edge hosts built from Ubuntu 24.04 images provide two tools. kdump saves a copy of kernel
-memory and the kernel log on the persistent partition. pstore, the kernel's persistent storage for crash logs, keeps the
-end of the kernel log in the system journal when kdump does not capture the crash.
+When the kernel of an Edge host crashes, the host reboots, and the state of the crashed kernel is lost. To keep the data
+that you need to find the cause, Edge hosts built from Ubuntu 24.04 images provide two tools. kdump saves a copy of
+kernel memory and the kernel log on the persistent partition. pstore, the kernel's persistent storage for crash logs,
+keeps the end of the kernel log in the system journal when kdump does not capture the crash.
 
 This page explains how to turn on kdump, change its settings, turn it off, and retrieve the data that a crash leaves
 behind.
@@ -42,8 +42,8 @@ records nothing. pstore records the panics that kdump does not capture.
 | The disk fills or the host loses power during a save        | Kernel log only     | Nothing    |
 | The kernel panics in the recovery system                    | Nothing             | Kernel log |
 
-When kdump is on, it treats a kernel oops as a panic. An oops that would otherwise leave the host running causes a
-capture and a reboot.
+When kdump is on, it treats a recoverable kernel error as a panic. An error that would otherwise leave the host running
+causes a capture and a reboot.
 
 kdump does not run in the recovery system that a host reset boots into, because the recovery system has no persistent
 storage to save a capture to. pstore records panics there instead.
