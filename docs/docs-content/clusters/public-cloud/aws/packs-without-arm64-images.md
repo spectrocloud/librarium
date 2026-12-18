@@ -14,8 +14,9 @@ A pack must provide ARM64 images to run on ARM64 nodes. The pack versions in the
 only, so their pods fail to start on ARM64 nodes. Other versions of the same packs might provide ARM64 images. Before
 you add a pack to the cluster profile of a cluster with ARM64 node pools, check that its version is not listed.
 
-For AWS IaaS clusters, use the Kubernetes and OS versions in [ARM64 Limitations](./architecture.md#arm64-limitations).
-That section also describes the other ARM64 limitations.
+For AWS IaaS clusters, use only the Kubernetes and OS versions in
+[ARM64 Limitations](./architecture.md#arm64-limitations), even for a Kubernetes pack version that this page does not
+list. That section also describes the other ARM64 limitations.
 
 Each table lists a pack's display name in the **Pack** column and its unique pack name in the **Pack Name** column. Use
 the pack name to tell apart packs that share a display name, such as the two Amazon EFS packs.
@@ -42,20 +43,18 @@ the pack name to tell apart packs that share a display name, such as the two Ama
 | Portworx with Operator        | `portworx-add-on`             | 3.4.1, 3.4.1-rev1, 3.6.0, 3.6.1, 3.6.1-rev1, 3.6.2, 3.6.2-rev1, 3.7.0, 3.7.0-rev1, 3.7.2             |
 | Prometheus Agent              | `prometheus-agent`            | 29.17.0                                                                                              |
 | Prometheus - Grafana          | `prometheus-operator`         | 75.9.0, 87.12.1                                                                                      |
-| RKE2                          | `kubernetes-rke2`             | 1.30.12-rke2r1-build20250423, 1.31.8-rke2r1-build20250423, 1.32.4-rke2r1-build20250423               |
 | Spectro Cluster Metrics       | `spectro-cluster-metrics`     | 4.4.0-rev1                                                                                           |
 | Traefik                       | `traefik`                     | 36.3.0                                                                                               |
 
 ## FIPS Registry
 
-| **Pack**                    | **Pack Name**         | **AMD64-Only Versions**                                                                |
-| --------------------------- | --------------------- | -------------------------------------------------------------------------------------- |
-| Amazon EBS CSI              | `csi-aws-ebs`         | 1.43.0, 1.46.0, 1.51.0, 1.55.0, 1.57.1, 1.58.0                                         |
-| Falco                       | `falco`               | 6.3.0                                                                                  |
-| Flux2                       | `flux-cd`             | 2.17.0                                                                                 |
-| Headlamp                    | `headlamp`            | 0.42.0, 0.42.0-rev1, 0.45.0                                                            |
-| Karpenter                   | `karpenter`           | 1.6.2                                                                                  |
-| Palette eXtended Kubernetes | `kubernetes`          | 1.30.12, 1.31.8, 1.32.4                                                                |
-| Prometheus - Grafana        | `prometheus-operator` | 87.10.1-shi                                                                            |
-| RKE2                        | `kubernetes-rke2`     | 1.30.12-rke2r1-build20250423, 1.31.8-rke2r1-build20250423, 1.32.4-rke2r1-build20250423 |
-| Spectro Proxy               | `spectro-proxy`       | 1.5.6                                                                                  |
+| **Pack**                    | **Pack Name**         | **AMD64-Only Versions**                        |
+| --------------------------- | --------------------- | ---------------------------------------------- |
+| Amazon EBS CSI              | `csi-aws-ebs`         | 1.43.0, 1.46.0, 1.51.0, 1.55.0, 1.57.1, 1.58.0 |
+| Falco                       | `falco`               | 6.3.0                                          |
+| Flux2                       | `flux-cd`             | 2.17.0                                         |
+| Headlamp                    | `headlamp`            | 0.42.0, 0.42.0-rev1, 0.45.0                    |
+| Karpenter                   | `karpenter`           | 1.6.2                                          |
+| Palette eXtended Kubernetes | `kubernetes`          | 1.30.12, 1.31.8, 1.32.4                        |
+| Prometheus - Grafana        | `prometheus-operator` | 87.10.1-shi                                    |
+| Spectro Proxy               | `spectro-proxy`       | 1.5.6                                          |
