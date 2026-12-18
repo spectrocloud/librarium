@@ -28,6 +28,9 @@ server. For how a model uses a source, refer to [Knowledge Sources](../explanati
 - A client in a workspace whose policy offers knowledge sources. To let a policy offer them, refer to
   [Let a Policy Offer the Sources](#let-a-policy-offer-the-sources).
 
+- _(Policies with **Enable external inferencing** off only)_ A registered external inference endpoint. To register one,
+  refer to [Register the Endpoint](./register-an-external-inference-endpoint.md#register-the-endpoint).
+
 - The URL of an MCP server that the appliance can reach.
 
 - _(Servers that require authentication only)_ The authorization header value that the server expects, such as
