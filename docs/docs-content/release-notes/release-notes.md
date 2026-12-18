@@ -11,6 +11,91 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## December 18, 2026 - Component Updates {#component-updates-2026-51}
+
+<!-- COMPONENT UPDATES TICKET: DOC-3639 -->
+<!-- RELEASE DATE: December 18, 2026 -->
+<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE ARTIFACT STUDIO: 4.10.13 -->
+<!-- RELEASE TERRAFORM VERSION:  -->
+
+The following components have been updated for Palette version 4.10.13 - 4.10.58.
+
+| Component                                             | Version |
+| ----------------------------------------------------- | ------- |
+| [Artifact Studio](../downloads/artifact-studio-v2.md) | 4.10.13 |
+
+<!-- BEGIN COMPONENT UPDATES BODY: DOC-3639. DO NOT DELETE. -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3663 -->
+
+- Updated documentation to explain how the Artifact Studio API handles security-hardened pack builds sharing a version
+  number, including using the `hardened` attribute and filter rather than relying on `latestVersion` or version names.
+
+<!-- https://spectrocloud.atlassian.net/browse/PAC-5469 -->
+
+- Added support for Kubernetes pack updates across edge-k8s 1.36.8 (FIPS and non-FIPS), edge-k8s 1.37.4 (FIPS and
+  non-FIPS), kubernetes 1.36.8 (FIPS and non-FIPS), and kubernetes 1.37.4 (FIPS and non-FIPS) for week 2026-51.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-576 -->
+
+- Added the ⌘K (macOS) and Ctrl+K (Windows and Linux) global keyboard shortcut to quickly open the search overlay from
+  any page in the application.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-625 -->
+
+- Introduced download history read endpoints allowing users, organization administrators, and platform administrators to
+  retrieve and filter download events.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1417 -->
+
+- Added visibility and filtering for Defense Hardened Images (DHI) pack versions in the Artifact Studio catalog,
+  including a Hardened Images tag and filter chip.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PAC-5182 -->
+
+- Fixed an issue in the AWS VPC CNI (Helm) v1.23.2 FIPS pack where missing eBPF files caused the network policy agent to
+  fail when `enableNetworkPolicy` was enabled.
+
+<!-- END COMPONENT UPDATES BODY: DOC-3639. DO NOT DELETE. -->
+
+### Packs
+
+<!-- BEGIN PACKS LIST BODY: DOC-3639. DO NOT DELETE. -->
+<!-- prettier-ignore-start -->
+
+| Pack Name | Layer | Non-FIPS | FIPS | New Version |
+| --------- | ----- | -------- | ---- | ----------- |
+| <VersionedLink text="argo-cd" url="/integrations/packs/?pack=argo-cd" /> | `addon` | :white_check_mark: | :x: | 10.20.12 |
+| <VersionedLink text="aws-alb" url="/integrations/packs/?pack=aws-alb" /> | `addon` | :white_check_mark: | :x: | 3.8.0 |
+| <VersionedLink text="cni-aws-vpc-eks-helm" url="/integrations/packs/?pack=cni-aws-vpc-eks-helm" /> | `cni` | :x: | :white_check_mark: | 1.23.2-rev1 |
+| <VersionedLink text="cni-aws-vpc-eks-helm" url="/integrations/packs/?pack=cni-aws-vpc-eks-helm" /> | `cni` | :x: | :white_check_mark: | 1.23.3-rev1 |
+| <VersionedLink text="csi-aws-ebs" url="/integrations/packs/?pack=csi-aws-ebs" /> | `csi` | :white_check_mark: | :white_check_mark: | 1.70.0 |
+| <VersionedLink text="csi-local-path-provisioner" url="/integrations/packs/?pack=csi-local-path-provisioner" /> | `csi` | :white_check_mark: | :white_check_mark: | 0.0.39 |
+| <VersionedLink text="csi-local-path-provisioner-addon" url="/integrations/packs/?pack=csi-local-path-provisioner-addon" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.0.39 |
+| <VersionedLink text="edge-k8s" url="/integrations/packs/?pack=edge-k8s" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.36.8 |
+| <VersionedLink text="edge-k8s" url="/integrations/packs/?pack=edge-k8s" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.37.4 |
+| <VersionedLink text="karpenter" url="/integrations/packs/?pack=karpenter" /> | `addon` | :x: | :white_check_mark: | 1.15.4 |
+| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.36.8 |
+| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.37.4 |
+| `piraeus-netiface-builder` | `addon` | :white_check_mark: | :x: | 0.1.3 |
+| <VersionedLink text="prometheus-agent" url="/integrations/packs/?pack=prometheus-agent" /> | `addon` | :white_check_mark: | :x: | 31.2.0 |
+| <VersionedLink text="prometheus-operator" url="/integrations/packs/?pack=prometheus-operator" /> | `addon` | :white_check_mark: | :x: | 96.2.2 |
+| <VersionedLink text="traefik" url="/integrations/packs/?pack=traefik" /> | `addon` | :white_check_mark: | :x: | 43.2.0 |
+| <VersionedLink text="zot-registry" url="/integrations/packs/?pack=zot-registry" /> | `addon` | :white_check_mark: | :x: | 0.2.1 |
+
+<!-- prettier-ignore-end -->
+
+<!-- END PACKS LIST BODY: DOC-3639. DO NOT DELETE. -->
+
+#### Pack Notes
+
+#### Deprecations and Removals
+
 ## December 13, 2026 - Release 4.10.58 {#release-notes-4.10.c}
 
 ### Security Notices
