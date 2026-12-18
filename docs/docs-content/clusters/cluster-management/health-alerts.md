@@ -75,4 +75,5 @@ Palette validates the webhook URL when you create or update a webhook, and rejec
   change it.
 
 Palette does not save a webhook with a rejected URL, and the request fails with an HTTP 400 response and the
-`InvalidParam` error code. Palette does not validate existing webhooks until you update them.
+`InvalidParam` error code. When you save a rejected webhook in the Palette UI, Palette displays the API error message in
+an error notification. Palette does not validate existing webhooks until you update them.
