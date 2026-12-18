@@ -10,6 +10,15 @@ tags: ["user-management", "team"]
 Teams are a collection of users that share a common set of permissions through [roles](../palette-rbac/palette-rbac.md)
 that grants them access to resources. By grouping users together, you can manage their access to projects and resources.
 
+## Team Name Requirements
+
+Team names cannot start with `system:`. Palette uses team names as Kubernetes OpenID Connect group names for your
+clusters, and the `system:` prefix is reserved for Kubernetes system groups. Palette rejects requests that create or
+rename a team with this prefix and returns the `InvalidName` error code. SSO team synchronization does not create such
+teams.
+
+Existing teams whose names start with `system:` are not renamed or removed.
+
 ## Team Creation
 
 Use the following steps to create a team.
