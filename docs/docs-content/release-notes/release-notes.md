@@ -53,9 +53,9 @@ tags: ["release-notes"]
   password policy that requires at least 15 characters, and the **Min Length** and **Max Length** fields of a tenant
   password policy no longer accept values below 15. Existing passwords continue to work because Palette checks password
   length only when a password is set or changed. Existing tenants keep their current password policy until a tenant
-  administrator updates it, at which point **Min Length** must be at least 15. Update any automation that sets passwords
-  shorter than 15 characters for system administrators or for users in new tenants, or that sets a password policy
-  minimum length below 15. Refer to
+  administrator updates it, at which point **Min Length** must be at least 15 unless the policy uses a regular
+  expression. Update any automation that sets passwords shorter than 15 characters for system administrators or for
+  users in new tenants, or that sets a password policy minimum length below 15. Refer to
   [Manage User Credentials](../enterprise-version/system-management/account-management/credentials.md) and
   [Password Policy](../tenant-settings/password-policy.md) for more information.
 
