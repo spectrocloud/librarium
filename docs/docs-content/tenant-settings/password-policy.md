@@ -18,8 +18,9 @@ Tenant administrators can update the password policy for Palette users. The defa
 - The password must contain at least one digit.
 - The password must contain at least one special character.
 
-A tenant password policy that requires fewer than 15 characters stays in effect until a tenant administrator updates it.
-If the policy does not use a regular expression, **Min Length** must be at least 15 when you save the policy.
+Existing tenants keep their current password policy until a tenant administrator updates it, even if the policy requires
+fewer than 15 characters. If the policy does not use a regular expression, **Min Length** must be at least 15 when you
+save the policy.
 
 If you want to change the default password policy, follow the steps below.
 

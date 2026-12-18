@@ -105,13 +105,11 @@ Existing passwords continue to work.
 1. Log in to the Palette system console. Refer to
    [Access the System Console](../system-management.md#access-the-system-console) for guidance.
 
-2. From the left main menu, select **Administration**.
+2. From the left main menu, select **Administration** > **Platform Settings**.
 
-3. Select the **Platform Settings** tab.
+3. In the **Password Min Length** field, enter the minimum number of characters for system administrator passwords.
 
-4. In the **Password Min Length** field, enter the minimum number of characters for system administrator passwords.
-
-5. Select **Apply**.
+4. Select **Apply**.
 
 ### Validate {#validate-set-minimum-password-length}
 
