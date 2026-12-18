@@ -79,7 +79,8 @@ appliance supports UEFI Secure Boot, and content uploads no longer fill the oper
   drivers in the appliance operating system image.
 
 - Content bundle uploads now stage on the **Data volume group** at `/opt/data/spectrocloud`, so they no longer fill the
-  operating system disk.
+  operating system disk. Refer to [Suggested Hardware](./reference/hardware-requirements.md#storage) for more
+  information.
 
 ### Upgrade {#upgrade-1-4-0}
 
