@@ -11,6 +11,10 @@ name: Self-Hosted Runner Disk Report
 
 on:
   workflow_dispatch:
+  # Temporary: runs the first report from this branch, because workflow_dispatch works only once the file is on master.
+  # Remove this push trigger before review.
+  push:
+    branches: [doc-3668-runner-disk-report]
 
 concurrency:
   group: runner-disk-report
