@@ -55,9 +55,8 @@ tags: ["release-notes"]
   `CrashLoopBackOff` state after a host reboot or a Kubernetes upgrade. This occurred on Edge hosts that define network
   interfaces in
   [`stylus.site.network.interfaces`](../clusters/edge/edge-configuration/installer-reference.md#site-network-parameters).
-  Existing clusters receive the full fix through the agent upgrade that follows the Palette upgrade. For new Edge hosts,
-  we recommend using installer and provider images built with CanvOS 4.10.22. Edge hosts built from older images also
-  receive the fix once their agent upgrades.
+  Edge hosts receive the fix when their Palette agent upgrades, including hosts built from older installer and provider
+  images. For new Edge hosts, we recommend building installer and provider images with CanvOS 4.10.22.
 
 <!-- https://spectrocloud.atlassian.net/browse/PE-10543 -->
 
