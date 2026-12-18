@@ -34,6 +34,19 @@ Use the following steps to create a new host cluster so that you can add Edge ho
   host. If the NIC carries a virtual local area network (VLAN), every Edge host must use the same VLAN ID, and the VLAN
   must reach all Edge hosts in the cluster.
 
+- After you add an Edge host to a node pool, you cannot change its NIC settings. These include the NIC that the Edge
+  host uses and its static IP address, default gateway, subnet mask, DNS server, VLAN ID, and secondary IP addresses. To
+  change these settings, use the method for the Edge host's pool:
+
+  - In a worker pool, [delete the node pool](../../cluster-management/node-pool.md#delete-a-node-pool) and create it
+    again with the new settings.
+
+  - In a control plane pool with more than one Edge host, remove the Edge host from the pool, and then add it back with
+    the new settings.
+
+  - In a control plane pool with only one Edge host, such as in a single-node cluster, Palette does not support changing
+    these settings. Set them before you create the cluster, or re-create the cluster with the new settings.
+
 <!-- prettier-ignore-start -->
 
 - For multi-node clusters, do not use the
@@ -244,8 +257,8 @@ Use the following steps to create a new host cluster so that you can add Edge ho
 
     :::warning
 
-    After you create the cluster, you will not be able to change the IP address or NIC of your existing Edge hosts
-    unless you remove and re-add them back to the cluster.
+    After you create the cluster, you cannot change the IP address or other NIC settings of its Edge hosts. To change
+    them, refer to the steps for each pool type in [Limitations](#limitations).
 
     :::
 
@@ -312,6 +325,19 @@ node pool.
 - In a multi-node cluster with <VersionedLink text="PXK-E" url="/integrations/packs/?pack=edge-k8s"/> as its Kubernetes
   layer, select the same NIC on every Edge host. If the NIC carries a VLAN, every Edge host must use the same VLAN ID,
   and the VLAN must reach all Edge hosts in the cluster.
+
+- After you add an Edge host to a node pool, you cannot change its NIC settings. These include the NIC that the Edge
+  host uses and its static IP address, default gateway, subnet mask, DNS server, VLAN ID, and secondary IP addresses. To
+  change these settings, use the method for the Edge host's pool:
+
+  - In a worker pool, [delete the node pool](../../cluster-management/node-pool.md#delete-a-node-pool) and create it
+    again with the new settings.
+
+  - In a control plane pool with more than one Edge host, remove the Edge host from the pool, and then add it back with
+    the new settings.
+
+  - In a control plane pool with only one Edge host, such as in a single-node cluster, Palette does not support changing
+    these settings. Set them before you create the cluster, or re-create the cluster with the new settings.
 
 ### Prerequisites
 
@@ -454,8 +480,8 @@ avoid dropping below quorum while you swap a host. Refer to
 
 :::warning
 
-After you add the Edge host to your cluster, you will not be able to change its IP address unless you remove and re-add
-them back to the cluster.
+After you add the Edge host to your cluster, you cannot change its IP address or other NIC settings. To change them,
+refer to the steps for each pool type in [Limitations](#limitations-1).
 
 :::
 
@@ -544,4 +570,5 @@ The following limitations apply to VLAN sub-interfaces:
 
 - The VLAN IP address, secondary IP addresses, and default gateway must be IPv4 addresses.
 
-- After the Edge host joins the cluster, you cannot change its VLAN ID or secondary IP addresses.
+- After you add an Edge host to a node pool, you cannot change its VLAN ID, secondary IP addresses, or other NIC
+  settings. To change them, refer to [Limitations](#limitations).
