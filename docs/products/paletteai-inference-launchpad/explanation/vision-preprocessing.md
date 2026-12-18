@@ -121,7 +121,7 @@ external reader only when all of the following are true:
 
 - The reader model is on the client's model allowlist.
 
-- The client has not used up its **Daily limit** for that endpoint.
+- The client has not used up its budget for that endpoint.
 
 Each read is paid for with the same key as the client's normal requests to that endpoint.
 
@@ -132,8 +132,8 @@ no image out.
 ### The Local Fallback Model
 
 When a client cannot use the external reader, the local fallback model reads its images on the appliance. For example,
-the client might have no access to the endpoint, or it might have used up its **Daily limit** for that endpoint. The
-fallback must be a vision model on the appliance.
+the client might have no access to the endpoint, or it might have used up its budget for that endpoint. The fallback
+must be a vision model on the appliance.
 
 With no fallback model, the appliance refuses the image request and gives the reason. A text-only request from the same
 client is not affected.
@@ -146,8 +146,8 @@ the local fallback model.
 ### Cost of an External Read
 
 An external read is priced at the rate of the endpoint's model. It counts as the client's external inferencing spend. It
-also counts against the client's **Daily limit** for the endpoint. Before the read, the appliance sets aside the highest
-possible cost of the read from that limit. After the read, it charges only the actual cost.
+also counts against the client's budget for the endpoint. Before the read, the appliance reserves the largest amount
+that the read can use from that budget. After the read, it charges only the amount that the read used.
 
 A read never counts against the client's local quota, and it never counts as a saving. A read that returns is charged,
 even when the request fails later. For how the reads appear on the **Usage** page, refer to

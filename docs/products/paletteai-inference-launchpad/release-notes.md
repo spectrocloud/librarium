@@ -20,7 +20,7 @@ appliance supports UEFI Secure Boot, and content uploads no longer fill the oper
 
 - External access quotas now work the same way as local quotas. A policy, a client, or an external inference endpoint
   can limit external requests, tokens, and cost over **Hour** and **Day** windows. These limits replace the **Daily
-  limit** field. Refer to [Quotas](./explanation/clients-and-quotas.md#quotas) for more information.
+  limit** field. Refer to [Quota Precedence](./explanation/clients-and-quotas.md#quota-precedence) for more information.
 
 <!-- vale Vale.Spelling = NO -->
 
@@ -67,8 +67,21 @@ appliance supports UEFI Secure Boot, and content uploads no longer fill the oper
   [PaletteAI Inference Launchpad Management API](/api/introduction#paletteai-inference-launchpad-management-api) for
   more information.
 
+- A model that runs on two or more nodes now redeploys one node at a time when you change its **Run configuration**. The
+  model keeps running on its other nodes during the change. Refer to
+  [Add a Model to More Nodes](./how-to-guides/deploy-a-model.md#add-a-model-to-more-nodes) for more information.
+
+- When you open **GPU sharing** for a running model, you can now add or remove a node and set its share. A node that you
+  add now starts on its own default share instead of copying another node's share. Refer to
+  [Share a GPU Between Models](./how-to-guides/share-a-gpu-between-models.md#change-a-running-models-gpu-memory-share)
+  for more information.
+
+- The appliance now runs Kubernetes 1.34.13 with newer NVIDIA and AMD GPU software. The update also includes the GPU
+  drivers in the appliance operating system image.
+
 - Content bundle uploads now stage on the **Data volume group** at `/opt/data/spectrocloud`, so they no longer fill the
-  operating system disk.
+  operating system disk. Refer to [Suggested Hardware](./reference/hardware-requirements.md#storage) for more
+  information.
 
 ### Upgrade {#upgrade-1-4-0}
 
@@ -83,6 +96,8 @@ The upgrade has the following effects:
   bound. Refer to [Lower Bound Figures](./explanation/estimated-savings.md#lower-bound-figures) for more information.
 
 - On the first boot after the upgrade, the appliance moves the content bundle to the **Data volume group**.
+
+- Every model restarts once, one node at a time. A model that runs on one node is unavailable during its restart.
 
 ## Version 1.3.0 - November 22, 2026 {#version-1-3-0}
 

@@ -84,17 +84,17 @@ client itself revokes every token that belongs to it.
 
 ## Client Lifecycle
 
-A client is active by default. You can suspend it, delete it, or revoke its individual API tokens without changing the
-client itself.
+A client gets an immutable identifier when you create it, and it is active by default. You can suspend it, delete it, or
+revoke its individual API tokens without changing the client itself.
 
 - **Suspend** blocks a client's requests but keeps its API tokens, quotas, and routing settings in place. A suspended
   client can be resumed at any time, so suspension is reversible.
-- **Delete** permanently retires a client and removes its quota, egress, and routing settings. It revokes every API
-  token the client owns. The client's audit history is preserved, and a delete cannot be undone.
+- **Delete** permanently retires a client and removes its quota, external access, and routing settings. It revokes every
+  API token the client owns. The client's audit history is preserved, and a delete cannot be undone.
 
 An API token has its own state. Every token created in the console carries an expiration date, up to 366 days ahead, and
-a token stays active until it is revoked or passes that date. The appliance rejects any request that presents a revoked
-or expired token, fail-closed.
+a token stays active until it is revoked or until the end of its expiration date. The appliance rejects any request that
+presents a revoked or expired token, fail-closed.
 
 ## Quotas
 
@@ -105,20 +105,56 @@ A quota is a consumption limit attached to a client. The appliance enforces quot
 - **Cost.** The computed cost of a client's requests. For how the appliance prices tokens, refer to
   [Usage Pricing](./usage-pricing.md).
 
-When you add a limit, the console offers **hour** and **day** windows. Day limits reset at midnight UTC. Hour limits
+When you add a limit, the console offers **Hour** and **Day** windows. Day limits reset at midnight UTC. Hour limits
 reset at the top of each UTC hour. There is no monthly or billing-cycle window. A client that already has a per-second
 or per-minute limit still has that window enforced until you remove the row.
 
 All active limits apply together. When a client reaches a limit, the appliance rejects further requests with HTTP
 `429 Too Many Requests` and names the dimension and window that tripped. It does not queue or slow the requests. It
-blocks them until the window resets and the client is back under the limit.
+blocks them until the window resets and the client is back under the limit. For an external endpoint with **On exceed**
+set to **Serve locally**, the appliance serves the request on a local model instead.
 
 Above the per-client limits sits a single switch, quota enforcement, that covers the whole appliance. It decides whether
 a limit refuses a request or the appliance ignores it. A new appliance starts with enforcement on. While enforcement is
-off, the appliance honors no client's limits, though it keeps every limit you have set. Two things must hold before the
-appliance limits a client: enforcement on for the appliance, and a window limit on the client. To read the current
-setting or change it, refer to
+off, the appliance honors no client's limits, though it keeps every limit you have set. The appliance limits a client
+only when enforcement is on for the appliance and a limit applies to the client. That limit can be the client's own or
+one that the client inherits. To learn which limit applies, refer to [Quota Precedence](#quota-precedence). To check
+quota enforcement or change it, refer to
 [Set and Manage Client Quotas](../how-to-guides/manage-client-quotas.md#check-quota-enforcement).
+
+### Quota Precedence {#quota-precedence}
+
+<!-- vale off -->
+
+A quota can cap either the models that the appliance serves locally or one external endpoint. For one client and one
+external endpoint, the appliance applies the first budget it finds:
+
+<!-- vale on -->
+
+1. The client's own budget for the endpoint.
+2. The policy budget for the endpoint, from the policy that the client's workspace follows.
+3. The endpoint default, from **Settings** > **External access** > **Ext. Inference Endpoints**.
+4. Unlimited.
+
+The following diagram shows the order in which the appliance looks for a budget. The numbers in the diagram match the
+list.
+
+<p>
+  <ThemedImage
+    className="markdown-image"
+    alt="Flowchart of quota precedence for one client and one external endpoint. The appliance checks for a client budget, then a policy budget, then the endpoint default, and applies the first one it finds. If none exists, the endpoint is unlimited for the client. The numbers match the list before the diagram."
+    sources={{
+      light: "/assets/docs/images/clients-and-quotas_quota-precedence.webp",
+      dark: "/assets/docs/images/clients-and-quotas_quota-precedence-dark.webp",
+    }}
+  />
+</p>
+
+A policy budget applies to each client on its own. It is not a shared total for the workspace. A client budget wins over
+a policy budget, even when the client budget is higher. The endpoint default applies only when neither the client nor
+its policy states a budget for that endpoint. For each endpoint, a policy or a client also sets **On exceed** to **Serve
+locally** or **Refuse the request**. Refer to
+[Set Endpoint Default Limits](../how-to-guides/register-an-external-inference-endpoint.md#set-endpoint-default-limits).
 
 ### Utilization and Consumption
 
@@ -204,11 +240,11 @@ Access to models depends on whether a model runs locally on the appliance or is 
   registered endpoint, or model only when that provider, endpoint, or model is explicitly allowed for it. To register a
   host, refer to [Register an External Inference Endpoint](../how-to-guides/register-an-external-inference-endpoint.md).
 
-### Sovereignty and Egress {#sovereignty-and-egress}
+### Sovereignty and External Access {#sovereignty-and-egress}
 
-Sovereignty is a separate switch that overrides every client's egress. When it is armed for the appliance, no request
-leaves the box regardless of any client's permission, and a client's egress chip reads **Blocked by sovereignty** until
-an operator disarms it under **Access Management** > **Sovereignty**.
+Sovereignty is a separate switch that overrides every client's external access. While it is armed, no request leaves the
+appliance, even when a client has permission. Each client's external access status reads **Blocked by sovereignty**
+until an operator disarms it under **Access Management** > **Sovereignty**.
 
 ## Workspaces and Access {#workspaces-and-access}
 
