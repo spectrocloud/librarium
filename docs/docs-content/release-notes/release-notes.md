@@ -40,7 +40,7 @@ tags: ["release-notes"]
 - Fixed an issue that could cause a new installation of the
   [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) or
   [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md) to remain in the
-  **Provisioning** state. When this occurred, the `mongo-0` pod did not start and reported
+  **Provisioning** state. The `mongo-0` pod did not start and reported
   `secret hubble-system/spectro-mongodb-replicaset-key key mongo.key is empty`.
 
 <!-- https://spectrocloud.atlassian.net/browse/PE-10453 -->
