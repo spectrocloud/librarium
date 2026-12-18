@@ -37,22 +37,21 @@ The following components have been updated for Palette version 4.10.13 - 4.10.58
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-576 -->
 
 - Artifact Studio now supports keyboard shortcuts. Press **CMD + K** on macOS or **CTRL + K** on Windows and Linux to
-  search artifacts from any page. To go to a page, press **G** and then a second key, for example, **G** and then **P**
-  to open the packs catalog. To view and change the shortcuts, press **CMD + /** or **CTRL + /**. Refer to
+  search artifacts from any page, and press **CMD + /** or **CTRL + /** to view and change all the shortcuts. Refer to
   [Keyboard Shortcuts](../downloads/artifact-studio-v2.md#keyboard-shortcuts) for more information.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-625 -->
 
 - The Artifact Studio API now returns download history. You can list your own downloads, and organization admins can
   list the downloads of everyone in their organization. The same history appears on the **My downloads** tab of the
-  **Account** page and on the **Organization settings** page.
+  **Account** page and on the **Downloads** tab of the **Organization settings** page.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1417 -->
 <!-- https://spectrocloud.atlassian.net/browse/DOC-3663 -->
 
-- Artifact Studio now lists security-hardened builds of packs. A security-hardened build shares its version number with
-  the standard build of the pack. In the **Pack details** drawer, the **HI** indicator marks a security-hardened build
-  in **Select version**. In the Artifact Studio API, the `hardened` field marks a security-hardened build, and the
+- Artifact Studio now lists security-hardened builds of packs. In Artifact Studio, a security-hardened build has the
+  same version number as the standard build of the pack, and the **HI** indicator marks it in **Select version** in the
+  **Pack details** drawer. In the Artifact Studio API, the `hardened` field marks a security-hardened build, and the
   `hardened` query parameter filters the catalog. Refer to
   [Download Security-Hardened Pack Versions](../clusters/cluster-management/hardened-images.md#download-security-hardened-pack-versions)
   and [Download a Pack](/api/artifact-studio-v2/download-examples#download-a-pack) for more information.
@@ -61,9 +60,9 @@ The following components have been updated for Palette version 4.10.13 - 4.10.58
 
 <!-- https://spectrocloud.atlassian.net/browse/PAC-5182 -->
 
-- Fixed an issue in the FIPS variant of the `cni-aws-vpc-eks-helm` pack where the `aws-network-policy-agent` image did
-  not include the eBPF programs that it loads at startup, which caused the agent to fail when you set
-  `enableNetworkPolicy` to `true`. Pack versions 1.23.2-rev1 and 1.23.3-rev1 include the missing eBPF programs.
+- Fixed an issue in the FIPS variant of the `cni-aws-vpc-eks-helm` pack where the `aws-network-policy-agent` failed when
+  you set `enableNetworkPolicy` to `true`. The agent image did not include the eBPF programs that the agent loads at
+  startup. Pack versions 1.23.2-rev1 and 1.23.3-rev1 include the missing programs.
 
 <!-- END COMPONENT UPDATES BODY: DOC-3639. DO NOT DELETE. -->
 
