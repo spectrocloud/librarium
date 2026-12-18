@@ -21,16 +21,29 @@ tags: ["release-notes"]
 
 #### Breaking Changes {#breaking-changes-4.11.0}
 
-<!-- https://spectrocloud.atlassian.net/browse/PEM-12339 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12146 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13137 -->
 
 - To improve security, Palette rejects team names that start with `system:`. Creating or renaming a team with such a
   name fails with the `InvalidName` error code, and SSO team synchronization no longer creates these teams. Existing
   teams whose names start with `system:` are not renamed or removed.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12820 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13137 -->
+
+- To improve security, the Palette API accepts API keys only in the `apiKey` request header. Requests that pass the API
+  key in the `ApiKey` query parameter fail with a `401` status code and the `MissingAuthHeader` error code. Update any
+  scripts and integrations that pass the API key in the URL to send it in the `apiKey` header instead. Refer to
+  [API Key](/api/introduction#api-key) for an example request.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13032 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13137 -->
+
 - To improve security, the `GET /v1/cloudaccounts/cloudTypes/{cloudType}` [API endpoint](/api/introduction) now masks
-  the credentials of custom cloud accounts and returns `********` for every value, as the other cloud account endpoints
-  do. Update any automation that reads these credentials from the endpoint.
+  every credential value of custom cloud accounts as `********`, as the other cloud account endpoints do. Earlier
+  versions of Palette returned these credentials unmasked, and the upgrade does not rotate them. After the upgrade,
+  rotate the credentials of your existing custom cloud accounts, and then update each account in Palette with the new
+  credentials. Also update any automation that reads custom cloud account credentials from this endpoint.
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12525 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13139 -->
