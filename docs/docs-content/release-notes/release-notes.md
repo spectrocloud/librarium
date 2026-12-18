@@ -19,7 +19,7 @@ tags: ["release-notes"]
 <!-- RELEASE ARTIFACT STUDIO: 4.10.13 -->
 <!-- RELEASE TERRAFORM VERSION:  -->
 
-The following components have been updated for Palette version 4.10.13 - 4.10.58.
+The following components have been updated for Palette version 4.10.13 - 4.10.59.
 
 | Component                                             | Version |
 | ----------------------------------------------------- | ------- |
