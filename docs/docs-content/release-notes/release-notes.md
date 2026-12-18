@@ -46,9 +46,37 @@ tags: ["release-notes"]
   Update any automation, retry logic, tests, alerting rules, and direct Palette Go SDK integrations that expect an HTTP
   `500` response for these requests.
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-11023 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13134 -->
+
+- Self-hosted Palette and Palette VerteX now require system administrator passwords to be at least 15 characters long,
+  up from 14. The new minimum applies the next time a password is set or changed, so existing passwords continue to
+  work. Update any automation that sets system administrator passwords shorter than 15 characters. Refer to
+  [Manage User Credentials](../enterprise-version/system-management/account-management/credentials.md) for more
+  information.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-11023 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13134 -->
+
+- New tenants start with a default password policy that requires at least 15 characters. The **Min Length** and **Max
+  Length** fields of a tenant password policy no longer accept values below 15. Existing tenants keep their current
+  password policy until a tenant administrator updates it, at which point **Min Length** must be at least 15 unless the
+  policy uses a regular expression. Update any automation that sets passwords shorter than 15 characters for users in
+  new tenants, or that sets a password policy minimum length below 15. Refer to
+  [Password Policy](../tenant-settings/password-policy.md) for more information.
+
 #### Upgrade Notes {#upgrade-notes-4.11.0}
 
 #### Features
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-11023 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13134 -->
+
+- Root Administrators and Operations Administrators can now set the minimum length of system administrator passwords on
+  the new **Platform Settings** tab of the system console **Administration** page. The default is 15 characters, and the
+  value can be from 15 to 64. Refer to
+  [Manage User Credentials](../enterprise-version/system-management/account-management/credentials.md#set-the-minimum-password-length)
+  for more information.
 
 #### Improvements
 
