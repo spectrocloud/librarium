@@ -46,7 +46,7 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PE-10453 -->
 
 - Fixed an issue that caused [kube-vip](../clusters/edge/networking/kubevip.md) to restart repeatedly on IPv4-only Edge
-  clusters that use a Fully Qualified Domain Name (FQDN) as the cluster's virtual IP (VIP). When this occurred, kube-vip
+  clusters that use a Fully Qualified Domain Name (FQDN) as the cluster's virtual IP (VIP). kube-vip
   logged `error getting IPv6 address: address not found` and did not claim the VIP, so nodes could not join the cluster.
 
 <!-- https://spectrocloud.atlassian.net/browse/PE-10462 -->
