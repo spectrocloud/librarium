@@ -43,8 +43,9 @@ The following components have been updated for Palette version 4.10.13 - 4.10.58
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-625 -->
 
-- Introduced download history read endpoints allowing users, organization administrators, and platform administrators to
-  retrieve and filter download events.
+- The Artifact Studio API now returns download history. You can list your own downloads, and organization admins can
+  list the downloads of everyone in their organization. The same history appears on the **My downloads** tab of the
+  **Account** page and on the **Organization settings** page.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1417 -->
 <!-- https://spectrocloud.atlassian.net/browse/DOC-3663 -->
