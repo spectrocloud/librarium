@@ -46,16 +46,6 @@ The following components have been updated for Palette version 4.10.13 - 4.10.58
   list the downloads of everyone in their organization. The same history appears on the **My downloads** tab of the
   **Account** page and on the **Downloads** tab of the **Organization settings** page.
 
-<!-- https://spectrocloud.atlassian.net/browse/PCOM-1417 -->
-<!-- https://spectrocloud.atlassian.net/browse/DOC-3663 -->
-
-- Artifact Studio now lists security-hardened builds of packs. In Artifact Studio, a security-hardened build has the
-  same version number as the standard build of the pack, and the **HI** indicator marks it in **Select version** in the
-  **Pack details** drawer. In the Artifact Studio API, the `hardened` field marks a security-hardened build, and the
-  `hardened` query parameter filters the catalog. Refer to
-  [Download Security-Hardened Pack Versions](../clusters/cluster-management/hardened-images.md#download-security-hardened-pack-versions)
-  and [Download a Pack](/api/artifact-studio-v2/download-examples#download-a-pack) for more information.
-
 ### Bug Fixes
 
 <!-- https://spectrocloud.atlassian.net/browse/PAC-5182 -->
