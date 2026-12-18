@@ -105,8 +105,7 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 <!-- https://spectrocloud.atlassian.net/browse/PE-10628 -->
 
 - Edge hosts in appliance mode that run an Ubuntu 24.04 AMD64 image can now save a kernel crash dump with kdump. kdump
-  is off by default. To turn it on, add a `crashkernel=` argument to `install.grub_options.extra_cmdline` in the Edge
-  installer user data. kdump saves each dump and its kernel log on the persistent partition, where they remain after the
+  is off by default. kdump saves each dump and its kernel log on the persistent partition, where they remain after the
   host reboots, and keeps the three most recent captures by default. Ubuntu 24.04 FIPS, STIG, CIS-hardened, and Trusted
   Boot images do not include kdump. The FIPS, STIG, and CIS-hardened images record the kernel log of a panic in the
   system journal with pstore instead. Refer to

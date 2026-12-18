@@ -19,28 +19,22 @@ behind.
 
 ## How Crash Capture Works
 
-kdump is off by default. You turn it on by reserving memory for a second kernel, called the capture kernel, with the
-`crashkernel=` kernel argument. When the host kernel panics, the capture kernel starts, saves the crash data, and
-reboots the host. pstore needs no configuration and is on wherever the host firmware provides storage for it.
+kdump and pstore are standard Linux features, but Edge hosts set them up differently from a standard Ubuntu host. For
+background on how they work, refer to
+[Kernel Crash Dump](https://ubuntu.com/server/docs/how-to/software/kernel-crash-dump/) in the Ubuntu Server
+documentation, [Kdump](https://docs.kernel.org/admin-guide/kdump/kdump.html) in the Linux kernel documentation, and
+[systemd-pstore.service](https://www.freedesktop.org/software/systemd/man/latest/systemd-pstore.service.html).
 
-| **Item**          | **kdump**                                                                                        | **pstore**                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------ | ---------------------------------------------------------- |
-| What it keeps     | A filtered, compressed copy of kernel memory (`dump.<time>`) and the kernel log (`dmesg.<time>`) | The last 25 KB of the kernel log, approximately            |
-| Where it keeps    | `/usr/local/kdump/<YYYYmmddHHMM>/` on the persistent partition                                   | The system journal, under the `systemd-pstore` identifier  |
-| How to turn it on | Add `crashkernel=` to the kernel command line                                                    | No action. pstore is on wherever the firmware supports it. |
-| Cost              | 512 MB to 4 GB of reserved memory, and disk space for the dumps                                  | None                                                       |
+| **Item**          | **kdump**                                                                                               | **pstore**                                                 |
+| ----------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| What it keeps     | A filtered, compressed copy of kernel memory (`dump.<time>`) and the kernel log (`dmesg.<time>`)        | The last 25 KB of the kernel log, approximately            |
+| Where it keeps    | `/usr/local/kdump/<YYYYmmddHHMM>/` on the persistent partition                                          | The system journal, under the `systemd-pstore` identifier  |
+| How to turn it on | Off by default. Add `crashkernel=` to the kernel command line to reserve memory for the capture kernel. | No action. pstore is on wherever the firmware supports it. |
+| Cost              | 512 MB to 4 GB of reserved memory, and disk space for the dumps                                         | None                                                       |
 
 kdump and pstore do not record the same crash. When kdump is on, a panic goes straight to the capture kernel, and pstore
-records nothing. pstore records the panics that kdump does not capture.
-
-| **Situation**                                               | **kdump**           | **pstore** |
-| ----------------------------------------------------------- | ------------------- | ---------- |
-| kdump is on, and the kernel panics                          | Dump and kernel log | Nothing    |
-| The kernel panics early in the boot, before kdump loads     | Nothing             | Kernel log |
-| The reserved memory is too small to load the capture kernel | Nothing             | Kernel log |
-| kdump is off, and the kernel panics                         | Nothing             | Kernel log |
-| The disk fills or the host loses power during a save        | Kernel log only     | Nothing    |
-| The kernel panics in the recovery system                    | Nothing             | Kernel log |
+records nothing. pstore records the panics that kdump does not capture, such as a panic early in the boot, before kdump
+loads, or a panic when kdump is off.
 
 When kdump is on, it treats a recoverable kernel error as a panic. An error that would otherwise leave the host running
 causes a capture and a reboot.
@@ -65,8 +59,7 @@ A host with exactly 32 GB of memory reserves 1 GB.
 
 ### Dumps and Retention
 
-Dumps hold kernel memory only. kdump leaves out page cache, tmpfs, the memory of running processes, and free pages, and
-compresses the dump. Expect dumps of 65 to 130 MB on hosts with up to 32 GB of memory.
+Expect dumps of 65 to 130 MB on hosts with up to 32 GB of memory.
 
 kdump keeps the three most recent captures by default, and removes the oldest capture after each successful save. Two
 crashes in the same minute share a capture directory.
@@ -351,58 +344,18 @@ A complete capture holds a `dump.<capture-time>` file and a `dmesg.<capture-time
 finish, for example because the disk was full or the host lost power. These directories count toward the number of
 captures that kdump keeps.
 
-### Copy a Capture Off the Edge Host
-
-:::warning
-
-Dumps hold data that the kernel held at the time of the crash, such as file names, process names, mount paths, queued
-network data, and keys. Memory that the kernel freed shortly before the crash can also be in a dump. Handle dumps with
-the same care as the memory of the host.
-
-:::
-
-1. On the Edge host, create an archive of the capture directory.
-
-   ```shell
-   sudo tar --directory /usr/local/kdump --create --gzip --file /tmp/kdump-<capture-time>.tgz <capture-time>
-   sudo chmod 0644 /tmp/kdump-<capture-time>.tgz
-   ```
-
-   Replace `<capture-time>` with the name of the capture directory.
-
-2. From your workstation, copy the archive.
-
-   ```shell
-   scp <user>@<edge-host-address>:/tmp/kdump-<capture-time>.tgz .
-   ```
-
-   Replace `<user>` with your user name on the Edge host, `<edge-host-address>` with the IP address or hostname of the
-   Edge host, and `<capture-time>` with the name of the capture directory.
-
-3. On the Edge host, delete the archive. The `/tmp` directory is in memory.
-
-   ```shell
-   sudo rm /tmp/kdump-<capture-time>.tgz
-   ```
+To share a capture, copy its whole directory off the Edge host before you reset the host. Dumps can hold sensitive data
+that the kernel held at the time of the crash, such as file names and keys, so handle them with the same care as the
+memory of the host.
 
 ### Read pstore Records
 
+pstore records are in the system journal, under the `systemd-pstore` identifier. A host reset erases the system journal
+and the records in it.
+
 1. Open a shell on the Edge host.
 
-2. Check that the host has storage for pstore. The command returns `efi_pstore` or `erst` when the host has storage, and
-   `(null)` when it has none.
-
-   ```shell
-   cat /sys/module/pstore/parameters/backend
-   ```
-
-3. List the pstore records that the system journal holds.
-
-   ```shell
-   sudo journalctl --identifier=systemd-pstore
-   ```
-
-4. Print the kernel log of the crash before the current boot. The log is split into parts, oldest first. The panic
+2. Print the kernel log of the crash before the current boot. The log is split into parts, oldest first. The panic
    message and the call trace are in the last parts.
 
    ```shell
@@ -411,41 +364,10 @@ the same care as the memory of the host.
 
    For an earlier crash, replace `0` with `-1`, `-2`, and so on.
 
-After the host moves a record into the system journal, it deletes the firmware copy, so repeated crashes do not fill the
-firmware storage. A host reset erases the system journal and the records in it.
-
 ### Analyze a Dump
 
-To analyze a dump, you need an x86-64 Linux workstation with the following tools.
-
-- `crash` version 9.0.1 or later. The `crash` 8.0.4 package in Ubuntu 24.04 cannot read these dumps.
-
-- `makedumpfile`, to convert the dump.
-
-- The debug symbols for the exact kernel of the Edge host, from the `linux-image-unsigned-<kernel-version>-dbgsym`
-  package. Run `uname --kernel-release` on the Edge host to get the kernel version.
-
-1. Extract the kernel with debug symbols from the package.
-
-   ```shell
-   dpkg-deb --fsys-tarfile linux-image-unsigned-<kernel-version>-dbgsym_*.ddeb | tar --extract --wildcards './usr/lib/debug/boot/vmlinux-*'
-   ```
-
-   Replace `<kernel-version>` with the kernel version of the Edge host.
-
-2. Convert the dump. kdump saves dumps in the flattened format of `makedumpfile`.
-
-   ```shell
-   makedumpfile -R vmcore < dump.<capture-time>
-   ```
-
-   Replace `<capture-time>` with the name of the capture directory.
-
-3. Open the dump.
-
-   ```shell
-   crash ./usr/lib/debug/boot/vmlinux-<kernel-version> vmcore
-   ```
-
-   Replace `<kernel-version>` with the kernel version of the Edge host. Useful first commands in `crash` are `sys`,
-   `bt`, `log`, and `ps`.
+kdump saves dumps in the flattened format of `makedumpfile`, so convert a dump to a standard dump file with
+`makedumpfile` before you open it. To open the dump, use `crash` version 9.0.1 or later with the debug symbols for the
+exact kernel of the Edge host. The `crash` 8.0.4 package in Ubuntu 24.04 cannot read these dumps. Refer to
+[Kernel Crash Dump](https://ubuntu.com/server/docs/how-to/software/kernel-crash-dump/) and the
+[crash utility](https://crash-utility.github.io/) documentation to learn how to analyze a dump.
