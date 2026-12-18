@@ -26,8 +26,9 @@ To generate an API token by itself, without stepping through the full client set
 
 ## Create a Client
 
-Create a client through the **Add client** wizard. The wizard names the client, optionally sets a quota, optionally
-grants model access, and optionally issues the client's first API token.
+Create a client through the **Add client** wizard. The wizard names the client and optionally issues its first API
+token. With **Override policy settings** on, it also sets the client's external access, quotas, default model, and
+routing.
 
 1. In the workspace drop-down menu in the console header, select the workspace that holds the client.
 
@@ -35,32 +36,38 @@ grants model access, and optionally issues the client's first API token.
 
 3. Select **Add client**. The **Add client** wizard opens on the **Overview** step.
 
-4. On the **Overview** step, enter a **Client name**. To give the client its own egress and routing settings instead of
-   its policy's, turn on **Override policy settings**. Then select **Next step**. The appliance assigns the client an
-   immutable identifier and registers it as active.
+4. On the **Overview** step, enter a **Client name**. To give the client its own external access, quotas, default model,
+   and routing settings instead of its policy's, turn on **Override policy settings**. Then select **Next**.
 
-5. _(Optional)_ On the **Quotas** step, add usage limits for the client, and then select **Next step**. For details,
-   refer to [Set and Manage Client Quotas](./manage-client-quotas.md).
+5. _(Optional)_ On the **API keys** step, select **Add API Token**. In the **Add API token** dialog, optionally enter a
+   **Label**, choose an **Expires** date up to 366 days ahead, and then select **Add Token**.
 
-6. _(Override policy settings only)_ On the **Egress** step, turn on **Enable external inferencing**, and add each
-   external inference endpoint the client can reach. Then select **Next step**. Without **Override policy settings**,
-   the client follows its workspace policy's external inferencing settings. For the endpoint table, the **Key** field,
-   and the **Daily limit**, refer to
+6. _(Override policy settings only)_ Select **Next**. On the **External access** step, turn on **Enable external
+   inferencing**, and add each external inference endpoint the client can reach. Then select **Next**. For the endpoint
+   table and the **Key** field, refer to
    [Manage a Client's Model Access](./manage-client-model-access.md#allow-a-client-to-reach-external-models).
 
-7. _(Optional)_ On the **Routing** step, leave the **Tier map** unchanged to route the client with the appliance's
-   default model routing, or edit the **Tier map** to route the client's model aliases to specific models. Then select
-   **Next step**. For details, refer to
+7. _(Optional, override policy settings only)_ On the **Quotas** step, select **Add Limit**. Set **Model** to **Local**
+   or to an external endpoint, and then choose a **Dimension**, a **Window**, and a **Limit**. For an external endpoint,
+   add every limit the client needs, including a **Cost** limit, and set **On exceed** to **Serve locally** or **Refuse
+   the request**. For the dimensions and windows, refer to [Set and Manage Client Quotas](./manage-client-quotas.md).
+   For the order in which budgets apply, refer to
+   [Quota Precedence](../explanation/clients-and-quotas.md#quota-precedence).
+
+8. _(Override policy settings only)_ Select **Next**. On the **Model management** step, select the model in the
+   **Default model** drop-down menu. To use the policy default, select **Automatic: the largest running local model**.
+   If the workspace follows the default policy, the drop-down menu is locked. Then select **Next**. For details, refer
+   to [Set the Default Model](./set-the-default-model.md).
+
+9. _(Optional, override policy settings only)_ On the **Routing** step, leave the **Tier map** unchanged to keep the
+   routing that the client inherits, or edit the **Tier map** to route the client's model aliases to specific models.
+   For details, refer to
    [Manage a Client's Model Access](./manage-client-model-access.md#route-a-client-to-specific-models).
 
-8. On the **API tokens** step, select **Add API Token**. In the **Add API token** dialog, optionally enter a **Label**,
-   choose an **Expires** date, and then select **Add Token**. **Expires** is required, and the console accepts a date up
-   to 366 days ahead. The token stops working at the end of the day you choose.
+10. Select **Create**.
 
-9. Select **Create client**.
-
-10. When the console reveals the token, select **Copy**. The token begins with `lpai_`. To read the connection steps for
-    a coding assistant without leaving the dialog, select **Connect Agent**.
+11. _(If you added a token)_ When the console reveals the token, select **Copy**. The token begins with `lpai_`. To read
+    the connection steps for a coding assistant without leaving the dialog, select **Connect Agent**.
 
 :::warning
 
@@ -83,7 +90,7 @@ Confirm that the appliance registered the client and its API token.
 
 3. Select the client to open its detail panel, and then select the **API tokens** section.
 
-4. Confirm the token you added appears with a state of **active**.
+4. _(If you added a token)_ Confirm that the token appears with a state of **active**.
 
 The client is ready to use once its token is active. To confirm the token works from end to end, connect a coding
 assistant to the appliance with it, as described in [Use Claude Code](./use-claude-code.md).

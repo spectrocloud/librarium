@@ -145,9 +145,11 @@ Whatever brought you here, these are the fastest paths in.
   [Create a client](./how-to-guides/create-a-client.md) • [Set client quotas](./how-to-guides/manage-client-quotas.md) •
   [Register an external inference endpoint](./how-to-guides/register-an-external-inference-endpoint.md) •
   [View client usage](./how-to-guides/view-client-usage.md) •
-  [Revoke or delete a client](./how-to-guides/revoke-or-delete-a-client.md)
+  [Revoke or delete a client](./how-to-guides/revoke-or-delete-a-client.md) •
+  [Automate with the management API](/api/introduction#paletteai-inference-launchpad-management-api)
 - **Look something up**: [Glossary](./reference/glossary.md) •
   [Certified models by hardware](./reference/certified-models-by-hardware.md) •
+  [Management API reference](/api/introduction#paletteai-inference-launchpad-management-api) •
   [Known issues](./reference/known-issues.md) • [Release notes](./release-notes.md)
 
 ## How This Documentation Is Organized
