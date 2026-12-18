@@ -10,9 +10,9 @@ tags: ["edge", "troubleshooting"]
 ---
 
 When the kernel of an Edge host crashes, the host reboots, and the state of the crashed kernel is lost. To keep the data
-that you need to find the cause, Edge hosts built from Ubuntu 24.04 images provide two tools. kdump saves a copy of
-kernel memory and the kernel log on the persistent partition. pstore, the kernel's persistent storage for crash logs,
-keeps the end of the kernel log in the system journal when kdump does not capture the crash.
+that you need to find the cause, Edge hosts in appliance mode that run Ubuntu 24.04 AMD64 images provide two tools.
+kdump saves a copy of kernel memory and the kernel log on the persistent partition. pstore, the kernel's persistent
+storage for crash logs, keeps the end of the kernel log in the system journal when kdump does not capture the crash.
 
 This page explains how to turn on kdump, change its settings, turn it off, and retrieve the data that a crash leaves
 behind.
@@ -25,12 +25,12 @@ background on how they work, refer to
 documentation, [Kdump](https://docs.kernel.org/admin-guide/kdump/kdump.html) in the Linux kernel documentation, and
 [systemd-pstore.service](https://www.freedesktop.org/software/systemd/man/latest/systemd-pstore.service.html).
 
-| **Item**          | **kdump**                                                                                               | **pstore**                                                 |
-| ----------------- | ------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
-| What it keeps     | A filtered, compressed copy of kernel memory (`dump.<time>`) and the kernel log (`dmesg.<time>`)        | The last 25 KB of the kernel log, approximately            |
-| Where it keeps    | `/usr/local/kdump/<YYYYmmddHHMM>/` on the persistent partition                                          | The system journal, under the `systemd-pstore` identifier  |
-| How to turn it on | Off by default. Add `crashkernel=` to the kernel command line to reserve memory for the capture kernel. | No action. pstore is on wherever the firmware supports it. |
-| Cost              | 512 MB to 4 GB of reserved memory, and disk space for the dumps                                         | None                                                       |
+| **Item**          | **kdump**                                                                                                        | **pstore**                                                 |
+| ----------------- | ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------- |
+| Data saved        | A filtered, compressed copy of kernel memory (`dump.<capture-time>`) and the kernel log (`dmesg.<capture-time>`) | Approximately the last 25 KB of the kernel log             |
+| Location          | `/usr/local/kdump/<capture-time>/` on the persistent partition                                                   | The system journal, under the `systemd-pstore` identifier  |
+| How to turn it on | Off by default. Add `crashkernel=` to the kernel command line to reserve memory for the capture kernel.          | No action. pstore is on wherever the firmware supports it. |
+| Cost              | 512 MB to 4 GB of reserved memory, and disk space for the dumps                                                  | None                                                       |
 
 kdump and pstore do not record the same crash. When kdump is on, a panic goes straight to the capture kernel, and pstore
 records nothing. pstore records the panics that kdump does not capture, such as a panic early in the boot, before kdump
@@ -47,21 +47,19 @@ storage to save a capture to. pstore records panics there instead.
 The recommended `crashkernel=` value reserves memory based on the amount of memory on the host. Reserved memory is not
 available to workloads while kdump is on.
 
-| **Host Memory** | **Memory Reserved**    |
-| --------------- | ---------------------- |
-| Less than 2 GB  | None. kdump stays off. |
-| 2 GB to 32 GB   | 512 MB                 |
-| 32 GB to 64 GB  | 1 GB                   |
-| 64 GB to 128 GB | 2 GB                   |
-| 128 GB or more  | 4 GB                   |
-
-A host with exactly 32 GB of memory reserves 1 GB.
+| **Host Memory**           | **Memory Reserved**    |
+| ------------------------- | ---------------------- |
+| Less than 2 GB            | None. kdump stays off. |
+| 2 GB to less than 32 GB   | 512 MB                 |
+| 32 GB to less than 64 GB  | 1 GB                   |
+| 64 GB to less than 128 GB | 2 GB                   |
+| 128 GB or more            | 4 GB                   |
 
 ### Dumps and Retention
 
 Expect dumps of 65 to 130 MB on hosts with up to 32 GB of memory.
 
-kdump keeps the three most recent captures by default, and removes the oldest capture after each successful save. Two
+kdump keeps the three most recent captures by default and removes the oldest capture after each successful save. Two
 crashes in the same minute share a capture directory.
 
 kdump does not check for free space before it saves a dump. If the disk fills during a save, kdump keeps the kernel log,
@@ -80,9 +78,9 @@ kdump keeps working after an operating system upgrade, with no change to the use
 - kdump and pstore are available only on Edge hosts in appliance mode that run an Ubuntu 24.04 AMD64 image built with
   CanvOS 4.11.0 or later.
 
-- kdump is not included in Federal Information Processing Standards (FIPS), Security Technical Implementation Guide
-  (STIG), Center for Internet Security (CIS)-hardened, or [Trusted Boot](../trusted-boot/trusted-boot.md) images. FIPS,
-  STIG, and CIS-hardened images still record panics with pstore.
+- kdump is not included in Federal Information Processing Standards (FIPS)-compliant, Security Technical Implementation
+  Guide (STIG), Center for Internet Security (CIS)-hardened, or [Trusted Boot](../trusted-boot/trusted-boot.md) images.
+  FIPS-compliant, STIG, and CIS-hardened images still record panics with pstore.
 
 - kdump saves dumps on the Edge host only. Saving dumps to a remote location, such as over SSH or Network File System
   (NFS), is not supported.
@@ -95,24 +93,26 @@ kdump keeps working after an operating system upgrade, with no change to the use
 
 ## Prerequisites
 
-- An Edge host in appliance mode that runs an Ubuntu 24.04 AMD64 image built with CanvOS 4.11.0 or later. The image must
-  not be FIPS-compliant, STIG-hardened, CIS-hardened, or a Trusted Boot image. kdump is part of the image, so hosts that
-  run an older image must upgrade to an image built with CanvOS 4.11.0 or later before they can use kdump. Refer to
+- An Edge host in appliance mode that runs an Ubuntu 24.04 AMD64 image built with CanvOS 4.11.0 or later. kdump is part
+  of the image, so hosts that run an older image must upgrade to an image built with CanvOS 4.11.0 or later before they
+  can use kdump. Refer to
   [Build Provider Images](../edgeforge-workflow/palette-canvos/build-provider-images/build-provider-images.md).
 
-- At least 2 GB of memory on the Edge host. We recommend at least 3 GB, because a 2 GB host has about 1.4 GiB of usable
+- At least 2 GB of memory on the Edge host. We recommend at least 3 GB, because a 2 GB host has about 1.5 GB of usable
   memory after the reservation.
 
 - Free space for dumps on `/usr/local`. Keep at least 1 GB free on hosts with up to 32 GB of memory, and more on larger
   hosts.
 
-- To turn kdump on or off on an installed host, or to retrieve crash data, a shell on the Edge host as a user with
-  `sudo` privileges.
+- A shell on the Edge host as a user with `sudo` privileges. You need it to enable or disable kdump on an installed host
+  and to retrieve crash data.
 
 ## Enable kdump
 
-Turn on kdump by adding the `crashkernel=` argument to the kernel command line. For new Edge hosts, we recommend that
-you add it to the Edge installer user data. For Edge hosts that are already installed, add it on the host.
+Enable kdump by adding the `crashkernel=` argument to the kernel command line. For new Edge hosts, we recommend that you
+add it to the Edge installer user data. For Edge hosts that are already installed, add it on the host. While kdump is
+on, a recoverable kernel error also causes a capture and a reboot. Refer to
+[How Crash Capture Works](#how-crash-capture-works).
 
 ### Enable kdump on New Edge Hosts
 
@@ -143,8 +143,8 @@ you add it to the Edge installer user data. For Edge hosts that are already inst
    sudo grub2-editenv /oem/grubenv list | grep extra_cmdline
    ```
 
-3. Set the extra kernel arguments to the existing arguments and the `crashkernel=` argument. The `extra_cmdline` value
-   holds every extra argument, so this command replaces the current value.
+3. Set `extra_cmdline` to the existing arguments followed by the `crashkernel=` argument. This command replaces the
+   whole value, so include every existing argument.
 
    ```shell
    sudo grub2-editenv /oem/grubenv set extra_cmdline="<existing-arguments> crashkernel=2G-4G:512M,4G-32G:512M,32G-64G:1024M,64G-128G:2048M,128G-:4096M"
@@ -160,6 +160,11 @@ you add it to the Edge installer user data. For Edge hosts that are already inst
    ```
 
 ### Validate {#validate-enable-kdump}
+
+Use the following checks instead of the state of the `kdump-tools` service. If the reserved memory is too small for the
+capture kernel, the capture kernel does not load, but the service still reports success. The
+`systemctl is-enabled kdump-tools` command also reports `disabled` on these images, even though the service starts at
+every boot.
 
 1. Open a shell on the Edge host.
 
@@ -194,10 +199,6 @@ you add it to the Edge installer user data. For Edge hosts that are already inst
    current state   : ready to kdump
    ```
 
-Use these checks instead of the state of the `kdump-tools` service. If the reserved memory is too small for the capture
-kernel, the capture kernel does not load, but the service still reports success. The `systemctl is-enabled kdump-tools`
-command also reports `disabled` on these images, even though the service starts at every boot.
-
 ## Change kdump Settings
 
 You can change three kdump settings. Put them in the `/etc/default/kdump-tools.override` file, one `KEY=value` setting
@@ -209,16 +210,15 @@ per line.
 | `KDUMP_DUMP_DMESG`     | `0` or `1`                                                                                               | `1`         | Whether to save the kernel log next to the dump.                                                        |
 | `KDUMP_CMDLINE_APPEND` | Arguments that use only letters, digits, and the characters `_ . , : / + = -`, and do not start with `=` | None        | Extra arguments for the capture kernel, such as `loglevel=7`. kdump adds them before its own arguments. |
 
-kdump ignores any other setting with a warning, and keeps the default for any value outside the allowed range. It also
+kdump ignores any other setting with a warning and keeps the default for any value outside the allowed range. It also
 ignores capture kernel arguments that the image sets itself, such as `crashkernel`, `root`, and `nr_cpus`. The rest of
 the file still applies.
 
 The `/etc/default` directory does not persist across reboots, so write the file with a cloud-init stage. Refer to
 [Cloud-Init Stages](../edge-configuration/cloud-init.md) to learn about the stages.
 
-1. Add an `initramfs` stage that writes the override file to the Edge installer user data, or to the OS pack of the
-   cluster profile. Use the user data to apply the settings to one site, and the OS pack to apply them to every Edge
-   host in the cluster.
+1. Add an `initramfs` stage that writes the override file. To apply the settings to one site, add the stage to the Edge
+   installer user data. To apply them to every Edge host in the cluster, add it to the OS pack of the cluster profile.
 
    ```yaml
    stages:
@@ -233,15 +233,19 @@ The `/etc/default` directory does not persist across reboots, so write the file 
                KDUMP_CMDLINE_APPEND="loglevel=7"
    ```
 
-2. Apply the change. For the user data, install the Edge host with it. For the OS pack, update the cluster profile and
-   apply the update to the cluster. A change to the `stages.initramfs` section of the OS pack reboots the Edge hosts.
-   Refer to [Edge Cluster Upgrade Behavior](./upgrade-behavior.md#os-layer) for more information.
+2. Apply the change.
+
+   - For the user data, install the Edge host with it.
+
+   - For the OS pack, update the cluster profile, and then apply the update to the cluster. A change to the
+     `stages.initramfs` section of the OS pack reboots the Edge hosts. Refer to
+     [Edge Cluster Upgrade Behavior](./upgrade-behavior.md#os-layer) for more information.
 
 The settings apply to the next crash.
 
 ### Validate {#validate-change-settings}
 
-The kdump configuration file exists only while kdump is on. Turn on kdump before you check the settings.
+The kdump configuration file exists only while kdump is on. [Enable kdump](#enable-kdump) before you check the settings.
 
 1. Open a shell on the Edge host.
 
@@ -266,7 +270,7 @@ The kdump configuration file exists only while kdump is on. Turn on kdump before
 
 ## Disable kdump
 
-Turn off kdump by removing the `crashkernel=` argument from the kernel command line.
+Disable kdump by removing the `crashkernel=` argument from the kernel command line.
 
 1. Open a shell on the Edge host.
 
@@ -339,14 +343,13 @@ cause.
 
    Replace `<capture-time>` with the name of the capture directory.
 
-A complete capture holds a `dump.<capture-time>` file and a `dmesg.<capture-time>` file. A directory that holds a
-`dump-incomplete` or `vmcore-incomplete` file, or only the `dmesg.<capture-time>` file, is from a save that did not
-finish, for example because the disk was full or the host lost power. These directories count toward the number of
-captures that kdump keeps.
+A complete capture holds a `dump.<capture-time>` file and a `dmesg.<capture-time>` file. A save that did not finish
+leaves a `dump-incomplete` or `vmcore-incomplete` file, or only the `dmesg.<capture-time>` file. For example, a save
+might not finish because the disk was full or the host lost power. Directories from saves that did not finish count
+toward the number of captures that kdump keeps.
 
-To share a capture, copy its whole directory off the Edge host before you reset the host. Dumps can hold sensitive data
-that the kernel held at the time of the crash, such as file names and keys, so handle them with the same care as the
-memory of the host.
+To share a capture, copy its whole directory off the Edge host. Dumps can contain sensitive data from kernel memory,
+such as file names and keys, so protect them as you would any other sensitive data.
 
 ### Read pstore Records
 
@@ -366,8 +369,19 @@ and the records in it.
 
 ### Analyze a Dump
 
-kdump saves dumps in the flattened format of `makedumpfile`, so convert a dump to a standard dump file with
-`makedumpfile` before you open it. To open the dump, use `crash` version 9.0.1 or later with the debug symbols for the
-exact kernel of the Edge host. The `crash` 8.0.4 package in Ubuntu 24.04 cannot read these dumps. Refer to
-[Kernel Crash Dump](https://ubuntu.com/server/docs/how-to/software/kernel-crash-dump/) and the
+kdump saves dumps in the flattened format of `makedumpfile`, so convert a dump to a standard dump file before you open
+it.
+
+1. Convert the dump with `makedumpfile`.
+
+   ```shell
+   makedumpfile -R vmcore < dump.<capture-time>
+   ```
+
+   Replace `<capture-time>` with the name of the capture directory.
+
+2. Open the converted `vmcore` file with `crash` version 9.0.1 or later and the debug symbols for the exact kernel of
+   the Edge host. The `crash` 8.0.4 package in Ubuntu 24.04 cannot read these dumps.
+
+Refer to [Kernel Crash Dump](https://ubuntu.com/server/docs/how-to/software/kernel-crash-dump/) and the
 [crash utility](https://crash-utility.github.io/) documentation to learn how to analyze a dump.
