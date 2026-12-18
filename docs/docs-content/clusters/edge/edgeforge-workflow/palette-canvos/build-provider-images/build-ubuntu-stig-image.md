@@ -61,6 +61,10 @@ environment variables `SKIP_STIG_BANNER` and `ENABLE_STIG` during the build.
   - <VersionedLink text="Palette Optimized RKE2" url="/integrations/packs/?pack=edge-rke2" /> - The
     `K8S_DISTRIBUTION=rke2` value in the `.arg` file.
 
+- Ubuntu 24.04 STIG images do not include kdump, so they cannot save a kernel crash dump. Refer to
+  [Capture Kernel Crash Data on Edge Hosts](../../../cluster-management/capture-kernel-crash-data.md) for the crash data
+  that these images keep.
+
 ## Prerequisites
 
 - An active Ubuntu Pro subscription token. Contact your system administrator for access.

@@ -52,6 +52,9 @@ The following table lists the supported configurations for clusters deployed on 
 
 - <PartialsComponent category="clusters-edge" name="uki-kairos-limitation" />
 
+- Trusted Boot images do not include kdump, so they cannot save a kernel crash dump. Refer to
+  [Capture Kernel Crash Data on Edge Hosts](../cluster-management/capture-kernel-crash-data.md) for more information.
+
 ## Next Steps
 
 To get started with Trusted Boot, we recommend you start by familiarizing yourself with the concepts related to Trusted

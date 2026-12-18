@@ -24,6 +24,10 @@ This page guides you through the process of building FIPS-compliant Edge Install
   upon powering up the Edge host and find the option to disable Secure Boot in the Basic Input/Output System (BIOS)
   interface. This limitation does not apply when using Trusted Boot, which enrolls its own Secure Boot keys.
 
+- FIPS-compliant Ubuntu 24.04 images do not include kdump, so they cannot save a kernel crash dump. Refer to
+  [Capture Kernel Crash Data on Edge Hosts](../../cluster-management/capture-kernel-crash-data.md) for the crash data
+  that these images keep.
+
 ## Prerequisites
 
 - A physical or virtual Linux machine with _AMD64_ (also known as _x86_64_) processor architecture to build the Edge
