@@ -93,9 +93,9 @@ kdump keeps working after an operating system upgrade, with no change to the use
 
 ## Prerequisites
 
-- An Edge host in appliance mode that runs an Ubuntu 24.04 AMD64 image built with CanvOS 4.11.0 or later. kdump is part
-  of the image, so hosts that run an older image must upgrade to an image built with CanvOS 4.11.0 or later before they
-  can use kdump. Refer to
+- An Edge host in appliance mode that runs an Ubuntu 24.04 AMD64 image built with CanvOS 4.11.0 or later. The image must
+  not be FIPS-compliant, STIG, CIS-hardened, or a Trusted Boot image. kdump is part of the image, so hosts that run an
+  older image must upgrade to an image built with CanvOS 4.11.0 or later before they can use kdump. Refer to
   [Build Provider Images](../edgeforge-workflow/palette-canvos/build-provider-images/build-provider-images.md).
 
 - At least 2 GB of memory on the Edge host. We recommend at least 3 GB, because a 2 GB host has about 1.5 GB of usable
