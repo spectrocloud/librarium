@@ -25,10 +25,11 @@ tags: ["release-notes"]
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13136 -->
 
 - To improve security, Palette now validates webhook URLs when you create or update a webhook. Palette rejects URLs that
-  include user credentials, URLs whose hostname does not resolve, and URLs that point to loopback, link-local, cloud
-  metadata, private, carrier-grade NAT (CGNAT), or reserved addresses. Rejected requests fail with an HTTP 400 response.
-  Self-hosted Palette and Palette VerteX accept private and CGNAT addresses. Palette does not validate existing webhooks
-  until you update them. Before you create or update a webhook, check that its URL meets the
+  include user credentials, URLs whose hostname does not resolve, and URLs that point to loopback, link-local (including
+  cloud metadata), multicast, unspecified, private, carrier-grade NAT (CGNAT), or reserved addresses. Rejected requests
+  fail with an HTTP 400 response and the `InvalidParam` error code. Self-hosted Palette and Palette VerteX accept
+  private and CGNAT addresses. Palette does not validate existing webhooks until you update them. Before you create or
+  update a webhook, check that its URL meets the
   [URL requirements](../clusters/cluster-management/health-alerts.md#url-requirements).
 
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12190 -->

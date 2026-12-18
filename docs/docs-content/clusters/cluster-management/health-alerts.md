@@ -68,10 +68,11 @@ Palette validates the webhook URL when you create or update a webhook, and rejec
 
 - The URL uses a hostname that does not resolve.
 
-- The URL points to a loopback, link-local, cloud metadata, or reserved address.
+- The URL points to a loopback, link-local (including cloud metadata), multicast, unspecified, or reserved address.
 
 - The URL points to a private or carrier-grade NAT (CGNAT) address. This applies only to Palette SaaS. Self-hosted
-  Palette and Palette VerteX accept these addresses.
+  Palette and Palette VerteX accept these addresses. Palette determines this policy by deployment type, and you cannot
+  change it.
 
-Palette does not save a webhook with a rejected URL, and the request fails with an HTTP 400 response. Palette does not
-validate existing webhooks until you update them.
+Palette does not save a webhook with a rejected URL, and the request fails with an HTTP 400 response and the
+`InvalidParam` error code. Palette does not validate existing webhooks until you update them.
