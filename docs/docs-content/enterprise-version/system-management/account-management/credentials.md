@@ -20,7 +20,8 @@ with an iteration count of 10,000. The salt is 32 bytes long.
 
 All system administrators are required to set a password that complies with the following password policy:
 
-- The password must be at least 14 characters long.
+- The password must be at least 15 characters long, or longer if you
+  [set a higher minimum password length](#set-the-minimum-password-length).
 - The password must contain at least one uppercase letter.
 - The password must contain at least one lowercase letter.
 - The password must contain at least one digit.
@@ -86,6 +87,39 @@ Use the following steps to change the password of the admin user.
 3. Use the new email address and your current password to log in to the system console.
 
 A successful login indicates that the password has been changed successfully.
+
+## Set the Minimum Password Length
+
+The minimum password length applies to the passwords of all system administrators. The default is 15 characters, and you
+can set a value from 15 to 64. A new minimum applies the next time a system administrator sets or changes a password.
+Existing passwords continue to work.
+
+### Prerequisites {#prerequisites-set-minimum-password-length}
+
+- Access to the Palette system console.
+
+- The role of Root Administrator or Operations Administrator.
+
+### Steps {#steps-set-minimum-password-length}
+
+1. Log in to the Palette system console. Refer to
+   [Access the System Console](../system-management.md#access-the-system-console) for guidance.
+
+2. From the left main menu, select **Administration**.
+
+3. Select the **Platform Settings** tab.
+
+4. In the **Password Min Length** field, enter the minimum number of characters for system administrator passwords.
+
+5. Select **Apply**.
+
+### Validate {#validate-set-minimum-password-length}
+
+1. Refresh your browser.
+
+2. From the left main menu, select **Administration** > **Platform Settings**.
+
+3. Verify that the **Password Min Length** field shows the value you set.
 
 ## Add Passkeys
 

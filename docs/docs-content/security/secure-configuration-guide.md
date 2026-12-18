@@ -121,7 +121,7 @@ parameters are configurable:
 
 The default policy includes:
 
-- Minimum length of six characters and maximum length of 64 characters.
+- Minimum length of 15 characters and maximum length of 64 characters.
 
 - Uppercase, lowercase, digit, and special character required.
 
