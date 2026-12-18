@@ -29,20 +29,17 @@ The following components have been updated for Palette version 4.10.13 - 4.10.58
 
 ### Improvements
 
-<!-- https://spectrocloud.atlassian.net/browse/DOC-3663 -->
-
-- Updated documentation to explain how the Artifact Studio API handles security-hardened pack builds sharing a version
-  number, including using the `hardened` attribute and filter rather than relying on `latestVersion` or version names.
-
 <!-- https://spectrocloud.atlassian.net/browse/PAC-5469 -->
 
-- Added support for Kubernetes pack updates across edge-k8s 1.36.8 (FIPS and non-FIPS), edge-k8s 1.37.4 (FIPS and
-  non-FIPS), kubernetes 1.36.8 (FIPS and non-FIPS), and kubernetes 1.37.4 (FIPS and non-FIPS) for week 2026-51.
+- Added Kubernetes 1.36.8 and 1.37.4 to the FIPS and non-FIPS variants of the `edge-k8s` pack for Edge clusters.
+- Added Kubernetes 1.36.8 and 1.37.4 to the FIPS and non-FIPS variants of the `kubernetes` pack.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-576 -->
 
-- Added the ⌘K (macOS) and Ctrl+K (Windows and Linux) global keyboard shortcut to quickly open the search overlay from
-  any page in the application.
+- Artifact Studio now supports keyboard shortcuts. Press **CMD + K** on macOS or **CTRL + K** on Windows and Linux to
+  search artifacts from any page. To go to a page, press **G** and then a second key, for example, **G** and then **P**
+  to open the packs catalog. To view and change the shortcuts, press **CMD + /** or **CTRL + /**. Refer to
+  [Keyboard Shortcuts](../downloads/artifact-studio-v2.md#keyboard-shortcuts) for more information.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-625 -->
 
@@ -50,16 +47,22 @@ The following components have been updated for Palette version 4.10.13 - 4.10.58
   retrieve and filter download events.
 
 <!-- https://spectrocloud.atlassian.net/browse/PCOM-1417 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3663 -->
 
-- Added visibility and filtering for Defense Hardened Images (DHI) pack versions in the Artifact Studio catalog,
-  including a Hardened Images tag and filter chip.
+- Artifact Studio now lists security-hardened builds of packs. A security-hardened build shares its version number with
+  the standard build of the pack. In the **Pack details** drawer, the **HI** indicator marks a security-hardened build
+  in **Select version**. In the Artifact Studio API, the `hardened` field marks a security-hardened build, and the
+  `hardened` query parameter filters the catalog. Refer to
+  [Download Security-Hardened Pack Versions](../clusters/cluster-management/hardened-images.md#download-security-hardened-pack-versions)
+  and [Download a Pack](/api/artifact-studio-v2/download-examples#download-a-pack) for more information.
 
 ### Bug Fixes
 
 <!-- https://spectrocloud.atlassian.net/browse/PAC-5182 -->
 
-- Fixed an issue in the AWS VPC CNI (Helm) v1.23.2 FIPS pack where missing eBPF files caused the network policy agent to
-  fail when `enableNetworkPolicy` was enabled.
+- Fixed an issue in the FIPS variant of the `cni-aws-vpc-eks-helm` pack where the `aws-network-policy-agent` image did
+  not include the eBPF programs that it loads at startup, which caused the agent to fail when you set
+  `enableNetworkPolicy` to `true`. Pack versions 1.23.2-rev1 and 1.23.3-rev1 include the missing eBPF programs.
 
 <!-- END COMPONENT UPDATES BODY: DOC-3639. DO NOT DELETE. -->
 
@@ -91,10 +94,6 @@ The following components have been updated for Palette version 4.10.13 - 4.10.58
 <!-- prettier-ignore-end -->
 
 <!-- END PACKS LIST BODY: DOC-3639. DO NOT DELETE. -->
-
-#### Pack Notes
-
-#### Deprecations and Removals
 
 ## December 13, 2026 - Release 4.10.58 {#release-notes-4.10.c}
 
