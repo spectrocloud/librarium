@@ -50,6 +50,18 @@ tags: ["release-notes"]
 
 #### Features
 
+<!-- https://spectrocloud.atlassian.net/browse/PCP-2950 -->
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8280 -->
+
+<!-- prettier-ignore-start -->
+
+- You can now deploy <VersionedLink text="Palette eXtended Kubernetes (PXK)" url="/integrations/packs/?pack=kubernetes" />
+  clusters without kube-proxy, so that a Container Network Interface (CNI) pack, such as
+  <VersionedLink text="Cilium" url="/integrations/packs/?pack=cni-cilium-oss" />, can replace kube-proxy. For more
+  information, refer to the PXK pack's <VersionedLink text="Skip kube-proxy Installation" url="/integrations/packs/?pack=kubernetes&tab=custom#skip-kube-proxy-installation" /> section.
+
+<!-- prettier-ignore-end -->
+
 #### Improvements
 
 #### Bug Fixes
