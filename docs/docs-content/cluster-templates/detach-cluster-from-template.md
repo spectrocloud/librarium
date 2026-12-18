@@ -62,7 +62,7 @@ attachment returns the cluster to its state before the attachment and creates no
 
 3. Select the **Profile** tab.
 
-4. From the top right of the page, select **Settings** > **Detach from Template**.
+4. From the top right of the page, select **Settings** > **Detach from Cluster Template**.
 
 5. In the **Enter new version name** field, enter the version that Palette assigns to each new cluster profile version,
    such as `1.0.1`. The version must use semantic versioning, and it must not already exist for any cluster profile that
