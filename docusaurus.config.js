@@ -158,8 +158,8 @@ const config = {
       lightningCssMinimizer: true,
       rspackBundler: true,
       // scripts/netlify-preview-build.sh sets DOCUSAURUS_NO_PERSISTENT_CACHE=true in the deploy previews that build
-      // the pack pages and in the version-* branch deploys, where the cache adds about 1.7 GiB to the memory Rspack
-      // uses while bundling (DOC 3452). Docusaurus reads that variable itself, so the switch outlives this option.
+      // the pack pages, where the cache adds about 1.7 GiB to the memory Rspack uses while bundling (DOC 3452).
+      // Docusaurus reads that variable itself, so the switch outlives this option.
       rspackPersistentCache: true,
       mdxCrossCompilerCache: true,
     },

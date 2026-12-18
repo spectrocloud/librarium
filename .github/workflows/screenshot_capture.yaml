@@ -15,7 +15,7 @@ on:
   # Capture a reference set for every commit that lands on master, so a pull request can be
   # compared against the exact commit it merges into rather than against whatever master
   # looked like at the last scheduled capture. Master receives about 3 commits a day, and a
-  # capture costs roughly 32 minutes wall clock and 2 hours of runner time.
+  # capture costs roughly an hour of wall clock and 2 hours of runner time (run 50067388545).
   #
   # `.github/**` is excluded because a commit touching only workflow files builds a site that
   # is byte-identical to its parent's, so the parent's reference set is already a correct
@@ -34,7 +34,7 @@ on:
 
 concurrency:
   # Master commits cluster: about 1 in 5 arrives within 30 minutes of the previous one, which
-  # is inside a capture's 32-minute runtime. Without this, bursts stack up overlapping runs.
+  # is inside a capture's runtime of about an hour. Without this, bursts stack up overlapping runs.
   #
   # The group includes the event name so a push-triggered capture can never cancel a manual
   # workflow_dispatch, and cancel-in-progress is limited to pushes for the same reason.
@@ -167,7 +167,10 @@ jobs:
   visual-snapshots:
     runs-on: ubuntu-latest
     needs: [create-assets]
-    timeout-minutes: 45
+    # Matches the Visual Comparison job in visual-comparison.yaml, which runs the same suite.
+    # On Docusaurus 3.9.2 the slowest API shard already took 40 of the previous 45 minutes
+    # (run 50067388545), and the API pages are taller on Docusaurus 3.10.2.
+    timeout-minutes: 120
     strategy:
       fail-fast: false
       matrix:

@@ -149,8 +149,12 @@ if [[ "$dry_run" == true ]]; then
   exit 0
 fi
 
+# Record packs-off only when the cache is gone or already packs-off. If the clear above failed, leave the mode file
+# alone so the next build tries to clear the cache again instead of reusing it.
 if [[ "$build_packs" != true ]]; then
-  mkdir -p "$(dirname "$mode_file")" && echo "packs-off" >"$mode_file"
+  if [[ ! -d "$cache_dir" || "$cached_mode" == "packs-off" ]]; then
+    mkdir -p "$(dirname "$mode_file")" && echo "packs-off" >"$mode_file"
+  fi
 fi
 
 # 4. Every build runs Docusaurus twice. Rspack keeps the memory it used to bundle the site (about 8 GiB) until its
