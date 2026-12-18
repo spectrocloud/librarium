@@ -1,0 +1,236 @@
+# This workflow reports what fills the disk on the self-hosted runner that builds Release to Production.
+# Run it manually from the Actions tab. It only reads: it deletes nothing, checks out nothing, and uses no secrets.
+# The report goes to the job summary and the log. The repository is public, so anyone can read both.
+# The report prints sizes, paths, the runner name, and the OS name only. Never add secrets, other environment variables,
+# IP addresses, process arguments, or file contents to it.
+# Never add a pull_request trigger. Pull requests from forks must never run on the self-hosted runner.
+# The runner builds one job at a time, so a report that overlaps a scheduled release delays the release build.
+# The 5-minute timeout keeps that delay well inside the release watchdog's 10-minute pickup limit.
+
+name: Self-Hosted Runner Disk Report
+
+on:
+  workflow_dispatch:
+  # Temporary: runs the first report from this branch, because workflow_dispatch works only once the file is on master.
+  # Remove this push trigger before review.
+  push:
+    branches: [doc-3668-runner-disk-report]
+
+concurrency:
+  group: runner-disk-report
+  cancel-in-progress: false
+
+permissions: {}
+
+jobs:
+  report:
+    name: Report Disk Usage
+    # Keep these labels in step with build-self-hosted-runner in release.yaml.
+    runs-on: ["self-hosted", "linux", "x64", "vcenter3"]
+    timeout-minutes: 5
+    steps:
+      - name: Report Disk Usage
+        shell: bash
+        run: |
+          # Keep going when a command fails: one unreadable path must not stop the report.
+          set +e
+          set -uo pipefail
+
+          work_dir="$(dirname "${RUNNER_WORKSPACE}")"
+          runner_dir="$(dirname "${work_dir}")"
+          shopt -s nullglob
+
+          # Prints a line to the log and appends it to the job summary.
+          out() { printf '%s\n' "$*" | tee -a "${GITHUB_STEP_SUMMARY}"; }
+
+          # Commands that read the disk run as root when passwordless sudo is available, so that their sizes are complete.
+          as_root=()
+          root_access="no"
+          if sudo -n true 2>/dev/null; then
+            as_root=(sudo -n)
+            root_access="yes"
+          fi
+          docker_access="no"
+          if docker info >/dev/null 2>&1; then
+            docker_access="yes"
+          fi
+
+          # Prints the disk usage of a path, a dash when the path is missing, or "timed out".
+          size_of() {
+            local size
+            if [ ! -e "$1" ]; then
+              echo "-"
+              return
+            fi
+            size="$(timeout 60 "${as_root[@]}" du -sxh "$1" 2>/dev/null | cut -f1)"
+            echo "${size:-timed out}"
+          }
+
+          os_name="$(grep -m1 '^PRETTY_NAME=' /etc/os-release | cut -d= -f2- | tr -d '"')"
+
+          out "## Self-Hosted Runner Disk Report"
+          out ""
+          out "| Item | Value |"
+          out "| --- | --- |"
+          out "| Runner | ${RUNNER_NAME} |"
+          out "| OS | ${os_name:-unknown} |"
+          out "| Uptime | $(uptime -p) |"
+          out "| Passwordless sudo | ${root_access} |"
+          out "| Docker without sudo | ${docker_access} |"
+          out ""
+
+          out "### Filesystems"
+          out ""
+          out "| Mount | Size | Used | Available | Use | Inodes used |"
+          out "| --- | --- | --- | --- | --- | --- |"
+          declare -A seen=()
+          mounts=()
+          for path in "${HOME}" "${runner_dir}" /tmp /var/lib/docker /var/log; do
+            [ -e "${path}" ] || continue
+            read -r mount size used avail pct < <(df -hP "${path}" | awk 'NR == 2 { print $6, $2, $3, $4, $5 }')
+            [ -n "${mount:-}" ] || continue
+            [ -z "${seen[${mount}]:-}" ] || continue
+            seen[${mount}]=1
+            mounts+=("${mount}")
+            ipct="$(df -iP "${path}" | awk 'NR == 2 { print $5 }')"
+            out "| \`${mount}\` | ${size} | ${used} | ${avail} | ${pct} | ${ipct} |"
+            for value in "${pct%\%}" "${ipct%\%}"; do
+              if [[ "${value}" =~ ^[0-9]+$ ]] && [ "${value}" -ge 80 ]; then
+                echo "::warning title=Runner disk usage::${mount} is ${value}% full (space or inodes)."
+              fi
+            done
+          done
+          out ""
+
+          out "### Docker"
+          out ""
+          if [ "${docker_access}" = "yes" ]; then
+            out '```text'
+            docker system df | tee -a "${GITHUB_STEP_SUMMARY}"
+            out '```'
+          else
+            out "This job cannot run Docker."
+          fi
+          out ""
+
+          out "### Runner Diagnostic Logs"
+          out ""
+          diag_count="$(find "${runner_dir}/_diag" -type f 2>/dev/null | wc -l)"
+          out "${diag_count} files. The five largest:"
+          out ""
+          out '```text'
+          find "${runner_dir}/_diag" -type f -printf '%s %f\n' 2>/dev/null | sort -rn 2>/dev/null | head -5 | numfmt --to=iec --field=1 | tee -a "${GITHUB_STEP_SUMMARY}"
+          out '```'
+          out ""
+
+          out "### Journal"
+          out ""
+          journal="$("${as_root[@]}" journalctl --disk-usage 2>/dev/null)"
+          out "${journal:-This job cannot read the journal size.}"
+          out ""
+
+          out "### Git Clone"
+          out ""
+          clone="${GITHUB_WORKSPACE}"
+          packs="${clone}/.git/objects/pack"
+          if [ -d "${clone}/.git" ]; then
+            gc_config="$(git -C "${clone}" config --local --get-regexp '^(gc|maintenance)\.' 2>/dev/null | tr '\n' ' ')"
+            shallow_lines=0
+            if [ -f "${clone}/.git/shallow" ]; then
+              shallow_lines="$(wc -l < "${clone}/.git/shallow")"
+            fi
+            out "| Item | Value |"
+            out "| --- | --- |"
+            out "| Created | $(stat -c %y "${clone}/.git/description" 2>/dev/null | cut -d. -f1) |"
+            out "| Shallow | $(git -C "${clone}" rev-parse --is-shallow-repository 2>/dev/null) (${shallow_lines} shallow commits) |"
+            out "| Remote branches | $(git -C "${clone}" for-each-ref refs/remotes 2>/dev/null | wc -l) |"
+            out "| Tags | $(git -C "${clone}" for-each-ref refs/tags 2>/dev/null | wc -l) |"
+            out "| gc and maintenance settings | ${gc_config:-none (Git defaults apply)} |"
+            out "| gc.log (an automatic gc failed) | $([ -f "${clone}/.git/gc.log" ] && echo present || echo absent) |"
+            out ""
+            out '```text'
+            git -C "${clone}" count-objects -vH 2>&1 | tee -a "${GITHUB_STEP_SUMMARY}"
+            out '```'
+            out ""
+            if [ -f "${clone}/.git/gc.log" ]; then
+              out "First lines of gc.log:"
+              out ""
+              out '```text'
+              head -20 "${clone}/.git/gc.log" | tee -a "${GITHUB_STEP_SUMMARY}"
+              out '```'
+              out ""
+            fi
+            out "Pack files by month (month, count, total size):"
+            out ""
+            out '```text'
+            find "${packs}" -name '*.pack' -printf '%TY-%Tm %s\n' 2>/dev/null \
+              | awk '{ n[$1]++; s[$1] += $2 } END { for (m in n) printf "%s %d %.0f\n", m, n[m], s[m] }' \
+              | sort | numfmt --to=iec --field=3 | tee -a "${GITHUB_STEP_SUMMARY}"
+            out '```'
+            out ""
+            out "Pack files from the last 14 days (day, count, total size):"
+            out ""
+            out '```text'
+            find "${packs}" -name '*.pack' -newermt '14 days ago' -printf '%TY-%Tm-%Td %s\n' 2>/dev/null \
+              | awk '{ n[$1]++; s[$1] += $2 } END { for (d in n) printf "%s %d %.0f\n", d, n[d], s[d] }' \
+              | sort | numfmt --to=iec --field=3 | tee -a "${GITHUB_STEP_SUMMARY}"
+            out '```'
+            out ""
+            out "The ten largest pack files (size, date):"
+            out ""
+            out '```text'
+            find "${packs}" -name '*.pack' -printf '%s %TY-%Tm-%Td\n' 2>/dev/null | sort -rn 2>/dev/null | head -10 \
+              | numfmt --to=iec --field=1 | tee -a "${GITHUB_STEP_SUMMARY}"
+            out '```'
+          else
+            out "No clone at \`${clone}\`."
+          fi
+          out ""
+
+          # The slow scans run last, so a timeout still leaves the sections above in the log.
+          out "### Known Directories"
+          out ""
+          out "| What | Path | Size |"
+          out "| --- | --- | --- |"
+          rows=(
+            "Persistent librarium clone|${GITHUB_WORKSPACE}"
+            "Git history in the clone|${GITHUB_WORKSPACE}/.git"
+            "node_modules from the last build|${GITHUB_WORKSPACE}/node_modules"
+            "Site output from the last build|${GITHUB_WORKSPACE}/build"
+            "Docusaurus cache from the last build|${GITHUB_WORKSPACE}/.docusaurus"
+            "Tool cache (Node.js versions)|${work_dir}/_tool"
+            "Downloaded actions|${work_dir}/_actions"
+            "Runner temporary files|${work_dir}/_temp"
+            "Runner diagnostic logs|${runner_dir}/_diag"
+            "npm cache|${HOME}/.npm"
+            "Other user caches|${HOME}/.cache"
+            "Temporary files|/tmp"
+            "System logs|/var/log"
+          )
+          for row in "${rows[@]}"; do
+            out "| ${row%%|*} | \`${row#*|}\` | $(size_of "${row#*|}") |"
+          done
+          leftovers=(/tmp/librarium-worktrees-*)
+          leftover_size="-"
+          if [ "${#leftovers[@]}" -gt 0 ]; then
+            leftover_size="$(timeout 60 "${as_root[@]}" du -sxch "${leftovers[@]}" 2>/dev/null | tail -1 | cut -f1)"
+          fi
+          out "| Leftover breaking-changes worktrees (${#leftovers[@]}) | \`/tmp/librarium-worktrees-*\` | ${leftover_size:-timed out} |"
+          out ""
+
+          out "### Largest Directories"
+          out ""
+          out "Directories of 500 MB or more, up to seven levels below each mount."
+          out ""
+          out '```text'
+          for mount in "${mounts[@]}"; do
+            timeout 120 "${as_root[@]}" du -xh --max-depth=7 --threshold=500M "${mount}" 2>/dev/null | sort -rh 2>/dev/null | head -40 | tee -a "${GITHUB_STEP_SUMMARY}"
+          done
+          out '```'
+          out ""
+
+          if [ "${root_access}" = "no" ]; then
+            out "This job has no passwordless sudo, so \`du\` skipped the directories it cannot read. Their sizes are low or missing."
+          fi
+
+          exit 0
