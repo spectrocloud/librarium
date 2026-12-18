@@ -28,7 +28,8 @@ This release delivers version TBD of the PaletteAI VM Launchpad appliance, which
   - For Linux scripts, enter an **Admin password hash**, an **Admin SSH public key**, or both. The password hash must be
     a crypt hash, such as the output of `openssl passwd -6`, not a plaintext password.
 
-  - For Windows scripts, enter an **Administrator password**, and change it after the build.
+  - For Windows scripts, enter an **Administrator password**. Change this password in each VM that you create from the
+    golden image.
 
   - Golden image builds that you start through the PaletteAI VM Launchpad API with a built-in auto-install script fail
     unless the request includes the `adminPasswordHash` or `adminSSHPublicKey` field for Linux, or the `adminPassword`
@@ -79,8 +80,8 @@ This release delivers version TBD of the PaletteAI VM Launchpad appliance, which
 
 - Fixed a security issue that caused PaletteAI VM Launchpad to keep copies of the OIDC client secret, the session key,
   and the Keycloak admin client secret in its stored configuration. PaletteAI VM Launchpad now reads these values only
-  from its deployment, and the upgrade removes the stored copies. You can no longer edit or revert these three settings
-  in PaletteAI VM Launchpad. You do not need to rotate these secrets after the upgrade.
+  from its deployment, and the upgrade removes the stored copies. You do not need to rotate these secrets after the
+  upgrade.
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1707 -->
 
