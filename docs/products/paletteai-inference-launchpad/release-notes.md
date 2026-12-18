@@ -8,7 +8,7 @@ tags: ["paletteai-inference-launchpad", "release-notes"]
 keywords: ["launchpad", "ai", "release notes", "changelog"]
 ---
 
-## Version 1.4.0 - December XX, 2026 {#version-1-4-0}
+## Version 1.4.0 - December 20, 2026 {#version-1-4-0}
 
 PaletteAI Inference Launchpad 1.4.0 gives administrators tighter control over cost and access, makes coding assistants
 more useful, and makes the appliance more secure and reliable. Administrators can now cap external access by the hour or
