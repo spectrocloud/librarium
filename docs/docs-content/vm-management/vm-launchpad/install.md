@@ -602,8 +602,8 @@ After the Palette CLI reports that the content is ready, log in to the leader ho
 
 ## Verify
 
-1. From the left main menu in VM Launchpad, select **VM Orchestrator**. You can also go to the **Platform Hostname**
-   that you configured in your browser.
+1. From the left main menu in VM Launchpad, select **VM Orchestrator**. You can also open a browser and go to the
+   **Platform Hostname** that you configured.
 
 2. Log in to VMO Manager.
 
