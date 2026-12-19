@@ -171,6 +171,22 @@ Create an empty DataVolume from **Infrastructure** > **Storage**.
 
    You can also select **Use airgap auto-install template** to use an airgap version of the auto-install script.
 
+   If you select a built-in auto-install script, the **Installer credentials** section appears, because the built-in
+   scripts do not contain a default password. Enter the credentials that the script needs.
+
+   | **Parameter**              | **Description**                                                                                                                                                                                                                                                                 |
+   | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Admin password hash**    | Linux scripts only. A crypt hash of the admin account password, not the plaintext password. To generate a hash, run `openssl passwd -6`.                                                                                                                                        |
+   | **Admin SSH public key**   | Linux scripts only. A single-line OpenSSH public key for the admin account. For example, `ssh-ed25519 AAAA... user@host`.                                                                                                                                                       |
+   | **Administrator password** | Windows scripts only. The Administrator password that the unattended installation sets. VM Launchpad sends the password once to start the build and does not store it in the browser. Use a temporary password, and change it in each VM that you create from the golden image. |
+
+   Linux scripts need an **Admin password hash**, an **Admin SSH public key**, or both. The section appears only for
+   scripts that contain the credential placeholders of the built-in scripts.
+
+   If you edited a built-in script in an earlier version, the script no longer contains these placeholders and might
+   still contain a fixed password. In that case, a warning appears instead of the **Installer credentials** section.
+   Review the script and remove the password, or select the built-in script again to enter credentials.
+
    ![Screenshot of cloud-init and auto-install page](/vmo/vm-management_vmo_golden-images_autoinstall-4-9.webp)
 
 6. Select **Start Builder** to begin the build.
