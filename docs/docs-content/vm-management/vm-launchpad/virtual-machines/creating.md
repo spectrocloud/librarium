@@ -200,6 +200,16 @@ deploy a VM.
 
     If KubeVirt finds none of these StorageClasses, the VM does not start.
 
+    On clusters with ARM64 nodes, the wizard applies ARM64 settings when the VM targets ARM64. It takes the architecture
+    from the template that you edit, then from the architecture in the node selector, and then from the schedulable
+    nodes if they all share one architecture. For ARM64 VMs, **UEFI / EFI Boot** is always on, **Secure Boot** is
+    unavailable because ARM64 does not provide the System Management Mode (SMM) that KubeVirt requires, and **Machine
+    Type** stays empty so that KubeVirt uses the `virt` machine type. The wizard ignores the machine type of an x86
+    preference. If a template sets a machine type other than `virt`, such as `q35`, or you enter one, the wizard ignores
+    it and shows a warning. The wizard does not apply x86-only features, such as APIC, Hyper-V enlightenments, and the
+    PIT, RTC, HPET, and Hyper-V timers. On a cluster with both ARM64 and AMD64 nodes, add an architecture node selector
+    to create an ARM64 VM, because the wizard otherwise uses the AMD64 defaults.
+
     :::info
 
     The **CPU Model** drop-down menu lists only the models the cluster supports and preserves unsupported values rather

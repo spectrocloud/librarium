@@ -183,9 +183,9 @@ Create an empty DataVolume from **Infrastructure** > **Storage**.
    Linux scripts need an **Admin password hash**, an **Admin SSH public key**, or both. The section appears only for
    scripts that contain the credential placeholders of the built-in scripts.
 
-   If you edited a built-in script in an earlier version, the script no longer contains these placeholders and might
-   still contain a fixed password. In that case, a warning appears instead of the **Installer credentials** section.
-   Review the script and remove the password, or select the built-in script again to enter credentials.
+   If you edited a built-in script in an earlier version, your edited script does not contain these placeholders and
+   might still contain a hard-coded password. In that case, a warning appears instead of the **Installer credentials**
+   section. Review the script and remove the password, or select the built-in script again to enter credentials.
 
    ![Screenshot of cloud-init and auto-install page](/vmo/vm-management_vmo_golden-images_autoinstall-4-9.webp)
 

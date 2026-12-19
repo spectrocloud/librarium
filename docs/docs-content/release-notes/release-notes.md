@@ -11,13 +11,13 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
-## December 18, 2026 - PaletteAI VM Launchpad TBD {#vm-launchpad-tbd}
+## December 18, 2026 - PaletteAI VM Launchpad 4.10.29 {#vm-launchpad-4.10.29}
 
 <!-- VM LAUNCHPAD RELEASE NOTES TICKET: DOC-3664 -->
 
-This release delivers version TBD of the PaletteAI VM Launchpad appliance, which runs on Palette TBD.
+This release delivers version 4.10.29 of the PaletteAI VM Launchpad appliance, which runs on Palette 4.10.59.
 
-### Breaking Changes {#breaking-changes-vm-launchpad-tbd}
+### Breaking Changes {#breaking-changes-vm-launchpad-4.10.29}
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1396 -->
 
@@ -40,7 +40,7 @@ This release delivers version TBD of the PaletteAI VM Launchpad appliance, which
 
   Refer to [Build the OS](../vm-management/vm-launchpad/virtual-machines/golden-images.md#build-the-os).
 
-### Features {#features-vm-launchpad-tbd}
+### Features {#features-vm-launchpad-4.10.29}
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1496 -->
 
@@ -54,16 +54,24 @@ This release delivers version TBD of the PaletteAI VM Launchpad appliance, which
   Certificate** fields blank, PaletteAI VM Launchpad issues and renews a certificate automatically. Refer to
   [Create VM Launchpad Cluster](../vm-management/vm-launchpad/install.md#create-cluster).
 
-### Improvements {#improvements-vm-launchpad-tbd}
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1384 -->
+
+- The Virtual Machine Orchestrator (VMO) pack now supports clusters with ARM64 nodes. You can create, start, stop, and
+  delete ARM64 VMs from ARM64 guest images. For ARM64 VMs, the **Create Virtual Machine** wizard always turns on UEFI
+  boot, does not apply Secure Boot, and uses the `virt` machine type instead of `q35`. CPU and memory hot-plug are not
+  available for ARM64 VMs. Refer to [Environment Setup](../vm-management/vmo-pack/environment-setup.md#worker-nodes) and
+  [Create a Virtual Machine](../vm-management/vm-launchpad/virtual-machines/creating.md#create-a-virtual-machine).
+
+### Improvements {#improvements-vm-launchpad-4.10.29}
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1705 -->
 
 - On the **Hardware** step of the **Create Virtual Machine** wizard, you now enter the **Hugepages** page size as a
-  number and a unit (Ki, Mi, or Gi). Previously, you could choose only 2Mi or 1Gi. You can use sizes such as 512Mi
-  without editing the VM YAML. The wizard lists the page sizes that your schedulable nodes support and does not accept a
-  size that no node supports. If your nodes support the size but none has hugepages of that size allocated, the wizard
-  shows a warning. A VM's guest memory must be divisible by the page size. In the template wizard, a page size that no
-  node supports shows a warning instead of an error. Refer to
+  number and a unit (`Ki`, `Mi`, or `Gi`). Previously, you could choose only `2Mi` or `1Gi`. You can use sizes such as
+  `512Mi` without editing the VM YAML. The wizard lists the page sizes that your schedulable nodes support and does not
+  accept a size that no node supports. If your nodes support the size but none has hugepages of that size allocated, the
+  wizard shows a warning. A VM's guest memory must be divisible by the page size. In the template wizard, a page size
+  that no node supports shows a warning instead of an error. Refer to
   [Create a Virtual Machine](../vm-management/vm-launchpad/virtual-machines/creating.md#create-a-virtual-machine).
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1679 -->
@@ -74,7 +82,7 @@ This release delivers version TBD of the PaletteAI VM Launchpad appliance, which
   mappings, and migration plans, and to run migrations. Platform Admins can use the service console without another
   role.
 
-### Bug Fixes {#bug-fixes-vm-launchpad-tbd}
+### Bug Fixes {#bug-fixes-vm-launchpad-4.10.29}
 
 <!-- https://spectrocloud.atlassian.net/browse/PVM-1396 -->
 

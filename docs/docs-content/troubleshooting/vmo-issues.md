@@ -16,9 +16,9 @@ On VM Migration Assistant pack versions earlier than 4.10.11, when you create a 
 Assistant service console, **Fetch certificate from URL** fails with the `Cannot retrieve certificate` error in the
 **Verify certificate** dialog. This affects Nutanix AHV and VMware vSphere source providers.
 
-To work around this issue, paste or upload the CA certificate instead of using **Fetch certificate from URL**. For
-Nutanix AHV providers that connect through Prism Central, include the CA certificates for Prism Central and for every
-Prism Element cluster. Refer to
+To work around this issue, paste or upload the certificate authority (CA) certificate instead of using **Fetch
+certificate from URL**. For Nutanix AHV providers that connect through Prism Central, include the CA certificates for
+Prism Central and for every Prism Element cluster. Refer to
 [Create Source Providers](../vm-management/vm-migration-assistant/create-source-providers.md#prerequisites).
 
 ## Scenario - Hot-Plugged Blank Disk Never Becomes Ready
