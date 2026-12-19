@@ -37,6 +37,8 @@ To learn more about Palette and AWS clusters, check out the following resources:
 
 - [AWS Architecture](architecture.md)
 
+- [Packs Without ARM64 Images](packs-without-arm64-images.md)
+
 - [Required IAM Policies](required-iam-policies/required-iam-policies.md)
 
 - [Cluster Removal](../../cluster-management/remove-clusters.md)
