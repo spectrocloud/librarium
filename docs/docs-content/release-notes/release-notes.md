@@ -15,15 +15,17 @@ tags: ["release-notes"]
 
 <!-- COMPONENT UPDATES TICKET: DOC-3639 -->
 <!-- RELEASE DATE: December 18, 2026 -->
-<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE MANAGEMENT APPLIANCE: 4.10.60 -->
 <!-- RELEASE ARTIFACT STUDIO: 4.10.13 -->
 <!-- RELEASE TERRAFORM VERSION:  -->
 
 The following components have been updated for Palette version 4.10.13 - 4.10.59.
 
-| Component                                             | Version |
-| ----------------------------------------------------- | ------- |
-| [Artifact Studio](../downloads/artifact-studio-v2.md) | 4.10.13 |
+| Component                                                                                             | Version |
+| ----------------------------------------------------------------------------------------------------- | ------- |
+| [Artifact Studio](../downloads/artifact-studio-v2.md)                                                 | 4.10.13 |
+| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) | 4.10.60 |
+| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)        | 4.10.60 |
 
 <!-- BEGIN COMPONENT UPDATES BODY: DOC-3639. DO NOT DELETE. -->
 
