@@ -103,7 +103,5 @@ To perform [Compliance Scans](../../clusters/cluster-management/compliance-scan.
 upload the necessary conformance packs to your self-hosted OCI registry. These packs are bundled with the conformance
 binary. Download the **Palette Third Party Conformance** binary from
 [Artifact Studio](https://artifact-studio.spectrocloud.com/) and follow the [Usage Instructions](#usage-instructions) to
-upload the conformance packs to the OCI registry. Refer to our [Artifact Studio](../artifact-studio.md) guide for more
-information on how to use Artifact Studio.
-
-![Conformance pack download from Artifact Studio](/additional-packs_third-party-conformance-artifact-studio-download.webp)
+upload the conformance packs to the OCI registry. For more information, refer to
+[Download a Pack](../artifact-studio-v2.md#download-a-pack).

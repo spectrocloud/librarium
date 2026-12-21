@@ -23,7 +23,7 @@ Set the following in Cursor under **Settings** > **Models**.
 | **OpenAI API Key**           | The API token generated in the console. It begins with `lpai_`.                                                                                    | `lpai_YOUR_TOKEN`                      |
 | **Override OpenAI Base URL** | The PaletteAI Inference Launchpad inference endpoint. Use the appliance address with the `/v1` path appended.                                      | `https://amd.spectrocloud.com:8443/v1` |
 | Model list                   | The model Cursor requests. Enable a GPT model, and then select it in chat.                                                                         | `gpt-5.6`                              |
-| **Add model**                | The control that adds a model name Cursor does not already list, such as a uniquely named alias an operator created on a client's **Routing** tab. | `launchpad-glm52`                      |
+| **Add model**                | The control that adds a model name Cursor does not already list, such as a uniquely named alias an operator created on a client's **Routing** tab. | `launchpad-glm53`                      |
 
 ## Endpoint URL
 

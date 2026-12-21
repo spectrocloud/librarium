@@ -2,51 +2,51 @@
   {
     "path": "/palette",
     "url": "https://docs.spectrocloud.com/palette",
-    "views": 462
+    "views": 8855
   },
   {
     "path": "/paletteai-inference-launchpad",
     "url": "https://docs.spectrocloud.com/paletteai-inference-launchpad",
-    "views": 336
+    "views": 292
+  },
+  {
+    "path": "/vertex",
+    "url": "https://docs.spectrocloud.com/vertex",
+    "views": 194
   },
   {
     "path": "/tutorials/getting-started",
     "url": "https://docs.spectrocloud.com/tutorials/getting-started",
-    "views": 223
+    "views": 191
   },
   {
-    "path": "/architecture/architecture-overview",
-    "url": "https://docs.spectrocloud.com/architecture/architecture-overview",
-    "views": 217
+    "path": "/vm-management/vm-launchpad/install",
+    "url": "https://docs.spectrocloud.com/vm-management/vm-launchpad/install",
+    "views": 179
+  },
+  {
+    "path": "/downloads/cli-tools",
+    "url": "https://docs.spectrocloud.com/downloads/cli-tools",
+    "views": 177
+  },
+  {
+    "path": "/troubleshooting/edge",
+    "url": "https://docs.spectrocloud.com/troubleshooting/edge",
+    "views": 173
+  },
+  {
+    "path": "/vm-management",
+    "url": "https://docs.spectrocloud.com/vm-management",
+    "views": 169
+  },
+  {
+    "path": "/clusters/edge",
+    "url": "https://docs.spectrocloud.com/clusters/edge",
+    "views": 168
   },
   {
     "path": "/clusters/public-cloud/aws/required-iam-policies",
     "url": "https://docs.spectrocloud.com/clusters/public-cloud/aws/required-iam-policies",
-    "views": 201
-  },
-  {
-    "path": "/clusters",
-    "url": "https://docs.spectrocloud.com/clusters",
-    "views": 201
-  },
-  {
-    "path": "/api/category/palette-api-v1",
-    "url": "https://docs.spectrocloud.com/api/category/palette-api-v1",
-    "views": 166
-  },
-  {
-    "path": "/deployment-modes/agent-mode/install-agent-host",
-    "url": "https://docs.spectrocloud.com/deployment-modes/agent-mode/install-agent-host",
-    "views": 163
-  },
-  {
-    "path": "/deployment-modes",
-    "url": "https://docs.spectrocloud.com/deployment-modes",
-    "views": 161
-  },
-  {
-    "path": "/downloads",
-    "url": "https://docs.spectrocloud.com/downloads",
-    "views": 159
+    "views": 156
   }
 ]

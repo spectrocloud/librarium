@@ -12,6 +12,9 @@ tags: ["downloads"]
 
 Explore our downloads section to discover the latest and specific versions of support tools and utilities for Palette.
 
+To download Palette installers, packs, and profiles, use [Artifact Studio](./artifact-studio-v2.md). To script these
+downloads, refer to [Download Artifacts with the Artifact Studio API](/api/artifact-studio-v2/download-examples).
+
 <!-- vale off -->
 
 <SimpleCardGrid

@@ -70,7 +70,7 @@ inherits a Tier map. For the rule, refer to [Routing Behavior](../explanation/ro
 | `claude-sonnet-` | Sonnet               | `claude-sonnet-4-5` |
 | `claude-haiku-`  | Haiku                | `claude-haiku-4-5`  |
 
-Both the aliases the appliance accepts and the ids of the models it serves, such as `glm-5.2`, appear in the console's
+Both the aliases the appliance accepts and the ids of the models it serves, such as `glm-5.3`, appear in the console's
 model list and in the appliance's `/v1/models` API response. For how an alias resolves to a model, refer to
 [Routing Behavior](../explanation/routing-behavior.md).
 

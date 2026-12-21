@@ -123,6 +123,7 @@ The content in this repository requires approval from the documentation team. Ap
 | [docs/products](./docs/products/)                         | Independently versioned product documentation.               |
 | [productDocs.js](./productDocs.js)                        | Registry of independently versioned products.                |
 | `<product>_versioned_docs`                                | Frozen copies of a product's earlier documentation versions. |
+| [docs/external](./docs/external/)                         | Pages contributed to other projects' documentation sites.    |
 | [\_partials](./_partials/)                                | Reusable MDX partials.                                       |
 | [static/assets/docs/images](./static/assets/docs/images/) | Documentation image assets.                                  |
 | [CODEOWNERS](./CODEOWNERS)                                | Pull request ownership and approval rules.                   |
