@@ -313,9 +313,9 @@ echo "Downloaded $(basename "$DOWNLOAD_PATH") for $PRODUCT $VERSION"
    3.33.0	false	false	cni-calico-3.33.0-nonfips-daily
    ```
 
-   A pack version can have FIPS and non-FIPS builds, and security-hardened FIPS and non-FIPS builds. The builds share a
-   version number, so each build has its own `id`. In the output, the second column displays `true` for a FIPS build,
-   and the third column displays `true` for a
+   A pack version can have up to four builds: a FIPS build, a non-FIPS build, and a security-hardened version of each.
+   The builds share a version number, so each build has its own `id`. In the output, the second column displays `true`
+   for a FIPS build, and the third column displays `true` for a
    [security-hardened](/clusters/cluster-management/hardened-images#security-hardened-pack-versions) build. The
    `version` field of a security-hardened build does not always include `-shi`, so use the `hardened` field to identify
    these builds. To list only the security-hardened builds, add the `hardened=true` query parameter to the request. To

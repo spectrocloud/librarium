@@ -120,9 +120,9 @@ If you download more than one item, allow pop-ups for Artifact Studio so that yo
 
 3. On the pack card, select **Details**. The **Pack details** drawer opens.
 
-4. From **Select version**, choose the pack build, and then select **Download**. A version can have FIPS and non-FIPS
-   builds, and security-hardened FIPS and non-FIPS builds. The **FIPS** indicator marks a FIPS build, and the **HI**
-   indicator marks a
+4. From **Select version**, choose the pack build, and then select **Download**. A version can have up to four builds: a
+   FIPS build, a non-FIPS build, and a security-hardened version of each. The **FIPS** indicator marks a FIPS build, and
+   the **HI** indicator marks a
    [security-hardened](../clusters/cluster-management/hardened-images.md#security-hardened-pack-versions) build. The
    filename of a downloaded security-hardened build includes `-shi`, such as `cni-calico-3.33.1-shi.zst`.
 
