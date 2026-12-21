@@ -464,7 +464,7 @@ Customers are encouraged to implement the following actions to further reduce po
 ## Security Advisory 013 - Linux Kernel "Copy Fail" Privilege Escalation Vulnerability
 
 - **Release Date**: May 4, 2026
-- **Last Updated**: May 4, 2026
+- **Last Updated**: December 14, 2026
 - **Severity**: HIGH
 - **CVE**: [CVE-2026-31431](https://nvd.nist.gov/vuln/detail/CVE-2026-31431)
 
@@ -500,24 +500,32 @@ Successful exploitation allows:
 
 ### Recommended Actions
 
-Spectro Cloud strongly recommends patching all underlying host operating systems used in:
+Move all cluster nodes to a kernel that contains the fix. The action depends on the node type.
 
-- Kubernetes clusters
-- Managed node pools
-- Edge and on-prem deployments
-
-For guidance on patching cluster nodes, refer to the [OS Patching](../../clusters/cluster-management/os-patching.md)
-documentation.
+| Node type                                    | Action                                                                                                                                                                                                                                                                                                                                                                                                                                                |
+| -------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ubuntu nodes that Palette provisioned        | Update the cluster to the latest Kubernetes patch version that your cluster profile supports. Updating to a newer Kubernetes version, including a patch version, repaves the nodes with a VM image that contains a newer kernel. OS patching does not change the kernel. Refer to [Scope of OS Patching](../../clusters/cluster-management/os-patching.md#scope-of-os-patching).                                                                      |
+| RHEL nodes that Palette provisioned          | Apply OS patching with **Reboot if required** enabled. OS patching installs the updated kernel package, and the reboot restarts the node with the new kernel. Refer to [OS Patching](../../clusters/cluster-management/os-patching.md).                                                                                                                                                                                                               |
+| Managed Kubernetes nodes in EKS, AKS, or GKE | Apply the node image updates that the cloud vendor publishes. For EKS clusters, you can trigger the update from Palette.                                                                                                                                                                                                                                                                                                                              |
+| Edge nodes                                   | Set `UPDATE_KERNEL` to `true` in the **.arg** file, rebuild the provider images, and then update the cluster to use the new provider image. The kernel on an Edge host changes only when the nodes run a new provider image. Refer to [Build Provider Images](../../clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images.md) and [Edge Artifact Build Configurations](../../clusters/edge/edgeforge-workflow/palette-canvos/arg.md). |
+| Edge nodes with FIPS enabled                 | Keep `FIPS_ENABLED` set to `true` and `UPDATE_KERNEL` set to `false`. Setting both to `true` installs a kernel that is not FIPS-compliant in the FIPS image. Build a new FIPS-compliant base OS image that contains the FIPS kernel with the fix. Then build the provider images from that base image and upgrade the cluster. Refer to [Build FIPS-Compliant Edge Artifacts](../../clusters/edge/edgeforge-workflow/palette-canvos/fips.md).         |
+| Agent mode nodes                             | Run your own OS update process on the nodes that you supply. Refer to [Configure OS Upgrades](../../deployment-modes/agent-mode/manage-agent/os-upgrades.md).                                                                                                                                                                                                                                                                                         |
+| Imported clusters                            | Run your own OS update process on the nodes that you supply. Refer to [Imported Clusters](../../clusters/imported-clusters/imported-clusters.md).                                                                                                                                                                                                                                                                                                     |
 
 ### Mitigation
 
-1. Apply vendor kernel patches immediately
-   - Upgrade to patched kernel versions where available
-2. Reboot nodes after patching
-   - Ensures vulnerable kernel components are unloaded
-3. Apply temporary mitigations if patching is delayed
-   - Disable or block the `algif_aead` module
-   - Restrict AF_ALG access
+If you cannot update the kernel immediately, apply the following temporary mitigations.
+
+1. Disable or block the `algif_aead` kernel module on nodes that do not use it.
+2. Block the AF_ALG socket family for untrusted workloads with a seccomp or AppArmor profile. AF_ALG requires no
+   capabilities, so a profile is the only control at the pod level. Refer to
+   [Restrict a Container's Syscalls with seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/) and
+   [Restrict a Container's Access to Resources with AppArmor](https://kubernetes.io/docs/tutorials/security/apparmor/).
+
+   The default seccomp profile in containerd blocks AF_ALG from versions 1.7.32, 2.0.9, 2.2.4, and 2.3.1 onward within
+   each release line, and in every 2.4 release. Kubernetes applies this profile only to pods that set the seccomp
+   profile type to `RuntimeDefault`, or to all pods when the Kubelet `seccompDefault` setting is enabled. Releases in
+   the 2.1 line, and releases earlier than those versions, do not block AF_ALG even when a pod sets `RuntimeDefault`.
 
 ### References
 
