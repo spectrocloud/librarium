@@ -139,8 +139,8 @@ deploy a VM.
 
     :::
 
-12. For **Hardware** _(Optional)_, configure any advanced hardware settings required for the VM. You can skip this step
-    for basic VMs. Then select **Next**.
+12. _(Optional)_ On the **Hardware** wizard step, configure any advanced hardware settings required for the VM. You can
+    skip this step for basic VMs. Then select **Next**.
 
     <details>
 
@@ -202,9 +202,10 @@ deploy a VM.
     If KubeVirt finds none of these StorageClasses, the VM does not start.
 
     On clusters with ARM64 nodes, the wizard applies ARM64 settings when the VM targets ARM64. It takes the architecture
-    from the VM specification, such as one from a template. If the specification does not set an architecture, it uses
-    the `kubernetes.io/arch` label in **Node Selector**, and then the schedulable nodes if they all share one
-    architecture. For ARM64 VMs, the wizard applies the following settings and restrictions:
+    from the VM specification, such as one from a template. If the VM specification does not set an architecture, it
+    uses the `kubernetes.io/arch` label in **Node Selector**. If neither sets an architecture, it uses the architecture
+    of the schedulable nodes, if they all share one architecture. For ARM64 VMs, the wizard applies the following
+    settings and restrictions:
 
     - **UEFI / EFI Boot** is always on.
 
