@@ -11,6 +11,20 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## December 18, 2026 - Release 4.10.60
+
+<!-- PATCH RELEASE TICKET: DOC-3667 -->
+<!-- PATCH RELEASE VERSION: 4.10.60 -->
+<!-- PATCH RELEASE CANDIDATES: PS-3949 -->
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PS-3949 -->
+
+- Fixed an issue that caused Argo CD to stop syncing Applications and ApplicationSets on clusters where Palette installs
+  the metrics server. Applications remained in the `Unknown` sync status with a `ComparisonError`, and Argo CD reported
+  `failed to load open api schema while syncing cluster cache`.
+
 ## December 18, 2026 - Component Updates {#component-updates-2026-51}
 
 <!-- COMPONENT UPDATES TICKET: DOC-3639 -->
