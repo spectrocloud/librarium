@@ -348,6 +348,38 @@ The **Danger zone** section of the **Profile** tab contains the following action
 If you belong to more than one organization, open the **User Menu**, and then select an organization under **Switch
 organization** to change the active organization.
 
+## Keyboard Shortcuts
+
+Artifact Studio provides keyboard shortcuts to search and to move between pages. On macOS, use **CMD**. On Windows and
+Linux, use **CTRL**. For a key sequence, such as **G**, then **P**, press the first key, release it, and then press the
+second key.
+
+| **Shortcut**                | **Action**                        |
+| --------------------------- | --------------------------------- |
+| **CMD + K** or **CTRL + K** | Search artifacts.                 |
+| **G**, then **H**           | Go to the home page.              |
+| **G**, then **L**           | Go to the **Appliances** page.    |
+| **G**, then **P**           | Go to the **Packs catalog** page. |
+| **G**, then **R**           | Go to the profiles catalog.       |
+| **G**, then **B**           | Go to the bundle builder.         |
+| **G**, then **A**           | Go to the **Account** page.       |
+| **CMD + /** or **CTRL + /** | Show the keyboard shortcuts.      |
+
+### Change a Shortcut
+
+1. Press **CMD + /** or **CTRL + /**, or select the **Keyboard shortcuts** icon in the header. The **Keyboard
+   shortcuts** dialog opens.
+
+2. Select the three-dot menu next to the shortcut, and then select **Change**.
+
+3. Press the new keys, and then press **ENTER**.
+
+4. Select **Done**.
+
+To restore the default of one shortcut, select **Reset** in its three-dot menu. To restore the defaults of all
+shortcuts, select **Reset all**. Artifact Studio stores your shortcuts in your browser, so they do not carry over to
+another browser or device.
+
 ## Frequently Asked Questions
 
 ### When Is the Previous Version Retired?

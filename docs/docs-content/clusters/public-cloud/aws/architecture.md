@@ -217,7 +217,8 @@ architecture of its instance type.
 - Backups fail on clusters with ARM64 nodes. Refer to [Known Issues](../../../release-notes/known-issues.md) for more
   information.
 
-- Some packs do not provide ARM64 images, and their pods fail to start on ARM64 nodes.
+- Some packs do not provide ARM64 images, and their pods fail to start on ARM64 nodes. Refer to
+  [Packs Without ARM64 Images](./packs-without-arm64-images.md) for the list of affected packs and versions.
 
 ## Tags
 
