@@ -98,7 +98,7 @@ deploy a VM.
     | **Run Strategy**               | From the drop-down menu, select **Always**, **RerunOnFailure**, **Manual**, or **Halted** for the VM default power behavior.           |
     | **Resource Requests & Limits** | Optional. Control Kubernetes resource reservations for overcommit and QoS. Set memory requests lower than guest memory for overcommit. |
 
-6.  (Optional) In the **Scheduling** section, configure how and where the VM runs.
+6.  _(Optional)_ In the **Scheduling** section, configure how and where the VM runs.
 
     | **Parameter**         | **Description**                                                                                                                             |
     | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -116,7 +116,7 @@ deploy a VM.
 
 8. Select the **Storage Class** from the drop-down menu.
 
-9. (Optional) Add extra disks by selecting **Add Disk**, and add extra CD-ROMs by selecting **Add CD-ROM**.
+9. _(Optional)_ Add extra disks by selecting **Add Disk**, and add extra CD-ROMs by selecting **Add CD-ROM**.
 
 10. Select the **Boot Order** for the VM. By default, **Disk** is selected. You can also boot from **CD-ROM** or
     **Network**. Then select **Next**.
@@ -139,7 +139,7 @@ deploy a VM.
 
     :::
 
-12. For **Hardware** (optional), configure any advanced hardware settings required for the VM. You can skip this step
+12. For **Hardware** _(Optional)_, configure any advanced hardware settings required for the VM. You can skip this step
     for basic VMs. Then select **Next**.
 
     <details>
@@ -202,9 +202,9 @@ deploy a VM.
     If KubeVirt finds none of these StorageClasses, the VM does not start.
 
     On clusters with ARM64 nodes, the wizard applies ARM64 settings when the VM targets ARM64. It takes the architecture
-    from the architecture that the VM specification sets, such as one from a template, then from the
-    `kubernetes.io/arch` label in **Node Selector**, and then from the schedulable nodes if they all share one
-    architecture. For ARM64 VMs, the wizard applies the following settings:
+    from the VM specification, such as one from a template. If the specification does not set an architecture, it uses
+    the `kubernetes.io/arch` label in **Node Selector**, and then the schedulable nodes if they all share one
+    architecture. For ARM64 VMs, the wizard applies the following settings and restrictions:
 
     - **UEFI / EFI Boot** is always on.
 
@@ -219,7 +219,7 @@ deploy a VM.
       HPET, and HyperV timers.
 
     On a cluster with both ARM64 and AMD64 nodes, add `kubernetes.io/arch` with the value `arm64` to **Node Selector**
-    in the **Scheduling** section before you create an ARM64 VM. Otherwise, the wizard uses the AMD64 defaults.
+    in the **Scheduling** section (step 6) before you create an ARM64 VM. Otherwise, the wizard uses the AMD64 defaults.
 
     :::info
 
