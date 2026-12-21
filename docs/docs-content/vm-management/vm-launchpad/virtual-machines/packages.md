@@ -297,7 +297,7 @@ PersistentVolumeClaim (PVC). It stores these files in a [package store](#package
 copy anything from the volume. You must upload your custom packages and branding images again. This applies to the VM
 Launchpad appliance and to VMO pack deployments that set `persistence.enabled` to `true` in the VMO pack values. For the
 related changes in this release, refer to the
-[4.10.27 Breaking Changes](../../../release-notes/release-notes.md#breaking-changes-vm-launchpad-4.10.27).
+[4.10.27 Breaking Changes](https://version-4-10.legacy.docs.spectrocloud.com/release-notes/#breaking-changes-vm-launchpad-4.10.27).
 
 ### Before You Upgrade
 
