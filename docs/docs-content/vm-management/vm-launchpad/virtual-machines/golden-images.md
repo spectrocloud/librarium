@@ -35,9 +35,10 @@ The following diagram illustrates this workflow.
 - Required [packages](./packages.md) uploaded under **Image Catalog** > **Packages**. For airgap Windows builds, upload
   `virtio-win.iso` before you build the image. Refer to
   [Windows virtio drivers](https://kubevirt.io/user-guide/user_workloads/windows_virtio_drivers/) for more information.
-- An auto-install script and a seal script. **Image Catalog** includes built-in scripts, but you can provide your own
-  scripts for custom operating system versions or hardening requirements. Refer to
-  [Finalize Templates](./image-customization.md) for more information about auto-install and seal scripts.
+- An auto-install script and a seal script. Windows builds that use a built-in auto-install script do not need a seal
+  script. **Image Catalog** includes built-in scripts, but you can provide your own scripts for custom operating system
+  versions or hardening requirements. Refer to [Finalize Templates](./image-customization.md) for more information about
+  auto-install and seal scripts.
 
 ## Network Considerations
 
@@ -170,6 +171,22 @@ Create an empty DataVolume from **Infrastructure** > **Storage**.
 
    You can also select **Use airgap auto-install template** to use an airgap version of the auto-install script.
 
+   If you select a built-in auto-install script, the **Installer credentials** section appears, because the built-in
+   scripts do not contain a default password. Enter the credentials that the script needs.
+
+   | **Parameter**              | **Description**                                                                                                                                                                                                                                                                 |
+   | -------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Admin password hash**    | Linux scripts only. A crypt hash of the admin account password, not the plaintext password. To generate a hash, run `openssl passwd -6`.                                                                                                                                        |
+   | **Admin SSH public key**   | Linux scripts only. A single-line OpenSSH public key for the admin account. For example, `ssh-ed25519 AAAA... user@host`.                                                                                                                                                       |
+   | **Administrator password** | Windows scripts only. The Administrator password that the unattended installation sets. VM Launchpad sends the password once to start the build and does not store it in the browser. Use a temporary password, and change it in each VM that you create from the golden image. |
+
+   Linux scripts need an **Admin password hash**, an **Admin SSH public key**, or both. The section appears only for
+   scripts that contain the credential placeholders of the built-in scripts.
+
+   If you edited a built-in script in an earlier version, your edited script does not contain these placeholders and
+   might still contain a hard-coded password. In that case, a warning appears instead of the **Installer credentials**
+   section. Review the script and remove the password, or select the built-in script again to enter credentials.
+
    ![Screenshot of cloud-init and auto-install page](/vmo/vm-management_vmo_golden-images_autoinstall-4-9.webp)
 
 6. Select **Start Builder** to begin the build.
@@ -199,30 +216,26 @@ Create an empty DataVolume from **Infrastructure** > **Storage**.
 
 1. When the OS is installed and ready, select **Finalize** on the builder VM.
 
-2. In the **Finalize** dialog, select a finalization template for the seal script.
+2. In the **Finalize** dialog, select a template from the **Finalize Template** drop-down menu.
 
-   - **None** stops the VM and keeps the image as-is. The image is not generalized.
+   - **None** stops the VM and keeps the disk as it is, without running a seal script.
 
-   - **With Script** runs the selected finalization template's seal script to generalize the image. Select the template
-     for your operating system:
+   - A finalization template runs its seal script inside the VM to generalize the image. For Linux, select a template
+     such as **Ubuntu / Debian** or **RHEL / CentOS / Fedora**.
 
-     - For Linux, select a template such as **Ubuntu / Debian** or **RHEL / CentOS / Fedora**.
-
-     - For Windows, select **Windows**. This runs `sysprep` with `/generalize /oobe /shutdown`.
+   For a Windows builder VM, keep the default selection, **None**. The
+   [built-in Windows auto-install scripts](./image-customization.md#built-in-auto-install-scripts) run `sysprep` with
+   `/generalize /oobe /shutdown` at the end of the installation, so the disk is already generalized. Select the
+   **Windows** template only if your own `Autounattend.xml` does not run `sysprep`.
 
 3. Select **Finalize**. VM Launchpad completes the following actions:
 
-   - Stops the VM.
+   - Stops the VM and ejects the install media.
 
-   - Ejects the install media.
+   - If you selected a template, starts the VM, waits for the guest agent, runs the template's seal script inside the
+     VM, and then stops the VM again.
 
-   - Starts the VM to run the seal script, if you selected one.
-
-   - Waits for the guest agent.
-
-   - Runs the finalization template script with cloud-init or a similar mechanism.
-
-   - Stops the VM again and removes the builder VM.
+   - Removes the builder VM.
 
    For more information on using finalization scripts to seal the golden image, refer to
    [finalization templates](./image-customization.md).

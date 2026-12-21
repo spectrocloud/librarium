@@ -196,10 +196,10 @@ templates, use a sealed and generalized golden image as the source.
 
     <TabItem value="memory" label="Memory">
 
-    | **Setting**                   | **Description**                                                |
-    | ----------------------------- | -------------------------------------------------------------- |
-    | **Hugepages**                 | Enable large memory pages and set the page size to 2Mi or 1Gi. |
-    | **Overcommit Guest Overhead** | Exclude per-VM overhead from the memory request.               |
+    | **Setting**                   | **Description**                                                                                                                                                                                                                                                                                                  |
+    | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **Hugepages**                 | Enable large memory pages and enter the **Page Size** as a number and a unit (`Ki`, `Mi`, or `Gi`), such as `512Mi`. The guest memory must be divisible by the page size. If no schedulable node in the current cluster supports the page size, the wizard shows a warning but still lets you save the template. |
+    | **Overcommit Guest Overhead** | Exclude per-VM overhead from the memory request.                                                                                                                                                                                                                                                                 |
 
     </TabItem>
 
@@ -213,9 +213,9 @@ templates, use a sealed and generalized golden image as the source.
 
     <TabItem value="host-devices" label="Host Devices">
 
-    | **Setting**                | **Description**                                                                                               |
-    | -------------------------- | ------------------------------------------------------------------------------------------------------------- |
-    | **PCI or GPU passthrough** | Attach PCI or GPU devices discovered and registered in KubeVirt. Use **Cluster Device Management** if needed. |
+    | **Setting**                | **Description**                                                                                                                                                                                                                          |
+    | -------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **PCI or GPU passthrough** | Attach PCI or GPU devices discovered and registered in KubeVirt. To register devices, use **Cluster Device Management** or the [Host Devices](../kubevirt-configuration.md#host-devices) section of the **KubeVirt Configuration** page. |
 
     </TabItem>
 
@@ -380,9 +380,10 @@ Template edits affect only VMs you create after the edit. Existing VMs keep thei
 
 ### Export a Template
 
-1. Open the template detail page.
+1. Navigate to **Workloads** > **Templates**.
 
-2. Select **Export** to download the template manifest as a JSON file.
+2. Right-click the template and select **Export YAML** to download the template manifest as a YAML file. To export more
+   than one template, select the templates in the list and select **Export**.
 
 The export includes the full `VmTemplate` spec and metadata.
 
@@ -390,15 +391,16 @@ The export includes the full `VmTemplate` spec and metadata.
 
 1. Navigate to **Workloads** > **Templates**.
 
-2. Select **Import Template**.
+2. Select **New Template** > **Import from YAML**.
 
-3. Select the JSON file.
+3. Select the YAML file.
 
-4. Review the template.
+4. Review the template in the **Import Template** dialog, and choose whether to install the QEMU guest agent.
 
-5. If a template with the same name exists, choose whether to reconcile the template or skip the import.
+5. If a template with the same name exists, the **Template Name** field shows an error and **Import Template** is
+   unavailable. Enter a different name, or delete the existing template and import the file again.
 
-6. Complete the import.
+6. Select **Import Template**.
 
 When you import a template that references a CPU model the current cluster does not expose, VM Launchpad preserves the
 CPU model value. The **CPU Model** drop-down menu displays the model as unsupported and warns that VMs using it may fail

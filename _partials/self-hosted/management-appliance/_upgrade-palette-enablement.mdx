@@ -11,16 +11,15 @@ partial_name: upgrade-palette-enablement
 
 <TabItem label="Local UI Method" value="local-ui-method"> */}
 
-1. Navigate to the [Artifact Studio](https://artifact-studio.spectrocloud.com/) through a web browser and log in. Under **Install {props.iso}**, click on the drop-down menu and select the version you want to upgrade your {props.app} to.
+1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) through a web browser and sign in. In the header, select **Appliances**. Then, on the **{props.iso === "Palette VerteX" ? "Palette Enterprise VerteX" : props.iso}** card, select **Download**.
 
-2. Click **Show Artifacts** to display the **{props.iso} Artifacts** pop-up window. Click the **Download** button for the **Content bundle (including Ubuntu)**.
+2. Under **Select Version**, choose the version that you want to upgrade your {props.app} to. Under **Downloads**, select **Download** next to **Content Bundle**.
 
 3. Wait until the content bundle is downloaded to your local machine. The bundle is downloaded in `.tar.zst` format alongside a signature file in `sig.bin` format.
 
    :::tip
 
-   Refer to the <VersionedLink text="Artifact Studio guide" url="/downloads/artifact-studio"/> for detailed guidance on how to verify the
-   integrity of downloaded files using the provided signature file.
+   To verify the integrity of the downloaded files with the signature file, refer to <VersionedLink text="Verify an Appliance" url="/downloads/artifact-studio-v2#verify-an-appliance"/>.
 
    :::
 
@@ -75,16 +74,15 @@ During the upgrade process, the {props.version} system and tenant consoles will 
 
 // The Palette CLI method is currently not working, so commenting this out until a future release.
 
-1. Navigate to the [Artifact Studio](https://artifact-studio.spectrocloud.com/) through a web browser and log in. Under **Install {props.iso}**, click on the drop-down menu and select the version you want to upgrade your {props.app} to.
+1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) through a web browser and sign in. In the header, select **Appliances**. Then, on the **{props.iso === "Palette VerteX" ? "Palette Enterprise VerteX" : props.iso}** card, select **Download**.
 
-2. Click **Show Artifacts** to display the **{props.iso} Artifacts** pop-up window. Click the **Download** button for the **Content bundle (including Ubuntu)**.
+2. Under **Select Version**, choose the version that you want to upgrade your {props.app} to. Under **Downloads**, select **Download** next to **Content Bundle**.
 
 3. Wait until the content bundle is downloaded to your local machine. The bundle is downloaded in `.tar.zst` format alongside a signature file in `sig.bin` format.
 
    :::tip
 
-   Refer to the <VersionedLink text="Artifact Studio guide" url="/downloads/artifact-studio"/> for detailed guidance on how to verify the
-   integrity of downloaded files using the provided signature file.
+   To verify the integrity of the downloaded files with the signature file, refer to <VersionedLink text="Verify an Appliance" url="/downloads/artifact-studio-v2#verify-an-appliance"/>.
 
    :::
 
@@ -191,16 +189,15 @@ When using an external registry, you must upload the content bundle to both the 
 
 :::
 
-1. Navigate to the [Artifact Studio](https://artifact-studio.spectrocloud.com/) through a web browser and log in. Under **Install {props.iso}**, click on the drop-down menu and select the version you want to upgrade your {props.app} to.
+1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) through a web browser and sign in. In the header, select **Appliances**. Then, on the **{props.iso === "Palette VerteX" ? "Palette Enterprise VerteX" : props.iso}** card, select **Download**.
 
-2. Click **Show Artifacts** to display the **{props.iso} Artifacts** pop-up window. Click the **Download** button for the **Content bundle (including Ubuntu)**.
+2. Under **Select Version**, choose the version that you want to upgrade your {props.app} to. Under **Downloads**, select **Download** next to **Content Bundle**.
 
 3. Wait until the content bundle is downloaded to your local machine. The bundle is downloaded in `.tar.zst` format alongside a signature file in `sig.bin` format.
 
    :::tip
 
-   Refer to the <VersionedLink text="Artifact Studio guide" url="/downloads/artifact-studio"/> for detailed guidance on how to verify the
-   integrity of downloaded files using the provided signature file.
+   To verify the integrity of the downloaded files with the signature file, refer to <VersionedLink text="Verify an Appliance" url="/downloads/artifact-studio-v2#verify-an-appliance"/>.
 
    :::
 

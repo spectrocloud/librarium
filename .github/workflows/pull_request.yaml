@@ -63,7 +63,11 @@ jobs:
     permissions:
       contents: read
       pull-requests: write # The Vale action posts review comments with this token.
-    uses: spectrocloud/spectro-vale-pkg/.github/workflows/vale.yml@60f9277d69bb6dd7810e621e63f601c803f012c4 # v0.0.118
+    uses: spectrocloud/spectro-vale-pkg/.github/workflows/vale.yml@2a06bdfca1358fc2f2748761470295e6e317d38c # v0.0.125
+    with:
+      # Pin the Vale version here instead of inheriting the reusable workflow's default.
+      # Keep in sync with vale_version in spellcheck-report.yaml. See DOC-3479, DOC-3637.
+      version: "3.31.0"
 
   prettier:
     name: Check Code Formatting
@@ -92,7 +96,7 @@ jobs:
 
       - name: Setup Node.js environment
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -139,7 +143,7 @@ jobs:
 
       - name: Setup Node.js environment
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"

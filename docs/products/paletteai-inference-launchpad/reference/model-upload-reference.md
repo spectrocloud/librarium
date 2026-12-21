@@ -135,18 +135,18 @@ meant to override.
 | `logo`                      | A logo bundled from local disk. Mutually exclusive with `huggingface.logo`.                                                                                                                                                        | No           |
 | `launchpad`                 | Serving recipe: engine, GPU requirements, per-hardware variants, and engine settings. The Palette CLI ships it to the appliance unchanged, and the appliance reads it to pick a variant for each node and to configure the engine. | No           |
 
-The following example downloads GLM 5.2 weights from a Hugging Face repository and includes a `launchpad` tuning block.
+The following example downloads GLM 5.3 weights from a Hugging Face repository and includes a `launchpad` tuning block.
 
 ```yaml
-name: glm-5.2
+name: glm-5.3
 version: 1.0.0
-displayName: "GLM 5.2"
-description: "Zhipu AI GLM 5.2, served on the appliance for coding assistants."
+displayName: "GLM 5.3"
+description: "Zhipu AI GLM 5.3, served on the appliance for coding assistants."
 author: Zhipu AI
-license: mit
+license: GLM-5.3 License
 
 huggingface:
-  repo: zai-org/GLM-5.2
+  repo: zai-org/GLM-5.3
   revision: main
   files:
     - "*.safetensors"
@@ -158,18 +158,16 @@ huggingface:
 
 launchpad: # optional: serving recipe, shipped verbatim by the Palette CLI
   engine: vllm
-  min_engine_version: "0.23.0"
+  min_engine_version: "0.29.0"
   variants:
     - vendor: amd
       gpu_product: AMD_Instinct_MI325_OAM
       vram_gb: 256
       min_gpus: 8
       serve:
-        image: rocm/vllm-dev:nightly
+        image: us-docker.pkg.dev/palette-images/third-party/vllm/vllm-openai-rocm:v0.29.0-fastokens-kvoffload-indexfix
         tensor_parallel_size: 8
 ```
-
-{/* NEEDS REVIEW: the GLM 5.2 example values (the zai-org/GLM-5.2 repository, file globs, and license) are representative. Confirm the canonical repository, weight files, and license with an SME before publishing. */}
 
 ### The `launchpad` Block
 

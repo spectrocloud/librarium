@@ -45,7 +45,7 @@ env:
   # Pinned Impersonaid commit (private repo, no tags). Kept current by the
   # "Bump Impersonaid SHA" workflow (bump-impersonaid-sha.yaml). Keep this value
   # identical to IMPERSONAID_REF in persona-check.yaml.
-  IMPERSONAID_REF: "5266e349e38aadf235159d34dccc6be282322a9b" # spectrocloud/impersonaid main, last bumped 2026-11-02
+  IMPERSONAID_REF: "a1d63ea5ae5c2e92fa3b9a386ef980a3aee5cf3b" # spectrocloud/impersonaid main, last bumped 2026-12-14
   MA_DIR: .github/monthly-assessment
   PR_BRANCH: chore/monthly-assessment
 
@@ -96,7 +96,7 @@ jobs:
           persist-credentials: false
 
       - name: Setup Node.js
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
 

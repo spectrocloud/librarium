@@ -65,9 +65,11 @@ This constraint applies to Enterprise Cluster (EC) binary and Palette Management
 specific Kubernetes version with each Palette release. The two installation types do not bundle the same Kubernetes
 version for a given release, so compare the versions for the installation type you use. The constraint does not apply to
 Palette installed with Helm on a customer-managed Kubernetes cluster, where you manage the Kubernetes version
-independently of Palette. The paths in the **Kubernetes** tab are not subject to it.
-
-The following table lists the Kubernetes version bundled with each recent Palette release.
+independently of Palette. The paths in the **Kubernetes** tab are not subject to it. For the highest Kubernetes version
+independently of Palette. The paths in the **Kubernetes** tab are not subject to it. For the highest Kubernetes version
+that each Palette release supports on a customer-managed Kubernetes cluster, refer to the **Kubernetes** tab of the
+[Kubernetes Requirements](../install-palette/install-palette.md#kubernetes-requirements) section. The following table
+lists the Kubernetes version bundled with each recent Palette release.
 
 | Palette Release                                                                                                | EC Binary | Palette Management Appliance |
 | :------------------------------------------------------------------------------------------------------------- | :-------: | :--------------------------: |
@@ -79,7 +81,8 @@ The following table lists the Kubernetes version bundled with each recent Palett
 | 4.10.13                                                                                                        |  1.35.6   |        Not applicable        |
 | 4.10.14, 4.10.16, 4.10.17                                                                                      |  1.35.6   |            1.35.6            |
 | 4.10.25, 4.10.27, 4.10.33                                                                                      |  1.35.6   |            1.35.8            |
-| 4.10.44 and later                                                                                              |  1.35.10  |           1.35.10            |
+| 4.10.44, 4.10.45, 4.10.48                                                                                      |  1.35.10  |           1.35.10            |
+| 4.10.58 and later                                                                                              |  1.35.12  |           1.35.12            |
 
 On EC binary installations, direct upgrades from any `4.8.x` release to `4.9.23` or later are not supported. The `4.8.x`
 series ships Kubernetes `1.32.9`, and `4.9.23` and later ship Kubernetes `1.34.6`, which skips `1.33.x`. The upgrade
@@ -104,33 +107,44 @@ minor.
 
 | **Source Version** | **Target Version** |    **Support**     |
 | :----------------: | :----------------: | :----------------: |
+|       4.9.68       |      4.10.48       | :white_check_mark: |
+|       4.9.63       |      4.10.58       | :white_check_mark: |
+|       4.9.63       |      4.10.48       | :white_check_mark: |
 |       4.9.63       |      4.10.27       | :white_check_mark: |
 |       4.9.63       |      4.10.25       | :white_check_mark: |
+|       4.9.60       |      4.10.58       | :white_check_mark: |
+|       4.9.60       |      4.10.48       | :white_check_mark: |
 |       4.9.60       |      4.10.27       | :white_check_mark: |
 |       4.9.60       |      4.10.25       | :white_check_mark: |
+|       4.9.59       |      4.10.58       | :white_check_mark: |
+|       4.9.59       |      4.10.48       | :white_check_mark: |
 |       4.9.59       |      4.10.27       | :white_check_mark: |
 |       4.9.59       |      4.10.25       | :white_check_mark: |
 |       4.9.59       |      4.10.17       | :white_check_mark: |
+|       4.9.54       |      4.10.58       | :white_check_mark: |
+|       4.9.54       |      4.10.48       | :white_check_mark: |
 |       4.9.54       |      4.10.27       | :white_check_mark: |
 |       4.9.54       |      4.10.25       | :white_check_mark: |
 |       4.9.54       |      4.10.17       | :white_check_mark: |
 |       4.9.54       |      4.10.16       | :white_check_mark: |
 |       4.9.54       |      4.10.14       | :white_check_mark: |
 |       4.9.54       |      4.10.13       | :white_check_mark: |
+|       4.9.53       |      4.10.58       | :white_check_mark: |
+|       4.9.53       |      4.10.48       | :white_check_mark: |
 |       4.9.53       |      4.10.27       | :white_check_mark: |
 |       4.9.53       |      4.10.25       | :white_check_mark: |
 |       4.9.53       |      4.10.17       | :white_check_mark: |
 |       4.9.53       |      4.10.16       | :white_check_mark: |
 |       4.9.53       |      4.10.14       | :white_check_mark: |
 |       4.9.53       |      4.10.13       | :white_check_mark: |
-|       4.9.53       |      4.10.11       | :white_check_mark: |
+|       4.9.51       |      4.10.58       | :white_check_mark: |
+|       4.9.51       |      4.10.48       | :white_check_mark: |
 |       4.9.51       |      4.10.27       | :white_check_mark: |
 |       4.9.51       |      4.10.25       | :white_check_mark: |
 |       4.9.51       |      4.10.17       | :white_check_mark: |
 |       4.9.51       |      4.10.16       | :white_check_mark: |
 |       4.9.51       |      4.10.14       | :white_check_mark: |
 |       4.9.51       |      4.10.13       | :white_check_mark: |
-|       4.9.51       |      4.10.11       | :white_check_mark: |
 
 <!-- upgrade-paths:vmware-4.10:end -->
 
@@ -662,6 +676,10 @@ few hours.
 
 | **Source Version** | **Target Version** |    **Support**     |
 | :----------------: | :----------------: | :----------------: |
+|       4.9.68       |      4.10.58       | :white_check_mark: |
+|       4.9.68       |      4.10.48       | :white_check_mark: |
+|       4.9.51       |      4.10.58       | :white_check_mark: |
+|       4.9.51       |      4.10.48       | :white_check_mark: |
 |       4.9.51       |      4.10.45       | :white_check_mark: |
 |       4.9.51       |      4.10.44       | :white_check_mark: |
 |       4.9.51       |      4.10.33       | :white_check_mark: |
@@ -671,7 +689,6 @@ few hours.
 |       4.9.51       |      4.10.16       | :white_check_mark: |
 |       4.9.51       |      4.10.14       | :white_check_mark: |
 |       4.9.51       |      4.10.13       | :white_check_mark: |
-|       4.9.51       |      4.10.11       | :white_check_mark: |
 
 <!-- upgrade-paths:kubernetes-4.10:end -->
 
@@ -1222,27 +1239,39 @@ few hours.
 
 | **Source Version** | **Target Version** |    **Support**     |
 | :----------------: | :----------------: | :----------------: |
+|       4.9.68       |      4.10.58       | :white_check_mark: |
+|       4.9.68       |      4.10.48       | :white_check_mark: |
 |       4.9.68       |      4.10.45       | :white_check_mark: |
 |       4.9.68       |      4.10.44       | :white_check_mark: |
+|       4.9.64       |      4.10.58       | :white_check_mark: |
+|       4.9.64       |      4.10.48       | :white_check_mark: |
 |       4.9.64       |      4.10.45       | :white_check_mark: |
 |       4.9.64       |      4.10.44       | :white_check_mark: |
 |       4.9.64       |      4.10.33       | :white_check_mark: |
+|       4.9.63       |      4.10.58       | :white_check_mark: |
+|       4.9.63       |      4.10.48       | :white_check_mark: |
 |       4.9.63       |      4.10.45       | :white_check_mark: |
 |       4.9.63       |      4.10.44       | :white_check_mark: |
 |       4.9.63       |      4.10.33       | :white_check_mark: |
 |       4.9.63       |      4.10.27       | :white_check_mark: |
 |       4.9.63       |      4.10.25       | :white_check_mark: |
+|       4.9.60       |      4.10.58       | :white_check_mark: |
+|       4.9.60       |      4.10.48       | :white_check_mark: |
 |       4.9.60       |      4.10.45       | :white_check_mark: |
 |       4.9.60       |      4.10.44       | :white_check_mark: |
 |       4.9.60       |      4.10.33       | :white_check_mark: |
 |       4.9.60       |      4.10.27       | :white_check_mark: |
 |       4.9.60       |      4.10.25       | :white_check_mark: |
+|       4.9.59       |      4.10.58       | :white_check_mark: |
+|       4.9.59       |      4.10.48       | :white_check_mark: |
 |       4.9.59       |      4.10.45       | :white_check_mark: |
 |       4.9.59       |      4.10.44       | :white_check_mark: |
 |       4.9.59       |      4.10.33       | :white_check_mark: |
 |       4.9.59       |      4.10.27       | :white_check_mark: |
 |       4.9.59       |      4.10.25       | :white_check_mark: |
 |       4.9.59       |      4.10.17       | :white_check_mark: |
+|       4.9.51       |      4.10.58       | :white_check_mark: |
+|       4.9.51       |      4.10.48       | :white_check_mark: |
 |       4.9.51       |      4.10.45       | :white_check_mark: |
 |       4.9.51       |      4.10.44       | :white_check_mark: |
 |       4.9.51       |      4.10.33       | :white_check_mark: |

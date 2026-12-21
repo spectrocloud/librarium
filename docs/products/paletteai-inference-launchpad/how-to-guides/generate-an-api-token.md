@@ -57,9 +57,11 @@ replacement token before the current one expires, then update the coding assista
 ## Next Steps
 
 Use the token to connect a coding assistant to the appliance. To read the connection steps without leaving the reveal
-dialog, select **Connect a Coding Agent**, and then select the tab for your agent.
+dialog, select **Connect a Coding Agent**, and then select the tab for your agent. The dialog has no Claude Desktop tab,
+so use the Claude Desktop guide instead.
 
 - [Use Claude Code](./use-claude-code.md)
+- [Use Claude Desktop](./use-claude-desktop.md)
 - [Use Cursor](./use-cursor.md)
 - [Use OpenAI Codex](./use-codex.md)
 - [Use OpenCode](./use-opencode.md)

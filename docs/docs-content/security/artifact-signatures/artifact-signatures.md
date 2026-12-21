@@ -18,6 +18,7 @@ To support trusted deployment and secure validation, Spectro Cloud currently sig
 
 - All ZST bundles downloaded from [Artifact Studio](https://artifact-studio.spectrocloud.com/).
 - All ISOs downloaded from [Artifact Studio](https://artifact-studio.spectrocloud.com/).
+- All Helm chart ZIP files downloaded from [Artifact Studio](https://artifact-studio.spectrocloud.com/).
 - Spectro Cloud-owned and upstream images stored in the following registries:
 
   - `us-docker.pkg.dev/palette-images`
@@ -41,15 +42,17 @@ For signature information related to Spectro Cloud's offline documentation, refe
 
 ## Verify Artifact Signatures
 
-All ZST bundles and ISO files downloaded from Artifact Studio are signed. An additional `.sig.bin` file accompanies each
-artifact, which must be decrypted using Spectro Cloud's public key, `spectro_public_key.pem`. Images embedded within ZST
-bundles that originate from a Spectro Cloud registry are also signed and can be verified using validation flows.
+All ZST bundles, ISO files, and Helm chart ZIP files downloaded from Artifact Studio are signed. An additional
+`.sig.bin` file accompanies each artifact, which must be decrypted using Spectro Cloud's public key,
+`spectro_public_key.pem`. Images embedded within ZST bundles that originate from a Spectro Cloud registry are also
+signed and can be verified using validation flows.
 
 ### Prerequisites
 
-- ZST bundles or ISO files installed from [Artifact Studio](https://artifact-studio.spectrocloud.com/) with their
-  accompanying signature files. For more information, refer to our
-  [Artifact Studio guide](../../downloads/artifact-studio.md).
+- ZST bundles, ISO files, or Helm chart ZIP files downloaded from
+  [Artifact Studio](https://artifact-studio.spectrocloud.com/) with their accompanying signature files. For more
+  information, refer to [Download an Appliance](../../downloads/artifact-studio-v2.md#download-an-appliance) and
+  [Download Packs and Profiles](../../downloads/artifact-studio-v2.md#download-packs-and-profiles).
 
 - [OpenSSL](https://www.openssl.org/) installed on the machine where the downloaded artifacts are located.
 
@@ -57,4 +60,4 @@ bundles that originate from a Spectro Cloud registry are also signed and can be 
 
 To verify the integrity and authenticity of your artifacts, you can do a checksum verification of the files downloaded.
 
-<PartialsComponent category="security" name="artifact-studio-signature-verification" />
+<PartialsComponent category="security" name="artifact-studio-v2-signature-verification" />
