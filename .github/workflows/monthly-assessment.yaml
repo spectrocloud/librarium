@@ -45,7 +45,7 @@ env:
   # Pinned Impersonaid commit (private repo, no tags). Kept current by the
   # "Bump Impersonaid SHA" workflow (bump-impersonaid-sha.yaml). Keep this value
   # identical to IMPERSONAID_REF in persona-check.yaml.
-  IMPERSONAID_REF: "a1d63ea5ae5c2e92fa3b9a386ef980a3aee5cf3b" # spectrocloud/impersonaid main, last bumped 2026-12-14
+  IMPERSONAID_REF: "09d51c9fb72e9126f0c8fae4e0d9952f075d70da" # spectrocloud/impersonaid main, last bumped 2026-12-21
   MA_DIR: .github/monthly-assessment
   PR_BRANCH: chore/monthly-assessment
 
