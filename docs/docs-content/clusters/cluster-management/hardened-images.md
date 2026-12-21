@@ -74,9 +74,9 @@ version each cluster profile uses.
 
 ### Identify Security-Hardened Pack Versions
 
-The version of a security-hardened pack includes `-shi` (for example, `42.4.0-shi`). Palette also displays a **Hardened
-Images** indicator, or **HI** where space is limited, next to the pack versions that use security-hardened images. The
-indicator appears in the following places:
+The version of a security-hardened pack might include `-shi` (for example, `42.4.0-shi`), but not always. Palette also
+displays a **Hardened Images** indicator, or **HI** where space is limited, next to the pack versions that use
+security-hardened images. The indicator appears in the following places:
 
 - The pack search results when you add a pack to a cluster profile.
 

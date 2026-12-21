@@ -321,9 +321,8 @@ echo "Downloaded $(basename "$DOWNLOAD_PATH") for $PRODUCT $VERSION"
    these builds. To list only the security-hardened builds, add the `hardened=true` query parameter to the request. To
    exclude them, add `hardened=false`.
 
-   Choose each build by its `id`. Do not rely on the `latestVersion` or `latestVersionId` field of the catalog item to
-   choose a build, because `latestVersionId` can point to any build of that version, such as a security-hardened FIPS
-   build.
+   Choose each build by its `id`. The `latestVersionId` field can point to any build of that version, such as a
+   security-hardened FIPS build. Do not use `latestVersion` or `latestVersionId` to choose a build.
 
    A FIPS build and the matching non-FIPS build might download with the same filename, so save each build in a separate
    directory. The filename of a security-hardened build includes `-shi`, such as `cni-calico-3.33.1-shi.zst`.
