@@ -11,6 +11,869 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## December 18, 2026 - Component Updates {#component-updates-2026-51}
+
+<!-- COMPONENT UPDATES TICKET: DOC-3639 -->
+<!-- RELEASE DATE: December 18, 2026 -->
+<!-- RELEASE MANAGEMENT APPLIANCE: 4.10.60 -->
+<!-- RELEASE ARTIFACT STUDIO: 4.10.13 -->
+<!-- RELEASE TERRAFORM VERSION:  -->
+
+The following components have been updated for Palette version 4.10.13 - 4.10.59.
+
+| Component                                                                                             | Version |
+| ----------------------------------------------------------------------------------------------------- | ------- |
+| [Artifact Studio](../downloads/artifact-studio-v2.md)                                                 | 4.10.13 |
+| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) | 4.10.60 |
+| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)        | 4.10.60 |
+
+<!-- BEGIN COMPONENT UPDATES BODY: DOC-3639. DO NOT DELETE. -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PAC-5469 -->
+
+- Added Kubernetes 1.36.8 and 1.37.4 to the FIPS and non-FIPS variants of the `edge-k8s` pack for Edge clusters.
+- Added Kubernetes 1.36.8 and 1.37.4 to the FIPS and non-FIPS variants of the `kubernetes` pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-576 -->
+
+- Artifact Studio now supports keyboard shortcuts. Press **CMD + K** on macOS or **CTRL + K** on Windows and Linux to
+  search artifacts from any page, and press **CMD + /** or **CTRL + /** to view and change all the shortcuts. Refer to
+  [Keyboard Shortcuts](../downloads/artifact-studio-v2.md#keyboard-shortcuts) for more information.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-625 -->
+
+- The Artifact Studio API now returns download history. You can list your own downloads, and organization admins can
+  list the downloads of everyone in their organization. The same history appears on the **My downloads** tab of the
+  **Account** page and on the **Downloads** tab of the **Organization settings** page.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PAC-5182 -->
+
+- Fixed an issue in the FIPS variant of the `cni-aws-vpc-eks-helm` pack where the `aws-network-policy-agent` failed when
+  you set `enableNetworkPolicy` to `true`. The agent image did not include the eBPF programs that the agent loads at
+  startup. Pack versions 1.23.2-rev1 and 1.23.3-rev1 include the missing programs.
+
+<!-- END COMPONENT UPDATES BODY: DOC-3639. DO NOT DELETE. -->
+
+### Packs
+
+<!-- BEGIN PACKS LIST BODY: DOC-3639. DO NOT DELETE. -->
+<!-- prettier-ignore-start -->
+
+| Pack Name | Layer | Non-FIPS | FIPS | New Version |
+| --------- | ----- | -------- | ---- | ----------- |
+| <VersionedLink text="argo-cd" url="/integrations/packs/?pack=argo-cd" /> | `addon` | :white_check_mark: | :x: | 10.20.12 |
+| <VersionedLink text="aws-alb" url="/integrations/packs/?pack=aws-alb" /> | `addon` | :white_check_mark: | :x: | 3.8.0 |
+| <VersionedLink text="cni-aws-vpc-eks-helm" url="/integrations/packs/?pack=cni-aws-vpc-eks-helm" /> | `cni` | :x: | :white_check_mark: | 1.23.2-rev1 |
+| <VersionedLink text="cni-aws-vpc-eks-helm" url="/integrations/packs/?pack=cni-aws-vpc-eks-helm" /> | `cni` | :x: | :white_check_mark: | 1.23.3-rev1 |
+| <VersionedLink text="csi-aws-ebs" url="/integrations/packs/?pack=csi-aws-ebs" /> | `csi` | :white_check_mark: | :white_check_mark: | 1.70.0 |
+| <VersionedLink text="csi-local-path-provisioner" url="/integrations/packs/?pack=csi-local-path-provisioner" /> | `csi` | :white_check_mark: | :white_check_mark: | 0.0.39 |
+| <VersionedLink text="csi-local-path-provisioner-addon" url="/integrations/packs/?pack=csi-local-path-provisioner-addon" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.0.39 |
+| <VersionedLink text="edge-k8s" url="/integrations/packs/?pack=edge-k8s" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.36.8 |
+| <VersionedLink text="edge-k8s" url="/integrations/packs/?pack=edge-k8s" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.37.4 |
+| <VersionedLink text="karpenter" url="/integrations/packs/?pack=karpenter" /> | `addon` | :x: | :white_check_mark: | 1.15.4 |
+| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.36.8 |
+| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.37.4 |
+| `piraeus-netiface-builder` | `addon` | :white_check_mark: | :x: | 0.1.3 |
+| <VersionedLink text="prometheus-agent" url="/integrations/packs/?pack=prometheus-agent" /> | `addon` | :white_check_mark: | :x: | 31.2.0 |
+| <VersionedLink text="prometheus-operator" url="/integrations/packs/?pack=prometheus-operator" /> | `addon` | :white_check_mark: | :x: | 96.2.2 |
+| <VersionedLink text="traefik" url="/integrations/packs/?pack=traefik" /> | `addon` | :white_check_mark: | :x: | 43.2.0 |
+| <VersionedLink text="zot-registry" url="/integrations/packs/?pack=zot-registry" /> | `addon` | :white_check_mark: | :x: | 0.2.1 |
+
+<!-- prettier-ignore-end -->
+
+<!-- END PACKS LIST BODY: DOC-3639. DO NOT DELETE. -->
+
+## December 18, 2026 - PaletteAI VM Launchpad 4.10.29 {#vm-launchpad-4.10.29}
+
+<!-- VM LAUNCHPAD RELEASE NOTES TICKET: DOC-3664 -->
+
+This release delivers version 4.10.29 of the PaletteAI VM Launchpad appliance, which runs on Palette 4.10.59.
+
+### Breaking Changes {#breaking-changes-vm-launchpad-4.10.29}
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1396 -->
+
+- The built-in auto-install scripts of PaletteAI VM Launchpad no longer contain a default password. When you build a
+  golden image with a built-in auto-install script, the **Auto-install (Optional)** page shows an **Installer
+  credentials** section that asks for the credentials that the script needs.
+
+  - For Linux scripts, enter an **Admin password hash**, an **Admin SSH public key**, or both. The password hash must be
+    a crypt hash, such as the output of `openssl passwd -6`, not a plaintext password.
+
+  - For Windows scripts, enter an **Administrator password**. Change this password in each VM that you create from the
+    golden image.
+
+  - Golden image builds that you start through the PaletteAI VM Launchpad API with a built-in auto-install script fail
+    unless the request includes the `adminPasswordHash` or `adminSSHPublicKey` field for Linux, or the `adminPassword`
+    field for Windows.
+
+  - Built-in auto-install scripts that you edited before the upgrade keep their content, including any password that an
+    earlier version contained. Review these scripts and remove any hard-coded passwords.
+
+  Refer to [Build the OS](../vm-management/vm-launchpad/virtual-machines/golden-images.md#build-the-os).
+
+### Features {#features-vm-launchpad-4.10.29}
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1496 -->
+
+- You can now reach PaletteAI VM Launchpad through a hostname, such as a Fully Qualified Domain Name (FQDN), instead of
+  only through its platform IP address. Enter the hostname in the new **Platform Hostname** field of the **Networking**
+  section when you create the cluster, or change it later from Local UI. Sign-in redirects, OIDC URLs, and the platform
+  TLS certificate use this hostname. **Platform Hostname** defaults to the **Platform IP Address**, so clusters that you
+  reach by IP address work as before. You can also provide your own certificate in the new **TLS Certificate** section.
+  The certificate must include the platform hostname as a Subject Alternative Name (SAN). If users reach PaletteAI VM
+  Launchpad by IP address, the certificate must also include the platform IP address. If you leave the **TLS
+  Certificate** fields blank, PaletteAI VM Launchpad issues and renews a certificate automatically. Refer to
+  [Create VM Launchpad Cluster](../vm-management/vm-launchpad/install.md#create-cluster).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1384 -->
+
+- The Virtual Machine Orchestrator (VMO) pack now supports clusters with ARM64 nodes. You can create, start, stop, and
+  delete ARM64 VMs from ARM64 guest images. For ARM64 VMs, the **Create Virtual Machine** wizard always turns on UEFI
+  boot, does not apply Secure Boot, and uses the `virt` machine type instead of `q35`. CPU and memory hot-plug are not
+  available for ARM64 VMs. Refer to [Environment Setup](../vm-management/vmo-pack/environment-setup.md#worker-nodes) and
+  [Create a Virtual Machine](../vm-management/vm-launchpad/virtual-machines/creating.md#create-a-virtual-machine).
+
+### Improvements {#improvements-vm-launchpad-4.10.29}
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1705 -->
+
+- On the **Hardware** step of the **Create Virtual Machine** wizard, you now enter the **Hugepages** page size as a
+  number and a unit (`Ki`, `Mi`, or `Gi`). Previously, you could choose only `2Mi` or `1Gi`. You can use sizes such as
+  `512Mi` without editing the VM YAML. The wizard lists the page sizes that your schedulable nodes support and does not
+  accept a size that no node supports. If your nodes support the size but none has hugepages of that size allocated, the
+  wizard shows a warning. A VM's guest memory must be divisible by the page size. In the template wizard, a page size
+  that no node supports shows a warning instead of an error. Refer to
+  [Create a Virtual Machine](../vm-management/vm-launchpad/virtual-machines/creating.md#create-a-virtual-machine).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1679 -->
+
+- The VM Migration Assistant service console on PaletteAI VM Launchpad appliances no longer runs with the
+  `cluster-admin` role. It now uses a role that covers only the resources that migrations need, and it no longer shows
+  pod pages or serves the pod API. The **Platform Admin** role now includes the permissions to manage providers,
+  mappings, and migration plans, and to run migrations. Platform Admins can use the service console without another
+  role.
+
+### Bug Fixes {#bug-fixes-vm-launchpad-4.10.29}
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1396 -->
+
+- Fixed a security issue that caused PaletteAI VM Launchpad to keep copies of the OIDC client secret, the session key,
+  and the Keycloak admin client secret in its stored configuration. PaletteAI VM Launchpad now reads these values only
+  from its deployment, and the upgrade removes the stored copies. You do not need to rotate these secrets after the
+  upgrade.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1707 -->
+
+- Fixed an issue that prevented users with the **Platform Admin** role who sign in through OIDC from saving the
+  **KubeVirt Configuration** page. The save failed with an error that Kubernetes RBAC does not permit `update` or
+  `patch` on `kubevirts.kubevirt.io`. Refer to
+  [KubeVirt Configuration](../vm-management/vm-launchpad/kubevirt-configuration.md).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1659 -->
+
+- Fixed an issue that prevented users whose cluster-wide custom role grants only the `vmo:roles:read` permission from
+  viewing the **VMO Roles** page. The page showed the `forbidden: cluster-wide K8s access required for this Setting`
+  error instead of the roles. Refer to
+  [VMO Roles Page](../vm-management/vm-launchpad/access-management/vmo-roles.md#vmo-roles-page).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1697 -->
+
+- Fixed an issue that caused VMs created from a Windows template in the **Create Virtual Machine** wizard to lose the
+  template's ConfigDrive cloud-init data source, its `sysprep` answer file, and its disk bus. As a result, a Windows
+  image that uses Cloudbase-Init with a ConfigDrive data source did not set the VM name as the hostname. VMs now keep
+  these settings from the template. When the template uses a ConfigDrive data source, the wizard does not accept static
+  IP addresses. **Save as Template** also no longer applies a Linux preference to a template created from a Windows VM
+  that has no preference.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1109 -->
+
+- Fixed an issue that prevented VMs created from Ubuntu golden images from resolving DNS names, because the images kept
+  the name server configuration of the builder VM. Golden images that you build after the upgrade link
+  `/etc/resolv.conf` to the systemd-resolved stub resolver. Golden images that you built earlier keep the issue, so
+  rebuild them. To fix a VM created from an earlier golden image, run `sudo rm /etc/resolv.conf` and then
+  `sudo ln --symbolic /run/systemd/resolve/stub-resolv.conf /etc/resolv.conf` in the VM.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1535 -->
+
+- Fixed an issue that caused the **Cluster Metrics** page of a Portworx storage cluster to show the capacity of one node
+  as the total and used capacity of the cluster. The page now adds up the capacity of all nodes, which matches the
+  output of `pxctl status`. A single **Cluster Capacity Utilization** panel now replaces the duplicate capacity panels.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1526 -->
+
+- Fixed an issue that prevented some users from creating, editing, or deleting a Portworx storage cluster when the
+  cluster runs Portworx Operator 26.3.2 or later. This affected users who sign in with a local account, and users who
+  sign in through OIDC against a Kubernetes API server that is not federated. Portworx rejects these writes with a `422`
+  error from its `storagecluster-admin-gate.portworx.io` admission policy, because the PaletteAI VM Launchpad service
+  account that sends them is not a cluster administrator.
+
+  - On PaletteAI VM Launchpad appliances, PaletteAI VM Launchpad now grants its service account the `cluster-admin` role
+    by default, so these writes succeed.
+
+  - In the VMO pack, the new `features.localAuth.portworxAdminGateGrant` pack value controls the grant. The default is
+    `false`. Set it to `auto` to allow the writes.
+
+  With the grant on, VMO roles are the only limit on what local users can do in the cluster. Give local accounts only to
+  users who would otherwise have cluster administrator rights.
+
+  In the PaletteAI VM Launchpad UI, only users with the **Platform Admin** role can now create, edit, or delete a
+  Portworx storage cluster. Users with the **Operator** role have read-only access. This applies to the PaletteAI VM
+  Launchpad appliance and to the VMO pack.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1608 -->
+
+- Fixed an issue that caused **Fetch certificate from URL** to fail with the `Cannot retrieve certificate` error when
+  you created a source provider in the VM Migration Assistant service console. PaletteAI VM Launchpad now includes
+  version 4.10.11 of the VM Migration Assistant pack. Refer to
+  [Create Source Providers](../vm-management/vm-migration-assistant/create-source-providers.md).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1666 -->
+
+- Fixed an issue that caused the **CPU** column of the **Virtual Machines** list and the **CPUS** column of the
+  **Templates** list to show the cores per socket instead of the total vCPUs. This affected VMs and templates with more
+  than one socket or thread. Both columns are now named **vCPUs** and show the number of sockets multiplied by the
+  number of cores and then by the number of threads.
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1510 -->
+
+- Fixed an issue that showed an unclear, cut-off error message when you imported a template with the same name as an
+  existing template. The **Import Template** dialog now marks the **Template Name** field and turns off **Import
+  Template** until you enter a different name. Refer to
+  [Import a Template](../vm-management/vm-launchpad/virtual-machines/templates.md#import-a-template).
+
+<!-- https://spectrocloud.atlassian.net/browse/PVM-1682 -->
+
+- Fixed an issue that caused VMO pack installs and upgrades to fail on clusters that use a proxy when the `vm-dashboard`
+  namespace enforces the `baseline` Pod Security Standard. The job that upgrades the KubeVirt and Containerized Data
+  Importer (CDI) Custom Resource Definitions (CRDs) failed Pod Security admission because of a proxy-injected `hostPath`
+  volume. This applies to the PaletteAI VM Launchpad appliance and to the VMO pack.
+
+## December 17, 2026 - Release 4.10.59
+
+<!-- PATCH RELEASE TICKET: DOC-3654 -->
+<!-- PATCH RELEASE VERSION: 4.10.59 -->
+<!-- PATCH RELEASE CANDIDATES: PEM-13037 PEM-13164 PEM-13108 PEM-13088 PE-10573 PE-10543 PE-10462 PE-10453 PCOM-1395 -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13037 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13164 -->
+
+- Applied security fixes to improve the platform's security posture.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13088 -->
+
+- Fixed an issue that could cause Palette to intermittently return the `Cluster '<uid>' is not found` error for up to an
+  hour after you created a cluster.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13108 -->
+
+- Fixed an issue that caused cluster usage details to overlap the help and product tour icons in the Palette UI.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCOM-1395 -->
+
+- Fixed an issue that could cause a new installation of the
+  [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) or
+  [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md) to remain in the
+  **Provisioning** state. The `mongo-0` pod did not start and reported
+  `secret hubble-system/spectro-mongodb-replicaset-key key mongo.key is empty`.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10453 -->
+
+- Fixed an issue that caused [kube-vip](../clusters/edge/networking/kubevip.md) to restart repeatedly on IPv4-only Edge
+  clusters that use a Fully Qualified Domain Name (FQDN) as the cluster's virtual IP (VIP). kube-vip logged
+  `error getting IPv6 address: address not found` and did not claim the VIP, so nodes could not join the cluster.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10462 -->
+
+- Fixed an issue that could cause CoreDNS pods on Edge clusters that use Canonical Kubernetes to enter the
+  `CrashLoopBackOff` state after a host reboot or a Kubernetes upgrade. This occurred on Edge hosts that define network
+  interfaces in
+  [`stylus.site.network.interfaces`](../clusters/edge/edge-configuration/installer-reference.md#site-network-parameters).
+  All Edge hosts, including hosts built from older installer and provider images, receive the fix when their Palette
+  agent upgrades. For new Edge hosts, we recommend building installer and provider images with CanvOS 4.10.22.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10543 -->
+
+- Fixed an issue that could cause Edge clusters to lose the Kubernetes Metrics API when an agent upgrade replaced the
+  metrics server. `kubectl top` returned `Metrics API not available`.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10573 -->
+
+- Fixed an issue that caused Edge hosts joining a cluster to restart registration repeatedly when Palette returned a
+  `ResourceNotFound` error for that cluster. The host logged `invalid memory address or nil pointer dereference`.
+
+### Edge
+
+:::info
+
+The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.59 Palette release is 4.10.22.
+
+:::
+
+### Automation
+
+:::info
+
+The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.59 Palette release is
+4.10.22. Refer to [CLI Tools](/downloads/cli-tools/) for the download URL and checksum.
+
+:::
+
+## December 13, 2026 - Release 4.10.58 {#release-notes-4.10.c}
+
+### Security Notices
+
+- Review the [Security Bulletins](../security-bulletins/reports/reports.mdx) page for the latest security advisories.
+
+### Palette Enterprise {#palette-enterprise-4.10.c}
+
+#### Breaking Changes {#breaking-changes-4.10.c}
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12743 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3514 -->
+
+- To improve security, Palette [API](/api/introduction) requests that use an unknown API key, such as a mistyped or
+  deleted key, now fail with the `UnAuthorizedAccess` error code instead of `ResourceNotFound`. The response still has
+  the HTTP 401 status code but no longer includes the unknown key. Update any automation that checks for the
+  `ResourceNotFound` error code or the `API Key '<key>' is not found` message.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12440 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12774 -->
+
+- To improve security, Palette now accepts only the external ID of your tenant for AWS Security Token Service (STS)
+  credentials. An
+  [external ID](https://docs.aws.amazon.com/IAM/latest/UserGuide/id_roles_common-scenarios_third-party.html) is a value
+  that you set in the trust policy of an AWS IAM role and that Palette provides each time it assumes the role. Palette
+  generates one external ID for each tenant and displays it when you add an AWS resource that uses STS. These resources
+  are [AWS accounts](../clusters/public-cloud/aws/add-aws-accounts.md#dynamic-access-credentials), registries in Amazon
+  Elastic Container Registry (ECR), Amazon S3 backup locations, and Amazon CloudWatch audit trail destinations. Palette
+  checks the external ID when you create, update, or validate one of these resources, and each time it assumes the IAM
+  role of the resource. Requests without an external ID fail with the `AwsStsExternalIdMissing` error code, and requests
+  with a different external ID fail with `AwsStsExternalIdMismatch`.
+
+  Palette does not change the external ID of existing resources, so operations that use a resource with a different or
+  missing external ID fail. For clusters that use an affected AWS account, this includes Day-2 operations and cluster
+  deletion. Resources that you created through the API or Terraform might have a different or missing external ID. For
+  each one, update the trust policy of its IAM role to use the external ID of your tenant, and then update the resource
+  in Palette. Use the `GET /v1/clouds/aws/account/sts` [API endpoint](/api/introduction) to retrieve the external ID of
+  your tenant. If you add these resources only through the Palette UI, no action is required.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12440 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12443 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12774 -->
+
+- To improve security, the `GET /v1/cloudaccounts/aws/{uid}` Palette [API endpoint](/api/introduction) now ignores the
+  `assumeCredentials=true` query parameter and returns the stored credentials of the account. For STS cloud accounts,
+  `spec.accessKey` is now empty, and `spec.secretKey` remains masked. Update any automation that reads `spec.accessKey`
+  from this response.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12254 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12771 -->
+
+- To improve security, the following Palette [API endpoints](/api/introduction) no longer connect to loopback,
+  link-local, multicast, or unspecified addresses, including the cloud metadata address `169.254.169.254`. They also
+  reject hostnames that do not resolve, unless Palette uses a proxy server. Palette SaaS, both multi-tenant and
+  dedicated, also rejects private and carrier-grade NAT (CGNAT) addresses. Self-hosted Palette and Palette VerteX
+  continue to accept private and CGNAT addresses. Palette checks the address before it connects, and rejected requests
+  fail with the `InvalidEndpoint` error code. Cloud accounts that you validate through a Private Cloud Gateway (PCG) are
+  not affected.
+
+  | API                                                                    | Purpose                                                                  |
+  | ---------------------------------------------------------------------- | ------------------------------------------------------------------------ |
+  | `PUT /v1/system/config/smtp/validate`                                  | Validate the system Simple Mail Transfer Protocol (SMTP) server.         |
+  | `POST /v1/system/config/ftp/validate`                                  | Validate the File Transfer Protocol (FTP) backup server.                 |
+  | `PUT /v1/system/config/scar` and `GET /v1/system/config/scar/validate` | Update and validate the Spectro Cloud Artifact Registry (SCAR) endpoint. |
+  | `POST /v1/clouds/vsphere/account/validate`                             | Validate a VMware vSphere account.                                       |
+  | `POST /v1/clouds/maas/account/validate`                                | Validate a MAAS account.                                                 |
+  | `POST /v1/clouds/apache-cloudstack/account/validate`                   | Validate an Apache CloudStack account.                                   |
+
+  Palette checks saved addresses again when it uses them. If a saved FTP backup server or SCAR endpoint uses a rejected
+  address, Palette skips scheduled FTP backups, and SCAR validation fails. Splunk
+  [audit trail](../audit-logs/audit-logs.md#push-audit-trails-to-amazon-cloudwatch-or-splunk) destinations on
+  self-hosted Palette and Palette VerteX now follow the same address rules. Palette SaaS already applies them. A
+  rejected Splunk HTTP Event Collector (HEC) URL fails with the `InvalidParam` error code. Update any SMTP, FTP backup,
+  SCAR, cloud account, or Splunk audit trail configuration that uses a rejected address.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12254 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12771 -->
+
+- To improve security, the following system API endpoints on self-hosted Palette and Palette VerteX now require a root
+  administrator or an operations administrator. Requests from an account administrator fail with the
+  `RestrictedToOperationAdmin` error code. If you manage these settings only in the system console, no action is
+  required. Update any automation that calls these endpoints as an account administrator to use an operations
+  administrator instead. Refer to Account Management for
+  [self-hosted Palette](../enterprise-version/system-management/account-management/account-management.md#operations-administrator)
+  or [Palette VerteX](../vertex/system-management/account-management/account-management.md#operations-administrator).
+
+  | Area               | Endpoints                                                         | Methods |
+  | ------------------ | ----------------------------------------------------------------- | ------- |
+  | System settings    | `/v1/system/config/smtp/validate`                                 | `PUT`   |
+  | System settings    | `/v1/system/config/scar/validate`                                 | `GET`   |
+  | Storage and backup | `/v1/system/config/ftp/validate`, `/v1/system/config/s3/validate` | `POST`  |
+  | Registries         | `/v1/system/config/registries/{registryName}`                     | `GET`   |
+
+#### Upgrade Notes {#upgrade-notes-4.10.c}
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7390 -->
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8109 -->
+
+- Upgrading Palette does not change LXD on the existing nodes of MAAS host clusters with **Host LXD-Based Control
+  Planes** enabled. [CVE-2026-28384](https://nvd.nist.gov/vuln/detail/CVE-2026-28384) affects LXD versions earlier than
+  5.0.7. We recommend that you check the LXD version of each host cluster node and turn on the LXD refresh for host
+  clusters with affected nodes. The refresh is one-way and restarts LXD on each node in turn, so review its
+  prerequisites and turn it on during a maintenance window. Refer to
+  [Refresh LXD on Host Cluster Nodes](../clusters/data-center/maas/create-manage-maas-lxd-clusters.md#refresh-lxd-on-host-cluster-nodes)
+  for more information.
+
+#### Features
+
+<!-- https://spectrocloud.atlassian.net/browse/PAC-4916 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-11915 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3515 -->
+
+- Spectro Cloud now publishes security-hardened versions of many packs. These pack versions use security-hardened images
+  to reduce the attack surface of your clusters. Their versions include `-shi` (for example, `42.4.0-shi`). Palette
+  displays a **Hardened Images** (**HI**) indicator next to them. Security-hardened pack versions are optional, and the
+  standard versions of each pack remain available. Refer to
+  [Security-Hardened Pack Versions](../clusters/cluster-management/hardened-images.md#security-hardened-pack-versions)
+  to check the cluster requirements and switch a pack to a security-hardened version. In this release, security-hardened
+  pack versions are available only to clusters that connect to the Spectro Cloud registries. Artifact Studio does not
+  include them in this release.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-4870 -->
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7838 -->
+
+- You can now grant IAM principals access to EKS clusters with Amazon EKS access entries, which replace the `aws-auth`
+  ConfigMap that AWS has deprecated. Set the authentication mode of a cluster to `api_and_config_map` or `api`, add
+  access entries, and associate access policies at cluster or namespace scope. Configure access entries in the Cluster
+  API (CAPI) override of a cluster or in the Kubernetes (EKS) pack values, on new or existing clusters. Changes do not
+  repave nodes. Existing `iamAuthenticatorConfig` mappings in the Kubernetes (EKS) pack continue to work unless you
+  switch a cluster to the `api` mode. Refer to
+  [Grant Cluster Access with EKS Access Entries](../clusters/public-cloud/aws/eks-access-entries.md) for more
+  information.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-2179 -->
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8076 -->
+
+- You can now deploy AWS IaaS and Amazon EKS clusters on AWS Graviton instance types, which use the ARM64 architecture.
+  Palette determines the architecture of each node pool from its instance type. On AWS IaaS clusters, Palette also
+  selects the matching ARM64 image. On Amazon EKS clusters, select one of the new **AL2023_ARM_64_STANDARD** or
+  **AL2023_ARM_64_NVIDIA** Amazon Machine Image (AMI) types. All node pools in a cluster must use the same architecture,
+  including the control plane pool of an AWS IaaS cluster. AWS IaaS clusters with ARM64 node pools must use Palette
+  eXtended Kubernetes (PXK). Refer to
+  [ARM64 Instance Types](../clusters/public-cloud/aws/architecture.md#arm64-instance-types) for more information,
+  including limitations.
+
+#### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7765 -->
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8079 -->
+
+- You can now select a specific patch version of the Canonical Kubernetes pack when you create or update a cluster
+  profile. If you select only a minor version, Palette continues to deploy the latest patch version of that minor
+  version. Refer to [Cluster Profiles](../profiles/cluster-profiles/cluster-profiles.md#profile-layers) for more
+  information about pack versions.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12565 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12775 -->
+
+- You can now pause agent upgrades again on all clusters in a tenant or project in a single action, including clusters
+  that override the tenant or project setting. While **Pause Agent Upgrades** is enabled, select **Re-pause agent
+  upgrades on all clusters** in the tenant or project **Platform Settings**. Unlike disabling and re-enabling **Pause
+  Agent Upgrades**, the re-pause does not resume agent upgrades at any point. Refer to
+  [Re-Pause Agent Upgrades on All Clusters](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md#re-pause-agent-upgrades-on-all-clusters)
+  for more information.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12248 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3579 -->
+
+- When you select **Add New Pack** in a cluster profile, Palette now displays a **Source** drop-down menu in place of
+  the **Verified** checkbox. Select **Spectro Cloud (Verified)** or **Community** to filter packs by source. Refer to
+  [Use Verified Packs](../integrations/verified_packs.md#use-verified-packs) for more information.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7390 -->
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8109 -->
+
+- You can now refresh LXD in place on the existing nodes of MAAS host clusters with **Host LXD-Based Control Planes**
+  enabled. Set `cloud.maas.lxd.autoRefresh` to `true` in the Kubernetes layer of the host cluster profile to refresh
+  each node that runs an earlier LXD version to 5.0.10, or to the version that you set in
+  `cloud.maas.lxd.targetVersion`. Palette refreshes one node at a time, and the control plane LXD VMs on the node keep
+  running. New host cluster nodes that can reach the Snap Store now receive the target version, even if their OS image
+  includes an earlier LXD version. Refer to
+  [Refresh LXD on Host Cluster Nodes](../clusters/data-center/maas/create-manage-maas-lxd-clusters.md#refresh-lxd-on-host-cluster-nodes)
+  for more information.
+
+#### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7860 -->
+
+- Fixed an issue that caused the API server load balancer of AWS IaaS clusters to stop accepting connections when its
+  [custom security group ingress rules](../clusters/public-cloud/aws/architecture.md#custom-security-group-ingress-rules)
+  contained duplicates. AWS treats rules with the same protocol, port range, and CIDR as duplicates, even when their
+  descriptions differ. Palette now merges duplicate rules into one.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7927 -->
+
+- Fixed an issue that caused AWS IaaS clusters deployed with a cloud account that uses
+  [dynamic (STS) access credentials](../clusters/public-cloud/aws/add-aws-accounts.md#dynamic-access-credentials) to
+  report repeated `CapacityQueryFailed` warning events with `UnauthorizedOperation` errors. As a result, the cluster
+  autoscaler could not scale up a node pool whose **Minimum size** was `0`.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7946 -->
+
+- Fixed an issue that caused [VMware vSphere cluster](../clusters/data-center/vmware/create-manage-vmware-clusters.md)
+  deployments to fail with `unable to initialize control plane: vSphere cluster status not updated with Failure Domains`
+  errors when the new cluster had the same name as a deleted cluster.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7952 -->
+
+- Fixed an issue that caused Palette to delete an AKS or EKS [node pool](../clusters/cluster-management/node-pool.md)
+  before its replacement was ready, even when the pool used the **Expand First** rolling update strategy. This occurred
+  for changes that require a new node pool, such as a new instance type or disk size. Palette now keeps the existing
+  node pool until its replacement is ready.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7953 -->
+
+- Fixed an issue that caused AKS clusters with
+  [local accounts disabled](../clusters/public-cloud/azure/enable-iam-features-aks/enable-microsoft-entra-id-aks.md) to
+  remain in the **Deleting** state when you deleted them through a PCG. This occurred when Palette's Microsoft Entra ID
+  access token for the cluster expired during the deletion. Palette now renews the expired token and completes the
+  deletion.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7958 -->
+
+- Fixed an issue that prevented Kubernetes from scheduling the cluster autoscaler pod on control plane nodes. When all
+  worker [node pools](../clusters/cluster-management/node-pool.md) carried a `NoSchedule` taint, the pod stayed
+  `Pending` after a node drain, repave, or upgrade, and node pool autoscaling stopped.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7962 -->
+
+- Fixed an issue that caused the bastion node of [AWS IaaS](../clusters/public-cloud/aws/architecture.md) clusters to
+  refuse SSH connections because Palette launched it from the cluster's node image. In AWS Commercial Cloud and AWS
+  GovCloud regions, the bastion node now uses an unmodified Ubuntu image.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-7983 -->
+
+- Fixed an issue that caused IaaS clusters with **Update worker pools in parallel** turned on to update only one
+  availability zone of a multi-zone [worker pool](../clusters/cluster-management/node-pool.md). This occurred after
+  cluster profile changes that modified only pack values, such as commands or files added to the `kubeadmconfig` section
+  of the OS or Kubernetes layer.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8014 -->
+
+- Fixed an issue that caused installations of the [Reach system](../clusters/pcg/architecture.md#reach-system) Helm
+  chart to report `IssuerNotFound` events and Argo CD syncs of the chart to stall.
+
+<!-- https://spectrocloud.atlassian.net/browse/PCP-8135 -->
+
+- Fixed an issue that caused a cluster to remain in the **Deleting** state when it had a
+  [repave](../clusters/cluster-management/node-pool.md#approve-cluster-repave) waiting for approval. The deletion now
+  proceeds without repave approval.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12496 -->
+
+- Fixed an issue that prevented the **Updates** dialog from opening on a cluster after you edited the values of a pack
+  in place. This occurred when the pack name contained a slash (`/`), such as `bitnamicharts/nginx` from an OCI Helm
+  registry.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12536 -->
+
+- Fixed an issue that caused a self-hosted [PCG](../clusters/pcg/deploy-pcg-k8s.md) created through the Palette API with
+  a `ProjectUid` header to be missing from the **Private Cloud Gateways** list. You also could not delete it. Palette
+  now creates self-hosted PCGs at the tenant scope, even when the request includes a `ProjectUid` header.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12540 -->
+
+- Fixed an issue that caused Palette API requests that create a self-hosted Azure
+  [PCG](../clusters/pcg/deploy-pcg-k8s.md) to return only two of the three required install commands. Creating an Azure
+  cloud account that uses a [managed identity](../clusters/public-cloud/azure/azure-managed-identities.md) through that
+  PCG then failed with a `Private Cloud Gateway is not responding` error.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12572 -->
+
+- Fixed an issue that caused the Palette API to reject valid [node pool](../clusters/cluster-management/node-pool.md)
+  **Additional Labels** whose value is a single character, such as the `b` value in `upgrade:b`, in cluster create
+  requests.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12578 -->
+
+- Fixed an issue that caused the **Profile** and **Overview** tabs of a cluster to display version `1.0.0` for every
+  manifest layer, instead of the version set in the [cluster profile](../profiles/cluster-profiles/cluster-profiles.md).
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12936 -->
+
+- Fixed an issue that caused the `hashboard` pod of
+  [self-hosted Palette and Palette VerteX](../architecture/palette-namespaces-pods.md#self-hosted-management-cluster-namespaces-and-pods)
+  to restart repeatedly with out-of-memory errors when a large backlog of cluster resource usage data accumulated. The
+  pod logged `TransactionExceededLifetimeLimitSeconds` errors.
+
+#### Deprecations and Removals
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12145 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12769 -->
+
+- Palette removes the `GET /v1/spectroclusters/{uid}/assets` [API endpoint](/api/introduction). Use
+  `GET /v1/spectroclusters/{uid}/assets/manifest` to retrieve the cluster manifest instead. Other
+  `/v1/spectroclusters/{uid}/assets` endpoints continue to work. Update any automation, script, or integration that
+  calls `GET /v1/spectroclusters/{uid}/assets` before you upgrade, because those calls fail after the upgrade.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-5289 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12767 -->
+
+- The Quickstart installation mode for self-hosted Palette and the migration from a Quickstart installation to an
+  Enterprise Cluster are no longer available. Use the [`ec` command](../automation/palette-cli/commands/ec.md) of the
+  [Palette CLI](../automation/palette-cli/palette-cli.md) or the
+  [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) to install
+  self-hosted Palette.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12353 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12357 -->
+
+- The `POST /v1/users/summary` and `POST /v1/teams/summary` Palette [API endpoints](/api/introduction) are now
+  deprecated. Use the paginated `POST /v2/users/summary` and `POST /v2/teams/summary` endpoints instead. They accept the
+  same request body and return the same fields, one page at a time. If you use only the Palette UI, no action is
+  required. Update any scripts and integrations that call the v1 endpoints directly. Refer to
+  [Migrate to the v2 Users and Teams Summary Endpoints](/api/introduction#migrate-to-the-v2-users-and-teams-summary-endpoints)
+  for the steps, and to the [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12254 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12771 -->
+
+- The `GET /v1/system/config/registries/{registryName}` system [API endpoint](/api/introduction) on self-hosted Palette
+  and Palette VerteX is now deprecated and has no replacement. The `PUT` and `DELETE` operations on the same path are
+  not deprecated. Remove any calls to the `GET` endpoint from your automation, scripts, and integrations. Refer to the
+  [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-7335 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12768 -->
+
+- The `GET /v1/spectroclusters/{uid}/assets/kubeconfig` Palette [API endpoint](/api/introduction) is now deprecated. The
+  `PUT` operation on the same path is not deprecated. Depending on the cluster's OIDC configuration and your Palette
+  permissions, the deprecated endpoint returns either the admin kubeconfig file or the OIDC-based kubeconfig file. Use
+  `GET /v1/spectroclusters/{uid}/assets/adminKubeconfig` for the admin kubeconfig file, which is intended for
+  automation. Use `GET /v1/spectroclusters/{uid}/assets/kubeconfigclient` for the OIDC-based kubeconfig file. Unlike the
+  deprecated endpoint, it does not fall back to the admin kubeconfig file. It returns an HTTP 404 error when the cluster
+  has no OIDC-based kubeconfig file, such as when OIDC is not configured. Refer to
+  [Kubeconfig](../clusters/cluster-management/kubeconfig.md#cluster-admin) for the permissions each file requires, and
+  to the [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+
+<!-- https://spectrocloud.atlassian.net/browse/PFR-1173 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12931 -->
+
+- The **Monthly On Demand** plan, which lets Palette SaaS tenants pay monthly by card, is now deprecated. The **Free
+  Tier**, **Annual Subscription**, and **AWS Marketplace** plans are not affected. If your tenant uses the **Monthly On
+  Demand** plan, contact your Spectro Cloud representative to move to a different plan. Refer to the
+  [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+
+### Edge
+
+<!-- release-notes-edge-callout-4.10.c-start -->
+
+:::info
+
+The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.58 Palette release is 4.10.21.
+
+:::
+
+<!-- release-notes-edge-callout-4.10.c-end -->
+
+#### Breaking Changes {#breaking-changes-edge-4.10.c}
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10264 -->
+
+- Connected Edge hosts with agent upgrades paused now keep their current Palette agent version when you add them to a
+  cluster or use them to create one. Previously, the agent upgraded to the latest version in both cases. To install a
+  specific agent version instead, set the `stylusPackage` parameter in the OS pack of the cluster profile. To upgrade
+  the agent to the latest version, resume agent upgrades. Refer to
+  [Pause Agent Upgrades](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md#agent-upgrades-for-pcg-and-edge-hosts)
+  for more information.
+
+#### Features
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-9878 -->
+<!-- https://spectrocloud.atlassian.net/browse/PE-10272 -->
+
+- Edge hosts in centrally managed Edge Native clusters can now connect to the cluster network through a VLAN. When you
+  assign an Edge host to a node pool in the Palette UI or through the [Palette API](/api/introduction), you can set a
+  VLAN ID and secondary IP addresses for its NIC. The Edge host creates the VLAN sub-interface when it joins the cluster
+  and removes it when it leaves the cluster. Refer to
+  [VLAN Sub-Interfaces](../clusters/edge/site-deployment/cluster-deployment.md#vlan-sub-interfaces) for more
+  information.
+
+#### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-9462 -->
+<!-- https://spectrocloud.atlassian.net/browse/PE-10271 -->
+
+- When a cluster profile update changes the OS, Kubernetes, network, or storage layer of an Edge cluster, the Palette
+  agent now holds the add-on layers until the infrastructure layers finish upgrading, so that add-on packs deploy on the
+  upgraded infrastructure. The agent also waits for the network layer to finish rolling out before it upgrades the
+  storage layer. Updates that change only add-on layers do not wait. Refer to
+  [Edge Cluster Upgrade Behavior](../clusters/edge/cluster-management/upgrade-behavior.md#upgrade-order) for more
+  information.
+
+#### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-9872 -->
+
+- Fixed an issue that caused the Kubernetes resources created by an attached manifest to remain on Edge clusters after
+  you removed the manifest from the [cluster profile](../profiles/cluster-profiles/cluster-profiles.md). This occurred
+  when no other manifest was attached to the same pack layer.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10146 -->
+
+- Fixed an issue that prevented Kubernetes upgrades of Edge clusters from starting when the tag of the cluster's
+  [provider image](../clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images/build-provider-images.md)
+  was longer than 63 characters.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10216 -->
+
+- Fixed an issue that caused pods on Edge clusters to fail with `ImagePullBackOff` errors when they referenced an image
+  from a [content bundle](../clusters/edge/edgeforge-workflow/palette-canvos/build-content-bundle.md) by its digest
+  instead of its tag. These pods now use the copy of the image that the content bundle loaded onto the Edge host.
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12833 -->
+
+- Fixed an issue that caused a node to remain in the **Deleting** state after you removed its Edge host from a node pool
+  of an [Edge cluster](../clusters/edge/site-deployment/cluster-deployment.md). The Edge host also remained in use. This
+  occurred when the Palette agent was updating the node's status at the same time.
+
+#### Deprecations and Removals
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12289 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12772 -->
+
+- The `PATCH /v1/edgehosts/{uid}/hostPairingKey` and `PATCH /v1/edgehosts/{uid}/hostCheckSum` Palette
+  [API endpoints](/api/introduction) are now deprecated, along with the `hostPairingKey` and `hostChecksum` fields in
+  Edge host API requests and responses. They belong to the original, manual Edge host pairing workflow and have no
+  replacement. Remove any calls to these endpoints and any use of these fields from your automation, scripts, and
+  integrations. Refer to the [Deprecations](./announcements.md#deprecations) table for the removal timeline.
+
+### VerteX
+
+#### Features
+
+- Includes all Palette features, improvements, breaking changes, and deprecations in this release. Refer to the
+  [Palette section](#palette-enterprise-4.10.c) for more details.
+
+#### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12359 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12773 -->
+
+- Palette VerteX now supports several hundred additional Amazon EC2 instance types for AWS IaaS and Amazon EKS clusters
+  deployed to the AWS GovCloud `us-gov-west-1` and `us-gov-east-1` regions. The additions include seventh-generation
+  instance types, such as M7i, M7i-flex, C7i, and R7i. They also include eighth-generation instance types and AWS
+  Graviton (ARM64) instance types, such as C8gn, M8g, and R8g. Previously, these instance types did not appear in the
+  instance type list for these regions, and cluster create and update requests that used them failed. On self-hosted
+  Palette VerteX installations, including airgap installations, the new instance types become available after the first
+  daily instance type sync that follows the upgrade. The sync runs at 11:00 UTC.
+
+### Automation
+
+<!-- release-notes-automation-callout-4.10.c-start -->
+
+:::info
+
+The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.58 Palette release is
+4.10.21. Refer to [CLI Tools](/downloads/cli-tools/) for the download URL and checksum.
+
+:::
+
+<!-- release-notes-automation-callout-4.10.c-end -->
+
+#### Features
+
+<!-- release-notes-automation-features-4.10.c-start -->
+
+- Terraform version 0.30.9 of the
+  [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) is
+  now available. For more details, refer to the Terraform provider
+  [release page](https://github.com/spectrocloud/terraform-provider-spectrocloud/releases).
+- Crossplane version 0.30.9 of the
+  [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) is
+  now available.
+
+<!-- release-notes-automation-features-4.10.c-end -->
+
+#### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PLT-2579 -->
+<!-- https://spectrocloud.atlassian.net/browse/DOC-3583 -->
+
+- You can now install the Palette CLI with the `apt`, `dnf`, `yum`, or `zypper` package manager on Linux AMD64 and ARM64
+  hosts, instead of downloading the binary. Refer to
+  [Install with a Package Manager](../automation/palette-cli/install-palette-cli.md#install-with-a-package-manager) for
+  more information.
+
+### December 13, 2026 - Component Updates {#component-updates-2026-50}
+
+<!-- COMPONENT UPDATES TICKET: DOC-3580 -->
+<!-- RELEASE DATE: December 13, 2026 -->
+<!-- RELEASE MANAGEMENT APPLIANCE: 4.10.58 -->
+<!-- RELEASE ARTIFACT STUDIO:  -->
+<!-- RELEASE TERRAFORM VERSION: 0.30.9 -->
+
+The following components have been updated for Palette version 4.10.58.
+
+| Component                                                                                                         | Version |
+| ----------------------------------------------------------------------------------------------------------------- | ------- |
+| [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) | 0.30.9  |
+| [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) | 0.30.9  |
+| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md)             | 4.10.58 |
+| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)                    | 4.10.58 |
+
+<!-- BEGIN COMPONENT UPDATES BODY: DOC-3580. DO NOT DELETE. -->
+
+#### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PAC-5426 -->
+
+- Added Kubernetes 1.35.11, 1.35.12, 1.36.7, and 1.37.3 to the FIPS and non-FIPS variants of the `edge-k8s` pack for
+  Edge clusters.
+- Added Kubernetes 1.35.11, 1.35.12, 1.36.7, and 1.37.3 to the FIPS and non-FIPS variants of the `kubernetes` pack.
+
+<!-- END COMPONENT UPDATES BODY: DOC-3580. DO NOT DELETE. -->
+
+#### Packs
+
+<!-- BEGIN PACKS LIST BODY: DOC-3580. DO NOT DELETE. -->
+<!-- prettier-ignore-start -->
+
+| Pack Name | Layer | Non-FIPS | FIPS | New Version |
+| --------- | ----- | -------- | ---- | ----------- |
+| <VersionedLink text="argo-cd" url="/integrations/packs/?pack=argo-cd" /> | `addon` | :white_check_mark: | :x: | 10.20.4 |
+| <VersionedLink text="aws-alb" url="/integrations/packs/?pack=aws-alb" /> | `addon` | :white_check_mark: | :x: | 3.7.1 |
+| <VersionedLink text="csi-aws-ebs" url="/integrations/packs/?pack=csi-aws-ebs" /> | `csi` | :white_check_mark: | :white_check_mark: | 1.69.0 |
+| <VersionedLink text="csi-azure" url="/integrations/packs/?pack=csi-azure" /> | `csi` | :white_check_mark: | :white_check_mark: | 1.36.3 |
+| <VersionedLink text="csi-local-path-provisioner" url="/integrations/packs/?pack=csi-local-path-provisioner" /> | `csi` | :white_check_mark: | :white_check_mark: | 0.0.38 |
+| <VersionedLink text="csi-local-path-provisioner-addon" url="/integrations/packs/?pack=csi-local-path-provisioner-addon" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.0.38 |
+| <VersionedLink text="edge-k8s" url="/integrations/packs/?pack=edge-k8s" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.35.11 |
+| <VersionedLink text="edge-k8s" url="/integrations/packs/?pack=edge-k8s" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.35.12 |
+| <VersionedLink text="edge-k8s" url="/integrations/packs/?pack=edge-k8s" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.36.7 |
+| <VersionedLink text="edge-k8s" url="/integrations/packs/?pack=edge-k8s" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.37.3 |
+| <VersionedLink text="karpenter" url="/integrations/packs/?pack=karpenter" /> | `addon` | :white_check_mark: | :x: | 1.15.4 |
+| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.35.11 |
+| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.35.12 |
+| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.36.7 |
+| <VersionedLink text="kubernetes" url="/integrations/packs/?pack=kubernetes" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.37.3 |
+| <VersionedLink text="prometheus-agent" url="/integrations/packs/?pack=prometheus-agent" /> | `addon` | :white_check_mark: | :x: | 31.0.2 |
+| <VersionedLink text="prometheus-operator" url="/integrations/packs/?pack=prometheus-operator" /> | `addon` | :white_check_mark: | :x: | 94.5.0 |
+| <VersionedLink text="traefik" url="/integrations/packs/?pack=traefik" /> | `addon` | :white_check_mark: | :x: | 43.1.0 |
+| <VersionedLink text="zot-registry" url="/integrations/packs/?pack=zot-registry" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.1.138 |
+
+<!-- prettier-ignore-end -->
+
+<!-- END PACKS LIST BODY: DOC-3580. DO NOT DELETE. -->
+
 ## December 7, 2026 - Release 4.10.48-rev.2
 
 <!-- PATCH RELEASE TICKET: DOC-3563 -->
@@ -316,15 +1179,17 @@ This release delivers version 4.10.27 of the PaletteAI VM Launchpad appliance, w
 
 <!-- COMPONENT UPDATES TICKET: DOC-3496 -->
 <!-- RELEASE DATE: November 27, 2026 -->
-<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE MANAGEMENT APPLIANCE: 4.10.48 -->
 <!-- RELEASE ARTIFACT STUDIO: 4.10.10 -->
 <!-- RELEASE TERRAFORM VERSION:  -->
 
 The following components have been updated for Palette version 4.10.13 - 4.10.48.
 
-| Component                                          | Version |
-| -------------------------------------------------- | ------- |
-| [Artifact Studio](../downloads/artifact-studio.md) | 4.10.10 |
+| Component                                                                                             | Version |
+| ----------------------------------------------------------------------------------------------------- | ------- |
+| [Artifact Studio](../downloads/artifact-studio.md)                                                    | 4.10.10 |
+| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md) | 4.10.48 |
+| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)        | 4.10.48 |
 
 <!-- BEGIN COMPONENT UPDATES BODY: DOC-3496. DO NOT DELETE. -->
 
@@ -525,7 +1390,7 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 
 <!-- COMPONENT UPDATES TICKET: DOC-3450 -->
 <!-- RELEASE DATE: November 20, 2026 -->
-<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE MANAGEMENT APPLIANCE: 4.10.45 -->
 <!-- RELEASE ARTIFACT STUDIO: 4.10.9 -->
 <!-- RELEASE TERRAFORM VERSION: 0.30.7 -->
 
@@ -536,6 +1401,8 @@ The following components have been updated for Palette version 4.10.13 - 4.10.44
 | [Artifact Studio](../downloads/artifact-studio.md)                                                                | 4.10.9  |
 | [Spectro Cloud Terraform provider](https://registry.terraform.io/providers/spectrocloud/spectrocloud/latest/docs) | 0.30.7  |
 | [Spectro Cloud Crossplane provider](https://marketplace.upbound.io/providers/crossplane-contrib/provider-palette) | 0.30.7  |
+| [Palette Management Appliance](../enterprise-version/install-palette/palette-management-appliance.md)             | 4.10.45 |
+| [VerteX Management Appliance](../vertex/install-palette-vertex/vertex-management-appliance.md)                    | 4.10.45 |
 
 <!-- BEGIN COMPONENT UPDATES BODY: DOC-3450. DO NOT DELETE. -->
 
@@ -1136,6 +2003,14 @@ The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to th
 - The mTLS certificates that Edge hosts use to secure communication with each other are now valid for 10 years instead
   of 5 years. Refer to
   [Renew Certificates for Local Clusters](../clusters/edge/cluster-management/certificate-renewal.md) for more
+  information.
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-9403 -->
+<!-- https://spectrocloud.atlassian.net/browse/PE-10270 -->
+
+- During Edge cluster upgrades, the Palette agent now waits for each upgraded node to report a `Ready` status before it
+  upgrades the next node. Upgrades take at least 2 minutes longer for each node in the cluster. Refer to
+  [Edge Cluster Upgrade Behavior](../clusters/edge/cluster-management/upgrade-behavior.md#node-upgrades) for more
   information.
 
 #### Bug Fixes

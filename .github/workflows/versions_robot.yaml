@@ -1,40 +1,35 @@
-# This workflow is responsible for ensuring all version branches have a robots.txt file and that the docusaurus.config.js file has the noIndex property set to true.
-# This is done to prevent search engines from indexing the version branches.
-# A custom bash script is used to check for the existence of the robots.txt file and create it if missing.
-# The noindex_docusaurus_config.js script also checks the docusaurus.config.js file for the noIndex property and updates it if necessary.
-# If changes are required, the script commits the changes to the branch automatically. A PR comment is posted with the details of the changes.
+# This workflow keeps every version-* documentation branch out of search engine indexes.
+# A version branch satisfies the invariant when static/robots.txt contains "User-agent: *" and "Disallow: /",
+# and docusaurus.config.js sets the noIndex property.
+#
+# The invariant belongs to the version branch, so the workflow enforces it on the branch itself: a push to a
+# version branch, the weekly schedule, or a manual run checks the branch and commits the fix straight to it with
+# the Vault-issued organization token, which is a bypass actor of the version branch ruleset.
+# Pull request runs only report. A report cannot race a merge, cannot push to a head branch that a merge just
+# deleted, and cannot leave the required check green without doing the work.
 
 name: Versions Robot.txt Check
 
 on:
   pull_request:
     types: [opened, synchronize, reopened, ready_for_review]
-    branches: ["version-*", "backport/version-*"]
+    branches: ["version-*"]
+  push:
+    branches: ["version-*"]
+  schedule:
+    # Every Monday at 13:00 UTC, so a branch that drifted without a push, or a fix that failed, heals within a week.
+    - cron: "0 13 * * 1"
+  workflow_dispatch:
+    inputs:
+      branch:
+        description: "Optional single version-X-Y branch to check. Leave empty to check every version branch."
+        required: false
+        default: ""
 
 permissions:
   contents: read
-  issues: read
-  
-concurrency:
-  group: versions-robot-${{ github.ref }}
-  cancel-in-progress: true
 
 env:
-  GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-  AWS_ACCESS_KEY_ID: ${{ secrets.AWS_S3_ACCESS_KEY }}
-  AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_S3_SECRET_KEY }}
-  AWS_DEFAULT_REGION: us-east-1
-  APPZI_TOKEN: ${{ secrets.APPZI_TOKEN }}
-  FULLSTORY_ORGID: ${{ secrets.FULLSTORY_ORGID }}
-  ALGOLIA_ADMIN_KEY: ${{ secrets.ALGOLIA_ADMIN_KEY }}
-  ALGOLIA_APP_ID: ${{ secrets.ALGOLIA_APP_ID }}
-  ALGOLIA_SEARCH_KEY: ${{ secrets.ALGOLIA_SEARCH_KEY }}
-  ALGOLIA_INDEX_NAME: ${{ secrets.ALGOLIA_INDEX_NAME }}
-  PALETTE_API_KEY: ${{ secrets.PALETTE_API_KEY }}
-  GITHUB_BRANCH: ${{ github.ref_name }}
-  DISABLE_PACKS_INTEGRATIONS: ${{ secrets.DISABLE_PACKS_INTEGRATIONS }}
-  DISABLE_SECURITY_INTEGRATIONS: ${{ secrets.DISABLE_SECURITY_INTEGRATIONS }} 
-  DSO_AUTH_TOKEN: ${{ secrets.DSO_AUTH_TOKEN }}
   NODE_VERSION: "24"
 
 jobs:
@@ -43,25 +38,31 @@ jobs:
     defaults:
       run:
         shell: bash
-    if: ${{ !github.event.pull_request.draft && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot-preview[bot]' }}
+    # Draft pull requests and pull requests from Dependabot skip this workflow. The check runs again on the branch
+    # after every merge, so a skipped pull request run cannot leave a version branch out of compliance.
+    if: ${{ github.event_name == 'pull_request' && !github.event.pull_request.draft && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot-preview[bot]' }}
     steps:
-      # If the condition above is not met (e.g. PR is draft), this job is skipped.
+      # If the condition above is not met (e.g., PR is draft), this job is skipped.
       # Since this job is in the critical path, skipping it will prevent downstream jobs from running.
       - run: exit 0
 
   robots-txt:
     name: Robots.txt Check
     needs: [run-ci]
+    if: ${{ github.event_name == 'pull_request' }}
     runs-on: ubuntu-latest
     permissions:
-      contents: write
-      issues: write
+      contents: read
       pull-requests: read
+    concurrency:
+      group: versions-robot-pr-${{ github.event.pull_request.number }}
+      cancel-in-progress: true
     steps:
       - name: Check that the pull request is still open
         id: gate
-        # Skip only when the pull request is closed, because the head branch is deleted on merge and the job would fail on a missing ref.
-        # Any other state, including an API error, fails the job, so a broken token or a rate limit cannot silently pass the required check.
+        # Skip only when the pull request is closed, because there is nothing left to report on a merged change.
+        # Any other state, including an API error, fails the job, so a broken token or a rate limit cannot
+        # silently pass the required check.
         # Security: pass GitHub context values through env so they are data, not shell source text.
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
@@ -91,110 +92,31 @@ jobs:
           # The pull request ref survives the head branch being deleted on merge.
           ref: refs/pull/${{ github.event.pull_request.number }}/head
 
-      - name: Setup Node.js environment
+      - name: Checkout the invariant action
         if: ${{ steps.gate.outputs.open == 'true' }}
+        # Load the action from the same commit as this workflow, not the pull request head, so a head branch cut
+        # before the action existed still has something to run.
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
-        uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          node-version: ${{ env.NODE_VERSION }}
-          cache: "npm"
+          ref: ${{ github.sha }}
+          path: .workflow-src
+          sparse-checkout: .github/actions/version-branch-invariants
+          persist-credentials: false
 
-      - run: npm ci
+      - name: Report on the robots.txt and noIndex invariant
+        id: invariants
         if: ${{ steps.gate.outputs.open == 'true' }}
-
-      - name: Determine branch name
-        if: ${{ steps.gate.outputs.open == 'true' }}
-        id: extract_branch
-        # Security: pass GitHub context values through env so untrusted branch names are data, not shell source text.
-        # printf avoids echo edge cases and prevents newline injection into GITHUB_ENV.
-        env:
-          HEAD_REF: ${{ github.head_ref }}
-          REF_NAME: ${{ github.ref_name }}
-          EVENT_NAME: ${{ github.event_name }}
-        run: |
-          if [ "$EVENT_NAME" = "pull_request" ]; then
-            printf 'GITHUB_BRANCH=%s\n' "$HEAD_REF" >> "$GITHUB_ENV"
-          else
-            printf 'GITHUB_BRANCH=%s\n' "$REF_NAME" >> "$GITHUB_ENV"
-          fi
-
-      - name: Check if robots.txt exists and create if missing
-        if: ${{ steps.gate.outputs.open == 'true' }}
-        shell: bash
-        run: |
-            if [ ! -f "static/robots.txt" ]; then
-              echo "Does not Exist. Creating file with expected content..."
-              echo "User-agent: *" > static/robots.txt
-              echo "Disallow: /" >> static/robots.txt
-            else
-              echo "Robots.txt file exists"
-              if ! grep -Fxq "User-agent: *" static/robots.txt || ! grep -Fxq "Disallow: /" static/robots.txt; then
-                echo "Robots.txt file does not have the expected content. Updating..."
-                echo "User-agent: *" > static/robots.txt
-                echo "Disallow: /" >> static/robots.txt
-              else
-                echo "Robots.txt file has the expected content."
-              fi
-            fi
-            
-      - name: Ensure noIndex is set
-        if: ${{ steps.gate.outputs.open == 'true' }}
-        id: check_noindex
-        run: node scripts/noindex_docusaurus_config.js $PWD
-
-      - name: Auto Format (Prettier)
-        if: ${{ steps.gate.outputs.open == 'true' }}
-        run: make format
-
-      - name: Detect changes
-        if: ${{ steps.gate.outputs.open == 'true' }}
-        id: changes
-        shell: bash
-        run: |
-          if git status --porcelain | awk '{print $2}' | grep -Eq '\.(js|txt)$'; then
-            echo "detected=true" >> "$GITHUB_OUTPUT"
-          else
-            echo "detected=false" >> "$GITHUB_OUTPUT"
-          fi
-
-      - name: Check that the pull request is still open before committing
-        id: gate2
-        if: ${{ steps.gate.outputs.open == 'true' }}
-        # The pull request can merge during the checks above, so read the state again before pushing to the head branch.
-        # Security: pass GitHub context values through env so they are data, not shell source text.
-        env:
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          REPO: ${{ github.repository }}
-          PR_NUMBER: ${{ github.event.pull_request.number }}
-        run: |
-          state="$(gh api "repos/${REPO}/pulls/${PR_NUMBER}" --jq .state)"
-          case "$state" in
-            open)
-              printf 'open=true\n' >> "$GITHUB_OUTPUT"
-              ;;
-            closed)
-              printf 'open=false\n' >> "$GITHUB_OUTPUT"
-              printf 'Skipping the commit because the pull request merged or closed while the checks ran.\n' >> "$GITHUB_STEP_SUMMARY"
-              ;;
-            *)
-              printf 'Unexpected pull request state: "%s".\n' "$state" >&2
-              exit 1
-              ;;
-          esac
-
-      - name: Commit Changes
-        id: commit
-        if: ${{ steps.changes.outputs.detected == 'true' && steps.gate2.outputs.open == 'true' }}
-        uses: ./.github/actions/commit-changes
+        # Read-only on purpose. A pull request that breaks the invariant is blocked by this required check, and the
+        # enforce job repairs the branch after the merge.
+        uses: ./.workflow-src/.github/actions/version-branch-invariants
         with:
-          method: git
-          token: ${{ secrets.GITHUB_TOKEN }}
-          branch: ${{ github.head_ref }}
-          commit_message: "ci: adding missing robots.txt or updating noindex in docusaurus.config.js"
-          file_regex: "\\.(js|txt)$"
+          fail_on_drift: true
 
       - name: Slack Notification
-        if: ${{ failure() && github.event.pull_request.head.repo.fork == false && steps.gate2.outputs.open != 'false' }}
+        if: ${{ failure() && steps.invariants.outputs.drift != 'true' && github.event.pull_request.head.repo.fork == false }}
+        # Alerts only for a run that could not do its job. Drift is reported by the required check itself, and
+        # alerting on it would only duplicate the red check on a run that never writes anything.
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
         uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
@@ -202,43 +124,206 @@ jobs:
           SLACK_USERNAME: "spectromate"
           SLACK_ICON_EMOJI: ":robot_panic:"
           SLACK_COLOR: ${{ job.status }}
-          SLACK_MESSAGE: " The PR for version branch ${{env.GITHUB_BRANCH}} failed when attempting add a robot.txt file or update the docusaurus.config.js. Review the GitHub Actions logs for more details."
-        
-      - name: Post Netlify progress
-        if: ${{ steps.changes.outputs.detected == 'true' && steps.gate2.outputs.open == 'true' && github.event.pull_request.head.repo.fork == false }}
+          SLACK_MESSAGE: "The robots.txt and noIndex check for pull request #${{ github.event.pull_request.number }} failed before it could report. Review the GitHub Actions logs for more details."
+
+  plan:
+    name: Select the version branches
+    if: ${{ github.event_name != 'pull_request' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    outputs:
+      branches: ${{ steps.select.outputs.branches }}
+    steps:
+      - name: Select the version branches
+        id: select
+        # Security: pass GitHub context values through env so they are data, not shell source text.
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          REPO: ${{ github.repository }}
+          EVENT_NAME: ${{ github.event_name }}
+          PUSHED_BRANCH: ${{ github.ref_name }}
+          INPUT_BRANCH: ${{ github.event.inputs.branch }}
+        run: |
+          set -euo pipefail
+
+          # Only version-X-Y branches are deployed version sites. A branch such as version-4-7-hotfix is not.
+          is_version_branch() {
+            [[ "$1" =~ ^version-[0-9]+-[0-9]+$ ]]
+          }
+
+          # Succeeds when the branch carries the enforcement backport: the check action and the commit action.
+          # A scheduled run takes this workflow from the default branch, but the composite actions come from the
+          # branch it checks out, so a branch that predates the backport has nothing to run and nothing to commit
+          # with. Report it with a notice instead of failing every week.
+          # Any API error other than a 404 fails the job, so a rate limit or a broken token cannot silently skip
+          # a branch.
+          enforcement_present() {
+            local names
+            if names="$(gh api "repos/${REPO}/contents/.github/actions?ref=$1" --jq '.[].name' 2>&1)"; then
+              grep -qx 'version-branch-invariants' <<< "$names" && grep -qx 'commit-changes' <<< "$names"
+              return
+            fi
+            case "$names" in
+              *"HTTP 404"*) return 1 ;;
+              *)
+                printf '::error::Could not read .github/actions on %s: %s\n' "$1" "$names"
+                exit 1
+                ;;
+            esac
+          }
+
+          if [ "$EVENT_NAME" = "push" ]; then
+            selected="$PUSHED_BRANCH"
+            if ! is_version_branch "$selected"; then
+              printf "'%s' is not a version-X-Y branch; there is nothing to check.\n" "$selected"
+              selected=""
+            fi
+          elif [ -n "$INPUT_BRANCH" ]; then
+            if ! is_version_branch "$INPUT_BRANCH"; then
+              printf "::error::'%s' is not a version-X-Y branch name.\n" "$INPUT_BRANCH"
+              exit 1
+            fi
+            selected="$INPUT_BRANCH"
+            if ! enforcement_present "$selected"; then
+              printf '::notice::Skipping %s: it does not have the enforcement backport yet.\n' "$selected"
+              selected=""
+            fi
+          else
+            # List every version-X-Y branch on the remote, including branches below the build floor, because a
+            # frozen version branch is still a live site that search engines must not index.
+            candidates="$(gh api --paginate "repos/${REPO}/git/matching-refs/heads/version-" --jq '.[].ref' \
+              | sed 's#^refs/heads/##' \
+              | { grep -E '^version-[0-9]+-[0-9]+$' || true; })"
+
+            selected=""
+            while IFS= read -r candidate; do
+              [ -n "$candidate" ] || continue
+              if enforcement_present "$candidate"; then
+                selected="${selected}${candidate}"$'\n'
+              else
+                printf '::notice::Skipping %s: it does not have the enforcement backport yet.\n' "$candidate"
+              fi
+            done <<< "$candidates"
+          fi
+
+          # A JSON array for the enforce matrix. An empty selection skips the enforce job.
+          branches="$(printf '%s\n' "$selected" | jq -R -s -c 'split("\n") | map(select(length > 0))')"
+          printf 'branches=%s\n' "$branches" >> "$GITHUB_OUTPUT"
+          printf 'Selected branches: %s\n' "$branches"
+
+      - name: Slack Notification
+        if: ${{ failure() }}
+        # A failure here stops the enforce job from running, so this is the only alert the run produces.
         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
-        uses: actions/github-script@373c709c69115d41ff229c7e5df9f8788daa9553 # v9 as of May 10, 2026
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
+          SLACK_USERNAME: "spectromate"
+          SLACK_ICON_EMOJI: ":robot_panic:"
+          SLACK_COLOR: ${{ job.status }}
+          SLACK_MESSAGE: "The robots.txt and noIndex enforcement could not select the version branches. Review the GitHub Actions logs for more details."
+
+  enforce:
+    name: Enforce robots.txt and noIndex
+    needs: [plan]
+    if: ${{ github.event_name != 'pull_request' && needs.plan.outputs.branches != '[]' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    concurrency:
+      # Serialise the runs for one branch so that two fixes cannot race each other. Never cancel a run that may be
+      # in the middle of a push.
+      group: versions-robot-${{ matrix.branch }}
+      cancel-in-progress: false
+    strategy:
+      fail-fast: false
+      matrix:
+        branch: ${{ fromJSON(needs.plan.outputs.branches) }}
+    steps:
+      - name: Checkout Repository
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
-          script: |
-            const marker = "librarium-versions-robot";
-            const body = `<!-- ${marker} -->
-            🤖 A robots.txt file was auto-generated or the docusaurus.config.js was updated and committed to the branch. All version branches require a robots.txt file.`;
+          ref: ${{ matrix.branch }}
+          # Do not persist the read-only job token in the git config. The commit step pushes with the Vault token,
+          # and a persisted http.extraheader would take precedence over the credentials in the remote URL.
+          persist-credentials: false
 
-            const owner = context.repo.owner;
-            const repo = context.repo.repo;
-            const issue_number = context.issue.number;
+      - name: Check the robots.txt and noIndex invariant
+        id: invariants
+        uses: ./.github/actions/version-branch-invariants
 
-            // List recent comments and find one containing our marker
-            const comments = await github.paginate(github.rest.issues.listComments, {
-              owner,
-              repo,
-              issue_number,
-              per_page: 100,
-            });
+      - name: Retrieve Credentials
+        id: import-secrets
+        if: ${{ steps.invariants.outputs.drift == 'true' }}
+        # The commit goes straight to a version branch, which the version branch ruleset otherwise protects with a
+        # pull request requirement. The organization token that Vault issues is a bypass actor of that ruleset.
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
+        with:
+          url: https://vault.prism.spectrocloud.com
+          method: approle
+          roleId: ${{ secrets.VAULT_ROLE_ID }}
+          secretId: ${{ secrets.VAULT_SECRET_ID }}
+          # Security: keep Vault secrets scoped to this step's outputs instead of exporting them to every later step.
+          exportEnv: false
+          secrets: /providers/github/organizations/spectrocloud/token?org_name=spectrocloud token | VAULT_GITHUB_TOKEN
 
-            const existing = comments
-              .filter((c) => c?.body && c.body.includes(`<!-- ${marker} -->`))
-              .sort((a, b) => new Date(b.created_at) - new Date(a.created_at))[0];
+      - name: Setup Node.js environment
+        if: ${{ steps.invariants.outputs.noindex_drift == 'true' }}
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: "npm"
 
-            const refresh = false;
-            const updateOnly = false;
+      - name: Install dependencies
+        if: ${{ steps.invariants.outputs.noindex_drift == 'true' }}
+        # --ignore-scripts keeps husky from installing the local git hooks, which would run the pre-commit hook
+        # (clean-api-docs loads docusaurus.config.js and needs the Algolia env, which this workflow does not set)
+        # inside the commit step.
+        run: npm ci --ignore-scripts
 
-            if (existing && refresh) {
-              await github.rest.issues.deleteComment({ owner, repo, comment_id: existing.id });
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
-            } else if (existing) {
-              await github.rest.issues.updateComment({ owner, repo, comment_id: existing.id, body });
-            } else if (!updateOnly) {
-              await github.rest.issues.createComment({ owner, repo, issue_number, body });
-            }
-          
+      - name: Restore the robots.txt file
+        if: ${{ steps.invariants.outputs.robots_drift == 'true' }}
+        shell: bash
+        run: |
+          mkdir -p static
+          printf 'User-agent: *\nDisallow: /\n' > static/robots.txt
+
+      - name: Restore the noIndex property
+        if: ${{ steps.invariants.outputs.noindex_drift == 'true' }}
+        shell: bash
+        run: |
+          node scripts/noindex_docusaurus_config.js "$PWD"
+          npx prettier --write docusaurus.config.js
+
+      - name: Commit Changes
+        if: ${{ steps.invariants.outputs.drift == 'true' }}
+        uses: ./.github/actions/commit-changes
+        with:
+          method: git
+          token: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
+          branch: ${{ matrix.branch }}
+          commit_message: "ci: restore robots.txt and noIndex on the version branch"
+          file_regex: "\\.(js|txt)$"
+
+      - name: Verify the fix
+        if: ${{ steps.invariants.outputs.drift == 'true' }}
+        # The push above triggers a fresh run that checks the branch again. This step turns a repair that did not
+        # take, such as a docusaurus.config.js that no longer has trailingSlash, into a failed run and an alert.
+        uses: ./.github/actions/version-branch-invariants
+        with:
+          fail_on_drift: true
+
+      - name: Slack Notification
+        if: ${{ failure() }}
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
+          SLACK_USERNAME: "spectromate"
+          SLACK_ICON_EMOJI: ":robot_panic:"
+          SLACK_COLOR: ${{ job.status }}
+          SLACK_MESSAGE: "The robots.txt and noIndex enforcement for version branch ${{ matrix.branch }} failed. Review the GitHub Actions logs for more details."

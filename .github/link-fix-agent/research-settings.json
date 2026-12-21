@@ -1,0 +1,5 @@
+{
+  "model": "claude-opus-5-5",
+  "tools": "WebFetch,WebSearch",
+  "budgetUsd": 1
+}
