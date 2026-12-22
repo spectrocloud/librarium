@@ -86,7 +86,8 @@ variable values directly; those come from the template.
 By default, the profile swap runs at the next upgrade window defined by the linked
 [maintenance policy](./create-cluster-template-policies/maintenance-policy.md). To trigger it immediately instead, use
 **Actions > Upgrade now** on the template's **Overview** tab. Refer to
-[Modify Cluster Templates](./modify-cluster-templates.md#overview-tab) for details.
+[Modify Cluster Templates](./modify-cluster-templates.md#overview-tab) for details. Until the profile swap runs, you can
+[cancel the attachment](./detach-cluster-from-template.md#cancel-a-pending-attachment).
 
 ## Validate
 
@@ -110,3 +111,6 @@ Take the following steps to verify that the cluster was attached to the template
 
 - To adjust when the profile swap runs, refer to
   [Maintenance Policies](./create-cluster-template-policies/maintenance-policy.md).
+
+- To end the template's governance of the cluster, refer to
+  [Detach a Cluster from a Cluster Template](./detach-cluster-from-template.md).
