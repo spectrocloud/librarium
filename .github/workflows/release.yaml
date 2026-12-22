@@ -103,6 +103,14 @@ jobs:
           gh-token: ${{ secrets.GITHUB_TOKEN }}
           slack-webhook: ${{ secrets.SLACK_PRIVATE_SECURITY_WEBHOOK }}
 
+      # The DocSearch key is embedded in the public bundle, so it must be search-only. This step
+      # stops the deploy if the configured key can do more than search (DOC-3683).
+      - name: Check Algolia Search Key
+        if: ${{ env.BUILD_EXIT_CODE == '0' || steps.cached_packs.outputs['build-exit-code'] == '0' || steps.cached_cves.outputs['build-exit-code'] == '0' }}
+        run: |
+          echo "CURRENT_STEP=Check Algolia Search Key" >> $GITHUB_ENV
+          bash scripts/check-algolia-key.sh build
+
       - name: Upload to AWS
         if: ${{ env.BUILD_EXIT_CODE == '0' || steps.cached_packs.outputs['build-exit-code'] == '0' || steps.cached_cves.outputs['build-exit-code'] == '0' }}
         run: |
@@ -258,6 +266,13 @@ jobs:
         with:
           gh-token: ${{ secrets.GITHUB_TOKEN }}
           slack-webhook: ${{ secrets.SLACK_PRIVATE_SECURITY_WEBHOOK }}
+
+      # The DocSearch key is embedded in the public bundle, so it must be search-only. This step
+      # stops the deploy if the configured key can do more than search (DOC-3683).
+      - name: Check Algolia Search Key
+        run: |
+          echo "CURRENT_STEP=Check Algolia Search Key" >> $GITHUB_ENV
+          bash scripts/check-algolia-key.sh build
 
       - name: Upload to AWS
         run: |
