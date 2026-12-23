@@ -98,14 +98,15 @@ deploy a VM.
     | **Run Strategy**               | From the drop-down menu, select **Always**, **RerunOnFailure**, **Manual**, or **Halted** for the VM default power behavior.           |
     | **Resource Requests & Limits** | Optional. Control Kubernetes resource reservations for overcommit and QoS. Set memory requests lower than guest memory for overcommit. |
 
-6.  In the **Scheduling** section, select the eviction strategy for the VM.
+6.  _(Optional)_ In the **Scheduling** section, configure how and where the VM runs.
 
-    | **Parameter**         | **Description**                                                                                                               |
-    | --------------------- | ----------------------------------------------------------------------------------------------------------------------------- |
-    | **Eviction Strategy** | From the drop-down menu, select **LiveMigrate**, **LiveMigrateIfPossible**, or **None**.                                      |
-    | **Grace Period**      | Enter the number of seconds to allow a VM to shut down cleanly before it is forcefully terminated.                            |
-    | **Priority Class**    | Enter a priority class value. Kubernetes schedules VMs with a higher priority number before VMs with a lower priority number. |
-    | **Start Strategy**    | From the drop-down menu, select **Normal** or **Paused**.                                                                     |
+    | **Parameter**         | **Description**                                                                                                                             |
+    | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **Eviction Strategy** | From the drop-down menu, select **LiveMigrate**, **LiveMigrateIfPossible**, or **None**.                                                    |
+    | **Grace Period**      | Enter the number of seconds to allow a VM to shut down cleanly before it is forcefully terminated.                                          |
+    | **Priority Class**    | Enter a priority class value. Kubernetes schedules VMs with a higher priority number before VMs with a lower priority number.               |
+    | **Start Strategy**    | From the drop-down menu, select **Normal** or **Paused**.                                                                                   |
+    | **Node Selector**     | Optionally, add key-value pairs to schedule the VM only on nodes that have each label, such as `kubernetes.io/arch` with the value `arm64`. |
 
 <!-- Grace Period and Priority class from Kubevirt as per JH -->
 
@@ -115,7 +116,7 @@ deploy a VM.
 
 8. Select the **Storage Class** from the drop-down menu.
 
-9. (Optional) Add extra disks by selecting **Add Disk**, and add extra CD-ROMs by selecting **Add CD-ROM**.
+9. _(Optional)_ Add extra disks by selecting **Add Disk**, and add extra CD-ROMs by selecting **Add CD-ROM**.
 
 10. Select the **Boot Order** for the VM. By default, **Disk** is selected. You can also boot from **CD-ROM** or
     **Network**. Then select **Next**.
@@ -138,38 +139,38 @@ deploy a VM.
 
     :::
 
-12. For **Hardware** (optional), configure any advanced hardware settings required for the VM. You can skip this step
-    for basic VMs. Then select **Next**.
+12. _(Optional)_ On the **Hardware** wizard step, configure any advanced hardware settings required for the VM. You can
+    skip this step for basic VMs. Then select **Next**.
 
     <details>
 
     <summary>Display optional advanced hardware settings.</summary>
 
-    | **Category**         | **Setting**                   | **Description**                                                                                                                                                                                                                          |
-    | -------------------- | ----------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | **Firmware**         | **UEFI / EFI Boot**           | Enable UEFI instead of BIOS.                                                                                                                                                                                                             |
-    | **Firmware**         | **Secure Boot**               | Requires EFI. Enables SMM.                                                                                                                                                                                                               |
-    | **Firmware**         | **Persistent EFI Variables**  | Persist NVRAM. Requires the VMPersistentState feature gate.                                                                                                                                                                              |
-    | **Firmware**         | **Machine Type**              | Override the default machine type, such as `q35`.                                                                                                                                                                                        |
-    | **Firmware**         | **SMBIOS**                    | Optionally configure UUID and serial values.                                                                                                                                                                                             |
-    | **CPU Advanced**     | **CPU Model**                 | Select `host-passthrough`, `host-model`, or a named model, such as `Skylake-Server` or `EPYC-Rome`.                                                                                                                                      |
-    | **CPU Advanced**     | **Dedicated CPU Placement**   | Pin vCPUs to physical cores.                                                                                                                                                                                                             |
-    | **CPU Advanced**     | **NUMA Topology Passthrough** | Pass host NUMA topology to the guest.                                                                                                                                                                                                    |
-    | **CPU Advanced**     | **CPU Features**              | Add require, force, disable, or forbid rules for specific CPU features.                                                                                                                                                                  |
-    | **Devices**          | **Virtio RNG**                | Add a random number generator.                                                                                                                                                                                                           |
-    | **Devices**          | **Tablet Input**              | Add a USB input device for pointer precision.                                                                                                                                                                                            |
-    | **Devices**          | **Headless**                  | Create the VM without a graphics device.                                                                                                                                                                                                 |
-    | **Devices**          | **Video Type**                | Select **VGA**, **Virtio**, or **Bochs**.                                                                                                                                                                                                |
-    | **Devices**          | **TPM Device**                | Add a Trusted Platform Module. Select **Persistent TPM State** to keep the TPM state in persistent storage.                                                                                                                              |
-    | **Devices**          | **USB Redirection**           | Enable client passthrough. Requires KubeVirt 0.44 or later.                                                                                                                                                                              |
-    | **Features**         | **ACPI** and **APIC**         | Enable ACPI or APIC. VM Launchpad enables these settings by default.                                                                                                                                                                     |
-    | **Features**         | **HyperV Enlightenments**     | Configure Windows VM settings, such as relaxed, VAPIC, and `spinlocks`.                                                                                                                                                                  |
-    | **Clock and Timers** | **Clock Mode**                | Select UTC or timezone.                                                                                                                                                                                                                  |
-    | **Clock and Timers** | **Timers**                    | Configure PIT, RTC, HPET, or HyperV timers.                                                                                                                                                                                              |
-    | **Memory**           | **Hugepages**                 | Enable large memory pages and set the page size to 2Mi or 1Gi.                                                                                                                                                                           |
-    | **Memory**           | **Overcommit Guest Overhead** | Exclude per-VM overhead from the memory request.                                                                                                                                                                                         |
-    | **Security**         | **Confidential Computing**    | Select AMD SEV, SEV-SNP, or Intel TDX when supported by the cluster.                                                                                                                                                                     |
-    | **Host Devices**     | **PCI or GPU passthrough**    | Attach PCI or GPU devices discovered and registered in KubeVirt. To register devices, use **Cluster Device Management** or the [Host Devices](../kubevirt-configuration.md#host-devices) section of the **KubeVirt Configuration** page. |
+    | **Category**         | **Setting**                   | **Description**                                                                                                                                                                                                                                                                                                                                                                                           |
+    | -------------------- | ----------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+    | **Firmware**         | **UEFI / EFI Boot**           | Enable UEFI instead of BIOS.                                                                                                                                                                                                                                                                                                                                                                              |
+    | **Firmware**         | **Secure Boot**               | Requires EFI. Enables SMM.                                                                                                                                                                                                                                                                                                                                                                                |
+    | **Firmware**         | **Persistent EFI Variables**  | Persist NVRAM. Requires the VMPersistentState feature gate.                                                                                                                                                                                                                                                                                                                                               |
+    | **Firmware**         | **Machine Type**              | Override the default machine type, such as `q35`.                                                                                                                                                                                                                                                                                                                                                         |
+    | **Firmware**         | **SMBIOS**                    | Optionally configure UUID and serial values.                                                                                                                                                                                                                                                                                                                                                              |
+    | **CPU Advanced**     | **CPU Model**                 | Select `host-passthrough`, `host-model`, or a named model, such as `Skylake-Server` or `EPYC-Rome`.                                                                                                                                                                                                                                                                                                       |
+    | **CPU Advanced**     | **Dedicated CPU Placement**   | Pin vCPUs to physical cores.                                                                                                                                                                                                                                                                                                                                                                              |
+    | **CPU Advanced**     | **NUMA Topology Passthrough** | Pass host NUMA topology to the guest.                                                                                                                                                                                                                                                                                                                                                                     |
+    | **CPU Advanced**     | **CPU Features**              | Add require, force, disable, or forbid rules for specific CPU features.                                                                                                                                                                                                                                                                                                                                   |
+    | **Devices**          | **Virtio RNG**                | Add a random number generator.                                                                                                                                                                                                                                                                                                                                                                            |
+    | **Devices**          | **Tablet Input**              | Add a USB input device for pointer precision.                                                                                                                                                                                                                                                                                                                                                             |
+    | **Devices**          | **Headless**                  | Create the VM without a graphics device.                                                                                                                                                                                                                                                                                                                                                                  |
+    | **Devices**          | **Video Type**                | Select **VGA**, **Virtio**, or **Bochs**.                                                                                                                                                                                                                                                                                                                                                                 |
+    | **Devices**          | **TPM Device**                | Add a Trusted Platform Module. Select **Persistent TPM State** to keep the TPM state in persistent storage.                                                                                                                                                                                                                                                                                               |
+    | **Devices**          | **USB Redirection**           | Enable client passthrough. Requires KubeVirt 0.44 or later.                                                                                                                                                                                                                                                                                                                                               |
+    | **Features**         | **ACPI** and **APIC**         | Enable ACPI or APIC. VM Launchpad enables these settings by default.                                                                                                                                                                                                                                                                                                                                      |
+    | **Features**         | **HyperV Enlightenments**     | Configure Windows VM settings, such as relaxed, VAPIC, and `spinlocks`.                                                                                                                                                                                                                                                                                                                                   |
+    | **Clock and Timers** | **Clock Mode**                | Select UTC or timezone.                                                                                                                                                                                                                                                                                                                                                                                   |
+    | **Clock and Timers** | **Timers**                    | Configure PIT, RTC, HPET, or HyperV timers.                                                                                                                                                                                                                                                                                                                                                               |
+    | **Memory**           | **Hugepages**                 | Enable large memory pages and enter the **Page Size** as a number and a unit (`Ki`, `Mi`, or `Gi`), such as `512Mi`. The guest memory must be divisible by the page size. The wizard lists the page sizes that your schedulable nodes support and does not accept a size that no node supports. If your nodes support the size but none has hugepages of that size allocated, the wizard shows a warning. |
+    | **Memory**           | **Overcommit Guest Overhead** | Exclude per-VM overhead from the memory request.                                                                                                                                                                                                                                                                                                                                                          |
+    | **Security**         | **Confidential Computing**    | Select AMD SEV, SEV-SNP, or Intel TDX when supported by the cluster.                                                                                                                                                                                                                                                                                                                                      |
+    | **Host Devices**     | **PCI or GPU passthrough**    | Attach PCI or GPU devices discovered and registered in KubeVirt. To register devices, use **Cluster Device Management** or the [Host Devices](../kubevirt-configuration.md#host-devices) section of the **KubeVirt Configuration** page.                                                                                                                                                                  |
 
     </details>
 
@@ -199,6 +200,27 @@ deploy a VM.
     - The cluster's default StorageClass.
 
     If KubeVirt finds none of these StorageClasses, the VM does not start.
+
+    On clusters with ARM64 nodes, the wizard applies ARM64 settings when the VM targets ARM64. It takes the architecture
+    from the VM specification, such as one from a template. If the VM specification does not set an architecture, it
+    uses the `kubernetes.io/arch` label in **Node Selector**. If neither sets an architecture, it uses the architecture
+    of the schedulable nodes, if they all share one architecture. For ARM64 VMs, the wizard applies the following
+    settings and restrictions:
+
+    - **UEFI / EFI Boot** is always on.
+
+    - **Secure Boot** is unavailable, because ARM64 does not provide the System Management Mode (SMM) that KubeVirt
+      requires.
+
+    - **Machine Type** stays empty, so that KubeVirt uses the `virt` machine type. The wizard ignores the machine type
+      of an AMD64 preference. If a template sets a machine type other than `virt`, such as `q35`, or you enter one, the
+      wizard ignores it and displays a warning.
+
+    - The wizard does not apply AMD64-only features, such as **APIC**, **HyperV Enlightenments**, and the PIT, RTC,
+      HPET, and HyperV timers.
+
+    On a cluster with both ARM64 and AMD64 nodes, add `kubernetes.io/arch` with the value `arm64` to **Node Selector**
+    in the **Scheduling** section (step 6) before you create an ARM64 VM. Otherwise, the wizard uses the AMD64 defaults.
 
     :::info
 
