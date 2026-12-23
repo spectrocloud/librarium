@@ -49,7 +49,25 @@ Follow the instructions to install Palette using the Palette Management Applianc
 
 - <PartialsComponent category="self-hosted" name="installation-steps-secure-boot" edition="Palette" />
 
+### Before You Begin
+
+<!-- prettier-ignore-start -->
+
+Use the optional pre-installation worksheet to gather the information that the installation asks for before you start,
+so that you do not have to stop partway through to look up a value. Even if you do not fill it in, we recommend that
+you review it before you install.
+
+The worksheet lists each field in the order that it appears during installation. Many fields apply only to some
+environments, such as those that use a proxy or a static IP address. The **Required?** column shows when a field
+applies, and the **Notes** column explains what it is for. Record your values in the **Value** column, except in rows
+marked _Do not record value_, which hold credentials.
+<a href="/assets/docs/csv/management-appliance-preinstall-worksheet.csv" download>Download appliance pre-installation worksheet</a>.
+
+<!-- prettier-ignore-end -->
+
 ### Install Palette {#install}
+
+<!-- If installation options are added/changed, the static/assets/docs/csv/management-appliance-preinstall-worksheet.csv mentioned in Before You Begin section must also be updated. -->
 
 Installing Palette consists of the following tasks.
 
