@@ -21,7 +21,7 @@ const privacyIconSVG = `
 function createPrivacyLink(includeIcon = true, extraClass = "") {
   const icon = includeIcon ? privacyIconSVG : "";
   return `
-    <a class="menu__link ${extraClass}" href="javascript:" id="SeersDoNotSell" role="button" >
+    <a class="menu__link ${extraClass}" href="#" onclick="window.SyrenisBanner?.openPreferences(); return false;" role="button" >
       ${icon}Privacy Settings
     </a>
   `;
