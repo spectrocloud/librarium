@@ -294,26 +294,38 @@ echo "Downloaded $(basename "$DOWNLOAD_PATH") for $PRODUCT $VERSION"
 
 ## Download a Pack
 
-1. Search the pack catalog, and list the versions of the pack. The following command lists the versions of the
-   `cni-calico` pack.
+1. Search the pack catalog, and list the builds of the pack. The following command lists the builds of the `cni-calico`
+   pack.
 
    ```shell
    curl --silent --show-error --fail \
      --header "Authorization: Bearer $ARTIFACT_STUDIO_TOKEN" \
      "$ARTIFACT_STUDIO_API/v2/packs/catalog?q=cni-calico" \
-     | jq --raw-output '.data[] | select(.name == "cni-calico") | .versions[] | "\(.version)\t\(.fips)\t\(.id)"'
+     | jq --raw-output '.data[] | select(.name == "cni-calico") | .versions[] | "\(.version)\t\(.fips)\t\(.hardened)\t\(.id)"'
    ```
 
    ```text hideClipboard title="Example Output"
-   3.33.1	true	cni-calico-3.33.1-fips-daily
-   3.33.1	false	cni-calico-3.33.1-nonfips-daily
-   3.33.0	true	cni-calico-3.33.0-fips-daily
-   3.33.0	false	cni-calico-3.33.0-nonfips-daily
+   3.33.1	true	true	cni-calico-3.33.1-shi-fips-daily
+   3.33.1	false	true	cni-calico-3.33.1-shi-nonfips-daily
+   3.33.1	true	false	cni-calico-3.33.1-fips-daily
+   3.33.1	false	false	cni-calico-3.33.1-nonfips-daily
+   3.33.0	true	false	cni-calico-3.33.0-fips-daily
+   3.33.0	false	false	cni-calico-3.33.0-nonfips-daily
    ```
 
-   The FIPS and non-FIPS builds of a pack share a version number, so each build has its own `id`. The second column of
-   the output displays `true` for a FIPS build. Both builds also download with the same filename, so save each build in
-   a separate directory.
+   A pack version can have up to four builds: a FIPS build, a non-FIPS build, and a security-hardened version of each.
+   The builds share a version number, so each build has its own `id`. In the output, the second column displays `true`
+   for a FIPS build, and the third column displays `true` for a
+   [security-hardened](/clusters/cluster-management/hardened-images#security-hardened-pack-versions) build. The
+   `version` field of a security-hardened build does not always include `-shi`, so use the `hardened` field to identify
+   these builds. To list only the security-hardened builds, add the `hardened=true` query parameter to the request. To
+   exclude them, add `hardened=false`.
+
+   Choose each build by its `id`. The `latestVersionId` field can point to any build of that version, such as a
+   security-hardened FIPS build. Do not use `latestVersion` or `latestVersionId` to choose a build.
+
+   A FIPS build and the matching non-FIPS build might download with the same filename, so save each build in a separate
+   directory. The filename of a security-hardened build includes `-shi`, such as `cni-calico-3.33.1-shi.zst`.
 
 2. Save the download path of the pack version in a variable.
 
