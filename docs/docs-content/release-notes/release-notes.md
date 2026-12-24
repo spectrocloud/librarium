@@ -30,7 +30,8 @@ tags: ["release-notes"]
 
 | Pack Name | Layer | Non-FIPS | FIPS | New Version |
 | --------- | ----- | -------- | ---- | ----------- |
-| <VersionedLink text="cni-cilium-oss" url="/integrations/packs/?pack=cni-cilium-oss" /> | `cni` | :white_check_mark: | :white_check_mark: | 1.20.5-shi |
+| `cni-cilium` | `cni` | :x: | :white_check_mark: | 1.20.5-shi |
+| <VersionedLink text="cni-cilium-oss" url="/integrations/packs/?pack=cni-cilium-oss" /> | `cni` | :white_check_mark: | :x: | 1.20.5-shi |
 | <VersionedLink text="csi-longhorn" url="/integrations/packs/?pack=csi-longhorn" /> | `csi` | :white_check_mark: | :x: | 1.13.1 |
 | <VersionedLink text="csi-longhorn-addon" url="/integrations/packs/?pack=csi-longhorn-addon" /> | `addon` | :white_check_mark: | :x: | 1.13.1 |
 | <VersionedLink text="external-secrets-operator" url="/integrations/packs/?pack=external-secrets-operator" /> | `addon` | :white_check_mark: | :x: | 3.0.0 |
@@ -48,9 +49,8 @@ tags: ["release-notes"]
 
 #### Pack Notes
 
-- Pack versions that include `-shi` are security-hardened pack versions, which use security-hardened images. These
-  versions are available only to clusters that connect to the Spectro Cloud registries, and Artifact Studio does not
-  include them. Refer to
+- Pack versions that include `-shi` use security-hardened images. These versions are available only to clusters that
+  connect to the Spectro Cloud registries, and Artifact Studio does not include them. Refer to
   [Security-Hardened Pack Versions](../clusters/cluster-management/hardened-images.md#security-hardened-pack-versions)
   to check the cluster requirements and switch a pack to a security-hardened version.
 
