@@ -11,6 +11,49 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## December 24, 2026 - Component Updates {#component-updates-2026-52}
+
+<!-- COMPONENT UPDATES TICKET: DOC-3670 -->
+<!-- RELEASE DATE: December 24, 2026 -->
+<!-- RELEASE MANAGEMENT APPLIANCE:  -->
+<!-- RELEASE ARTIFACT STUDIO:  -->
+<!-- RELEASE TERRAFORM VERSION:  -->
+
+<!-- BEGIN COMPONENT UPDATES BODY: DOC-3670. DO NOT DELETE. -->
+
+<!-- END COMPONENT UPDATES BODY: DOC-3670. DO NOT DELETE. -->
+
+### Packs
+
+<!-- BEGIN PACKS LIST BODY: DOC-3670. DO NOT DELETE. -->
+<!-- prettier-ignore-start -->
+
+| Pack Name | Layer | Non-FIPS | FIPS | New Version |
+| --------- | ----- | -------- | ---- | ----------- |
+| <VersionedLink text="cni-cilium-oss" url="/integrations/packs/?pack=cni-cilium-oss" /> | `cni` | :white_check_mark: | :white_check_mark: | 1.20.5-shi |
+| <VersionedLink text="csi-longhorn" url="/integrations/packs/?pack=csi-longhorn" /> | `csi` | :white_check_mark: | :x: | 1.13.1 |
+| <VersionedLink text="csi-longhorn-addon" url="/integrations/packs/?pack=csi-longhorn-addon" /> | `addon` | :white_check_mark: | :x: | 1.13.1 |
+| <VersionedLink text="external-secrets-operator" url="/integrations/packs/?pack=external-secrets-operator" /> | `addon` | :white_check_mark: | :x: | 3.0.0 |
+| <VersionedLink text="harbor" url="/integrations/packs/?pack=harbor" /> | `addon` | :white_check_mark: | :x: | 1.20.0 |
+| <VersionedLink text="karpenter" url="/integrations/packs/?pack=karpenter" /> | `addon` | :white_check_mark: | :x: | 1.15.5 |
+| <VersionedLink text="keycloakx" url="/integrations/packs/?pack=keycloakx" /> | `addon` | :white_check_mark: | :white_check_mark: | 7.4.1-shi |
+| <VersionedLink text="kgateway" url="/integrations/packs/?pack=kgateway" /> | `addon` | :white_check_mark: | :x: | 2.5.3 |
+| <VersionedLink text="opentelemetry" url="/integrations/packs/?pack=opentelemetry" /> | `addon` | :x: | :white_check_mark: | 0.164.0-shi |
+| <VersionedLink text="piraeus-netiface-builder" url="/integrations/packs/?pack=piraeus-netiface-builder" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.1.3-shi |
+| <VersionedLink text="zot-registry" url="/integrations/packs/?pack=zot-registry" /> | `addon` | :x: | :white_check_mark: | 0.2.1 |
+
+<!-- prettier-ignore-end -->
+
+<!-- END PACKS LIST BODY: DOC-3670. DO NOT DELETE. -->
+
+#### Pack Notes
+
+- Pack versions that include `-shi` are security-hardened pack versions, which use security-hardened images. These
+  versions are available only to clusters that connect to the Spectro Cloud registries, and Artifact Studio does not
+  include them. Refer to
+  [Security-Hardened Pack Versions](../clusters/cluster-management/hardened-images.md#security-hardened-pack-versions)
+  to check the cluster requirements and switch a pack to a security-hardened version.
+
 ## December 18, 2026 - Release 4.10.60
 
 <!-- PATCH RELEASE TICKET: DOC-3667 -->
