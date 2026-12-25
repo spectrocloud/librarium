@@ -1,0 +1,144 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Web Search Turn",
+    "locale": "en",
+    "output": "clients-and-quotas-web-search-turn.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "external": {
+          "label": "Client"
+        },
+        "backend": {
+          "label": "Model on the appliance"
+        },
+        "database": {
+          "label": "Check"
+        },
+        "frontend": {
+          "label": "Web tools"
+        },
+        "security": {
+          "label": "Refused"
+        }
+      }
+    }
+  },
+  "components": [
+    {
+      "id": "turn",
+      "type": "external",
+      "label": "Client's turn starts",
+      "sublabel": "counts as one request",
+      "pos": [88, 40],
+      "size": [250, 64],
+      "icon": "start"
+    },
+    {
+      "id": "call",
+      "type": "backend",
+      "label": "Model call",
+      "sublabel": "up to five per turn",
+      "pos": [88, 140],
+      "size": [250, 64],
+      "icon": "none"
+    },
+    {
+      "id": "asks",
+      "type": "database",
+      "label": "Model asks for",
+      "sublabel": "searches or page reads?",
+      "pos": [88, 240],
+      "size": [250, 64],
+      "icon": "decision"
+    },
+    {
+      "id": "answer",
+      "type": "external",
+      "label": "Client gets the answer",
+      "sublabel": "from the last call",
+      "pos": [398, 240],
+      "size": [250, 64],
+      "icon": "success"
+    },
+    {
+      "id": "round",
+      "type": "frontend",
+      "label": "Appliance runs a round",
+      "sublabel": "up to four per turn",
+      "pos": [88, 340],
+      "size": [250, 64],
+      "icon": "none"
+    },
+    {
+      "id": "limits",
+      "type": "database",
+      "label": "Token and cost limits",
+      "sublabel": "can hold the next call?",
+      "pos": [88, 440],
+      "size": [250, 64],
+      "icon": "decision"
+    },
+    {
+      "id": "refused",
+      "type": "security",
+      "label": "HTTP 429 with the reason",
+      "sublabel": "no part of the answer",
+      "pos": [398, 440],
+      "size": [250, 64],
+      "icon": "stop"
+    }
+  ],
+  "connections": [
+    {
+      "from": "turn",
+      "to": "call",
+      "variant": "emphasis"
+    },
+    {
+      "from": "call",
+      "to": "asks",
+      "variant": "emphasis"
+    },
+    {
+      "from": "asks",
+      "to": "answer",
+      "label": "no",
+      "variant": "emphasis"
+    },
+    {
+      "from": "asks",
+      "to": "round",
+      "label": "yes",
+      "variant": "emphasis",
+      "labelAt": [213, 322]
+    },
+    {
+      "from": "round",
+      "to": "limits",
+      "variant": "emphasis"
+    },
+    {
+      "from": "limits",
+      "to": "refused",
+      "label": "no",
+      "variant": "default"
+    },
+    {
+      "from": "limits",
+      "to": "call",
+      "label": "yes",
+      "variant": "emphasis",
+      "fromSide": "left",
+      "toSide": "left",
+      "via": [
+        [40, 472],
+        [40, 172]
+      ],
+      "labelAt": [40, 322]
+    }
+  ]
+}

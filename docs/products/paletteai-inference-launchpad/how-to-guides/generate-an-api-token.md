@@ -18,7 +18,10 @@ and model access, start with [Create a Client](./create-a-client.md).
 ## Prerequisites
 
 - A running PaletteAI Inference Launchpad appliance, with the console reachable.
-- An existing client to issue the token to. To create one, refer to [Create a Client](./create-a-client.md).
+- A client to issue the token to. You can use your
+  [default client](../explanation/clients-and-quotas.md#default-clients), which is named after your email address, such
+  as **Default (jo)** for `jo@example.com`. To create a different client, refer to
+  [Create a Client](./create-a-client.md).
 - Console access with permission to create API tokens. Creating a token can require operator access.
 
 ## Generate an API Token
@@ -32,7 +35,7 @@ If an administrator already gave you an API token, you can use it and skip the f
 3. In the client's row, open the three-dot menu and select **Manage Client**. The client's detail panel opens to the
    **Overview** section.
 
-4. Select the **API tokens** section, and then select **Create token**. The **Create API token** dialog opens.
+4. Select the **API keys** section, and then select **Create API key**. The **Create API key** dialog opens.
 
 5. _(Optional)_ In the **Label** field, enter a name that identifies the token, such as the coding assistant that uses
    it.
@@ -40,7 +43,7 @@ If an administrator already gave you an API token, you can use it and skip the f
 6. In the **Expires** field, choose the last day the token works. The field is required, and the console accepts a date
    up to 366 days ahead. The token stops working at the end of the day you choose.
 
-7. Select **Create token**.
+7. Select **Create API key**.
 
 8. When the console reveals the token, select **Copy**. The token begins with `lpai_`.
 
@@ -51,7 +54,7 @@ create a new one.
 
 :::
 
-Once a token is within seven days of its expiration date, the **API tokens** list marks it **expiring soon**. Create a
+Once a token is within seven days of its expiration date, the **API keys** list marks it **expiring soon**. Create a
 replacement token before the current one expires, then update the coding assistant that uses it.
 
 ## Next Steps
