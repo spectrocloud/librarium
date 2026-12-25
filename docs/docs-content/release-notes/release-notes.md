@@ -39,6 +39,9 @@ tags: ["release-notes"]
 | <VersionedLink text="karpenter" url="/integrations/packs/?pack=karpenter" /> | `addon` | :white_check_mark: | :x: | 1.15.5 |
 | <VersionedLink text="keycloakx" url="/integrations/packs/?pack=keycloakx" /> | `addon` | :white_check_mark: | :white_check_mark: | 7.4.1-shi |
 | <VersionedLink text="kgateway" url="/integrations/packs/?pack=kgateway" /> | `addon` | :white_check_mark: | :x: | 2.5.3 |
+| <VersionedLink text="kubernetes-rke2" url="/integrations/packs/?pack=kubernetes-rke2" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.35.12-rke2r1-build20261209 |
+| <VersionedLink text="kubernetes-rke2" url="/integrations/packs/?pack=kubernetes-rke2" /> | `k8s` | :white_check_mark: | :white_check_mark: | 1.36.8-rke2r1-build20261209 |
+| <VersionedLink text="lb-metallb-helm" url="/integrations/packs/?pack=lb-metallb-helm" /> | `addon` | :x: | :white_check_mark: | 0.16.2-rev1 |
 | <VersionedLink text="opentelemetry" url="/integrations/packs/?pack=opentelemetry" /> | `addon` | :x: | :white_check_mark: | 0.164.0-shi |
 | <VersionedLink text="piraeus-netiface-builder" url="/integrations/packs/?pack=piraeus-netiface-builder" /> | `addon` | :white_check_mark: | :white_check_mark: | 0.1.3-shi |
 | <VersionedLink text="zot-registry" url="/integrations/packs/?pack=zot-registry" /> | `addon` | :x: | :white_check_mark: | 0.2.1 |
