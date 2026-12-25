@@ -156,17 +156,17 @@ const config = {
       removeLegacyPostBuildHeadAttribute: true,
       useCssCascadeLayers: true, // Slightly decreases padding of admonitions when set to `true`.
     },
-    experimental_faster: {
+    faster: {
       ssgWorkerThreads: false, // Set to 'false' as Netlify builds fail with this enabled.
       swcJsLoader: false, // Set to 'false' as Netlify builds fail with this enabled.
       swcJsMinimizer: true,
       swcHtmlMinimizer: true,
       lightningCssMinimizer: true,
       rspackBundler: true,
-      // scripts/netlify-preview-build.sh sets DISABLE_RSPACK_PERSISTENT_CACHE=true in the deploy previews that build
-      // the pack pages and in the version-* branch deploys, where the cache adds about 1.7 GiB to the memory Rspack
-      // uses while bundling (DOC 3452).
-      rspackPersistentCache: process.env.DISABLE_RSPACK_PERSISTENT_CACHE !== "true",
+      // scripts/netlify-preview-build.sh sets DOCUSAURUS_NO_PERSISTENT_CACHE=true in the deploy previews that build
+      // the pack pages, where the cache adds about 1.7 GiB to the memory Rspack uses while bundling (DOC 3452).
+      // Docusaurus reads that variable itself, so the switch outlives this option.
+      rspackPersistentCache: true,
       mdxCrossCompilerCache: true,
     },
   },
@@ -190,6 +190,8 @@ const config = {
       "classic",
       /** @type {import('@docusaurus/preset-classic').Options} */
       {
+        // The repo has no blog. Without this, the 3.10 blog plugin generates an empty /blog/ page and a sitemap entry.
+        blog: false,
         docs: {
           path: "docs/docs-content",
           showLastUpdateAuthor: false,
@@ -275,8 +277,6 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
-            template: "api.mustache",
-            // Customize API MDX with mustache template
             hideSendButton: true,
           },
           emc: {
@@ -287,8 +287,6 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
-            template: "api.mustache",
-            // Customize API MDX with mustache template
             hideSendButton: true,
           },
           artifactStudio: {
@@ -299,8 +297,6 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
-            template: "api.mustache",
-            // Customize API MDX with mustache template
             hideSendButton: true,
           },
           inferenceLaunchpad: {
