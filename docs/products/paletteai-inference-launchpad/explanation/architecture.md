@@ -57,10 +57,11 @@ OpenAI-compatible host that a platform administrator registered. Refer to
 [External Inference Endpoints](#external-inference-endpoints) and
 [Data Residency and Isolation](#data-residency-and-isolation).
 
-Platform administrators open the console in a web browser to configure the appliance and observe how it is used. The
-control plane, which is separate from the Kubernetes control plane, keeps the appliance in line with the settings that
-platform administrators save for models, clients, and policies. Refer to
-[Model Provisioning Lifecycle](#model-provisioning-lifecycle).
+Platform administrators open the console in a web browser to configure the appliance and observe how it is used. Scripts
+can perform the same operations through the
+[management API](/api/introduction#paletteai-inference-launchpad-management-api). The control plane, which is separate
+from the Kubernetes control plane, keeps the appliance in line with the settings that platform administrators save for
+models, clients, and policies. Refer to [Model Provisioning Lifecycle](#model-provisioning-lifecycle).
 
 The lower layers hold the parts that every service relies on. In Kubernetes, the API server, backed by etcd, is the one
 place where the appliance's components coordinate. The operating system is Kairos, an immutable Linux distribution. In
@@ -158,9 +159,9 @@ or a model on an external inference endpoint. Text-only requests skip this step.
 
 ### The Box Default Model {#the-default-model}
 
-The box default model answers a request when routing does not choose a model for it. The appliance chooses it
-automatically. There is no operator control to change it. For how the appliance chooses it, refer to
-[The Box Default Model](./routing-behavior.md#the-box-default-model).
+The box default model answers a request when routing does not choose a model for it. You can set it for a client, a
+policy, or the whole appliance. Otherwise, the appliance chooses it automatically. For the order the appliance follows,
+refer to [The Box Default Model](./routing-behavior.md#the-box-default-model).
 
 ### System Prompts {#system-prompts}
 
@@ -254,9 +255,10 @@ platform services are unavailable, and why it is the surface for install and for
 ## Data Residency and Isolation
 
 Inference runs on the appliance, so requests and the models that answer them stay inside your environment by default. No
-part of a prompt leaves the appliance unless an operator gives the client [egress](../reference/glossary.md#egress).
-Egress is permission to send requests off the appliance. A new client has no egress. Refer to
-[Manage a Client's Model Access](../how-to-guides/manage-client-model-access.md).
+part of a client's prompt leaves the appliance unless an operator turns on [egress](../reference/glossary.md#egress) or
+the web tools for the client or its policy. Egress is permission to send requests off the appliance. A new client has no
+egress. Refer to [Manage a Client's Model Access](../how-to-guides/manage-client-model-access.md). No policy offers the
+web tools by default.
 
 Once an operator enables egress on a policy, or on a client that overrides its policy, a client can reach each
 [external inference endpoint](#external-inference-endpoints) that the policy or client lists. An endpoint is one of the
@@ -279,16 +281,29 @@ characters of the client's current question. Each read goes through the same egr
 requests. A client that cannot reach the endpoint keeps its images on the appliance. Refer to
 [An External Reader](./vision-preprocessing.md#an-external-reader).
 
-Sovereignty sits above the per-client controls as an appliance-wide switch that overrides every client's egress. While
-it is armed, no request leaves the box regardless of what any client is permitted to do, so an operator holds residency
-for the whole appliance rather than one client at a time. Refer to
-[Sovereignty and Egress](./clients-and-quotas.md#sovereignty-and-egress).
+The web tools can also send data off the appliance. A policy's **Offer the web search and the page reader** switch turns
+on the web tools for the clients that follow the policy. The switch does not depend on egress. A client without egress
+can still use the web tools. When a client uses them, the appliance sends search queries to the search provider and
+reads pages from public hosts. A SearXNG provider also sends each query to public search engines, even when it runs on
+the appliance. If **When to search** is **Always (add results to every request)**, the appliance searches before each
+turn. It sends up to 256 characters of the client's current question to the search provider. Refer to
+[Web Search Turns](./clients-and-quotas.md#web-search-turns).
+
+Knowledge sources can also send data off the appliance. A knowledge source is a Model Context Protocol (MCP) server that
+holds your own content. When a model calls one of the source's tools, the appliance sends the call to that server. A
+client can use a source only while the client's policy permits egress. Refer to
+[Knowledge Sources](./knowledge-sources.md).
+
+Sovereignty sits above the per-client controls as an appliance-wide switch that overrides every client's egress. It also
+turns off the web tools and knowledge sources. While it is armed, no request leaves the box regardless of what any
+client is permitted to do, so an operator holds residency for the whole appliance rather than one client at a time.
+Refer to [Sovereignty and External Access](./clients-and-quotas.md#sovereignty-and-egress).
 
 The **Usage** page reports what share of traffic stayed on the appliance and what share went off the box, and it pairs
 the two per client rather than summing them into one figure. Refer to
 [Usage Metrics Reference](../reference/usage-metrics-reference.md).
 
-The appliance needs no outbound internet access to install or to run day to day, so an appliance on which no client has
-egress enabled answers every request without reaching a network beyond your own. The residency guarantee is therefore an
-operator-controlled one rather than a physical one. The appliance is capable of reaching an external host, and it does
-so only where an operator has allowed it.
+The appliance needs no outbound internet access to install or to run day to day. If no client or policy has egress or
+the web tools, the appliance answers every client request without reaching a network beyond your own. The residency
+guarantee is therefore an operator-controlled one rather than a physical one. The appliance is capable of reaching an
+external host, and it does so only where an operator has allowed it.
