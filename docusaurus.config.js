@@ -46,8 +46,22 @@ function showLastUpdateTime() {
   return false;
 }
 
+// Syrenis cookie consent banner (DOC 3529). Syrenis requires the blocker first, then the embed, ahead of Google Tag
+// Manager and every other script, so these stay at the top of allScripts and load synchronously (no async or defer).
+const syrenisScripts = [
+  {
+    src: "https://cdn-us1.syrenis.io/banners/v2/a4e3d2ec-7ebb-494b-9cba-6f59f68a3ded/e3844631-a9d9-4d1c-98bd-4ce2c4eb3f43/blocker.js",
+  },
+  {
+    src: "https://cdn-us1.syrenis.io/cmp/embed.js",
+    "data-license": "a4e3d2ec-7ebb-494b-9cba-6f59f68a3ded",
+    "data-banner": "e3844631-a9d9-4d1c-98bd-4ce2c4eb3f43",
+  },
+];
+
 // The list of all scripts to be loaded on the site.
 const allScripts = [
+  ...syrenisScripts,
   {
     src: `https://w.appzi.io/w.js?token=${process.env.APPZI_TOKEN}`,
     defer: true,
@@ -105,18 +119,10 @@ const allScripts = [
     src: "/scripts/googleTagManager.js",
     dataLayer: "GTM-T2F9ZMS",
   },
-  {
-    src: "https://cdn.seersco.com/banners/55793/23380/cb.js",
-    id: "seers-cmp",
-    async: "true",
-    "data-key": process.env.SEERS_CMP_KEY,
-    "data-name": "CookieXray",
-    type: "text/javascript",
-  },
 ];
 
-// Load only Kapa and Seers for local development.
-const localScripts = [allScripts[1], allScripts[2], allScripts[5]];
+// Load only the Syrenis banner and Kapa for local development.
+const localScripts = [...syrenisScripts, allScripts[3], allScripts[4]];
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -174,22 +180,7 @@ const config = {
       tagName: "link",
       attributes: {
         rel: "preconnect",
-        href: "https://cdn.seersco.com",
-      },
-    },
-    {
-      tagName: "link",
-      attributes: {
-        rel: "preconnect",
-        href: "https://cdn-auth.seersco.com",
-      },
-    },
-    {
-      tagName: "link",
-      attributes: {
-        rel: "preload",
-        href: "https://cdn.seersco.com/banners/55793/23380/cb.js",
-        as: "script",
+        href: "https://cdn-us1.syrenis.io",
       },
     },
   ],
@@ -306,6 +297,18 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
+            hideSendButton: true,
+          },
+          inferenceLaunchpad: {
+            specPath: "static/apis/inference-launchpad-v1/inference-launchpad-api.json",
+            outputDir: "docs/api-content/api-docs/inference-launchpad-v1",
+            downloadUrl: "/apis/inference-launchpad-v1/inference-launchpad-api.json",
+            sidebarOptions: {
+              groupPathsBy: "tag",
+              categoryLinkSource: "tag",
+            },
+            template: "api.mustache",
+            // Customize API MDX with mustache template
             hideSendButton: true,
           },
         },

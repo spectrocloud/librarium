@@ -114,15 +114,15 @@ The shares of the other members of the group are not fixed. In the **Shared GPU 
 of a model that already runs to make room for a new model. A model whose share changes restarts with its new share.
 Before the appliance writes the change, a dialog names each model that restarts.
 
-Only the semantic router's share is marked **not editable**. The appliance deploys the semantic router at installation
-and sets its share. For how the semantic router counts in the total, refer to
+Only the semantic router's share is fixed. Its row shows a lock icon. The appliance deploys the semantic router at
+installation and sets its share. For how the semantic router counts in the total, refer to
 [The Semantic Router as a Group Member](#the-semantic-router-as-a-group-member).
 
 ## The Semantic Router as a Group Member
 
 The semantic router is a model that the appliance runs, so it holds a share of a GPU like any other member. In the
-panel, its row reads **Semantic Router** and never names the model that it runs. The row is marked **not editable**, and
-its share counts in the total.
+panel, its row reads **Semantic Router** and never names the model that it runs. The row shows a lock icon, and its
+share counts in the total.
 
 The semantic router is a member only while its engine runs. When you turn the semantic router off, its engine stops and
 holds no memory. It is then not a member of the group, its share does not count, and that memory counts as free. To turn
