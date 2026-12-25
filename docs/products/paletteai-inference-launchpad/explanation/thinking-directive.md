@@ -1,103 +1,68 @@
 ---
-sidebar_label: "The Thinking Directive"
-title: "The Thinking Directive"
+sidebar_label: "Reasoning Depth"
+title: "Reasoning Depth"
 description:
-  "How the Thinking directive on the Tier Map controls reasoning depth by effort level, why the off option is disabled
-  for some providers, how each engine interprets the level, and the shared output allowance that reasoning and answer
-  tokens draw from."
+  "How the reasoning depth of a routing rule trades speed and cost against thoroughness, why the console offers only the
+  depths each model supports, and the shared output allowance that reasoning and answer tokens draw from."
 hide_table_of_contents: false
 sidebar_position: 8
 tags: ["paletteai-inference-launchpad", "routing", "tier-map", "thinking", "explanation"]
-keywords: ["launchpad", "ai", "thinking", "reasoning", "effort", "tier map"]
+keywords: ["launchpad", "ai", "thinking", "reasoning", "reasoning depth", "tier map"]
 ---
 
-The Thinking directive is a per-tier setting on the [Tier Map](../reference/glossary.md#tier-map) that tells the tier's
-resolved model how much reasoning to do before it answers. Each Tier Map row carries its own Thinking directive, so
-different tiers on the same appliance can reason at different depths.
+Reasoning is a hidden step that a reasoning model runs before it writes the visible answer. The reasoning depth sets how
+much the model reasons in that step. You set it in the **Thinking** column when you edit the routing for a policy or for
+a client. Each [Tier map](../reference/glossary.md#tier-map) row that names a model, each semantic routing rule, and
+each model of a Mid-Task Model Switching pair has its own depth. Different rows and rules on the same appliance can
+reason to different depths.
 
-Reasoning is a hidden generation phase that a reasoning-capable model runs before it produces the visible answer. The
-hidden phase costs tokens and adds latency. Setting the Thinking directive is how a platform administrator trades that
-cost against answer quality for each tier. To perform this task, refer to
-[Set the Thinking Directive for a Tier](../how-to-guides/set-tier-thinking.md). For the values each mode carries, refer
-to [Thinking Directive Modes](../reference/thinking-modes.md).
+A Tier map row that hands its alias to the semantic routing rules or to Mid-Task Model Switching has no depth of its
+own. The rule or the model that answers the request sets the depth.
 
-## How Each Mode Is Interpreted
+To set the depth, refer to [Set the Reasoning Level](../how-to-guides/set-tier-thinking.md). For each depth, refer to
+[Reasoning Depths](../reference/thinking-modes.md).
 
-The console offers three modes: **off**, **on**, and **effort**. The tier's engine and its resolved model together
-decide what the mode does at request time.
+## Speed and Cost against Thoroughness
 
-- **off** turns reasoning off. On a reasoning-capable model, the model skips the hidden phase and answers directly.
+Reasoning depth trades speed and cost against thoroughness. A lower depth answers faster and uses fewer tokens. A higher
+depth lets the model think more. More thinking helps on hard tasks. Pick the lowest depth that still solves the task.
 
-- **on** turns reasoning on at medium effort. It is a shorthand for `effort:medium`.
+For example, a coding agent that answers quick questions most of the time works well at a low depth. A low depth keeps
+its answers fast and cheap. A hard debugging task through the same client can need a higher depth. Set that depth on the
+Tier map row or the semantic routing rule that answers the task. In a Mid-Task Model Switching pair, set it on the
+capable model.
 
-- **effort** turns reasoning on at the level you pick. The five levels are `low`, `medium`, `high`, `xhigh`, and `max`.
-  Each level maps to the model's native effort control.
+## Depths That Each Model Supports
 
-:::info
+Each model supports its own set of depths. The model's own capability is the only source of the depths that the console
+offers. The **Thinking** column lists only the depths of the row's model, with the model's default selected.
 
-Selecting **on** without a level uses `medium`. The behavior is the same as `effort:medium`, but the picker does not
-show the cost difference between **off** and **on**.
+A reasoning model that does not declare its depths is an exception. The console offers the full list of depths for that
+model instead. If that model is a [local model](../reference/glossary.md#local-model), the appliance does not apply the
+depth that you select.
 
-:::
+If a model offers no reasoning choices, the **Thinking** column shows `Not supported by this model` instead of a depth.
+This is expected, and there is no depth to set.
 
-## Model-Aware Off
+When you choose a different model on a Tier map row or in a Mid-Task Model Switching pair, the console checks the depth
+again. If the new model does not support that depth, the console selects the new model's default.
 
-Some frontier providers do not expose a switch that turns reasoning off. For these providers, a Thinking value of
-**off** has no meaning at the wire, so the console does not offer it. The Tier Map's Thinking selector disables **off**
-whenever the tier resolves to one of the following models.
-
-- OpenAI o-series models.
-
-- OpenAI GPT-5 family models.
-
-For a tier that resolves to one of these models, the selector offers only **on** and **effort**.
-
-## When the Engine Has No Thinking Surface
-
-Some engines have no reasoning surface at all. A small chat model that ships without a reasoning phase is the common
-case. When the tier's resolved model runs on such an engine, the appliance accepts the Thinking directive and the engine
-ignores it, because there is no phase for the directive to act on.
-
-To make this state visible, the Tier Map row renders the **Thinking** column in a grey chip that reads
-`ignored — no thinking surface`. The gateway passes the request through unchanged, so the request does not fail. The
-directive takes effect the moment a reasoning-capable model serves the tier.
-
-## Per-Engine Effort Behavior
-
-An `effort:<level>` directive maps to each model's native effort control. How the mapping behaves depends on the engine
-family.
-
-- **Anthropic frontier models**. Every level takes effect. Reasoning depth rises monotonically from `low` to `max`.
-
-- **OpenAI frontier models**. Each model version supports its own set of levels. A level deeper than the model supports
-  silently reduces to the deepest supported level. The request does not fail.
-
-- **Local models**. The engine honors **on** and **off**. Most local models do not read a graded level, because effort
-  grading lives in the model's own prompt template rather than in an API parameter the gateway can push. The Tier Map
-  still shows the level that was set.
-
-- **Engines with no reasoning surface**. The directive is accepted and ignored. Refer to
-  [When the Engine Has No Thinking Surface](#when-the-engine-has-no-thinking-surface).
+A semantic routing rule keeps its depth when you choose a different model for it. If the rule's depth is **effort** with
+a level that the new model does not offer, the **Thinking** column shows a warning. For a local model that declares its
+depths, the appliance refuses requests at that level.
 
 ## Shared Output Allowance
 
-Reasoning tokens and the visible answer draw from a single output-token allowance per request. A deep effort level can
-consume the whole allowance during the hidden phase, so the answer starts against a zero budget and the reply is empty.
-The reasoning tokens are still charged.
+Reasoning tokens and the visible answer draw from a single output-token allowance per request. A high depth can use the
+whole allowance during the hidden step. The answer then has no tokens left, so the reply is empty. The reasoning tokens
+are still charged.
 
 The appliance raises the output allowance when reasoning is on, which makes the empty-reply case rare in practice. A
 client that sets a small output-token limit on its own request still has this risk.
 
 :::warning
 
-If a client sets a small output-token limit on a request that reaches a tier configured for a deep effort level, the
-reply can be empty. Charge for the reasoning tokens still applies.
+If a client sets a small output-token limit on a request that reaches a row or a rule set to a high depth, the reply can
+be empty. Charge for the reasoning tokens still applies.
 
 :::
-
-## Legacy Tier Rules with a Token Budget
-
-Earlier PaletteAI Inference Launchpad versions exposed a **budget** mode on the Thinking picker, which took a token
-count. The current console no longer offers **budget** as a picker choice, but a tier rule saved under an earlier
-release still works. The console reads the saved token budget, maps it to the closest effort level, and displays the
-rule as that effort level. Rules do not need to be re-saved.

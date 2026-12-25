@@ -60,12 +60,16 @@ clearing a backlog, and turn it back on afterward.
 
 4. Select the **Quotas** section.
 
-5. Select **Add window limit**.
+5. Select **Add Limit**. Set **Model** to **Local** or to an external endpoint. For an external endpoint, add every
+   limit the client needs, including a **Cost** limit, and set **On exceed** to **Serve locally** or **Refuse the
+   request**.
 
-6. Choose the dimension to limit: **requests**, **tokens**, or **cost**.
+6. Choose **Requests**, **Tokens**, or **Cost** as the dimension to limit.
 
-7. Choose the window the limit applies over: **hour** or **day**. Day limits reset at midnight UTC. Hour limits reset at
-   the top of each UTC hour.
+   - To cap what [web search turns](../explanation/clients-and-quotas.md#web-search-turns) spend, choose **Tokens** or
+     **Cost**, not **Requests**.
+
+7. Choose **Hour** or **Day** as the window that the limit applies over.
 
 8. Enter the limit for that dimension and window.
 
@@ -73,8 +77,9 @@ clearing a backlog, and turn it back on afterward.
 
 10. Save the client.
 
-Each row limits one dimension over one window. A window with no row stays uncapped. All active limits apply together.
-When a window is full, new requests are blocked until it resets.
+For how limits apply when a window is full, and which budget applies to an external endpoint, refer to
+[Quotas](../explanation/clients-and-quotas.md#quotas) and
+[Quota Precedence](../explanation/clients-and-quotas.md#quota-precedence).
 
 Per-second and per-minute windows are not offered when you add a limit. A client that already has a second or minute
 limit still displays that row, and the appliance still enforces it. To remove such a limit, delete the row and save the
@@ -125,3 +130,4 @@ For the full sequence, including what **Reached limit** and the preview dialog s
 
 - [Manage a Client's Model Access](./manage-client-model-access.md)
 - [View Client Usage](./view-client-usage.md)
+- [Quota Precedence](../explanation/clients-and-quotas.md#quota-precedence)

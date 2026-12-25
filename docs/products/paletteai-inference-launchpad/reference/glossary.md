@@ -34,8 +34,8 @@ appliance is designed to run air-gapped, requiring no outbound internet access d
 
 A credential that authenticates requests to the appliance's inference endpoint. Every request carries its token in the
 `Authorization` header, and tokens issued by the appliance begin with the prefix `lpai_`. Each token belongs to a
-[client](#client), carries an expiration date, and inherits that client's [quotas](#quota). Refer to
-[Clients and Quotas](../explanation/clients-and-quotas.md).
+[client](#client), carries an expiration date, and inherits that client's [quotas](#quota). API tokens do not
+authenticate the [management API](#management-api). Refer to [Clients and Quotas](../explanation/clients-and-quotas.md).
 
 ### Appliance
 
@@ -68,10 +68,19 @@ bandwidth of the data NICs, using dynamic Link Aggregation (802.3ad) and LACP. R
 
 ### Box Default Model
 
-The model that answers a request when routing does not choose a model for it. The appliance chooses it automatically.
-Refer to [The Box Default Model](../explanation/routing-behavior.md#the-box-default-model).
+The model that answers a request when routing does not choose a model for it. The appliance checks the client's own
+default, the policy default, and the system default in **Settings**, in that order. It uses the first one that names a
+model. If none names a model, it uses the largest running local model. Refer to
+[The Box Default Model](../explanation/routing-behavior.md#the-box-default-model).
 
 ## C
+
+### Cache Read Share
+
+The share of a prompt that a model reads from its cache instead of computing it fresh. The estimated savings use a cache
+read share to price each prompt at [frontier model](#frontier-model) rates. By default, this is the share that the
+appliance measured. A platform administrator can set an assumed share instead. Refer to
+[Estimated Savings](../explanation/estimated-savings.md#frontier-cache-read-share).
 
 ### Cache Sharing
 
@@ -116,7 +125,9 @@ The identity the appliance uses to recognize who is sending a request, and the u
 appliance attributes every request to exactly one client and measures every quota and usage metric per client. A client
 is more often a workload, such as an AI [coding assistant](#coding-assistant), an internal chatbot, or a data pipeline,
 than a person. Each client holds one or more [API tokens](#api-token), its own [quotas](#quota), and its own usage
-visibility. Refer to [Clients and Quotas](../explanation/clients-and-quotas.md).
+visibility. A workspace [member](#member) can also own a
+[default client](../explanation/clients-and-quotas.md#default-clients), which the appliance creates for them. Refer to
+[Clients and Quotas](../explanation/clients-and-quotas.md).
 
 ### Cluster
 
@@ -179,7 +190,8 @@ running. Only a platform administrator can set it or read the recorded requests.
 
 ### Default Model
 
-Another name for the [box default model](#box-default-model). The console shows it as `Default model: <model>`.
+Another name for the [box default model](#box-default-model). The console shows the system default as
+`Default model: <model>`.
 
 ## E
 
@@ -188,7 +200,7 @@ Another name for the [box default model](#box-default-model). The console shows 
 A client's ability to send requests off the appliance to an [external inference endpoint](#external-inference-endpoint).
 Egress denies by default: a new client cannot reach any endpoint until an operator enables
 [external inferencing](#external-inferencing) on the client's policy, or on the client itself when it overrides its
-policy. Usage labels this traffic **Egress**. Refer to
+policy. The console names this capability **External access**. Refer to
 [Manage a Client's Model Access](../how-to-guides/manage-client-model-access.md).
 
 ### Embedding
@@ -202,6 +214,14 @@ inputs by meaning rather than by exact wording. The appliance uses embeddings in
 The network location, expressed as a URL path, at which the appliance exposes a served model or an API. Each loaded
 model is exposed as an [OpenAI-compatible endpoint](#openai-compatible-api) at paths such as `/v1/chat/completions`.
 
+### Endpoint Default
+
+Usage limits stored on an [external inference endpoint](#external-inference-endpoint). They apply to a client only when
+neither the client nor its policy states a budget for that endpoint. A platform administrator sets them in the
+**Limits** section of the endpoint editor, with requests, tokens, or cost over an hour or day window. The endpoint row
+lists them after **endpoint default**. Refer to
+[Set Endpoint Default Limits](../how-to-guides/register-an-external-inference-endpoint.md#set-endpoint-default-limits).
+
 ### External Inference Endpoint
 
 An [egress](#egress) target outside the appliance, which a platform administrator sets up once for the whole appliance
@@ -209,7 +229,7 @@ under **Settings** > **External access** > **Ext. Inference Endpoints**. Three e
 OpenAI, and Gemini, and are not available until they are set up. Any other OpenAI-compatible host can be registered as
 an endpoint, such as a hosted router, a partner API, a second appliance, or an in-house inference server. A
 [policy](#policy) or a [client](#client) selects an endpoint that is already set up and never defines one. Its models
-appear in the routing picker as `<endpoint> / <model>`, and traffic to it is metered as egress. The host can
+appear in the routing picker as `<endpoint> / <model>`, and traffic to it is metered as external usage. The host can
 authenticate the appliance with a key, custom headers, or both, and can present a self-signed or private-CA certificate
 the appliance trusts individually. Refer to
 [Register an External Inference Endpoint](../how-to-guides/register-an-external-inference-endpoint.md).
@@ -416,6 +436,13 @@ installation completes. Refer to [Manage Cluster Infrastructure](../how-to-guide
 
 ## M
 
+### Management API
+
+The API on each appliance that you use to automate the operations of the [appliance console](#appliance-console), such
+as managing workspaces, clients, users, policies, models, and integrations. Requests use the console session cookie, not
+an [API token](#api-token). Refer to
+[PaletteAI Inference Launchpad Management API](/api/introduction#paletteai-inference-launchpad-management-api).
+
 ### Member
 
 A person or a group holding one [role](#role) in one [workspace](#workspace). A member's role is **Workspace
@@ -586,8 +613,12 @@ tokens (the number of tokens processed), and cost (the computed dollar spend). N
 Day windows reset at midnight UTC, and hour windows reset at the top of each UTC hour. Existing per-second and
 per-minute limits remain enforced until you remove them. There is no monthly window. When a client reaches a limit, the
 appliance rejects further requests with HTTP `429 Too Many Requests` until the window resets or an operator raises the
-ceiling. **Quota Usage** shows point-in-time utilization. **By Client** shows consumption over a selected data window.
-Refer to [Manage Client Quotas](../how-to-guides/manage-client-quotas.md) and
+ceiling. For an external endpoint, **On exceed** can serve the request on a local model instead. For one external
+endpoint, the appliance checks the client budget, then the policy budget, then the
+[endpoint default](#endpoint-default), and applies the first budget it finds. **Quota Usage** shows point-in-time
+utilization. **By Client** shows consumption over a selected data window. Refer to
+[Quota Precedence](../explanation/clients-and-quotas.md#quota-precedence),
+[Manage Client Quotas](../how-to-guides/manage-client-quotas.md), and
 [View Client Usage](../how-to-guides/view-client-usage.md).
 
 ## R
@@ -666,9 +697,9 @@ Refer to [System Prompts](../explanation/architecture.md#system-prompts) and
 A routing overlay that governs which model handles a client's requests when the request names a model by name or alias.
 The card lives on each client's **Routing** tab, alongside the [semantic routing](#semantic-routing) card. The Tier map
 is also set on the **Routing** step of a [policy](#policy), and a client follows its policy's Tier map unless it has its
-own. Each row maps an alias prefix to a Model and attaches a Thinking directive. A row whose Model is set to
-[Use Semantic Router Rules](#use-semantic-router-rules) hands the alias to the semantic router instead of settling it in
-the Tier map. Refer to [Routing Behavior](../explanation/routing-behavior.md) and
+own. Each row maps an alias prefix to a Model, and a row that names a model also sets its reasoning depth. A row whose
+Model is set to [Use Semantic Router Rules](#use-semantic-router-rules) hands the alias to the semantic router instead
+of settling it in the Tier map. Refer to [Routing Behavior](../explanation/routing-behavior.md) and
 [Manage a Client's Model Access](../how-to-guides/manage-client-model-access.md).
 
 ### Token and Tokenization
@@ -689,9 +720,8 @@ window. The appliance meters input tokens, output tokens, and derived cost for e
 ### Use Semantic Router Rules
 
 The special picker value on a [Tier map](#tier-map) row's Model column that hands the alias to the
-[semantic routing](#semantic-routing) rules instead of settling the request in the Tier map. The rule that answers takes
-the alias's Thinking directive as its inherited reasoning depth. Refer to
-[Routing Behavior](../explanation/routing-behavior.md#what-reaches-the-semantic-router).
+[semantic routing](#semantic-routing) rules instead of settling the request in the Tier map. The rule that answers sets
+the reasoning depth. Refer to [Routing Behavior](../explanation/routing-behavior.md#what-reaches-the-semantic-router).
 
 ## V
 
