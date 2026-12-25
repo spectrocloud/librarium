@@ -37,7 +37,7 @@ Mermaid diagrams are rendered client-side and produce layout shifts
 /*
 Hide Cookie Consent banner
 */
-#SeersCMPBannerMainBar {
+syrenis-cmp-banner {
   display: none !important;
 }
 
