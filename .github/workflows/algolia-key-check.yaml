@@ -1,0 +1,47 @@
+# Checks that the Algolia DocSearch key embedded in the published docs bundle at docs.spectrocloud.com
+# is search-only. The key is public by design, so any ACL beyond `search` exposes index metadata or
+# settings to anonymous visitors (DOC-3683). The check reads the key from the live bundle and probes
+# the Algolia API with read-only requests, so it needs no secrets; it only posts to Slack on failure.
+#
+# The daily release workflow runs the same script against the build output before uploading it. This
+# workflow catches changes that happen between releases, such as an edited key ACL or a search key
+# whose validity window has lapsed.
+#
+# It supports on-demand execution using the workflow_dispatch event.
+
+name: Algolia Search Key Check
+
+on:
+  schedule:
+    - cron: '0 13 * * 1' # Mondays at 13:00 UTC
+  workflow_dispatch:
+
+concurrency:
+  group: algolia-key-check
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  check-key:
+    name: Check Algolia Search Key
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Check Algolia Search Key
+        run: bash scripts/check-algolia-key.sh --live
+
+      - name: Slack Notification on Failure
+        if: ${{ failure() }}
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
+        env:
+          SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
+          SLACK_USERNAME: "spectromate"
+          SLACK_ICON_EMOJI: ":robot_panic:"
+          SLACK_COLOR: "danger"
+          SLACKIFY_MARKDOWN: true
+          ENABLE_ESCAPES: true
+          SLACK_MESSAGE: "The Algolia Search Key Check for `${{ github.repository }}` failed. The public DocSearch key may have more than the search ACL, or its validity window may have lapsed. [View details](${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }})."
