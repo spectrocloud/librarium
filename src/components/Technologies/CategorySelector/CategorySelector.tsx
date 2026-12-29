@@ -14,8 +14,18 @@ export default function CategorySelector({ categories, selected = "all", selectC
         <div
           className={`${styles.selectorCard} ${selected === category ? styles.isSelected : ""}`}
           key={index}
+          role="button"
+          tabIndex={0}
+          aria-pressed={selected === category}
           onClick={() => {
             selectCategory(category);
+          }}
+          onKeyDown={(event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              // Stop the Space key from scrolling the page.
+              event.preventDefault();
+              selectCategory(category);
+            }
           }}
         >
           {category.split("_").join(" ")}

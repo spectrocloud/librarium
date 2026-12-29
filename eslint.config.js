@@ -1,4 +1,6 @@
+const path = require("node:path");
 const js = require("@eslint/js");
+const { includeIgnoreFile } = require("@eslint/compat");
 const globals = require("globals");
 const tsPlugin = require("@typescript-eslint/eslint-plugin");
 const tsParser = require("@typescript-eslint/parser");
@@ -6,7 +8,6 @@ const reactPlugin = require("eslint-plugin-react");
 const jsxA11yPlugin = require("eslint-plugin-jsx-a11y");
 const promisePlugin = require("eslint-plugin-promise");
 const nPlugin = require("eslint-plugin-n");
-const mdxPlugin = require("eslint-plugin-mdx");
 const prettierConfig = require("eslint-config-prettier");
 const { FlatCompat } = require("@eslint/eslintrc");
 
@@ -19,6 +20,10 @@ const tsRecommendedTypeCheckedRules = tsPlugin.configs["recommended-type-checked
 const tsDisableTypeCheckedRules = tsPlugin.configs["disable-type-checked"].rules;
 
 module.exports = [
+  // Skip everything Git ignores (build output, generated API docs, local tooling),
+  // so a local run lints the same files as CI.
+  includeIgnoreFile(path.resolve(__dirname, ".gitignore")),
+
   // Ignore patterns (replaces .eslintignore)
   {
     ignores: [
@@ -29,14 +34,19 @@ module.exports = [
       "sidebar.js",
       "docusaurus.config.js",
       "*.config.js",
+      // Swizzled components
       "src/theme/SchemaItem/index.js",
       "src/theme/CodeBlock/**",
+      "**/DocSidebarItem/**",
       "**/*.test.tsx",
       "**/*.test.ts",
       "**/*.test.js",
       "**/*.test.jsx",
       "**/__mocks__/**",
       "jest.setup.ts",
+      // Lint the same file types as before the flat config migration
+      // (.js, .jsx, .ts, .tsx). ESLint 9 would otherwise pick up .mjs and .cjs.
+      "**/*.{mjs,cjs}",
     ],
   },
 
@@ -45,6 +55,12 @@ module.exports = [
 
   // Promise best practices for all files
   promisePlugin.configs["flat/recommended"],
+  {
+    rules: {
+      // The last then() in a chain often only sets state, so it has nothing to return.
+      "promise/always-return": ["error", { ignoreLastCallback: true }],
+    },
+  },
 
   // Base language options and globals for all files
   {
@@ -63,8 +79,7 @@ module.exports = [
     },
   },
 
-  // Import validation scoped to source files only
-  // (MDX docs use Docusaurus module aliases that can't be statically resolved)
+  // Import validation scoped to source files only.
   // languageOptions.ecmaVersion is pinned to 2020 because FlatCompat injects
   // ecmaVersion: 2018 from plugin:import/recommended, which breaks optional chaining.
   ...compat.extends("plugin:import/recommended").map((c) => ({
@@ -75,6 +90,26 @@ module.exports = [
       ecmaVersion: 2020,
     },
   })),
+
+  // These import rules flag styles this codebase uses on purpose, such as one
+  // icon per import line and the default imports of clsx and axios.
+  {
+    files: ["src/**/*.{js,jsx,ts,tsx}", "plugins/**/*.js", "utils/**/*.{js,ts}"],
+    rules: {
+      "import/no-duplicates": "off",
+      "import/no-named-as-default": "off",
+      "import/no-named-as-default-member": "off",
+    },
+  },
+
+  // TypeScript already checks that named imports exist, and the import plugin
+  // cannot see type-only exports, so import/named reports false positives.
+  {
+    files: ["src/**/*.{ts,tsx}", "utils/**/*.ts"],
+    rules: {
+      "import/named": "off",
+    },
+  },
 
   // React and accessibility rules scoped to source files
   {
@@ -94,28 +129,6 @@ module.exports = [
   {
     files: ["src/**/*.{js,jsx,ts,tsx}"],
     ...jsxA11yPlugin.flatConfigs.recommended,
-  },
-
-  // MDX flat config — enables MDX parsing and linting for docs content
-  mdxPlugin.flat,
-
-  // Disable rules that produce false positives in documentation MDX.
-  // MDX components are provided via MDXProvider (no per-file imports needed),
-  // and Docusaurus module aliases make import paths unresolvable statically.
-  {
-    files: ["**/*.{md,mdx}"],
-    rules: {
-      "react/jsx-no-undef": "off",
-      "no-undef": "off",
-      "no-unused-expressions": "off",
-      "import/no-unresolved": "off",
-      "import/no-duplicates": "off",
-      "import/namespace": "off",
-      "import/named": "off",
-      "import/default": "off",
-      "import/no-named-as-default": "off",
-      "import/no-named-as-default-member": "off",
-    },
   },
 
   // TypeScript files — type-checked linting
@@ -175,9 +188,17 @@ module.exports = [
       ecmaVersion: 2020,
       globals: nPlugin.configs["flat/recommended"].languageOptions.globals,
     },
+    settings: {
+      // Plugins require TypeScript sources, such as src/constants/packs.ts,
+      // which Docusaurus loads at build time.
+      n: { tryExtensions: [".js", ".json", ".node", ".ts"] },
+    },
     rules: {
       ...nPlugin.configs["flat/recommended"].rules,
       "n/no-unpublished-require": "off",
+      // The Makefile reads these scripts' exit codes (5 and 7) to fall back
+      // to cached data, so process.exit() is part of the build contract.
+      "n/no-process-exit": "off",
     },
   },
 

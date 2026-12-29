@@ -13,6 +13,8 @@ const customMdxComponents = {
     const fetchpriority = isEagerLoading ? "high" : "auto";
 
     return (
+      // The alt text comes from the Markdown image through the spread props.
+      // eslint-disable-next-line jsx-a11y/alt-text
       <img
         className="markdown-image"
         {...props}
