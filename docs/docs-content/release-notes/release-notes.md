@@ -21,6 +21,30 @@ tags: ["release-notes"]
 
 #### Breaking Changes {#breaking-changes-4.11.0}
 
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12190 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13136 -->
+
+- To improve security, Palette now validates webhook URLs when you create or update a webhook. Palette rejects URLs that
+  include user credentials, URLs whose hostname does not resolve unless Palette uses a proxy server, and URLs that point
+  to loopback, link-local (including cloud metadata), multicast, unspecified, or reserved addresses. Palette SaaS, both
+  multi-tenant and dedicated, also rejects private and carrier-grade NAT (CGNAT) addresses. Self-hosted Palette and
+  Palette VerteX accept private and CGNAT addresses. Rejected requests fail with an HTTP 400 response and the
+  `InvalidParam` error code. Palette does not validate existing webhooks until you update them. Before you create or
+  update a webhook, check that its URL meets the
+  [URL requirements](../clusters/cluster-management/health-alerts.md#url-requirements).
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-12190 -->
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13136 -->
+
+- To improve security, the cluster settings and project macro Palette [API endpoints](/api/introduction) now check that
+  the caller has the required permission on the project in the request path. This applies to
+  `GET /v1/projects/{uid}/preferences/clusterSettings`,
+  `PUT /v1/projects/{uid}/preferences/clusterSettings/nodesAutoRemediationSetting`, and the `POST` and `PUT` methods on
+  `/v1/projects/{uid}/macros`. Requests from callers without the required permission on that project fail with an HTTP
+  403 response, or with an HTTP 404 response when the project is not visible to the caller. For the cluster settings
+  endpoints, requests with a `ProjectUid` header that differs from the project UID in the path also fail with an HTTP
+  403 response. Updating existing project macros requires the `macro.update` permission.
+
 <!-- https://spectrocloud.atlassian.net/browse/PEM-12525 -->
 <!-- https://spectrocloud.atlassian.net/browse/PEM-13139 -->
 
