@@ -1,23 +1,17 @@
 const path = require("node:path");
 const js = require("@eslint/js");
-const { includeIgnoreFile } = require("@eslint/compat");
+const { includeIgnoreFile, fixupPluginRules } = require("@eslint/compat");
 const globals = require("globals");
-const tsPlugin = require("@typescript-eslint/eslint-plugin");
-const tsParser = require("@typescript-eslint/parser");
+const tseslint = require("typescript-eslint");
 const reactPlugin = require("eslint-plugin-react");
 const jsxA11yPlugin = require("eslint-plugin-jsx-a11y");
+const { importX } = require("eslint-plugin-import-x");
 const promisePlugin = require("eslint-plugin-promise");
 const nPlugin = require("eslint-plugin-n");
 const prettierConfig = require("eslint-config-prettier");
-const { FlatCompat } = require("@eslint/eslintrc");
 
-const compat = new FlatCompat({ baseDirectory: __dirname });
-
-// Extract rules from legacy @typescript-eslint configs (not yet flat-config-native)
-const tsEslintRecommendedRules = tsPlugin.configs["eslint-recommended"].overrides[0].rules;
-const tsRecommendedRules = tsPlugin.configs["recommended"].rules;
-const tsRecommendedTypeCheckedRules = tsPlugin.configs["recommended-type-checked"].rules;
-const tsDisableTypeCheckedRules = tsPlugin.configs["disable-type-checked"].rules;
+const typeScriptFiles = ["**/*.{ts,tsx}"];
+const importCheckedFiles = ["src/**/*.{js,jsx,ts,tsx}", "plugins/**/*.js", "utils/**/*.{js,ts}"];
 
 module.exports = [
   // Skip everything Git ignores (build output, generated API docs, local tooling),
@@ -45,8 +39,10 @@ module.exports = [
       "**/__mocks__/**",
       "jest.setup.ts",
       // Lint the same file types as before the flat config migration
-      // (.js, .jsx, .ts, .tsx). ESLint 9 would otherwise pick up .mjs and .cjs.
+      // (.js, .jsx, .ts, .tsx). ESLint would otherwise pick up .mjs and .cjs.
       "**/*.{mjs,cjs}",
+      // Vendor snippet, copied from FullStory as is.
+      "static/scripts/fullstory.js",
     ],
   },
 
@@ -79,42 +75,39 @@ module.exports = [
     },
   },
 
-  // Import validation scoped to source files only.
-  // languageOptions.ecmaVersion is pinned to 2020 because FlatCompat injects
-  // ecmaVersion: 2018 from plugin:import/recommended, which breaks optional chaining.
-  ...compat.extends("plugin:import/recommended").map((c) => ({
-    ...c,
-    files: ["src/**/*.{js,jsx,ts,tsx}", "plugins/**/*.js", "utils/**/*.{js,ts}"],
-    languageOptions: {
-      ...c.languageOptions,
-      ecmaVersion: 2020,
-    },
-  })),
+  // Import validation scoped to source files only
+  { ...importX.flatConfigs.recommended, files: importCheckedFiles },
 
   // These import rules flag styles this codebase uses on purpose, such as one
   // icon per import line and the default imports of clsx and axios.
   {
-    files: ["src/**/*.{js,jsx,ts,tsx}", "plugins/**/*.js", "utils/**/*.{js,ts}"],
+    files: importCheckedFiles,
     rules: {
-      "import/no-duplicates": "off",
-      "import/no-named-as-default": "off",
-      "import/no-named-as-default-member": "off",
+      "import-x/no-duplicates": "off",
+      "import-x/no-named-as-default": "off",
+      "import-x/no-named-as-default-member": "off",
     },
   },
 
   // TypeScript already checks that named imports exist, and the import plugin
-  // cannot see type-only exports, so import/named reports false positives.
+  // cannot see type-only exports, so import-x/named reports false positives.
   {
     files: ["src/**/*.{ts,tsx}", "utils/**/*.ts"],
     rules: {
-      "import/named": "off",
+      "import-x/named": "off",
     },
   },
 
-  // React and accessibility rules scoped to source files
+  // React and accessibility rules scoped to source files.
+  // eslint-plugin-react 7.37.5 calls rule APIs that ESLint 10 removed, so
+  // fixupPluginRules() restores them. Remove the wrapper, and the plugin's
+  // "overrides" entry in package.json, once it releases ESLint 10 support.
   {
     files: ["src/**/*.{js,jsx,ts,tsx}"],
     ...reactPlugin.configs.flat.recommended,
+    plugins: {
+      react: fixupPluginRules(reactPlugin),
+    },
     settings: {
       react: { version: "detect" },
     },
@@ -123,33 +116,28 @@ module.exports = [
       "react/prop-types": "off",
       // CSS modules (.module.css) and Docusaurus module aliases cannot be
       // resolved statically — disable rather than require a complex webpack config.
-      "import/no-unresolved": "off",
+      "import-x/no-unresolved": "off",
     },
   },
+  // eslint-plugin-jsx-a11y 6.10.2 runs on ESLint 10 as is, but declares support
+  // only up to ESLint 9, so package.json overrides its peer range.
   {
     files: ["src/**/*.{js,jsx,ts,tsx}"],
     ...jsxA11yPlugin.flatConfigs.recommended,
   },
 
   // TypeScript files — type-checked linting
+  ...tseslint.configs.recommendedTypeChecked.map((config) => ({ ...config, files: typeScriptFiles })),
   {
-    files: ["**/*.{ts,tsx}"],
+    files: typeScriptFiles,
     languageOptions: {
-      parser: tsParser,
       parserOptions: {
-        ecmaFeatures: { jsx: true, experimentalObjectRestSpread: true },
-        ecmaVersion: 2020,
-        sourceType: "module",
+        ecmaFeatures: { jsx: true },
         project: "./tsconfig.eslint.json",
+        tsconfigRootDir: __dirname,
       },
     },
-    plugins: {
-      "@typescript-eslint": tsPlugin,
-    },
     rules: {
-      ...tsEslintRecommendedRules,
-      ...tsRecommendedRules,
-      ...tsRecommendedTypeCheckedRules,
       "@typescript-eslint/no-explicit-any": "off",
       "@typescript-eslint/no-unsafe-assignment": "off",
       "@typescript-eslint/no-unused-vars": [
@@ -164,14 +152,6 @@ module.exports = [
           ignoreRestSiblings: true,
         },
       ],
-    },
-  },
-
-  // Disable type-checked rules for plain JS/JSX files
-  {
-    files: ["**/*.{js,jsx}"],
-    rules: {
-      ...tsDisableTypeCheckedRules,
     },
   },
 

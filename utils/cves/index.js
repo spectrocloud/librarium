@@ -53,13 +53,12 @@ ${body}
 async function getSecurityBulletins(payload) {
   const limit = 300;
   const maxIterations = 1000;
-  let results = [];
 
   try {
     let request = await callRateLimitAPI(() =>
       api.post(`https://dso.teams.spectrocloud.com/v1/advisories?limit=${limit}`, payload)
     );
-    results = request.data.advisories;
+    let results = request.data.advisories;
     let iteration = 0;
     while (request.data.continue && iteration < maxIterations) {
       iteration++;

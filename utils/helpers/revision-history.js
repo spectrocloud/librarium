@@ -40,7 +40,7 @@ function generateRevisionHistory(revisions) {
  * @returns {string} - A human-readable description of the revision
  */
 function getItemDescription(revisedField, revisedFrom, revisedTo) {
-  let itemDescription = "";
+  let itemDescription;
 
   revisedField = revisedField.replace(/(\r\n|\n|\r)/gm, "");
   revisedFrom = revisedFrom.replace(/(\r\n|\n|\r)/gm, "");

@@ -392,9 +392,7 @@ function parseUpgradePaths(html, report) {
       if (!currentInstall && lastHeading) report.unknownHeadings.add(lastHeading);
       continue;
     }
-    let tableEl = null;
-    if (tag === "table") tableEl = el;
-    else tableEl = $(el).find("table").get(0) || null;
+    const tableEl = tag === "table" ? el : $(el).find("table").get(0) || null;
     if (!tableEl) continue;
     if (!currentInstall) {
       // A table with no install context is discarded. Inside the auto-managed range

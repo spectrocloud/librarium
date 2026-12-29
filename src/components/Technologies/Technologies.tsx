@@ -41,7 +41,6 @@ export default function Technologies({ data, repositories }: TechnologiesProps) 
 
   const filteredTechCards = useMemo(() => {
     const selectedFiltersKeys = Object.keys(selectedFilters) as (keyof SelectedFilters)[];
-    let filteredCards: FrontMatterData[] = [];
     const conditions = selectedFiltersKeys.reduce(
       (acc: ((techCard: FrontMatterData) => boolean)[], key) => {
         const selectedFiltersValue = selectedFilters[key];
@@ -86,7 +85,7 @@ export default function Technologies({ data, repositories }: TechnologiesProps) 
       [] as ((techCard: FrontMatterData) => boolean)[]
     );
 
-    filteredCards = data.filter((card) => {
+    let filteredCards: FrontMatterData[] = data.filter((card) => {
       if (conditions.length) {
         return conditions.every((condition) => condition(card));
       } else {
