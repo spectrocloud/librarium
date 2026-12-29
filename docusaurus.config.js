@@ -307,8 +307,6 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
-            template: "api.mustache",
-            // Customize API MDX with mustache template
             hideSendButton: true,
           },
         },
