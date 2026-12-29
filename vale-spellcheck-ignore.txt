@@ -8,4 +8,5 @@ docs/docs-content/vertex/system-management/feature-flags.md:59:8:Vale.Spelling:D
 docs/docs-content/vertex/system-management/feature-flags.md:61:8:Vale.Spelling:Did you really mean 'elasticloadbalancing'?
 docs/docs-content/vertex/system-management/feature-flags.md:62:8:Vale.Spelling:Did you really mean 'cloudformation'?
 docs/docs-content/vertex/system-management/feature-flags.md:64:8:Vale.Spelling:Use 'SSM' instead of 'ssm'.
-docs/products/paletteai-inference-launchpad/reference/usage-metrics-reference.md:144:11:Vale.Spelling:Did you really mean 'tok'?
+docs/products/paletteai-inference-launchpad/how-to-guides/register-an-external-inference-endpoint.md:69:37:Vale.Spelling:Did you really mean 'reqs'?
+docs/products/paletteai-inference-launchpad/reference/usage-metrics-reference.md:149:11:Vale.Spelling:Did you really mean 'tok'?

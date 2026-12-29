@@ -96,6 +96,9 @@ the steps and generates an environment block for `bash`, `zsh`, or PowerShell. F
 - To keep Claude Code connected in new terminals and IDEs, refer to
   [Persist Claude Code Configuration](./persist-claude-code-configuration.md).
 
+- To stop the Claude Code tools on your machine from reaching the internet when external inferencing is off, refer to
+  [Disable Claude Code Outbound Tools](./disable-claude-code-outbound-tools.md).
+
 - To connect the Claude Desktop app, refer to
   [Use PaletteAI Inference Launchpad with Claude Desktop](./use-claude-desktop.md).
 

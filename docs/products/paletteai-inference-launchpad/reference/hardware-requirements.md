@@ -73,10 +73,10 @@ select it. Refer to
 The OS boot drive is an SSD, and the data pool uses NVMe drives only. Spinning disks are not supported. Storage has two
 roles.
 
-| **Role**      | **Devices**                                                        | **Contents**                                                                                                                   |
-| ------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------ |
-| OS boot drive | 500 GB SSD (minimum); two 800 GB SSD drives in RAID1 (recommended) | Operating system, plus a system partition for the Piraeus system storage pool used at cluster bootstrap.                       |
-| Data pool     | 1x 8 TB NVMe (minimum); 4x 8 TB NVMe (recommended)                 | Piraeus storage pool for the model-weights and KV cache volumes; striped across the data drives when more than one is present. |
+| **Role**      | **Devices**                                                        | **Contents**                                                                                                                                                                                                                                                                                      |
+| ------------- | ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| OS boot drive | 500 GB SSD (minimum); two 800 GB SSD drives in RAID1 (recommended) | Operating system, plus a system partition for the Piraeus system storage pool used at cluster bootstrap.                                                                                                                                                                                          |
+| Data pool     | 1x 8 TB NVMe (minimum); 4x 8 TB NVMe (recommended)                 | Piraeus storage pool for the model-weights and KV cache volumes; striped across the data drives when more than one is present. The appliance also stores the uploaded content bundle on these drives, in the **Data volume group**. Local UI mounts the volume group at `/opt/data/spectrocloud`. |
 
 A single model artifact is large. For example, GLM 5.2 FP8 weights are approximately 750 GB. The Piraeus storage layer
 provisions a 1 TB volume for model weights and a 2 TB volume for the KV cache.

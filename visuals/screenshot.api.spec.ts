@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 import { extractSitemapPathnames, WaitForDocusaurusHydration } from "./utils";
 import excludeList from "./exclude.json";
 
-const siteUrl = "http://localhost:3000";
+const siteUrl = "http://127.0.0.1:3000";
 const sitemapPath = "build/sitemap.xml";
 const stylesheetPath = "visuals/screenshot.css";
 const stylesheet = fs.readFileSync(stylesheetPath).toString();

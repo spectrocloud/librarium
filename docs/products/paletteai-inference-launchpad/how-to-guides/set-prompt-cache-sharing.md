@@ -64,12 +64,12 @@ cache reads, refer to
 3. Select the **Policies** tab, and then select **Create Policy**. The **Create policy** wizard opens on the
    **Overview** step.
 
-4. Complete the **Overview**, **Quotas**, and **External access** steps.
+4. Complete the **Overview** and **External access** steps.
 
 5. On the **Cache sharing** step, in the **Prompt cache sharing** drop-down menu, select **Share within the workspace**
    or **Each client is isolated**, and then select **Next**.
 
-6. Complete the **Routing** step, and then select **Create policy**.
+6. Complete the **Model management**, **Routing**, and **Quotas** steps, and then select **Create policy**.
 
 7. Select the **Workspaces** tab.
 

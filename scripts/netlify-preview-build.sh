@@ -17,8 +17,8 @@
 # Branch deploys, the twice-daily builds of the version-* branches (refer to scripts/netlify.sh), always build the pack
 # pages, so they skip the checks in steps 1 and 2. Production (Release to Production) does not use this script.
 #
-# The Rspack persistent cache (node_modules/.cache/rspack, which Netlify restores between builds) is cleared when the
-# pack mode differs from the mode of the cached build. Refer to step 3.
+# The Rspack persistent cache (node_modules/.cache/rspack, which Netlify restores between builds) is used only by builds
+# without the pack pages, which clear it when it was saved with the pack pages on. Refer to step 3.
 #
 # GITHUB_READ_TOKEN, when set, authenticates the label lookup (5,000 instead of 60 GitHub API requests an hour).
 #
@@ -104,10 +104,11 @@ if [[ "$build_packs" == true ]]; then
   export DISABLE_PACKS_INTEGRATIONS=false
   log "Building the pack pages."
   # The pack pages take the build to the build machine's memory limit, 10.72 GiB (DOC 3452). Two changes keep it
-  # under: the Rspack persistent cache is off (read in docusaurus.config.js), which saves about 1.7 GiB while Rspack
-  # bundles, and the build runs in two processes (step 4). DOCUSAURUS_PERF_LOGGER, an undocumented Docusaurus variable,
-  # prints how long each build phase takes, so the log shows which phase a memory kill (exit code 137) happened in.
-  export DISABLE_RSPACK_PERSISTENT_CACHE=true
+  # under: the Rspack persistent cache is off (DOCUSAURUS_NO_PERSISTENT_CACHE, an undocumented Docusaurus variable read
+  # by Docusaurus itself; re-verify it on each Docusaurus upgrade), which saves about 1.7 GiB while Rspack bundles, and
+  # the build runs in two processes (step 4). DOCUSAURUS_PERF_LOGGER, also undocumented, prints how long each build
+  # phase takes, so the log shows which phase a memory kill (exit code 137) happened in.
+  export DOCUSAURUS_NO_PERSISTENT_CACHE=true
   export DOCUSAURUS_PERF_LOGGER=true
   log "The Rspack persistent cache is off, and build phase timings are on."
 else
@@ -117,27 +118,30 @@ fi
 
 # 3. The Rspack persistent cache. Its key covers the Docusaurus version, the theme aliases, and the contents of
 # docusaurus.config.js, but not DISABLE_PACKS_INTEGRATIONS. A cache saved with the pack pages on and reused with them
-# off, or the other way around, makes Rspack panic ("should mgm exist", exit code 134). Netlify saves the cache only
-# after a successful build, so a PR keeps failing until the cache is cleared. Record the pack mode next to the cache,
-# and clear the cache when the mode changes.
+# off makes Rspack panic ("should mgm exist", exit code 134). Netlify saves the cache only after a successful build, so
+# a PR keeps failing until the cache is cleared. Builds with the pack pages turn the cache off (step 2), so they never
+# read or write it. The other builds record packs-off next to the cache and clear the cache when the mode differs.
 cache_dir="${PACK_PREVIEW_CACHE_DIR:-node_modules/.cache/rspack}"
 mode_file="$(dirname "$cache_dir")/pack-preview-mode"
-if [[ "$build_packs" == true ]]; then mode="packs-on"; else mode="packs-off"; fi
-cached_mode=$(cat "$mode_file" 2>/dev/null) || true
-cached_mode="${cached_mode:-unknown}"
 dry_run=false
 [[ "${PACK_PREVIEW_DRY_RUN:-}" == "1" ]] && dry_run=true
 
-if [[ ! -d "$cache_dir" ]]; then
-  log "No Rspack persistent cache to reuse."
-elif [[ "$cached_mode" == "$mode" ]]; then
-  log "Reusing the Rspack persistent cache (${mode})."
-elif [[ "$dry_run" == true ]]; then
-  log "Dry run: would clear the Rspack persistent cache (cached build: ${cached_mode}, this build: ${mode})."
-elif rm -rf "$cache_dir"; then
-  log "Cleared the Rspack persistent cache (cached build: ${cached_mode}, this build: ${mode})."
+if [[ "$build_packs" == true ]]; then
+  log "The Rspack persistent cache is off for this build, so there is no cache to reuse or clear."
 else
-  log "Could not clear ${cache_dir}. If the build fails with \"should mgm exist\", retry the deploy without cache."
+  cached_mode=$(cat "$mode_file" 2>/dev/null) || true
+  cached_mode="${cached_mode:-unknown}"
+  if [[ ! -d "$cache_dir" ]]; then
+    log "No Rspack persistent cache to reuse."
+  elif [[ "$cached_mode" == "packs-off" ]]; then
+    log "Reusing the Rspack persistent cache (packs-off)."
+  elif [[ "$dry_run" == true ]]; then
+    log "Dry run: would clear the Rspack persistent cache (cached build: ${cached_mode})."
+  elif rm -rf "$cache_dir"; then
+    log "Cleared the Rspack persistent cache (cached build: ${cached_mode})."
+  else
+    log "Could not clear ${cache_dir}. If the build fails with \"should mgm exist\", retry the deploy without cache."
+  fi
 fi
 
 if [[ "$dry_run" == true ]]; then
@@ -145,7 +149,13 @@ if [[ "$dry_run" == true ]]; then
   exit 0
 fi
 
-mkdir -p "$(dirname "$mode_file")" && echo "$mode" >"$mode_file"
+# Record packs-off only when the cache is gone or already packs-off. If the clear above failed, leave the mode file
+# alone so the next build tries to clear the cache again instead of reusing it.
+if [[ "$build_packs" != true ]]; then
+  if [[ ! -d "$cache_dir" || "$cached_mode" == "packs-off" ]]; then
+    mkdir -p "$(dirname "$mode_file")" && echo "packs-off" >"$mode_file"
+  fi
+fi
 
 # 4. Every build runs Docusaurus twice. Rspack keeps the memory it used to bundle the site (about 8 GiB) until its
 # process exits, and static site generation needs more on top. A preview without the pack pages still went over the
@@ -153,7 +163,7 @@ mkdir -p "$(dirname "$mode_file")" && echo "$mode" >"$mode_file"
 # (DOCUSAURUS_EXIT_AFTER_BUNDLING). The second process loads the site again, which reuses the pack data that the first
 # one saved in .docusaurus/packs-integrations/, skips bundling, and generates the static pages from the bundle in build/
 # (DOCUSAURUS_SKIP_BUNDLING). It sets the same NODE_OPTIONS and GENERATE_SOURCEMAP as the build script in package.json.
-# Both variables are in Docusaurus 3.9.2 (lib/commands/build/buildLocale.js).
+# Both variables are in Docusaurus 3.10.2 (lib/commands/build/buildLocale.js).
 log "Step 1 of 2: loading the site and bundling it, then exiting (DOCUSAURUS_EXIT_AFTER_BUNDLING)."
 DOCUSAURUS_EXIT_AFTER_BUNDLING=true npm run build
 rc=$?

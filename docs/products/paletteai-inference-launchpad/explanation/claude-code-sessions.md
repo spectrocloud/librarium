@@ -3,18 +3,19 @@ sidebar_label: "Claude Code Sessions"
 title: "Claude Code Sessions"
 description:
   "Where Claude Code reads its PaletteAI Inference Launchpad configuration, which tools reach the appliance, how auto
-  mode safety checks run, and what a session on the appliance does not include."
+  mode safety checks run, what a session on the appliance does not include, and what a deny rule blocks."
 hide_table_of_contents: false
 sidebar_position: 8.5
 tags: ["paletteai-inference-launchpad", "explanation", "claude-code"]
-keywords: ["launchpad", "ai", "claude code", "ide", "vs code", "environment variables", "auto mode", "connectors"]
+keywords:
+  ["launchpad", "ai", "claude code", "ide", "vs code", "environment variables", "auto mode", "connectors", "deny rule"]
 ---
 
 Claude Code is a coding agent. You run it as the `claude` command in a terminal, or through its extensions for VS Code
 and other integrated development environments (IDEs). It can send its requests to a PaletteAI Inference Launchpad
 appliance instead of Anthropic's hosted API. This page explains where Claude Code reads its configuration and why a
 setup in one terminal does not reach your IDE. It also covers which tools reach the appliance, how auto mode safety
-checks run, and what a session on the appliance does not include.
+checks run, what a session on the appliance does not include, and what a deny rule blocks.
 
 ## Where Claude Code Reads Its Configuration
 
@@ -91,6 +92,14 @@ do not appear.
 The claude.ai connectors load in Claude Code again after you switch back to your Anthropic account. For the steps, refer
 to
 [Switch Back to Your Anthropic Account](../how-to-guides/persist-claude-code-configuration.md#switch-back-to-your-anthropic-account).
+
+## What a Deny Rule Blocks
+
+A deny rule in a Claude Code settings file is not a firewall. It blocks only the Claude Code tools that it names. A host
+firewall or a proxy can block all outbound traffic from your machine.
+
+For the steps to deny the tools, refer to
+[Disable Claude Code Outbound Tools](../how-to-guides/disable-claude-code-outbound-tools.md).
 
 ## Next Steps
 
