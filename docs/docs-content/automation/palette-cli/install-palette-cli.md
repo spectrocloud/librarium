@@ -68,7 +68,7 @@ palette version
 <!-- palette-cli-version-output -->
 
 ```shell hideClipboard
-Palette CLI version: 4.9.30
+Palette CLI version: 4.9.32
 ```
 
 ## Next Steps
