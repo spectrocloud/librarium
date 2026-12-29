@@ -3,6 +3,7 @@ import React from "react";
 import CodeBlock from "@theme/CodeBlock";
 import clsx from "clsx";
 import { createDescription } from "docusaurus-theme-openapi-docs/lib/markdown/createDescription";
+import { getQualifierMessage } from "docusaurus-theme-openapi-docs/lib/markdown/schema";
 import { guard } from "docusaurus-theme-openapi-docs/lib/markdown/utils";
 import ReactMarkdown from "react-markdown";
 import rehypeRaw from "rehype-raw";
@@ -56,7 +57,9 @@ function SchemaItem({
     </div>
   ));
 
-  const renderQualifierMessage = guard(qualifierMessage, (message) => (
+  // OpenAPI theme 5.2.0 no longer passes qualifierMessage; generate it from the schema when absent.
+  const effectiveQualifierMessage = qualifierMessage ?? (schema ? getQualifierMessage(schema) : undefined);
+  const renderQualifierMessage = guard(effectiveQualifierMessage, (message) => (
     <div>
       <ReactMarkdown children={createDescription(message)} rehypePlugins={[rehypeRaw]} />
     </div>
