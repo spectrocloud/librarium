@@ -137,12 +137,84 @@ Additionally, usage metrics for individual nodes and node conditions are accessi
 
 ## Application Services
 
-Palette enables quick access to the application services installed on the Kubernetes clusters by providing a link to
-those on the management console. These include the applications and services deployed through Palette and the ones
-deployed through any other means. Services are monitored on an ongoing basis, and all services of the type LoadBalancer
-or NodePort are displayed on the management console.
+Palette displays links to the applications that run on a cluster in the **Services** row of the cluster **Overview**
+tab. The links include applications that you deploy through Palette and applications that you deploy by other means.
+Palette checks the cluster for changes on an ongoing basis and builds the links from the following Kubernetes resources.
 
-![Cluster Update Details](/cluster_services.webp "#width=500px")
+<!-- REVIEW (needs confirmation, Engineering): confirm that ExternalName links appear only when the cluster has another link, and whether that is intended. -->
+
+| Resource                       | Condition for a Link                                                                                                         | Link Address                                                                |
+| ------------------------------ | ---------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------- |
+| Service of type `LoadBalancer` | The Service has an IP address or a hostname in `status.loadBalancer.ingress`.                                                | The load balancer IP address or hostname, with each `port` in `spec.ports`. |
+| Service of type `NodePort`     | The Service is in a namespace other than `kube-system`, and at least one node in the `Ready` state has an IP address.        | The IP address of a `Ready` node, with each `nodePort` in `spec.ports`.     |
+| Ingress                        | A rule has an `http` section and a host. A rule without a host uses the IP address or hostname of the Ingress load balancer. | One link for each host and path in the rule.                                |
+| Service of type `ExternalName` | The cluster has at least one link from another resource in this table.                                                       | The `spec.externalName` hostname, with each `port` in `spec.ports`.         |
+
+Links on port `443` use HTTPS, and links on every other port use HTTP. Links on ports `80` and `443` leave out the port
+number. Ingress links use port `443` when the Ingress lists the host in `spec.tls`, and port `80` otherwise.
+
+![The Services row on the cluster Overview tab](/cluster_services.webp "#width=500px")
+
+### Add a Link to an Application
+
+Palette does not detect applications that the cluster exposes in other ways, such as an application that you expose
+through the [Spectro Proxy](../integrations/spectro-proxy.mdx) pack. To add a link for one of these applications, add a
+Service of type `ExternalName` to your cluster profile.
+
+1. Add a manifest layer to your cluster profile. Refer to
+   [Add a Manifest](../profiles/cluster-profiles/create-cluster-profiles/create-addon-profile/create-manifest-addon.md)
+   for guidance.
+
+2. Add the following Service to the manifest.
+
+   ```yaml
+   apiVersion: v1
+   kind: Service
+   metadata:
+     name: <service-name>
+     namespace: <namespace>
+   spec:
+     type: ExternalName
+     externalName: <application-hostname>
+     ports:
+       - name: https
+         port: 443
+         protocol: TCP
+   ```
+
+   Replace `<service-name>` with the name to display in the **Services** row, `<namespace>` with any namespace on the
+   cluster, and `<application-hostname>` with the hostname that users open in their browser. For an HTTP link, set
+   `port` to `80`.
+
+   <!-- REVIEW (needs confirmation, Engineering): confirm the public hostname format for an frpEndpoints entry on SaaS and self-hosted Palette. -->
+
+   If you expose the application through the `frpEndpoints` parameter of the Spectro Proxy pack, set
+   `<application-hostname>` to `<endpoint-name>-<cluster-uid>.<proxy-domain>`.
+
+3. Apply the updated cluster profile to your cluster. Refer to
+   [Update a Cluster](./cluster-management/cluster-updates.md) for guidance.
+
+4. From the left main menu, select **Clusters**, and select your cluster. On the **Overview** tab, check that the
+   **Services** row displays a link for your application.
+
+### Troubleshoot Missing Links
+
+If a link does not appear in the **Services** row, check the following causes.
+
+- A `LoadBalancer` Service does not have an IP address or a hostname yet. Run
+  `kubectl get service <service-name> --namespace <namespace>` and check whether the `EXTERNAL-IP` column displays
+  `<pending>`.
+
+- A `NodePort` Service is in the `kube-system` namespace. Palette does not display `NodePort` Services from this
+  namespace.
+
+- No node in the `Ready` state has an IP address, so Palette cannot build `NodePort` links.
+
+- An Ingress has no `http` rules, has only a default backend, or has a rule without a host before the Ingress load
+  balancer receives an address.
+
+- The cluster has only `ExternalName` Services. Palette displays `ExternalName` links only when the cluster has at least
+  one link from a `LoadBalancer` Service, a `NodePort` Service, or an Ingress.
 
 ## Troubleshooting
 
