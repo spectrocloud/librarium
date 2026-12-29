@@ -51,12 +51,26 @@ Use the authorization token in the `Authorization` header to make API requests.
 
 ## Refresh Authorization Token
 
-To refresh the authorization token, use the `v1/auth/refresh` endpoint with a GET request. Palette does not issue a
-separate refresh token.
+To refresh the authorization token, use the `v1/auth/refresh` endpoint with a POST request and provide your current
+authorization token in the request body. Palette does not issue a separate refresh token.
+
+:::warning
+
+The `GET /v1/auth/refresh/{token}` endpoint, which takes the authorization token in the URL path, is deprecated. Update
+any scripts and integrations that call the deprecated endpoint to use `POST /v1/auth/refresh` instead. Refer to the
+[Deprecations](../../release-notes/announcements.md#deprecations) table for the removal timeline.
+
+:::
+
+The following example shows how to refresh the authorization token.
 
 ```bash
-curl --location 'https://api.spectrocloud.com/v1/auth/refresh/<authorization-token>' \
---header 'Accept: application/json'
+curl --location 'https://api.spectrocloud.com/v1/auth/refresh' \
+--header 'Content-Type: application/json' \
+--header 'Accept: application/json' \
+--data-raw '{
+  "token": "<authorization-token>"
+}'
 ```
 
 Replace `<authorization-token>` with your current authorization token.
@@ -64,21 +78,16 @@ Replace `<authorization-token>` with your current authorization token.
 The response contains a new authorization token, which is valid for the tenant's session timeout from the time of the
 refresh. Use the new authorization token in the `Authorization` header to make API requests.
 
-You cannot refresh an expired token. If your token has expired, request a new one. Refer to
-[Acquire Authorization Token](#acquire-authorization-token).
-
-The following example shows how to refresh the authorization token. The token in the URL is shortened.
-
-```bash hideClipboard
-curl --location 'https://api.spectrocloud.com/v1/auth/refresh/eyJhbGc..........' \
---header 'Accept: application/json'
-```
+The following example shows the response to a refresh request. The token in the response is shortened.
 
 ```json hideClipboard
 {
   "Authorization": "eyJhbGc.........."
 }
 ```
+
+You cannot refresh an expired token. If your token has expired, request a new one. Refer to
+[Acquire Authorization Token](#acquire-authorization-token).
 
 ## Authorization Tokens and Passkeys
 
