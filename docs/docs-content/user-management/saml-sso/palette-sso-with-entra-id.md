@@ -517,8 +517,8 @@ This section describes how to enable Entra ID SSO authentication to access a Kub
     You are matching the out-of-the-box Kubernetes roles _cluster-admin_, _admin_, _view_, and _edit_ to the Entra ID
     groups you created in the previous steps. Members of the Entra ID group will be assigned the corresponding
     Kubernetes role. For example, members of the Entra ID group `k8s_cluster_admins` will be assigned the Kubernetes
-    role `cluster-admin`. You can change the YAML and use _roleBindings_ to assign roles to specific namespaces versus
-    using a _clusterRoleBinding_ to assign roles to the entire cluster.
+    role `cluster-admin`. You can change the YAML and use `roleBindings` to assign roles to specific namespaces versus
+    using a `clusterRoleBinding` to assign roles to the entire cluster.
 
 11. Click on **Confirm & Create** to proceed with the cluster profile creation. Click on **Next** to proceed to the
     **Review** step.

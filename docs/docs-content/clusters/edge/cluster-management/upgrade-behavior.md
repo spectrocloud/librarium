@@ -60,9 +60,9 @@ Updates in the OS or Kubernetes layers can trigger different upgrade behaviors d
 
 ### OS Layer
 
-| Repave                 | Reboot                                                                                                                                                                                                                                                                                                                                                                                                                                         | Service Restart | No-op                                                                                                                                                                                                                                                                                      |
-| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| - `options.system.uri` | - `stages.rootfs.*` <br/> - `stages.initramfs.*`<br/> - `stages.boot.*`<br/> - `stages.fs.*`<br/> - `stages.network.*`<br/> - `stages.after-install.*`<br/> - `stages.after-install-chroot.*`<br/> - `stages.after-upgrade.*`<br/> - `stages.after-upgrade-chroot.*`<br/> - `stages.after-reset.*`<br/> - `stages.after-reset-chroot.*`<br/> - `stages.before-install.*`<br/> - `stages.before-upgrade.*`<br/> - `stages.before-reset.*` <br/> | None.           | - `pack.*`<br/> - `providerCredentials.*`<br/> - `options.system.registry`<br/> - `options.system.repo`<br/> - `options.system.k8sDistribution`<br/> - `options.system.osName`<br/> - `options.system.peVersion`<br/> - `options.system.customTag`<br/> - `options.system.osVersion` <br/> |
+| Repave                 | Reboot                                                                                                                                                                                                                                                                                                                                                                                                                                         | Service Restart | No-op                                                                                                                                                                                                                                                                                                                                    |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| - `options.system.uri` | - `stages.rootfs.*` <br/> - `stages.initramfs.*`<br/> - `stages.boot.*`<br/> - `stages.fs.*`<br/> - `stages.network.*`<br/> - `stages.after-install.*`<br/> - `stages.after-install-chroot.*`<br/> - `stages.after-upgrade.*`<br/> - `stages.after-upgrade-chroot.*`<br/> - `stages.after-reset.*`<br/> - `stages.after-reset-chroot.*`<br/> - `stages.before-install.*`<br/> - `stages.before-upgrade.*`<br/> - `stages.before-reset.*` <br/> | None.           | - `pack.*`<br/> - `providerCredentials.*`<br/> - `options.system.registry`<br/> - `options.system.repo`<br/> - `options.system.k8sDistribution`<br/> - `options.system.osName`<br/> - `options.system.peVersion`<br/> - `options.system.customTag`<br/> - `options.system.osVersion` <br/> - `options.system.upgradeTimeoutMinutes`<br/> |
 
 :::warning
 
@@ -123,3 +123,107 @@ Do not change to a different storage pack after provisioning a cluster. You can 
 pack, but if you want to use a different storage pack altogether, we recommend you create another cluster.
 
 :::
+
+## Upgrade Order
+
+When a cluster profile update changes the OS, Kubernetes, network, or storage layer of an Edge cluster, the Palette
+agent upgrades the infrastructure layers before the add-on layers. Each step applies only if the update changes that
+layer. The upgrade proceeds in the following order.
+
+1. The Palette agent applies OS and Kubernetes changes to one node at a time, starting with the control plane nodes,
+   followed by the worker nodes. Worker pools with **Skip worker node update** enabled keep their current OS and
+   Kubernetes versions. Refer to [Node Upgrades](#node-upgrades) and
+   [Decoupled Control Plane and Worker Node Upgrades](#decoupled-control-plane-and-worker-node-upgrades) for more
+   information.
+
+2. After all nodes finish their upgrade, the Palette agent upgrades the network layer and waits for its workloads to
+   roll out.
+
+3. The Palette agent upgrades the storage layer and waits for its workloads to roll out.
+
+4. The Palette agent upgrades the add-on layers of the cluster profile. Refer to [Add-on Layers](#add-on-layers) for
+   more information.
+
+### Node Upgrades
+
+The Palette agent upgrades one node at a time. After a node finishes its upgrade, the agent waits at least 2 minutes, so
+that a node that reboots has time to go offline. The agent then waits for the node to report a `Ready` status before it
+upgrades the next node. Together, the two waits prevent a second control plane node from starting its upgrade while the
+previous one is still restarting, and add at least 2 minutes to the upgrade for each node in the cluster.
+
+If a node does not report a `Ready` status within 30 minutes of finishing its upgrade, the Palette agent continues with
+the next node.
+
+In a cluster with more than one control plane node, when the Palette agent upgrades the control plane node that holds
+the cluster's virtual IP (VIP) address, kube-vip moves the VIP to another control plane node. Requests to the Kubernetes
+API server through the VIP might briefly fail while the VIP moves. How long the move takes depends on the kube-vip
+leader election parameters (`vip_leaseduration`, `vip_renewdeadline`, and `vip_retryperiod`). Refer to
+[Publish Cluster Services with Kube-vip](../networking/kubevip.md#default-values) for the default values.
+
+### Add-on Layers
+
+While the infrastructure layers upgrade, the Palette agent holds the add-on layers, so that it does not deploy add-on
+packs on the previous infrastructure.
+
+If the infrastructure layers are still upgrading 2 hours after the upgrade starts, the Palette agent stops holding the
+add-on layers and upgrades them. If you set the `system.upgradeTimeoutMinutes` parameter of the OS layer to more than
+120 minutes, the agent holds the add-on layers for that long instead. Refer to
+[Configure the OS Upgrade Timeout](./os-upgrade-timeout.md) for more information.
+
+The Palette agent applies updates that change only add-on layers without waiting.
+
+## Decoupled Control Plane and Worker Node Upgrades
+
+Edge Native clusters that use Palette eXtended Kubernetes Edge (PXK-E) or Canonical Kubernetes support upgrading the
+control plane independently from worker pools. You can enable the **Skip worker node update (Optional)** toggle on
+individual worker pools to defer their Kubernetes upgrade while the control plane advances. This decouples worker
+upgrades from control plane upgrades, which lets you move the control plane forward, for example to apply a security
+patch, without repaving worker nodes. It also reduces the number of worker upgrades needed to cross several Kubernetes
+minor versions.
+
+:::info
+
+Decoupled control plane and worker node upgrades are supported for PXK-E and Canonical Kubernetes only. K3s and RKE2
+clusters are not supported.
+
+:::
+
+Support also depends on how the cluster is managed.
+
+| **Cluster management**        | **Support**                                                              |
+| ----------------------------- | ------------------------------------------------------------------------ |
+| Connected (centrally managed) | Supported. Configure the toggle in Palette.                              |
+| Locally managed, airgapped    | Supported. Configure the toggle in Local UI or through the Local UI API. |
+
+When a cluster profile update bumps the Kubernetes version, the control plane and any worker pools that do not have
+**Skip worker node update** enabled are upgraded. Worker pools with the toggle enabled are skipped and stay at their
+current Kubernetes version. Control plane nodes are always upgraded to the Kubernetes and OS versions declared in the
+cluster profile, and are upgraded one at a time.
+
+A skipped worker pool can still be updated on Day-2 for other node configuration changes, such as taints and labels. Its
+Kubernetes and OS versions stay unchanged.
+
+The Kubernetes [N-3 minor version skew](https://kubernetes.io/releases/version-skew-policy/) is enforced. If a profile
+update would push a worker pool more than three minor versions behind the control plane, the update is rejected and the
+profile is not applied to the cluster. Disable the toggle on the affected pools first.
+
+Scale-up is not permitted while the toggle is enabled. Scale-up requests on a pool with the toggle enabled are rejected,
+whether initiated manually or by the cluster autoscaler, because a new node cannot honor the pool's pinned Kubernetes
+version. To expand capacity, create a new worker pool and add Edge hosts to it instead.
+
+### Upgrade a Skipped Worker Pool
+
+To sync the Kubernetes version of a skipped worker pool with the current Kubernetes control plane version, disable the
+**Skip worker node update** toggle on that pool.
+
+:::danger
+
+Disabling **Skip worker node update** triggers a repave of the worker pool. Ensure you are ready to repave before
+disabling the toggle.
+
+:::
+
+For configuration details, refer to
+[Skip Worker Node Update](../../../clusters/cluster-management/node-pool.md#skip-worker-node-update). For step-by-step
+instructions to trigger the upgrade, refer to
+[Trigger Worker Node Upgrade](../../../clusters/cluster-management/cluster-updates.md#trigger-worker-node-upgrade).

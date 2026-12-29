@@ -10,6 +10,35 @@ tags: ["edge"]
 You can update existing local clusters in a locally managed Edge host from Local UI by uploading a new cluster profile
 version. This guide explains how to update an existing cluster in Local UI.
 
+:::info
+
+The **Upload Configuration** flow described on this page is available in agent mode and in appliance mode on Edge hosts
+with an [`applianceType`](../../edge-configuration/installer-reference.md) of `palette` or `vertex`. On appliance hosts
+with an `applianceType` of `paletteai`, `vertexai`, `vm-launchpad`, `vm-launchpad-vertex`, `ai-launchpad`, or
+`ai-launchpad-vertex`, Local UI hides the cluster configuration upload option. To update these appliances, upload a new
+content bundle from the [Content](./upload-content-bundle.md) page and redeploy the cluster.
+
+:::
+
+## Kubernetes Version Limits
+
+Local UI rejects a cluster update that changes the Kubernetes version in either of the following ways:
+
+- The update moves Kubernetes more than one minor version ahead of the version last applied to the cluster. For example,
+  an update from 1.32 to 1.34 is rejected.
+
+- After a successful upgrade, the update moves Kubernetes back to a lower minor version than the version running on the
+  control plane nodes. For example, after an upgrade from 1.33 to 1.34 finishes, an update back to 1.33 is rejected.
+
+If an uploaded configuration crosses either limit, the **Configuration** tab displays an error, and Local UI disables
+**Update** so that you cannot apply the change. These limits apply to every Kubernetes distribution and to airgapped
+clusters. To upgrade by more than one minor version, upload a cluster profile version for each minor version in turn,
+and let each update finish before you upload the next one.
+
+If you automate cluster updates through the [Edge Management API](/api/introduction/#edge-management-api),
+`PUT /v1/edge-mgmt/cluster/{clusterName}` returns an HTTP 400 response with the `K8sMultiMinorUpgradeNotSupported` or
+`K8sDowngradeAfterUpgradeNotSupported` error code.
+
 ## Prerequisites
 
 - Network access to the Edge device’s IP and port where Local UI is exposed. The default port is 5080.
@@ -64,6 +93,31 @@ version. This guide explains how to update an existing cluster in Local UI.
 
    :::
 
+## Deferred Worker Node Upgrades
+
+On a locally managed cluster that uses Palette eXtended Kubernetes Edge (PXK-E) or Canonical Kubernetes, you can defer
+the Kubernetes upgrade of individual worker pools while the control plane advances. Enable the **Skip worker node update
+(Optional)** toggle on a worker pool, and an update that raises the Kubernetes version upgrades the control plane and
+any pool without the toggle, while pools with the toggle stay at their current version. K3s and RKE2 clusters are not
+supported.
+
+This is useful when you upgrade through more than one Kubernetes minor version, one update at a time, because it reduces
+how many times worker nodes repave.
+
+Two constraints apply while the toggle is enabled.
+
+- A pool cannot fall more than three minor Kubernetes versions behind the control plane. An update that would exceed the
+  skew is rejected and is not applied to the cluster. Disable the toggle on the affected pools first.
+
+- Scale-up on that pool is rejected, because a new node cannot honor the pool's pinned Kubernetes version. To add
+  capacity, create a new worker pool and add Edge hosts to it.
+
+Disabling the toggle repaves the pool to the control plane's Kubernetes version, so make sure you are ready to repave
+before you disable it.
+
+For the full behavior, refer to
+[Decoupled Control Plane and Worker Node Upgrades](../../cluster-management/upgrade-behavior.md#decoupled-control-plane-and-worker-node-upgrades).
+
 ## Validate
 
 1. Log in to Local UI.
@@ -71,3 +125,6 @@ version. This guide explains how to update an existing cluster in Local UI.
 2. From the left **Main Menu**, select **Cluster**.
 
 3. Verify that your cluster is in the **Running** status.
+
+4. Verify that no **OS upgrade failed** banner appears at the top of the page. If the banner appears, refer to
+   [OS Upgrade Fails and Edge Host Rolls Back to Previous Image](../../../../troubleshooting/edge/edge.md#scenario---os-upgrade-fails-and-edge-host-rolls-back-to-previous-image).

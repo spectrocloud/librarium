@@ -30,7 +30,9 @@ You can use any OCI-compliant registry as the primary registry. Palette provides
 configuration with [Zot](https://zotregistry.dev) and [Harbor](https://goharbor.io/). For central Edge clusters, a
 primary registry can still help you reduce network bandwidth usage and protect against outages.
 
-For more information, refer to [Deploy Cluster with Primary Registry](./deploy-primary-registry.md).
+For more information, refer to [Deploy Cluster with Primary Registry](./deploy-primary-registry.md). To upgrade an
+existing cluster so that the in-cluster Zot primary registry rotates its TLS certificate automatically, refer to
+[Enable Automatic TLS Certificate Rotation on the Zot Primary Registry](./enable-zot-cert-rotation.md).
 
 ## Provider Image Registry
 
@@ -42,7 +44,9 @@ from the provider image registry specified in the OS pack of the cluster profile
 Palette supports downloading provider images from authenticated registries. If your cluster needs to download provider
 images from a authenticated registry, you need to provide the credentials to access the registry in the OS pack of the
 cluster profile. For more information, refer to
-[Deploy Cluster with a Private Provider Registry](./deploy-private-registry.md).
+[Deploy Cluster with a Private Provider Registry](./deploy-private-registry.md). To pull provider images from a private
+Amazon ECR repository using token authentication, refer to
+[Deploy Cluster with an Amazon ECR Provider Registry](./deploy-ecr-provider-registry.md).
 
 ## External Registry
 
@@ -64,7 +68,9 @@ another registry.
 If you want to use a private image registry for applications on your Edge cluster, you can instruct the Palette agent to
 download images from an _authenticated external registry_. You can specify an external registry in the `user-data` file
 used to build your Edge Installer ISO. For more information on how to deploy a cluster with an authenticated external
-registry, refer to [Deploy Cluster with a Private External Registry](./deploy-external-registry.md).
+registry, refer to [Deploy Cluster with a Private External Registry](./deploy-external-registry.md). To rotate the
+credentials or the CA certificate of an external registry on centrally managed Edge clusters, refer to
+[Rotate External Registry Credentials](./rotate-external-registry-credentials.md).
 
 ## Limitations
 

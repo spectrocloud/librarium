@@ -7,9 +7,12 @@ sidebar_position: 30
 tags: ["release-notes"]
 ---
 
-This page lists breaking changes introduced across Palette and Palette VerteX releases. Use this list as guidance for
-upgrading dedicated SaaS or [self-hosted Palette](../enterprise-version/enterprise-version.md) and
+This page lists breaking changes introduced in Palette and Palette VerteX version 4.5 and later. Use this list as
+guidance for upgrading dedicated SaaS or [self-hosted Palette](../enterprise-version/enterprise-version.md) and
 [Palette VerteX](../vertex/vertex.md) installations.
+
+PaletteAI VM Launchpad has its own release versions, so this page does not list its breaking changes. For those, refer
+to the PaletteAI VM Launchpad entries in the [Release Notes](./release-notes.md).
 
 :::warning
 

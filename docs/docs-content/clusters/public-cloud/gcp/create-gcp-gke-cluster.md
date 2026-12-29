@@ -16,6 +16,10 @@ to create a Kubernetes cluster that is deployed to GKE and that Palette manages.
 
 - GPU machine types cannot be used to configure node pools.
 
+- New GKE clusters use the Regular release channel by default, which supports Kubernetes 1.34 and later. To deploy an
+  earlier Kubernetes version, set a different release channel at the cluster level with a
+  [CAPI override](../../../architecture/override-capi-properties/gcp-capi-override-reference.md#cluster-level-1).
+
 ## Prerequisites
 
 Ensure the following requirements are met before you attempt to deploy a cluster to GCP.
@@ -75,10 +79,11 @@ Ensure the following requirements are met before you attempt to deploy a cluster
 
 9. Fill out the following parameters, and click **Next** when you are done.
 
-   | Parameter   | Description                                                   |
-   | ----------- | ------------------------------------------------------------- |
-   | **Project** | The project to which the cluster belongs.                     |
-   | **Region**  | Choose the desired GCP region in which to deploy the cluster. |
+   | Parameter                                      | Description                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+   | ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+   | **Project**                                    | The project to which the cluster belongs.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+   | **Region**                                     | Choose the desired GCP region in which to deploy the cluster.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+   | **Override Cluster API cluster configuration** | Enable if you want to provide custom Cluster API manifests in YAML format. This is an advanced option that allows you to customize the underlying CAPI objects used to provision and manage your cluster. When enabled, the **Update Cluster API cluster configuration** option becomes available. Click this button to view the YAML code editor drawer, where you can provide your override configuration. Review the [Override CAPI Properties](../../../architecture/override-capi-properties/override-capi-properties.md) documentation to learn more about this feature. |
 
 10. The Node configuration page is where you can specify the availability zones (AZ), instance types, disk size, and the
     number of nodes. Configure the worker node pool. The minimum number of CPUs and amount of memory depend on your
@@ -93,12 +98,22 @@ Ensure the following requirements are met before you attempt to deploy a cluster
 
     :::
 
-11. An optional taint label can be applied to a node pool during the cluster creation. You can edit the taint label on
-    existing clusters. Review the [Node Pool](../../cluster-management/node-pool.md) management page to learn more.
-    Toggle the **Taint** button to create a label.
+11. Enable **Override Cluster API node pool configuration (Optional)** if you want to provide custom Cluster API
+    manifests in YAML format. This is an advanced option that allows you to customize the underlying CAPI objects used
+    to provision and manage your node pool.
 
-12. Enable or disable node pool taints. If tainting is enabled, then you need to provide values for the following
-    parameters.
+    When enabled, the **Update Cluster API node pool configuration** option becomes available. Click this button to view
+    the YAML code editor drawer, where you can provide your override configuration.
+
+    Review the [Override CAPI Properties](../../../architecture/override-capi-properties/override-capi-properties.md)
+    documentation to learn more about this feature.
+
+12. If you want the node pool to run system pods only, click **Dedicate node pool for system pods**. Refer to
+    [Dedicated node pool for system pods](../../cluster-management/node-pool.md#dedicated-system-pod-pool) for more
+    information.
+
+13. To apply a [taint](../../cluster-management/taints.md) to the node pool, click **Add New Taint**. When adding a
+    taint, you need to provide values for the following parameters.
 
     | **Parameter** | **Description**                                                                                                                          |
     | ------------- | ---------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,17 +125,17 @@ Ensure the following requirements are met before you attempt to deploy a cluster
 
     | **Parameter**        | **Description**                                                                                                                                                      |
     | -------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-    | **NoSchedule**       | A pod that cannot tolerate the node taint and should not be scheduled to the node.                                                                                   |
+    | **NoSchedule**       | A pod that cannot tolerate the node taint will not be scheduled to the node.                                                                                         |
     | **PreferNoSchedule** | The system will avoid placing a non-tolerant pod to the tainted node but is not guaranteed.                                                                          |
     | **NoExecute**        | New pods that do not tolerate the taint will not be scheduled on the node, and existing pods on the node, if any, will be evicted if they do not tolerate the taint. |
 
-13. Click **Next** after configuring the node pool.
+14. Click **Next** after configuring the node pool.
 
-14. <PartialsComponent category="clusters" name="cluster-settings" />
+15. <PartialsComponent category="clusters" name="cluster-settings" />
 
-15. Select **Validate** to review your cluster configurations and settings.
+16. Select **Validate** to review your cluster configurations and settings.
 
-16. If no changes are needed, select **Finish Configuration** to deploy your cluster.
+17. If no changes are needed, select **Finish Configuration** to deploy your cluster.
 
 To monitor the status of your cluster deployment, from the left main menu, select **Clusters** and choose your cluster.
 The cluster **Overview** tab displays the status and health of your cluster, as well as deployment details. Use the

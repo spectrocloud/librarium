@@ -43,15 +43,12 @@ main configuration blocks:
 - `stylus`:
   [Palette agent parameters](../../../../clusters/edge/edge-configuration/installer-reference.md#palette-agent-parameters)
   that control aspects of the Edge host's configuration, such as networking, logging, services, users, and permissions.
-  The following configuration snippet specifies that the Edge device will be locally managed, and the
-  [Terminal User Interface (TUI)](../../../../clusters/edge/site-deployment/site-installation/initial-setup.md) will be
-  installed.
+  The following configuration snippet specifies that the Edge device is locally managed.
 
   ```shell
   #cloud-config
   stylus:
     managementMode: local
-    includeTui: true
   ```
 
 - `install`: The `install` block allows you to configure bind mounts, disk partitions, and post-installation actions
@@ -113,7 +110,9 @@ Check the available git tags.
 git tag --sort=v:refname
 ```
 
-Check out the newest available tag. This tutorial uses the tag `v4.8.8` as an example.
+Check out the CanvOS tag that corresponds to your Palette release. Refer to the
+[Edge Compatibility Matrix](/clusters/edge/edge-compatibility-matrix/) to identify the correct CanvOS, Stylus, and Edge
+host version. This tutorial uses the tag `v4.8.8` as an example.
 
 ```shell
 git checkout v4.8.8
@@ -140,7 +139,6 @@ cat << EOF > user-data
 #cloud-config
 stylus:
   managementMode: local
-  includeTui: true
 
 install:
   poweroff: true
@@ -179,7 +177,6 @@ example for both the username and password.
 #cloud-config
 stylus:
   managementMode: local
-  includeTui: true
 
 install:
   poweroff: true

@@ -150,8 +150,20 @@
               "$ref": "#/definitions/v1AcceptedResponseWithMessage"
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
           "500": {
             "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "503": {
+            "description": "Local Kubernetes API is not reachable; retry the request",
             "schema": {
               "$ref": "#/definitions/v1Error"
             }
@@ -492,6 +504,12 @@
               "$ref": "#/definitions/v1AcceptedResponseWithMessage"
             }
           },
+          "403": {
+            "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
           "500": {
             "description": "Internal server error",
             "schema": {
@@ -694,6 +712,133 @@
         ]
       }
     },
+    "/v1/edge-mgmt/cluster/update-lock": {
+      "get": {
+        "description": "Reports the cluster-profile update lock for this device: whether it is enabled at all, whether the gate is engaged or disengaged, and what profile update is waiting for a local unlock. stylus-operator engages the lock and re-engages it by itself once a rollout finishes; this device is the only place it can be taken off, and the only place it can be put back on by hand.\n",
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "Get the cluster-profile update lock state for this device",
+        "operationId": "v1ClusterUpdateLock",
+        "responses": {
+          "200": {
+            "description": "The update lock state",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateLockStatus"
+            }
+          },
+          "400": {
+            "description": "The update lock does not apply on this device",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      }
+    },
+    "/v1/edge-mgmt/cluster/update-lock/gate": {
+      "post": {
+        "description": "Works the update lock by hand: takes it off so the waiting profile applies on the next sync, or puts it back on to close a window that is already open. stylus-operator engages the lock and re-engages it by itself once a rollout finishes; these are the manual transitions, and this device is the only place either is reachable, because the Palette API has no equivalent and never will. Engaging re-locks only: it does not recall an update that has already been applied, and an update still rolling out continues. Asking for the gate the lock already has is not an error: that is a 200 carrying the state as it stands, and nothing is written, because restamping the transition would move the clock the operator's closing rule reads. Whether this call caused the state or found it is read from unlockedAt and engagedAt in the response, never from the status code.\n",
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "Take the cluster-profile update lock off, or put it back on",
+        "operationId": "v1ClusterUpdateLockGate",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1UpdateLockGate"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The gate state the lock now holds",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateLockStatus"
+            }
+          },
+          "400": {
+            "description": "The update lock is not enabled for this cluster",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "403": {
+            "description": "The logged-in user may not work the update lock",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "422": {
+            "description": "The gate is absent from the body, or is neither engaged nor disengaged",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      }
+    },
+    "/v1/edge-mgmt/cluster/update-lock/held-profile": {
+      "get": {
+        "description": "Reports the cluster-profile templates behind a held update on this device: the profile hubble is serving while the lock holds it, in the same shape the archive endpoints serve, so the Local UI reviews a held update the way it reviews an uploaded configuration. The profile in force is not repeated here — it comes from the applications endpoint. Nothing held is a 200 with an empty heldProfile, not a 404. It is a separate path from the lock status on purpose: the status is polled every ten seconds and stays small, while this payload is fetched on demand when the operator asks to review the held update. Available only on this device, like the other lock operations.\n",
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "Get the cluster-profile templates behind a held update",
+        "operationId": "v1ClusterUpdateLockHeldProfile",
+        "responses": {
+          "200": {
+            "description": "The held profile and the profile in force, or pending false when nothing is held",
+            "schema": {
+              "$ref": "#/definitions/v1UpdateLockHeldProfile"
+            }
+          },
+          "400": {
+            "description": "The update lock does not apply on this device",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      }
+    },
     "/v1/edge-mgmt/cluster/{clusterName}": {
       "put": {
         "description": "Updates a cluster with the provided cluster configuration",
@@ -726,6 +871,12 @@
               "$ref": "#/definitions/v1AcceptedResponseWithMessage"
             }
           },
+          "400": {
+            "description": "Bad request",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
           "403": {
             "description": "Forbidden",
             "schema": {
@@ -734,6 +885,12 @@
           },
           "500": {
             "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "503": {
+            "description": "Local Kubernetes API is not reachable; retry the request",
             "schema": {
               "$ref": "#/definitions/v1Error"
             }
@@ -778,6 +935,78 @@
           },
           "403": {
             "description": "Forbidden",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      }
+    },
+    "/v1/edge-mgmt/cluster/{clusterName}/machine-pools/{poolName}/hosts/{hostUid}/overrides": {
+      "put": {
+        "description": "Sets the taints and labels that apply to a single host, leaving the rest of the cluster\nconfiguration untouched. An empty taint list or label map clears them.\n",
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "Set the taints and labels for a single host",
+        "operationId": "v1SetHostOverrides",
+        "parameters": [
+          {
+            "type": "string",
+            "description": "Name of the cluster the host belongs to",
+            "name": "clusterName",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Name of the machine pool the host belongs to",
+            "name": "poolName",
+            "in": "path",
+            "required": true
+          },
+          {
+            "type": "string",
+            "description": "Uid of the host to configure",
+            "name": "hostUid",
+            "in": "path",
+            "required": true
+          },
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1EdgeNativeHostOverrides"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "(empty)",
+            "schema": {
+              "$ref": "#/definitions/v1AcceptedResponseWithMessage"
+            }
+          },
+          "400": {
+            "description": "Invalid input",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "404": {
+            "description": "Cluster, machine pool or host not found",
             "schema": {
               "$ref": "#/definitions/v1Error"
             }
@@ -1830,6 +2059,169 @@
             "description": "Internal server error",
             "schema": {
               "$ref": "#/definitions/v1Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      }
+    },
+    "/v1/edge-mgmt/edgehosts/current/data-volume-group": {
+      "put": {
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "Configure the data volume group from selected disks",
+        "operationId": "V1EdgeHostDataVolumeGroupUpdate",
+        "parameters": [
+          {
+            "description": "Disks to assemble into the data volume group.",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DataVolumeGroupRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The provisioned data volume group.",
+            "schema": {
+              "$ref": "#/definitions/v1DataVolumeGroupList"
+            }
+          },
+          "400": {
+            "description": "Bad request, invalid input",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "default": {
+            "description": "generic error response",
+            "schema": {
+              "$ref": "#/definitions/apiError"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      },
+      "delete": {
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "Delete the data volume group",
+        "operationId": "V1EdgeHostDataVolumeGroupDelete",
+        "parameters": [
+          {
+            "description": "Volume group to tear down.",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1DataVolumeGroupDeleteRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data volume group after deletion.",
+            "schema": {
+              "$ref": "#/definitions/v1DataVolumeGroupList"
+            }
+          },
+          "400": {
+            "description": "Bad request, invalid input",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "404": {
+            "description": "No matching data volume group",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "default": {
+            "description": "generic error response",
+            "schema": {
+              "$ref": "#/definitions/apiError"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      }
+    },
+    "/v1/edge-mgmt/edgehosts/current/data-volume-group/logical-volume/mount-point": {
+      "put": {
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "Set or clear the mount point of an existing logical volume",
+        "operationId": "V1EdgeHostLogicalVolumeMountPointUpdate",
+        "parameters": [
+          {
+            "description": "Logical volume and its new mount point.",
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1LogicalVolumeMountPointRequest"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The data volume groups after the change.",
+            "schema": {
+              "$ref": "#/definitions/v1DataVolumeGroupList"
+            }
+          },
+          "400": {
+            "description": "Bad request, invalid input",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "404": {
+            "description": "Volume group or logical volume not found",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "default": {
+            "description": "generic error response",
+            "schema": {
+              "$ref": "#/definitions/apiError"
             }
           }
         },
@@ -3056,6 +3448,82 @@
         ]
       }
     },
+    "/v1/edge-mgmt/network/management-interface": {
+      "get": {
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "Get the currently selected management interface and the candidate list",
+        "operationId": "V1ManagementInterface",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/v1ManagementInterface"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      },
+      "put": {
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "Set the management interface",
+        "operationId": "V1ManagementInterfaceUpdate",
+        "parameters": [
+          {
+            "name": "body",
+            "in": "body",
+            "required": true,
+            "schema": {
+              "$ref": "#/definitions/v1ManagementInterfaceUpdateRequest"
+            }
+          }
+        ],
+        "responses": {
+          "202": {
+            "description": "Accepted",
+            "schema": {
+              "$ref": "#/definitions/v1AcceptedResponseWithMessage"
+            }
+          },
+          "400": {
+            "description": "Bad Request",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "429": {
+            "description": "Too Many Requests",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "500": {
+            "description": "Internal Server Error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      }
+    },
     "/v1/edge-mgmt/network/vlans": {
       "get": {
         "description": "List VLAN interfaces",
@@ -3332,6 +3800,87 @@
         ]
       }
     },
+    "/v1/edge-mgmt/ui/widgets": {
+      "get": {
+        "description": "Returns all widget manifest.json files discovered under the Local UI widgets directory.\nEach entry includes a UI-relative path and the parsed manifest content exactly as stored.\nAsset paths inside the manifest (e.g. script, css) are relative to the manifest file's directory.\n",
+        "tags": [
+          "edge-mgmt"
+        ],
+        "summary": "List widget manifests",
+        "operationId": "v1ListUIWidgets",
+        "responses": {
+          "200": {
+            "description": "Widget manifests",
+            "schema": {
+              "$ref": "#/definitions/v1UiWidgets"
+            }
+          },
+          "500": {
+            "description": "Internal server error",
+            "schema": {
+              "$ref": "#/definitions/v1Error"
+            }
+          },
+          "default": {
+            "description": "generic error response",
+            "schema": {
+              "$ref": "#/definitions/apiError"
+            }
+          }
+        },
+        "security": [
+          {
+            "Authorization": []
+          }
+        ]
+      }
+    },
+    "/v1/eula": {
+      "get": {
+        "description": "Returns the agreement shipped on this host along with whether it still has to be accepted. Hosts that ship no agreement report required false with empty text. Cannot fail - the agreement is compiled into the build and an unusable acceptance record is treated as no acceptance.",
+        "tags": [
+          "eula"
+        ],
+        "summary": "Returns the EULA state for this host",
+        "operationId": "V1EulaGet",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/v1Eula"
+            }
+          }
+        }
+      },
+      "post": {
+        "description": "Records acceptance of the agreement currently shipped on this host. Takes no body - the accepted text is read server side. Idempotent, an existing record for the same text keeps its original timestamp.",
+        "tags": [
+          "eula"
+        ],
+        "summary": "Records acceptance of the EULA shipped on this host",
+        "operationId": "V1EulaAccept",
+        "responses": {
+          "200": {
+            "description": "OK",
+            "schema": {
+              "$ref": "#/definitions/v1Eula"
+            }
+          },
+          "409": {
+            "description": "This build ships no agreement, so there is nothing to accept",
+            "schema": {
+              "$ref": "#/definitions/v1BadRequest"
+            }
+          },
+          "500": {
+            "description": "Server Error",
+            "schema": {
+              "$ref": "#/definitions/v1InternalServerError"
+            }
+          }
+        }
+      }
+    },
     "/v1/ping": {
       "get": {
         "description": "Ping Service",
@@ -3353,12 +3902,7 @@
               "$ref": "#/definitions/apiError"
             }
           }
-        },
-        "security": [
-          {
-            "Authorization": []
-          }
-        ]
+        }
       }
     },
     "/v1/users/current": {
@@ -3652,7 +4196,8 @@
       "enum": [
         "arm64",
         "amd64"
-      ]
+      ],
+      "x-nullable": false
     },
     "v1Audit": {
       "description": "Audit response payload",
@@ -3850,7 +4395,8 @@
           "type": "string",
           "enum": [
             "dhcp",
-            "static"
+            "static",
+            "none"
           ]
         },
         "vlanID": {
@@ -3968,7 +4514,8 @@
           "type": "string",
           "enum": [
             "dhcp",
-            "static"
+            "static",
+            "none"
           ]
         },
         "vlanID": {
@@ -4019,6 +4566,11 @@
           "description": "Status of the bridge interface (up/down/applying/unknown)",
           "type": "string"
         },
+        "stpEnabled": {
+          "description": "Spanning Tree Protocol setting persisted for this bridge.\nAbsent (omitted from the response) means the user did not configure STP — the bridge runs without STP (legacy behavior).\ntrue / false reflect the explicit configured value.\n",
+          "type": "boolean",
+          "x-nullable": true
+        },
         "subnet": {
           "description": "Subnet mask (for static type)",
           "type": "string"
@@ -4028,7 +4580,8 @@
           "type": "string",
           "enum": [
             "dhcp",
-            "static"
+            "static",
+            "none"
           ]
         }
       }
@@ -4083,6 +4636,11 @@
             "type": "string"
           }
         },
+        "stpEnabled": {
+          "description": "Spanning Tree Protocol toggle for the bridge.\nOmit to keep the legacy \"no STP\" behavior (no STP= written to the netdev unit).\nSet to true to enable STP (recommended for any bridge with multiple members).\nSet to false to explicitly disable STP and acknowledge the loop risk.\n",
+          "type": "boolean",
+          "x-nullable": true
+        },
         "subnet": {
           "description": "Subnet mask (required for static type)",
           "type": "string"
@@ -4092,27 +4650,67 @@
           "type": "string",
           "enum": [
             "dhcp",
-            "static"
+            "static",
+            "none"
           ]
         }
       }
     },
     "v1CA": {
+      "description": "A certificate that may sign others. Every row in `certificates` uses this\nshape, whether it comes from the K8s CA tree (PCP-6579) or from the Local\nUI / mTLS / registry collectors (PE-9218). A row with no `childCerts` is a\nstandalone leaf.\n",
       "type": "object",
       "properties": {
+        "canAutoRenew": {
+          "description": "True when the appliance renews this certificate on its own, without\noperator action — the K8s CA tree via the scheduled renewal task, and\nmTLS leaves wherever the cert-manager reconcilers run (airgap or\nCanonical). False means renewal is the operator's job (Local UI\nserver cert, on-disk mTLS, in-cluster registry certs): the UI should\nrender those rows as manual renewal.\n",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "category": {
+          "description": "The specific certificate this row describes, narrowing `isK8s`.\nk8s: `k8s-cluster-ca`, `k8s-front-proxy-ca`, `k8s-etcd-ca`,\n`k8s-dqlite-ca` (Canonical on dqlite), `k8s-ca` (unrecognised bucket).\nnon-k8s: `localui-server`, `localui-ca`, `mtls-client`,\n`mtls-server`, `mtls-ca`, `registry-harbor`,\n`registry-harbor-ca`, `registry-zot`, `registry-zot-ca`.\n",
+          "type": "string"
+        },
         "childCerts": {
+          "description": "Certificates signed by this one — K8s CA leaves, or the leaves under\na non-k8s CA (root mTLS CA, Local UI CA, registry CA).\n",
           "type": "array",
           "items": {
             "$ref": "#/definitions/v1ChildCerts"
           }
         },
         "expirationDate": {
+          "description": "Timestamp in Go's `time.String()` layout, e.g.\n`2036-08-10 12:00:00 +0000 UTC` — the format this endpoint has\nemitted since PCP-6579. Empty when the source didn't carry an\nexpiry. Migration to RFC 3339 is deferred to the UI refactor.\n",
           "type": "string"
         },
+        "isCA": {
+          "description": "x509 basicConstraints CA — whether this certificate can sign others.\nRead from the parsed certificate, so it is authoritative where the\n`category` suffix and tree position are only heuristics. False when\nthe source gave no certificate to parse (K8s tree children,\ncert-manager rows); those are leaves by construction.\n",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "isK8s": {
+          "description": "True for the Kubernetes CA tree (PCP-6579). True for an mTLS certificate\nonly when `canAutoRenew` is true. False for the Local UI and in-cluster\nregistry certificates, and for mTLS certificates that nothing renews.\nFiltering the array on this field recovers the two groups; `category`\nnarrows further.\n",
+          "type": "boolean",
+          "x-omitempty": false
+        },
         "issueDate": {
+          "description": "Timestamp in Go's `time.String()` layout, e.g.\n`2026-08-10 12:00:00 +0000 UTC` — the format this endpoint has\nemitted since PCP-6579. Empty when the source didn't carry an\nissue date. Migration to RFC 3339 is deferred to the UI refactor.\n",
+          "type": "string"
+        },
+        "issuer": {
+          "description": "Signing authority (Issuer DN). Only meaningful on top-level rows;\non a nested child it is by definition the parent's subject, so it\nis omitted there.\n",
           "type": "string"
         },
         "name": {
+          "type": "string"
+        },
+        "nodeName": {
+          "description": "For per-node certs, the node it belongs to. On the K8s CA rows (which merge every node's view of one CA) it names the node whose instance is reported — the soonest-expiring one.",
+          "type": "string"
+        },
+        "scope": {
+          "description": "One of `cluster`, `per-node`, `per-service`.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Subject DN (the identity the cert was issued to). Empty on the K8s\ntree — the source secret doesn't carry a Subject DN today; the field\nis optional so upstream can enrich without an API break.\n",
           "type": "string"
         }
       }
@@ -4131,6 +4729,7 @@
       "type": "object",
       "properties": {
         "certificates": {
+          "description": "Every certificate the appliance reports, in one array. Holds the\nKubernetes CA tree (PCP-6579) followed by the Local UI, mTLS (per-node)\nand in-cluster registry certificates (PE-9218). `isK8s` is true for the\nKubernetes rows and for mTLS rows that renew automatically, and false\nfor all other rows.\nFilter the array on `isK8s` to get the two groups back; `category`\nnarrows further.\n",
           "type": "array",
           "items": {
             "$ref": "#/definitions/v1CA"
@@ -4141,22 +4740,56 @@
         },
         "needsRenewal": {
           "type": "boolean"
+        },
+        "statusThresholdDays": {
+          "description": "Days-before-expiry at which this appliance treats a certificate as\ndue for renewal. Sourced from the palette-edge-config ConfigMap, so\na consumer can render expiry against the same threshold the cluster\nrenews on rather than hardcoding its own.\n",
+          "type": "integer"
         }
       }
     },
     "v1ChildCerts": {
+      "description": "A certificate nested under the v1CA that signed it. Carries the same\ntriage fields as its parent, minus `issuer` (redundant with the\nparent's subject) and `childCerts` (the tree is one level deep).\n",
       "type": "object",
       "properties": {
-        "expirationDate": {
+        "canAutoRenew": {
+          "description": "Same meaning as the parent v1CA's `canAutoRenew`: true when the\nappliance renews this leaf on its own (K8s renewal task, cert-manager\nmTLS), false when renewal is the operator's job.\n",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "category": {
+          "description": "`k8s-child` for K8s CA tree leaves; the matching non-k8s leaf\ncategory (`localui-server`, `mtls-client`, `mtls-server`,\n`registry-harbor`, `registry-zot`) otherwise.\n",
           "type": "string"
         },
+        "expirationDate": {
+          "description": "Timestamp in Go's `time.String()` layout, e.g.\n`2036-08-10 12:00:00 +0000 UTC` — the format this endpoint has\nemitted since PCP-6579. Empty when the source didn't carry an\nexpiry. Migration to RFC 3339 is deferred to the UI refactor.\n",
+          "type": "string"
+        },
+        "isCA": {
+          "description": "x509 basicConstraints CA — whether this certificate can sign others.\nRead from the parsed certificate, so it is authoritative where the\n`category` suffix and tree position are only heuristics. False when\nthe source gave no certificate to parse (K8s tree children,\ncert-manager rows); those are leaves by construction.\n",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "isK8s": {
+          "description": "Same rule as the parent v1CA's `isK8s`. For an mTLS leaf it follows the\nleaf's own `canAutoRenew`, so it can differ from the parent.\n",
+          "type": "boolean",
+          "x-omitempty": false
+        },
         "issueDate": {
+          "description": "Timestamp in Go's `time.String()` layout, e.g.\n`2026-08-10 12:00:00 +0000 UTC` — the format this endpoint has\nemitted since PCP-6579. Empty when the source didn't carry an\nissue date. Migration to RFC 3339 is deferred to the UI refactor.\n",
           "type": "string"
         },
         "name": {
           "type": "string"
         },
         "nodeName": {
+          "type": "string"
+        },
+        "scope": {
+          "description": "One of `cluster`, `per-node`, `per-service`.",
+          "type": "string"
+        },
+        "subject": {
+          "description": "Subject DN. Left empty when not available from the source secret.",
           "type": "string"
         }
       }
@@ -4272,7 +4905,8 @@
           "type": "string"
         },
         "ipv4": {
-          "type": "string"
+          "type": "string",
+          "x-go-name": "IPV4"
         },
         "kernelVersion": {
           "type": "string"
@@ -4297,6 +4931,9 @@
         },
         "osImage": {
           "type": "string"
+        },
+        "upgradeStatus": {
+          "$ref": "#/definitions/v1EdgeHostUpgradeStatus"
         }
       }
     },
@@ -4374,7 +5011,8 @@
           "$ref": "#/definitions/v1Health"
         },
         "ipv4": {
-          "type": "string"
+          "type": "string",
+          "x-go-name": "IPV4"
         },
         "k8sVersion": {
           "type": "string"
@@ -4549,6 +5187,9 @@
           "items": {
             "$ref": "#/definitions/v1PackInfo"
           }
+        },
+        "tags": {
+          "type": "string"
         },
         "type": {
           "type": "string"
@@ -4785,11 +5426,122 @@
         }
       }
     },
+    "v1DataVolumeGroup": {
+      "description": "DataVolumeGroup is an LVM volume group assembled from operator-selected disks and the logical volumes carved from it.",
+      "type": "object",
+      "properties": {
+        "freeBytes": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "logicalVolumes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1LogicalVolume"
+          }
+        },
+        "members": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1VolumeGroupMember"
+          }
+        },
+        "name": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "status": {
+          "description": "Provisioning status of the volume group.",
+          "type": "string",
+          "enum": [
+            "Pending",
+            "Active",
+            "Failed"
+          ]
+        },
+        "statusMessage": {
+          "description": "Human-readable detail, populated when status is Failed.",
+          "type": "string"
+        }
+      }
+    },
+    "v1DataVolumeGroupDeleteRequest": {
+      "description": "DataVolumeGroupDeleteRequest tears down a data volume group by name.",
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "force": {
+          "description": "If true, proceed even if the logical volume is mounted or busy (lazy unmount).",
+          "type": "boolean"
+        },
+        "name": {
+          "description": "Name of the volume group to delete; must match the current data volume group.",
+          "type": "string"
+        },
+        "wipeDisks": {
+          "description": "If true, also remove the partitions created for the group (making the disks reusable) after removing LVM metadata.",
+          "type": "boolean"
+        }
+      }
+    },
+    "v1DataVolumeGroupList": {
+      "description": "DataVolumeGroupList is the set of data volume groups on the edge host.",
+      "type": "object",
+      "properties": {
+        "dataVolumeGroups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DataVolumeGroup"
+          }
+        }
+      }
+    },
+    "v1DataVolumeGroupRequest": {
+      "description": "DataVolumeGroupRequest is the desired storage layout - the volume groups to create-or-extend and the logical volumes to carve from them.",
+      "type": "object",
+      "required": [
+        "volumeGroups"
+      ],
+      "properties": {
+        "volumeGroups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1VolumeGroupRequest"
+          }
+        }
+      }
+    },
     "v1Disk": {
       "description": "Disk is the specification of the disks on the edge host.",
       "type": "object",
       "properties": {
         "controller": {
+          "type": "string"
+        },
+        "driveType": {
+          "description": "Drive category as reported by the host, e.g. \"SSD\" or \"HDD\".",
+          "type": "string"
+        },
+        "freeBytes": {
+          "description": "Unpartitioned (unclaimed) bytes on the disk not in any partition - the OS install disk's free tail, or the whole device for an empty data disk.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "inUse": {
+          "description": "True if the disk already carries partitions (a filesystem or volume).",
+          "type": "boolean"
+        },
+        "model": {
+          "description": "Disk model.",
+          "type": "string"
+        },
+        "name": {
+          "description": "Kernel device name, e.g. \"nvme0n1\".",
           "type": "string"
         },
         "partitions": {
@@ -4798,12 +5550,51 @@
             "$ref": "#/definitions/v1Partition"
           }
         },
+        "path": {
+          "description": "Device path, e.g. \"/dev/nvme0n1\". For display only; not stable across reboots.",
+          "type": "string"
+        },
+        "reservedBytes": {
+          "description": "Bytes on the disk already claimed by partitions (the OS install region or existing partitions).",
+          "type": "integer",
+          "format": "int64"
+        },
+        "role": {
+          "description": "Disk role - \"os\" for the Kairos install disk, \"data\" otherwise.",
+          "type": "string"
+        },
+        "selectable": {
+          "description": "True if the operator may add this disk to the data volume group. Always present.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "selectableReason": {
+          "description": "Why the disk is not selectable, e.g. \"already a member of volume group \\\"data\\\"\". Empty when selectable is true.",
+          "type": "string"
+        },
+        "serial": {
+          "description": "Disk serial number. Human-readable fallback identifier.",
+          "type": "string"
+        },
         "size": {
           "description": "Size in GB",
           "type": "integer",
           "format": "int32"
         },
+        "sizeBytes": {
+          "description": "Exact size of the disk in bytes.",
+          "type": "integer",
+          "format": "int64"
+        },
+        "stableId": {
+          "description": "Stable disk selector: the hardware WWN when available, otherwise the\nPCI by-path address (e.g. \"pci-0000:0c:00.0\"). Always populated and\nunique; use this to reference a disk in a data-volume-group request.\n",
+          "type": "string"
+        },
         "vendor": {
+          "type": "string"
+        },
+        "wwn": {
+          "description": "Stable hardware identifier for the disk (World Wide Name for SATA/SAS,\nEUI-64/NGUID for NVMe). Stable across reboots and controller reordering.\nMay be empty on virtualized disks; prefer stableId as the selector.\n",
           "type": "string"
         }
       }
@@ -4950,6 +5741,62 @@
         },
         "ntp": {
           "$ref": "#/definitions/v1NTP"
+        },
+        "upgradeStatus": {
+          "$ref": "#/definitions/v1EdgeHostUpgradeStatus"
+        }
+      }
+    },
+    "v1EdgeHostUpgradeStatus": {
+      "description": "OS upgrade outcome for the edge host, computed on-box.",
+      "type": "object",
+      "properties": {
+        "attemptedImage": {
+          "type": "string"
+        },
+        "attemptedK8sPack": {
+          "type": "string"
+        },
+        "attemptedOSPack": {
+          "type": "string"
+        },
+        "attemptedRevision": {
+          "type": "string"
+        },
+        "attemptedSystemUri": {
+          "type": "string"
+        },
+        "isFailure": {
+          "description": "True when state is an upgrade failure, so clients need not know every state.",
+          "type": "boolean"
+        },
+        "lastProbeTime": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "lastTransitionTime": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "reason": {
+          "type": "string"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "state": {
+          "type": "string",
+          "enum": [
+            "",
+            "Upgrading",
+            "Succeeded",
+            "RolledBack",
+            "Failed"
+          ]
         }
       }
     },
@@ -4991,6 +5838,15 @@
         "controlPlaneEndpoint": {
           "description": "ControlPlaneEndpoint is the control plane endpoint, which can be an IP or FQDN",
           "$ref": "#/definitions/v1EdgeNativeControlPlaneEndPoint"
+        },
+        "ipMode": {
+          "description": "IPMode is the address family mode of the cluster network.",
+          "type": "string"
+        },
+        "isTwoNodeCluster": {
+          "description": "Enable two-node high availability configuration (PostgreSQL-based instead of etcd)",
+          "type": "boolean",
+          "default": false
         },
         "ntpServers": {
           "description": "NTPServers is a list of NTP servers to use instead of the machine image's default NTP server list",
@@ -5065,6 +5921,13 @@
           "default": false,
           "x-omitempty": false
         },
+        "additionalLabels": {
+          "description": "Additional labels applied to this host's node only. These are merged with the labels declared on the machine pool, with the value here winning where both declare the same key.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
         "caCert": {
           "description": "CACert for TLS connections",
           "type": "string"
@@ -5073,6 +5936,13 @@
           "description": "HostAddress is a FQDN or IP address of the Host",
           "type": "string",
           "default": ""
+        },
+        "hostAddresses": {
+          "description": "HostAddresses holds all addresses of the host, primary first.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
         },
         "hostName": {
           "description": "Qualified name of host",
@@ -5115,6 +5985,13 @@
           },
           "x-omitempty": true
         },
+        "taints": {
+          "description": "Taints applied to this host's node only. A taint here replaces the machine pool taint sharing its key and effect.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Taint"
+          }
+        },
         "twoNodeCandidatePriority": {
           "description": "Set the edgehost candidate priority as primary or secondary, if the edgehost is nominated as two node candidate",
           "type": "string",
@@ -5122,6 +5999,26 @@
             "primary",
             "secondary"
           ]
+        }
+      }
+    },
+    "v1EdgeNativeHostOverrides": {
+      "description": "The taints and labels that apply to a single host, on top of its machine pool's",
+      "type": "object",
+      "properties": {
+        "additionalLabels": {
+          "description": "Additional labels applied to this host's node only, merged with the machine pool's",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "taints": {
+          "description": "Taints applied to this host's node only, replacing a machine pool taint with the same key and effect",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1Taint"
+          }
         }
       }
     },
@@ -5195,6 +6092,15 @@
           "type": "integer",
           "format": "int32"
         },
+        "skipK8sUpgrade": {
+          "description": "Controls whether this worker pool is upgraded along with the Control Plane.\n- enabled: The pool keeps its current Kubernetes version, so the Control Plane may not be upgraded to more than 3 minor versions ahead of it\n- disabled: The pool is upgraded to match the Control Plane Kubernetes version, so no version skew limit applies\n",
+          "type": "string",
+          "enum": [
+            "enabled",
+            "disabled"
+          ],
+          "x-omitempty": true
+        },
         "taints": {
           "description": "master or worker taints",
           "type": "array",
@@ -5239,6 +6145,27 @@
           "type": "string"
         },
         "ref": {
+          "type": "string"
+        }
+      }
+    },
+    "v1Eula": {
+      "description": "End user license agreement state for this host",
+      "type": "object",
+      "properties": {
+        "acceptedAt": {
+          "description": "Time at which the currently shipped text was accepted. Null when it has never been accepted, including when a previously accepted agreement has since changed",
+          "type": "string",
+          "format": "date-time",
+          "x-nullable": true
+        },
+        "required": {
+          "description": "Whether the agreement must be presented and accepted before proceeding. Always present. True only when this host ships an agreement whose text differs from the text last accepted here",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "text": {
+          "description": "The agreement text currently shipped on this host, empty when none ships. Returned even when acceptance is not required, so it stays viewable afterwards",
           "type": "string"
         }
       }
@@ -5512,6 +6439,12 @@
         "cpu": {
           "$ref": "#/definitions/v1CPU"
         },
+        "dataVolumeGroups": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1DataVolumeGroup"
+          }
+        },
         "disks": {
           "type": "array",
           "items": {
@@ -5721,6 +6654,85 @@
         }
       }
     },
+    "v1LogicalVolume": {
+      "description": "LogicalVolume is the single data logical volume carved from the data volume group.",
+      "type": "object",
+      "properties": {
+        "active": {
+          "type": "boolean"
+        },
+        "fileSystemType": {
+          "type": "string"
+        },
+        "mountPoint": {
+          "type": "string",
+          "x-omitempty": false
+        },
+        "name": {
+          "type": "string"
+        },
+        "path": {
+          "type": "string"
+        },
+        "sizeBytes": {
+          "type": "integer",
+          "format": "int64"
+        }
+      }
+    },
+    "v1LogicalVolumeMountPointRequest": {
+      "description": "LogicalVolumeMountPointRequest sets or clears the mount point of an existing logical volume.",
+      "type": "object",
+      "required": [
+        "volumeGroup",
+        "logicalVolume",
+        "mountPoint"
+      ],
+      "properties": {
+        "logicalVolume": {
+          "description": "Name of the logical volume to mount or unmount.",
+          "type": "string"
+        },
+        "mountPoint": {
+          "description": "New mount point, for example \"/opt/data/spectrocloud\". An empty string\nunmounts the volume and clears the mount point. The value must be an\nabsolute path and must not be a reserved system path.\n",
+          "type": "string"
+        },
+        "volumeGroup": {
+          "description": "Name of the volume group that holds the logical volume.",
+          "type": "string"
+        }
+      }
+    },
+    "v1LogicalVolumeRequest": {
+      "description": "LogicalVolumeRequest configures a logical volume carved from the volume group.",
+      "type": "object",
+      "properties": {
+        "extents": {
+          "description": "Proportional size passed to lvcreate -l, e.g. \"100%FREE\" (the default) to consume the group.",
+          "type": "string"
+        },
+        "fileSystemLabel": {
+          "description": "Filesystem label applied at mkfs time (mkfs -L, or -n for vfat). Empty leaves the filesystem unlabelled. Ignored for a raw (\"none\") volume.",
+          "type": "string"
+        },
+        "fileSystemType": {
+          "description": "Filesystem to create on the logical volume, e.g. \"ext4\" or \"xfs\". Omit it or use \"none\" for a raw block volume (created but not formatted or mounted). Defaults to \"none\".",
+          "type": "string"
+        },
+        "grow": {
+          "description": "When true, grow the logical volume and its filesystem into free space on every reconcile, so adding a disk to the group grows this volume. Additive only, never shrinks.",
+          "type": "boolean"
+        },
+        "mountPoint": {
+          "description": "Mount point for the logical volume. Defaults to \"/opt/data/spectrocloud\".",
+          "type": "string"
+        },
+        "name": {
+          "description": "Logical volume name. Defaults to \"data-lv\".",
+          "type": "string"
+        }
+      }
+    },
     "v1LoginSuccess": {
       "description": "System login success response",
       "type": "object",
@@ -5784,12 +6796,72 @@
         }
       }
     },
+    "v1ManagementInterface": {
+      "type": "object",
+      "required": [
+        "selected",
+        "candidates"
+      ],
+      "properties": {
+        "candidates": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1ManagementInterfaceCandidate"
+          }
+        },
+        "selected": {
+          "description": "Name of the currently selected management interface. Empty string\nmeans no selection (default routing applies). Always present in\nthe response.\n",
+          "type": "string"
+        }
+      }
+    },
+    "v1ManagementInterfaceCandidate": {
+      "type": "object",
+      "required": [
+        "name",
+        "type"
+      ],
+      "properties": {
+        "ipAddress": {
+          "type": "string"
+        },
+        "name": {
+          "type": "string"
+        },
+        "status": {
+          "description": "Link state (e.g. up, down, dormant, unknown)",
+          "type": "string"
+        },
+        "type": {
+          "type": "string",
+          "enum": [
+            "nic",
+            "bond",
+            "vlan",
+            "bridge"
+          ]
+        }
+      }
+    },
+    "v1ManagementInterfaceUpdateRequest": {
+      "type": "object",
+      "required": [
+        "name"
+      ],
+      "properties": {
+        "name": {
+          "description": "Name of the interface to use as management interface. Must match an\nentry from the candidates list. Empty string clears the selection\nand reverts to default routing.\n",
+          "type": "string"
+        }
+      }
+    },
     "v1ManagementMode": {
       "type": "string",
       "enum": [
         "central",
         "local"
-      ]
+      ],
+      "x-nullable": false
     },
     "v1Memory": {
       "type": "object",
@@ -5989,7 +7061,25 @@
         "gateway": {
           "type": "string"
         },
+        "gateways": {
+          "description": "Gateways holds one default gateway per address family, primary first.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
         "ip": {
+          "type": "string"
+        },
+        "ipAddresses": {
+          "description": "IPAddresses holds all addresses in CIDR form, primary first.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "ipMode": {
+          "description": "IPMode is the address family mode of the interface.",
           "type": "string"
         },
         "isDefault": {
@@ -6097,7 +7187,8 @@
           "$ref": "#/definitions/v1Health"
         },
         "ipv4": {
-          "type": "string"
+          "type": "string",
+          "x-go-name": "IPV4"
         },
         "k8sVersion": {
           "type": "string"
@@ -6226,10 +7317,25 @@
     "v1Pack": {
       "type": "object",
       "properties": {
+        "digest": {
+          "description": "The pack digest, on the same terms as the tag: a held update carries it, and the archive endpoints leave it empty.\n",
+          "type": "string"
+        },
         "logo": {
           "type": "string"
         },
         "name": {
+          "type": "string"
+        },
+        "params": {
+          "description": "The pack parameters, on the same terms as the tag. A pack may carry its inputs as params instead of values, and a pack whose only change is in its params is still an update.\n",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "tag": {
+          "description": "The pack tag. A held update carries it, because the device decides whether an update is waiting by the tag as well as by the version and the values. The archive endpoints leave it empty: their source is a configuration file, which carries no tag.\n",
           "type": "string"
         },
         "values": {
@@ -6332,8 +7438,27 @@
           "type": "integer",
           "format": "int32"
         },
-        "mountPoint": {
+        "label": {
+          "description": "Filesystem label, e.g. \"COS_OEM\".",
           "type": "string"
+        },
+        "mountPoint": {
+          "description": "Primary mount point, \"\" if the partition is not mounted. Always present.",
+          "type": "string",
+          "x-omitempty": false
+        },
+        "name": {
+          "description": "Kernel device name, e.g. \"vda1\".",
+          "type": "string"
+        },
+        "path": {
+          "description": "Device path, e.g. \"/dev/vda1\".",
+          "type": "string"
+        },
+        "sizeBytes": {
+          "description": "Exact partition size in bytes.",
+          "type": "integer",
+          "format": "int64"
         },
         "totalSpace": {
           "type": "integer",
@@ -6342,6 +7467,10 @@
         "usedSpace": {
           "type": "integer",
           "format": "int32"
+        },
+        "uuid": {
+          "description": "Filesystem UUID.",
+          "type": "string"
         }
       }
     },
@@ -6501,6 +7630,32 @@
     "v1Settings": {
       "type": "object",
       "properties": {
+        "applianceType": {
+          "description": "Present only when stylus.applianceType is set in userdata. Omitted for regular (non-appliance) EdgeHosts.\n",
+          "type": "string",
+          "enum": [
+            "palette",
+            "vertex",
+            "paletteai",
+            "vertexai",
+            "vm-launchpad",
+            "vm-launchpad-vertex",
+            "ai-launchpad",
+            "ai-launchpad-vertex"
+          ]
+        },
+        "clusterPreviouslyProvisioned": {
+          "description": "True if this appliance has been provisioned into a cluster in the past (regardless of whether that cluster still exists). Used by Local UI to distinguish Day-1 install from post-deletion redeploy — set once on first successful cluster provisioning and preserved across reset.\n",
+          "type": "boolean"
+        },
+        "eulaPresent": {
+          "description": "True when the uploaded content shipped an end user license agreement. False on a host that has had no content uploaded, or content that carries no agreement — the Slim ISO is shared with non-appliance use cases, so this is what identifies a licensed appliance.\n",
+          "type": "boolean"
+        },
+        "eulaSigned": {
+          "description": "True when the agreement currently on the host has been accepted. Reverts to false when a content upload revises the wording, since the accepted text is compared verbatim. Local UI ends the session and presents the agreement when eulaPresent is true and this is false.\n",
+          "type": "boolean"
+        },
         "featureFlags": {
           "type": "object",
           "additionalProperties": {
@@ -6566,8 +7721,163 @@
         }
       }
     },
+    "v1UiWidgetManifest": {
+      "type": "object",
+      "required": [
+        "path",
+        "content"
+      ],
+      "properties": {
+        "content": {
+          "description": "Parsed manifest.json content as stored. Schema may vary per widget.\n",
+          "type": "object",
+          "additionalProperties": true
+        },
+        "path": {
+          "description": "Path to the manifest file, relative to the Local UI root.\nExample: widgets/vmo/manifest.json\n",
+          "type": "string"
+        }
+      }
+    },
+    "v1UiWidgets": {
+      "type": "object",
+      "required": [
+        "manifests"
+      ],
+      "properties": {
+        "manifests": {
+          "description": "Widget manifest entries, one per manifest.json file found.",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1UiWidgetManifest"
+          }
+        }
+      }
+    },
     "v1Unauthorized": {
       "description": "Unauthorized"
+    },
+    "v1UpdateLockGate": {
+      "description": "Body of the request that works the update lock. The gate to set is required.",
+      "type": "object",
+      "required": [
+        "gate"
+      ],
+      "properties": {
+        "gate": {
+          "description": "The gate to set. \"disengaged\" takes the lock off so the waiting profile applies on the next sync; \"engaged\" puts it back on, closing the window opened by a local unlock. Asking for the gate the lock already holds is not an error: the call answers 200 with the state as it stands and writes nothing.\n",
+          "type": "string",
+          "enum": [
+            "engaged",
+            "disengaged"
+          ]
+        },
+        "reason": {
+          "description": "Free-text reason for the transition, recorded in the audit line. Not used when the gate already holds, because then nothing is written and no audit line is written either.\n",
+          "type": "string"
+        }
+      }
+    },
+    "v1UpdateLockHeldProfile": {
+      "description": "The cluster-profile templates behind a held update: the profile hubble is serving while the lock holds it, so the Local UI can show what releasing the lock would change. The shape is the one the archive endpoints already serve, so the review reads a held update the way it reads an uploaded configuration in airgap mode. Only the held side is served. The profile in force is not repeated here: it comes from the applications endpoint, which is the source the review already pairs against. This is a separate operation from the lock status on purpose: the status is polled every ten seconds and stays small, while this larger payload is fetched on demand. An empty heldProfile is the whole of \"nothing is held\"; there is no flag beside it, because a flag would need a name, and the name that fits — pending — is taken by the lock status, where it means the narrower thing of an update that actually differs from the profile in force.\n",
+      "type": "object",
+      "properties": {
+        "heldProfile": {
+          "description": "The profile templates hubble is serving and the lock is holding, one entry per cluster profile hubble serves. Empty, never null, when nothing is held — the same as every other collection this API returns. profileName, profileUid, profileType, profileTags, profileDescription and the variable definitions are empty: ally serializes only the profile version and the packs, because those are what the device compares a held update by. Each pack carries its name, version, tag, digest, values and params, which is the set the device compares a pack by.\n",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1ClusterProfileDetail"
+          },
+          "x-omitempty": false
+        },
+        "manifestChanges": {
+          "description": "The attached manifests a release would change, one entry per manifest. A manifest-only edit changes no field of the pack, so it cannot be read off heldProfile by comparing packs; the device compares the manifests hubble is serving against the ones it is running and lists the differences here. Empty, never null, when no manifest differs. A profile variable that only changes how a manifest resolves does not move the manifest's digest and is not listed.\n",
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1UpdateLockManifestChange"
+          },
+          "x-omitempty": false
+        },
+        "writtenAt": {
+          "description": "When ally wrote the held profile, RFC3339. Empty when nothing is held.",
+          "type": "string",
+          "x-omitempty": false
+        }
+      }
+    },
+    "v1UpdateLockManifestChange": {
+      "description": "One attached manifest a release would add, change or remove.",
+      "type": "object",
+      "properties": {
+        "change": {
+          "description": "added when the held profile carries the manifest and the device does not, removed when the device runs it and the held profile does not, changed when both carry it with different content.\n",
+          "type": "string",
+          "enum": [
+            "added",
+            "changed",
+            "removed"
+          ],
+          "x-omitempty": false
+        },
+        "manifest": {
+          "description": "File name of the manifest within the pack.",
+          "type": "string",
+          "x-omitempty": false
+        },
+        "pack": {
+          "description": "Name of the pack the manifest is attached to.",
+          "type": "string",
+          "x-omitempty": false
+        }
+      }
+    },
+    "v1UpdateLockStatus": {
+      "description": "State of the cluster-profile update lock on this device.",
+      "type": "object",
+      "properties": {
+        "admittedProfileHash": {
+          "description": "The profile the device has admitted. An unlock deliberately does not clear this: a cleared hash makes the incoming profile look already admitted.\n",
+          "type": "string",
+          "x-omitempty": false
+        },
+        "enabled": {
+          "description": "Whether this cluster is subject to the update lock at all.",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "engagedAt": {
+          "description": "When the gate last went back on, stamped by whoever put it back: stylus-operator on its first arm and on every re-engage, or this device when someone re-engages the lock by hand. Empty on a cluster whose lock has never been engaged. This is the record of the engagement in force; unlockedAt records the last time the lock came off.\n",
+          "type": "string",
+          "x-omitempty": false
+        },
+        "gate": {
+          "description": "The lock right now. \"engaged\" holds profile updates; \"disengaged\" is the window opened by a local unlock, which stylus-operator closes once the rollout finishes.\n",
+          "type": "string",
+          "enum": [
+            "engaged",
+            "disengaged"
+          ],
+          "x-omitempty": false
+        },
+        "pending": {
+          "description": "True while a profile update is waiting for a local unlock. Derived on read from the SpectroCluster condition, not stored. It stays true after an unlock: the unlock stops the lock holding the update, it does not apply it.\n",
+          "type": "boolean",
+          "x-omitempty": false
+        },
+        "pendingSince": {
+          "description": "When the waiting profile started waiting, from the UpdateLocked condition.",
+          "type": "string",
+          "x-omitempty": false
+        },
+        "unlockedAt": {
+          "type": "string",
+          "x-omitempty": false
+        },
+        "unlockedBy": {
+          "type": "string",
+          "x-omitempty": false
+        }
+      }
     },
     "v1UpdateStrategy": {
       "description": "UpdatesStrategy will be used to translate to RollingUpdateStrategy of a MachineDeployment We'll start with default values for the translation, can expose more details later Following is details of parameters translated from the type ScaleOut => maxSurge=1, maxUnavailable=0 ScaleIn => maxSurge=0, maxUnavailable=1",
@@ -6923,6 +8233,75 @@
           "type": "string"
         }
       }
+    },
+    "v1VolumeGroupDeviceSelection": {
+      "description": "VolumeGroupDeviceSelection is a per-disk participation choice.",
+      "type": "object",
+      "required": [
+        "stableId",
+        "participate"
+      ],
+      "properties": {
+        "participate": {
+          "description": "Whether this disk should be part of the data volume group.",
+          "type": "boolean"
+        },
+        "stableId": {
+          "description": "Stable disk identifier taken from v1Disk.stableId. This is the hardware\nWWN when available, otherwise the PCI by-path address; use it to\nreference a disk rather than the device path.\n",
+          "type": "string"
+        },
+        "wwn": {
+          "description": "Legacy hardware-WWN selector, retained for backward compatibility.\nMatched only when stableId is empty; prefer stableId.\n",
+          "type": "string"
+        }
+      }
+    },
+    "v1VolumeGroupMember": {
+      "description": "VolumeGroupMember is one physical volume (disk or partition) that belongs to the data volume group.",
+      "type": "object",
+      "properties": {
+        "contributedBytes": {
+          "type": "integer",
+          "format": "int64"
+        },
+        "device": {
+          "description": "Physical volume device path, e.g. \"/dev/nvme0n1p5\".",
+          "type": "string"
+        },
+        "stableId": {
+          "description": "Stable id (v1Disk.stableId) of the disk this physical volume lives on - the hardware WWN when available, otherwise the PCI by-path address. Correlate a member back to the selected disk with this.",
+          "type": "string"
+        },
+        "wwn": {
+          "description": "Hardware WWN of the disk this physical volume lives on, if any.",
+          "type": "string"
+        }
+      }
+    },
+    "v1VolumeGroupRequest": {
+      "description": "VolumeGroupRequest is one volume group to assemble from selected disks, with the logical volumes to carve from it.",
+      "type": "object",
+      "required": [
+        "devices"
+      ],
+      "properties": {
+        "devices": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1VolumeGroupDeviceSelection"
+          }
+        },
+        "logicalVolumes": {
+          "type": "array",
+          "items": {
+            "$ref": "#/definitions/v1LogicalVolumeRequest"
+          }
+        },
+        "name": {
+          "description": "Volume group name. Defaults to \"data\".",
+          "type": "string"
+        }
+      }
     }
   },
   "securityDefinitions": {
@@ -6937,6 +8316,10 @@
     {
       "name": "edge-mgmt",
       "x-displayName": "Edge Mgmt"
+    },
+    {
+      "name": "eula",
+      "x-displayName": "Eula"
     },
     {
       "name": "ping",

@@ -11,19 +11,35 @@ keywords: ["self-hosted", "vertex", "airgap", "kubernetes"]
 This guide takes you through the process of upgrading a self-hosted airgap Palette VerteX instance installed on
 Kubernetes.
 
-:::warning
+## Upgrade Notes
 
-Before upgrading Palette VerteX to a new major version, you must first update it to the latest patch version of the
-latest minor version available. Refer to the [Supported Upgrade Paths](../upgrade.md#supported-upgrade-paths) section
-for details.
+### All Versions
 
-:::
+- Before upgrading Palette VerteX to a new major version, you must first update it to the latest patch version of the
+  latest minor version available. Refer to the [Supported Upgrade Paths](../upgrade.md#supported-upgrade-paths) section
+  for details.
 
-If your setup includes a PCG, you must also
-[allow the PCG to upgrade automatically](../../../clusters/pcg/manage-pcg/pcg-upgrade.md) before each major or minor
-Palette VerteX upgrade.
+- If your setup includes a PCG, you must also
+  [allow the PCG to upgrade automatically](../../../clusters/pcg/manage-pcg/pcg-upgrade.md) before each major or minor
+  Palette VerteX upgrade.
+
+### Specific Versions
+
+- <PartialsComponent category="self-hosted" name="reach-system-take-ownership" edition="Palette VerteX" />
+
+- <PartialsComponent category="self-hosted" name="gke-nginx-cleanup-iam" edition="Palette VerteX" />
+
+- <PartialsComponent category="self-hosted" name="nginx-values-hygiene" edition="Palette VerteX" />
+
+- <PartialsComponent category="self-hosted" name="nginx-traefik-upgrade" edition="Palette VerteX" />
+
+- <PartialsComponent category="self-hosted" name="certificate-loss" />
+
+- <PartialsComponent category="self-hosted" name="mongodb-fcv-precheck" edition="Palette VerteX" />
 
 ## Prerequisites
+
+<PartialsComponent category="self-hosted" name="helm-client-version" />
 
 - Access to the x86 Linux jumpbox or bastion host with connectivity to the target platform where you have installed
   Palette VerteX.
@@ -35,7 +51,7 @@ Palette VerteX upgrade.
   [Access Palette VerteX](../../vertex.md#access-palette-vertex) for more details.
 
 - [`kubectl`](https://kubernetes.io/docs/tasks/tools/#kubectl) and [`helm`](https://helm.sh/docs/intro/install/)
-  available in your system.
+  available in your system. **Helm must be v3.14.0 or later.**
 
 - Access to the kubeconfig file of the target Kubernetes cluster. You must be able to interact with the cluster through
   `kubectl` and have sufficient permissions to upgrade Palette VerteX. We recommend using a role with the cluster-admin
@@ -240,50 +256,53 @@ Palette VerteX upgrade.
 
     :::
 
-8.  Navigate to the directory with the Palette VerteX installation zip file. Unzip the file to a **palette-install**
-    directory.
+8.  Navigate to the directory where you downloaded the Palette VerteX install zip file provided by our support team.
+    Unzip the file to a directory named `vertex-install`.
 
     ```shell
-    unzip release-*.zip -d palette-install
+    unzip charts.zip -d vertex-install
     ```
 
-9.  Navigate to the release directory inside **palette-install**.
+9.  Navigate to the `vertex-install` directory.
 
     ```shell
-    cd palette-install/charts/release-*
+    cd vertex-install
     ```
 
-10. In a code editor of your choice, open the **extras/cert-manager/values.yaml** file and replace the
-    `cainjectorImage`,`controllerImage`, `webhookImage`, and `amceResolverImage` image URLs and with your OCI image
-    registry URL and the `/spectro-images/` namespace.
+10. Open the file `extras/cert-manager/values.yaml` with a text editor of your choice. This example uses Vim.
 
-    ```yaml {2-5}
-    image:
-      cainjectorImage: "<your-oci-registry-url>/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-cainjector:v1.17.0-spectro-4.6.1"
-      controllerImage: "<your-oci-registry-url>/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-controller:v1.17.0-spectro-4.6.1"
-      webhookImage: "<your-oci-registry-url>/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-webhook:v1.17.0-spectro-4.6.1"
-      amceResolverImage: "<your-oci-registry-url>/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-acmesolver:v1.17.0-spectro-4.6.1"
-
-    featureGates: "AdditionalCertificateOutputFormats=true"
+    ```shell
+    vim extras/cert-manager/values.yaml
     ```
 
-    Consider the following example for reference.
+    Append `<your-registry-url>` to each image, along with the `<repository>` where you want to store your images.
 
-    ```yaml {2-5}
+    ```yaml
     image:
-      cainjectorImage: "harbor.docs.spectro.dev/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-cainjector:v1.17.0-spectro-4.6.1"
-      controllerImage: "harbor.docs.spectro.dev/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-controller:v1.17.0-spectro-4.6.1"
-      webhookImage: "harbor.docs.spectro.dev/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-webhook:v1.17.0-spectro-4.6.1"
-      amceResolverImage: "harbor.docs.spectro.dev/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-acmesolver:v1.17.0-spectro-4.6.1"
+      cainjectorImage: "<your-registry-url>/<repository>/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-cainjector:v1.19.3-spectro-4.8.b"
+      controllerImage: "<your-registry-url>/<repository>/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-controller:v1.19.3-spectro-4.8.b"
+      webhookImage: "<your-registry-url>/<repository>/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-webhook:v1.19.3-spectro-4.8.b"
+      amceResolverImage: "<your-registry-url>/<repository>/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-acmesolver:v1.19.3-spectro-4.8.b"
+    ```
 
-    featureGates: "AdditionalCertificateOutputFormats=true"
+    In the example below, we used `harbor.docs.spectro.dev` for the registry and `spectro-images` for the repository.
+
+    ```yaml {2-5} hideClipboard title="Example output"
+    image:
+      cainjectorImage: "harbor.docs.spectro.dev/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-cainjector:v1.19.3-spectro-4.8.b"
+      controllerImage: "harbor.docs.spectro.dev/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-controller:v1.19.3-spectro-4.8.b"
+      webhookImage: "harbor.docs.spectro.dev/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-webhook:v1.19.3-spectro-4.8.b"
+      amceResolverImage: "harbor.docs.spectro.dev/spectro-images/us-docker.pkg.dev/palette-images-fips/palette/spectro-cert-manager/cert-manager-acmesolver:v1.19.3-spectro-4.8.b"
     ```
 
 11. Update the cert-manager chart using the following command.
 
     ```shell
-    helm upgrade --values extras/cert-manager/values.yaml \
-    cert-manager extras/cert-manager/cert-manager-*.tgz --install
+    helm upgrade --install cert-manager \
+      ./extras/cert-manager/cert-manager-*.tgz \
+      --namespace cert-manager \
+      --create-namespace \
+      --values ./extras/cert-manager/values.yaml
     ```
 
     You should receive an output similar to the following.
@@ -292,7 +311,7 @@ Palette VerteX upgrade.
     Release "cert-manager" has been upgraded. Happy Helming!
     NAME: cert-manager
     LAST DEPLOYED: Thu Feb 22 19:42:33 2024
-    NAMESPACE: default
+    NAMESPACE: cert-manager
     STATUS: deployed
     REVISION: 2
     TEST SUITE: None
@@ -301,7 +320,9 @@ Palette VerteX upgrade.
 12. Upgrade the Spectro Management CRDs chart.
 
     ```shell
-    helm upgrade --install spectro-mgmt-crds extras/spectro-mgmt-crds/spectro-mgmt-crds-*.tgz
+    helm upgrade --install spectro-mgmt-crds \
+      extras/spectro-mgmt-crds/spectro-mgmt-crds-*.tgz \
+      --values extras/spectro-mgmt-crds/values.yaml
     ```
 
     You should receive an output similar to the following.
@@ -329,10 +350,11 @@ Palette VerteX upgrade.
 
     :::
 
-14. Upgrade the image-swap chart with the following command. Point to the `palette/values.yaml` file from step 13.
+14. _(Self-hosted OCI registry only)_ If you use image swap for self-hosted OCI registries, upgrade the image-swap chart
+    with the following command. Point to the `vertex/values.yaml` file from step 13.
 
     ```shell
-    helm upgrade --values palette/values.yaml \
+    helm upgrade --values vertex/values.yaml \
     image-swap extras/image-swap/image-swap-*.tgz --install
     ```
 
@@ -348,11 +370,13 @@ Palette VerteX upgrade.
     TEST SUITE: None
     ```
 
-15. Upgrade the reach-system chart with the following command. Point to the `palette/values.yaml` file from step 13.
+15. _(Proxy environments only)_ If you are upgrading a Palette VerteX instance in an environment where a network proxy
+    must be configured for Palette VerteX to access the internet, upgrade the reach-system chart with the following
+    command. Point to the `vertex/values.yaml` file from step 13.
 
     ```shell
-    helm upgrade --values palette/values.yaml \
-    reach-system extras/reach-system/reach-system-\*.tgz --install
+    helm upgrade --values vertex/values.yaml \
+    reach-system extras/reach-system/reach-system-*.tgz --install
     ```
 
     You should receive an output similar to the following.
@@ -370,8 +394,8 @@ Palette VerteX upgrade.
 16. Upgrade Palette VerteX with the following command.
 
     ```shell
-    helm upgrade --values palette/values.yaml \
-    hubble palette/spectro-mgmt-plane-\*.tgz --install
+    helm upgrade --values vertex/values.yaml \
+    hubble vertex/spectro-mgmt-plane-*.tgz --install
     ```
 
     You should receive an output similar to the following.
@@ -400,10 +424,7 @@ Palette VerteX upgrade.
     :::
 
     The upgrade usually takes up to five minutes. Palette VerteX is upgraded when the deployments in the namespaces
-    `cp-system`, `hubble-system`, `ingress-traefik`, `ingress-nginx`, `jet-system`, and `ui-system` are in the **Ready**
-    status.
-
-    <PartialsComponent category="self-hosted" name="nginx-traefik-upgrade" edition="Palette VerteX" />
+    `cp-system`, `hubble-system`, `ingress-traefik`, `jet-system`, and `ui-system` are in the **Ready** status.
 
 ## Validate
 
@@ -429,11 +450,11 @@ Palette VerteX upgrade.
 
    ```shell
    kubectl get pods --all-namespaces --output custom-columns="NAMESPACE:metadata.namespace,NAME:metadata.name,STATUS:status.phase" \
-   | grep --extended-regexp '^(cp-system|hubble-system|ingress-traefik|ingress-nginx|jet-system|ui-system)\s'
+   | grep --extended-regexp '^(cp-system|hubble-system|ingress-traefik|jet-system|ui-system)\s'
    ```
 
-   The command should return a list of deployments in the `cp-system`, `hubble-system`, `ingress-traefik`,
-   `ingress-nginx`, `jet-system`, and `ui-system` namespaces. All deployments should have the status `Running`.
+   The command should return a list of deployments in the `cp-system`, `hubble-system`, `ingress-traefik`, `jet-system`,
+   and `ui-system` namespaces. All deployments should have the status `Running`.
 
    ```shell
    cp-system        spectro-cp-ui-689984f88d-54wsw             Running
@@ -466,9 +487,6 @@ Palette VerteX upgrade.
    hubble-system    timeseries-7865bc9c56-sxmgb                Running
    hubble-system    user-5c9f6c6f4b-9dgqz                      Running
    hubble-system    user-5c9f6c6f4b-hxkj6                      Running
-   ingress-nginx    ingress-nginx-controller-m5z54             Running
-   ingress-nginx    ingress-nginx-controller-qsf6m             Running
-   ingress-nginx    ingress-nginx-controller-w64pz             Running
    ingress-traefik  traefik-ingress-controller-9dmzq           Running
    ingress-traefik  traefik-ingress-controller-tpwtf           Running
    ingress-traefik  traefik-ingress-controller-xz4jf           Running

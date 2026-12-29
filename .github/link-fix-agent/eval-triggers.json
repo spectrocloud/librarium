@@ -1,0 +1,11 @@
+{
+  "paths": [
+    ".github/link-fix-agent/prompts/",
+    ".github/link-fix-agent/research-links.mjs",
+    ".github/link-fix-agent/research-settings.json",
+    ".github/link-fix-agent/package.json",
+    ".github/link-fix-agent/package-lock.json",
+    ".github/link-fix-agent/check-answer-key.mjs",
+    ".github/link-fix-agent/test-cases/moved-links/"
+  ]
+}

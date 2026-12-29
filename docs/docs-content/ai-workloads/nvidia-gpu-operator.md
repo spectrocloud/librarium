@@ -35,7 +35,9 @@ to a cluster profile and verify that GPU workloads can run on your nodes.
 - At least one node equipped with a dedicated NVIDIA GPU. Embedded products such as NVIDIA Jetson are not supported.
 - A supported OS and Kubernetes version. Refer to the
   [NVIDIA GPU Operator Platform Support](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/platform-support.html)
-  page for details.
+  page for details. For the configuration that NVIDIA validated with PaletteAI, refer to the
+  [Spectro Cloud PaletteAI with the NVIDIA GPU Operator](https://docs.nvidia.com/datacenter/cloud-native/partner-validated/latest/spectro-cloud-paletteai.html)
+  page.
 
 ## Create Add-on Cluster Profile
 
@@ -185,7 +187,7 @@ To verify your cluster is ready to run GPU workloads, verify the cluster nodes h
 
 <!-- prettier-ignore-start -->
 
-Once you have verified GPU workloads can run on your cluster, you can review the <VersionedLink text="NVIDIA GPU Operator" url="integrations/packs/?pack=nvidia-gpu-operator-ai" /> pack page for a full list of configurable values and make the necessary modifications to fit your needs. For additional information on the GPU Operator itself, including advanced configurations and known limitations, refer to the [NVIDIA GPU Operator documentation](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html).
+Once you have verified GPU workloads can run on your cluster, you can review the <VersionedLink text="NVIDIA GPU Operator" url="/integrations/packs/?pack=nvidia-gpu-operator-ai" /> pack page for a full list of configurable values and make the necessary modifications to fit your needs. For additional information on the GPU Operator itself, including advanced configurations and known limitations, refer to the [NVIDIA GPU Operator documentation](https://docs.nvidia.com/datacenter/cloud-native/gpu-operator/latest/index.html).
 
 <!-- prettier-ignore-end -->
 

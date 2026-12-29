@@ -302,8 +302,8 @@ managed by Palette.
     groups are only assigned to use a subset of the cluster's subnets, you may need to manually tag any additional
     subnets not associated with the node groups.
 
-  - If you are using a Z shell (ZSH), the final command to tag the security groups needs to be modified slightly. Change
-    `--resources "${SECURITY_GROUPS}"` to `--resources "${=SECURITY_GROUPS}"` to ensure proper execution in ZSH. This is
+  - If you are using a Z shell (zsh), the final command to tag the security groups needs to be modified slightly. Change
+    `--resources "${SECURITY_GROUPS}"` to `--resources "${=SECURITY_GROUPS}"` to ensure proper execution in zsh. This is
     only required if you have more than one security group to tag.
 
   :::
@@ -398,6 +398,12 @@ managed by Palette.
 
    Palette automatically creates the IAM role named `{{.spectro.system.cluster.name}}-nodeRole` (for example,
    `my-eks-cluster-nodeRole`) when the Karpenter pack is deployed to your cluster.
+
+   If the cluster uses the `api` authentication mode, Amazon EKS ignores `iamAuthenticatorConfig`. Amazon EKS matches
+   access entries to the IAM role that a node assumes. The access entry that Amazon EKS creates for the
+   `{{.spectro.system.cluster.name}}-nodeRole` role of the managed node pool therefore covers the Karpenter nodes too.
+   Refer to [Grant Cluster Access with EKS Access Entries](./eks-access-entries.md) for information about authentication
+   modes and access entries.
 
 10. Click **Confirm Updates** to save the changes to the Kubernetes layer.
 

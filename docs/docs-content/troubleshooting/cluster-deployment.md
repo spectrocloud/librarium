@@ -10,6 +10,320 @@ tags: ["troubleshooting", "cluster-deployment"]
 
 The following steps will help you troubleshoot errors in the event issues arise while deploying a cluster.
 
+## Scenario - Parallel Worker Pool Updates Repave Only One Zone
+
+In Palette 4.3 and later, but earlier than 4.10.58, IaaS clusters that have **Update worker pools in parallel** turned
+on do not fully apply a cluster profile change that modifies only pack values. Such changes include commands or files
+added to the `kubeadmconfig` section of the OS or Kubernetes layer. This affects AWS, Azure, GCP, VMware vSphere, MAAS,
+Apache CloudStack, and custom cloud clusters. Palette repaves the control plane nodes, but in each worker node pool that
+spans more than one availability zone or placement, it repaves the worker nodes in only one zone. The worker nodes in
+the other zones keep the previous configuration, the cluster status remains healthy, and the cluster events repeat the
+following warning.
+
+```text hideClipboard
+Pack values change detected but not performing an upgrade as hubble hash is not updated
+```
+
+Kubernetes version and OS image upgrades are not affected. Clusters created from the Palette UI before Palette 4.10.44
+have **Update worker pools in parallel** turned on by default, and the Palette UI does not show the option for existing
+clusters.
+
+Starting with Palette 4.10.58, Palette repaves the worker nodes in every zone. Workload clusters remain affected until
+their Palette agent is upgraded. This includes clusters with
+[paused agent upgrades](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md).
+
+### Debug Steps {#debug-steps-parallel-worker-pool-updates}
+
+:::warning
+
+Do not force a node rollout in the zones that Palette skipped, for example, by setting `rolloutAfter`. The replacement
+nodes use the previous configuration.
+
+:::
+
+1. Contact Spectro Cloud support and ask them to switch the cluster to sequential worker node pool updates.
+
+2. _(Optional)_ If you manage the cluster with Terraform, set `update_worker_pools_in_parallel = false` in your
+   configuration. If your configuration still sets it to `true`, Palette rejects the next `terraform apply`. Terraform
+   still saves the new pack values to its state, so your next `terraform plan` shows no changes. In that case, refresh
+   the state or change the values again.
+
+3. Apply the cluster profile change again.
+
+4. After Palette finishes repaving the nodes,
+   [connect to your cluster](../clusters/cluster-management/palette-webctl.md) via `kubectl` and list its nodes.
+
+   ```bash
+   kubectl get nodes
+   ```
+
+   ```text hideClipboard title="Example Output"
+   NAME                                 STATUS   ROLES           AGE   VERSION
+   my-cluster-cp-7h2kq                  Ready    control-plane   38m   v1.33.5
+   my-cluster-worker-pool-6d8f9-4xkzp   Ready    <none>          21m   v1.33.5
+   my-cluster-worker-pool-6d8f9-9tmwb   Ready    <none>          14m   v1.33.5
+   ```
+
+   Verify that the `AGE` column shows that every worker node, in every zone, joined the cluster after you applied the
+   change.
+
+## Scenario - AKS CSI Drivers Fail to Restart After Palette Upgrade
+
+After Palette is upgraded to 4.10.44 or later, an AKS cluster deployed with a service principal cloud account shows an
+`AKSCSIDriversOff` or `AKSCSIDriverRestartFailed` warning event. To view the events of a cluster, log in to Palette.
+From the left main menu, select **Clusters**, select the cluster, and then select the **Events** tab.
+
+Palette versions earlier than 4.10.44 created the `azure-cloud-provider` secret in the `kube-system` namespace of these
+clusters. The AKS-managed Azure Files, Azure Disk, and Azure Blob CSI drivers read this secret when they start, so they
+used the cloud account's service principal instead of the
+[AKS control plane identity](https://learn.microsoft.com/en-us/azure/aks/managed-identity-overview#summary-of-managed-identities-used-by-aks).
+After the upgrade, Palette removes the secret that it created and restarts the enabled CSI drivers so that they use the
+AKS control plane identity. If a restart does not complete, Palette retries it and raises one of the following warning
+events.
+
+| **Event**                   | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `AKSCSIDriversOff`          | Palette turned the drivers off but could not turn them back on, for example, because another AKS operation was in progress. Palette keeps retrying every 5 minutes until the drivers are back on. Use steps 1 - 3 of the [debug steps](#debug-steps-csi-driver-restart) to check the cluster. If the drivers are still off more than 5 minutes after the provisioning state of the cluster returns to `Succeeded`, contact Spectro Cloud support. |
+| `AKSCSIDriverRestartFailed` | Palette stopped retrying after five attempts. The drivers are on, but they still use the cloud account's service principal. To restart the drivers manually, use the [debug steps](#debug-steps-csi-driver-restart).                                                                                                                                                                                                                              |
+
+### Debug Steps {#debug-steps-csi-driver-restart}
+
+While a CSI driver is turned off, volumes that use it cannot be attached, detached, or mounted. Pods that start or move
+during this time wait until the driver is back, and running pods keep their volumes.
+
+1. Open a terminal session, log in to the Azure CLI with an account that can update the AKS cluster, select the
+   subscription of the cluster, and set variables for the cluster.
+
+   ```shell
+   az login
+   az account set --subscription "<subscription-id>"
+   export RESOURCE_GROUP="<resource-group>"
+   export CLUSTER_NAME="<cluster-name>"
+   ```
+
+   Replace `<subscription-id>` with the ID of the Azure subscription that contains the AKS cluster, `<resource-group>`
+   with the resource group of the AKS cluster, and `<cluster-name>` with the name of the AKS cluster.
+
+2. Check that the provisioning state of the cluster is `Succeeded`. If another operation is in progress, wait until it
+   completes.
+
+   ```shell
+   az aks show --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --query provisioningState --output tsv
+   ```
+
+   ```text hideClipboard title="Example Output"
+   Succeeded
+   ```
+
+3. Check which CSI drivers are enabled on the cluster. A driver is enabled when its value is `true`. AKS enables the
+   Azure Files and Azure Disk CSI drivers by default, but not the Azure Blob CSI driver.
+
+   ```shell
+   az aks show --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --output json \
+     --query "storageProfile.{azureBlob: blobCsiDriver.enabled, azureDisk: diskCsiDriver.enabled, azureFiles: fileCsiDriver.enabled}"
+   ```
+
+   ```json hideClipboard title="Example Output"
+   {
+     "azureBlob": null,
+     "azureDisk": true,
+     "azureFiles": true
+   }
+   ```
+
+4. If the Azure Files CSI driver is enabled, turn it off and back on. Each command returns when the update completes.
+
+   ```shell
+   az aks update --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --disable-file-driver --yes
+   az aks update --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --enable-file-driver
+   ```
+
+5. If the Azure Disk CSI driver is enabled, turn it off and back on.
+
+   ```shell
+   az aks update --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --disable-disk-driver --yes
+   az aks update --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --enable-disk-driver
+   ```
+
+6. If the Azure Blob CSI driver is enabled, turn it off and back on.
+
+   ```shell
+   az aks update --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --disable-blob-driver --yes
+   az aks update --resource-group $RESOURCE_GROUP --name $CLUSTER_NAME --enable-blob-driver
+   ```
+
+After the drivers restart, they use the AKS control plane identity, and persistent volume claims stuck in `Pending` bind
+automatically.
+
+## Scenario - Cluster RBAC and Workspace Namespaces Deleted and Recreated Empty
+
+If the Palette management plane briefly loses access to its database, the Palette agent on a workload cluster can delete
+the namespaces that Palette created through
+[cluster Role-Based Access Control (RBAC) settings](../clusters/cluster-management/namespace-management.md) or a
+[workspace](../workspace/workspace.md). After the management plane regains access to its database, the agent recreates
+the namespaces empty on its next reconciliation, which runs every 2 minutes. The deletion removes all resources in the
+namespaces, including workloads, Helm releases, ConfigMaps, and Secrets. Recreating the namespaces does not restore
+them. The agent does not delete namespaces that existed on the cluster before you added them in Palette.
+
+The management plane can lose access to its database during Palette upgrades or whenever the MongoDB replica set loses
+its primary, even briefly. On self-hosted Palette and Palette VerteX, for example, a MongoDB crash, a failover, or
+overlapping node maintenance can cause this.
+
+Starting with Palette agent version 4.10.19, the agent does not delete these namespaces when the management plane loses
+access to its database. Workload clusters remain affected until their Palette agent is upgraded. This includes clusters
+with [paused agent upgrades](../clusters/cluster-management/platform-settings/pause-platform-upgrades.md).
+
+To prevent the deletion until the Palette agent is upgraded, remove the label that marks each namespace as created by
+Palette. The Palette agent does not delete a namespace without this label and does not add the label back. As a result,
+removing the namespace from the cluster RBAC or workspace settings no longer deletes it from the cluster. If you no
+longer need one of these namespaces, delete it with `kubectl delete namespace <namespace-name>`, replacing
+`<namespace-name>` with the name of the namespace.
+
+### Debug Steps {#debug-steps-rbac-workspace-namespaces}
+
+1. Open a terminal session and set the `KUBECONFIG` environment variable to the
+   [kubeconfig](../clusters/cluster-management/kubeconfig.md) file of the workload cluster.
+
+   ```shell
+   export KUBECONFIG=<path-to-kubeconfig>
+   ```
+
+   Replace `<path-to-kubeconfig>` with the path to the kubeconfig file of the workload cluster.
+
+2. List the namespaces that Palette created through cluster RBAC settings, and record the namespace names so that you
+   can delete the namespaces yourself when you no longer need them.
+
+   ```shell
+   kubectl get namespaces --selector spectrocloud.com/clusterRbac=true
+   ```
+
+   ```text hideClipboard title="Example Output"
+   NAME          STATUS   AGE
+   team-a-dev    Active   41d
+   team-a-prod   Active   41d
+   ```
+
+3. List the namespaces that Palette created through workspaces, and record the namespace names.
+
+   ```shell
+   kubectl get namespaces --selector spectrocloud.com/workspace=true
+   ```
+
+4. Remove the cluster RBAC label from every namespace that step 2 returned.
+
+   ```shell
+   kubectl label namespaces --selector spectrocloud.com/clusterRbac=true spectrocloud.com/clusterRbac-
+   ```
+
+   ```text hideClipboard title="Example Output"
+   namespace/team-a-dev unlabeled
+   namespace/team-a-prod unlabeled
+   ```
+
+5. Remove the workspace label from every namespace that step 3 returned.
+
+   ```shell
+   kubectl label namespaces --selector spectrocloud.com/workspace=true spectrocloud.com/workspace-
+   ```
+
+6. Repeat steps 2 and 3 to confirm that no namespaces carry either label. Both commands return `No resources found`.
+
+7. Repeat steps 1 - 6 on each workload cluster.
+
+### Restore the Labels After the Agent Upgrade
+
+After the Palette agent on a workload cluster is upgraded to version 4.10.19 or later, you can restore the labels that
+you removed. With the labels restored, removing a namespace from the cluster RBAC or workspace settings deletes it from
+the cluster again.
+
+:::danger
+
+Restore a label only on namespaces that are still listed in the cluster RBAC or workspace settings. If you restore the
+label on a namespace that you removed from these settings, the Palette agent deletes the namespace and all its resources
+on its next reconciliation.
+
+:::
+
+1. Log in to [Palette](https://console.spectrocloud.com/).
+
+2. From the left main menu, select **Clusters**, and then select the workload cluster.
+
+3. On the **Overview** tab, check that the **Agent version** field shows version 4.10.19 or later. If it shows an
+   earlier version, do not restore the labels on this cluster.
+
+4. On the **Workloads** > **Namespaces** tab, select **Manage Namespaces**, and then record the namespaces listed on the
+   **Namespaces** tab in the **Settings** pane.
+
+5. _(Clusters in a workspace only)_ From the left main menu, select **Workspaces**, and then select the workspace that
+   contains the cluster. Select **Settings** > **Namespaces**, and then record the namespaces listed in the pane.
+
+6. Open a terminal session and set the `KUBECONFIG` environment variable to the kubeconfig file of the workload cluster.
+
+   ```shell
+   export KUBECONFIG=<path-to-kubeconfig>
+   ```
+
+   Replace `<path-to-kubeconfig>` with the path to the kubeconfig file of the workload cluster.
+
+7. Add the cluster RBAC label back to each namespace that you recorded both in step 2 of the
+   [debug steps](#debug-steps-rbac-workspace-namespaces) and in step 4.
+
+   ```shell
+   kubectl label namespaces <namespace-names> spectrocloud.com/clusterRbac=true
+   ```
+
+   Replace `<namespace-names>` with the names of the namespaces, separated by spaces.
+
+   ```text hideClipboard title="Example Output"
+   namespace/team-a-dev labeled
+   namespace/team-a-prod labeled
+   ```
+
+8. _(Clusters in a workspace only)_ Add the workspace label back to each namespace that you recorded both in step 3 of
+   the debug steps and in step 5.
+
+   ```shell
+   kubectl label namespaces <namespace-names> spectrocloud.com/workspace=true
+   ```
+
+   Replace `<namespace-names>` with the names of the namespaces, separated by spaces.
+
+9. Repeat steps 2 and 3 of the debug steps to confirm that the namespaces carry their labels again.
+
+10. Repeat steps 2 - 9 on each workload cluster.
+
+## Scenario - GCP IaaS Control Plane Repaved Repeatedly
+
+[GCP IaaS clusters](../clusters/public-cloud/gcp/create-gcp-iaas-cluster.md) deployed with Palette versions earlier than
+4.9.38 can take much longer to provision than expected because the control plane node is repaved repeatedly. The health
+check on the API server load balancer does not mark the control plane node as healthy before `kubeadm init` times out,
+so the node never registers with the cluster and is replaced. Palette 4.9.38 and later configure the health check to
+mark the control plane node as healthy sooner.
+
+Use the following steps to lower the health check thresholds on an affected cluster.
+
+### Debug Steps
+
+1. Open a terminal session and ensure you have the [Google Cloud CLI](https://cloud.google.com/sdk/docs/install)
+   installed and authenticated with access to the GCP project that hosts the cluster.
+
+2. Update the health check of the cluster's API server load balancer to use a lower healthy threshold and check
+   interval.
+
+   ```shell
+   gcloud compute health-checks update https <cluster-name>-apiserver \
+     --global \
+     --project=<project-id> \
+     --healthy-threshold=2 \
+     --check-interval=5
+   ```
+
+   Replace `<cluster-name>` with the name of your cluster and `<project-id>` with the ID of the GCP project that hosts
+   the cluster.
+
+3. Wait for the next control plane repave. With the lower thresholds, the new control plane node completes
+   `kubeadm init` and the cluster finishes provisioning.
+
 ## Scenario - Insufficient Resources for `palette-controller-manager` and `cluster-management-agent` Pods
 
 Palette deploys system components such as `palette-controller-manager` and `cluster-management-agent` to each workload
@@ -377,6 +691,40 @@ change in any of your automation, such as Terraform, API, etc.
 30. Once all workloads have been successfully migrated to the AL2023 nodes, you can
     [delete](../clusters/cluster-management/node-pool.md#delete-a-node-pool) the AL2 node pools.
 
+## Scenario - IRSA Role Reconcile Warning
+
+After editing `irsaRoles` in an EKS cluster profile, the cluster's **Events Tab** shows a warning event and Palette does
+not modify the IAM role.
+
+Palette runs a compatibility check before adopting an IAM role that already exists in AWS. If the role's policies or
+trust policy do not match what the cluster profile defines, or the role is already managed by another cluster, Palette
+leaves the role untouched and emits one of the following events.
+
+| Event                                 | Cause                                                                                                          |
+| ------------------------------------- | -------------------------------------------------------------------------------------------------------------- |
+| `Warning IRSARoleOutOfBandPolicies`   | The role has managed or inline policies attached that are not listed in the profile's `policies`.              |
+| `Warning IRSARoleTrustPolicyMismatch` | The role's trust policy targets a different service account or OIDC provider than the profile.                 |
+| `Warning IRSARoleForeignOwner`        | A role with the same name is already managed by a different cluster.                                           |
+| `Warning IRSARoleUntaggedSkipped`     | Cluster deletion or an `irsaRoles` removal reached a role that Palette does not manage. No action is required. |
+
+### Debug Steps
+
+1. Log in to [Palette](https://console.spectrocloud.com/) and open the cluster's **Events Tab** to identify which event
+   was emitted and against which role.
+
+2. Resolve the mismatch in one of the following ways.
+
+   - Edit `irsaRoles` in the cluster profile so that it matches the current state of the role in AWS. For example, add
+     the missing policy ARN or correct the `serviceAccount` name.
+   - Edit the role in AWS so that it matches the cluster profile. For example, detach the extra managed policy, delete
+     the inline policy, or correct the trust policy.
+
+   If the event is `IRSARoleForeignOwner`, investigate the name collision with the cluster that owns the role. The
+   conflicting role must be renamed or removed before Palette can manage a role of the same name on this cluster.
+
+3. Wait for the next reconcile. Palette re-runs the compatibility check and adopts the role if it now matches. Confirm
+   by returning to the **Events Tab** and looking for a `Normal IRSARoleAdopted` event.
+
 ## Scenario - PV/PVC Stuck in Pending Status for EKS Cluster Using AL2023 AMI
 
 After deploying an Amazon EKS cluster using an
@@ -394,7 +742,7 @@ while creating a new cluster.
 
 The PV or PVC provisioning fails because IAM Roles for Service Accounts (IRSA) have not been configured for the AWS CSI
 packs such as Amazon EBS CSI, Amazon EFS CSI, and Amazon Cloud Native. It is also required if using the AWS Application
-Loadbalancer.
+Load Balancer.
 
 For instances launched on AL2023,
 [IMDSv2](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/instance-metadata-transition-to-version-2.html) is enforced

@@ -36,8 +36,11 @@ env:
   DISABLE_SECURITY_INTEGRATIONS: ${{ secrets.DISABLE_SECURITY_INTEGRATIONS }}
   SHOW_LAST_UPDATE_TIME: ${{ secrets.SHOW_LAST_UPDATE_TIME }}
   DSO_AUTH_TOKEN:  ${{ secrets.DSO_AUTH_TOKEN }}
-  SEERS_CMP_KEY: ${{ secrets.SEERS_CMP_KEY }}
   NODE_VERSION: "24"
+
+# Least-privilege GITHUB_TOKEN. Jobs that need more declare their own permissions.
+permissions:
+  contents: read
 
 jobs:
   run-ci:
@@ -46,7 +49,7 @@ jobs:
     defaults:
       run:
         shell: bash
-    if: ${{ !github.event.pull_request.draft && github.actor != 'dependabot[bot]' && github.actor != 'dependabot-preview[bot]' }}
+    if: ${{ !github.event.pull_request.draft && github.event.pull_request.user.login != 'dependabot[bot]' && github.event.pull_request.user.login != 'dependabot-preview[bot]' }}
     steps:
       # If the condition above is not met, aka, the PR is not in draft status, then this step is skipped.
       # Because this step is part of the critical path, omission of this step will result in remaining CI steps not gettinge executed.
@@ -56,7 +59,14 @@ jobs:
   vale:
     name: Writing Checks
     needs: [run-ci]
-    uses: spectrocloud/spectro-vale-pkg/.github/workflows/vale.yml@main
+    permissions:
+      contents: read
+      pull-requests: write # The Vale action posts review comments with this token.
+    uses: spectrocloud/spectro-vale-pkg/.github/workflows/vale.yml@2a06bdfca1358fc2f2748761470295e6e317d38c # v0.0.125
+    with:
+      # Pin the Vale version here instead of inheriting the reusable workflow's default.
+      # Keep in sync with vale_version in spellcheck-report.yaml. See DOC-3479, DOC-3637.
+      version: "3.31.0"
 
   prettier:
     name: Check Code Formatting
@@ -65,22 +75,27 @@ jobs:
     steps:
       - name: Retrieve Credentials
         id: import-secrets
-        uses: hashicorp/vault-action@v3.4.0
+         # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
         with:
           url: https://vault.prism.spectrocloud.com
           method: approle
           roleId: ${{ secrets.VAULT_ROLE_ID }}
           secretId: ${{ secrets.VAULT_SECRET_ID }}
+          # Security: keep Vault secrets scoped to this step's outputs instead of exporting them to every later step.
+          exportEnv: false
           secrets: /providers/github/organizations/spectrocloud/token?org_name=spectrocloud token | VAULT_GITHUB_TOKEN
 
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           token: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
           ref: ${{ github.head_ref }}
 
       - name: Setup Node.js environment
-        uses: actions/setup-node@v6
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -103,12 +118,31 @@ jobs:
     name: Build
     needs: [run-ci, prettier]
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      actions: read # The cached-build fallback lists and downloads artifacts from earlier runs.
+      pull-requests: write # Posts or updates a comment on the PR.
     steps:
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+
+      - name: Guard against an unfilled release-notes placeholder
+        if: github.base_ref == 'master'
+        run: |
+          # DOC-3195: on a release run the Component Updates fold-in fills the
+          # {{ WEEKLY_COMPONENT_RELEASE_UPDATES }} placeholder that the release scaffold leaves behind.
+          # If it is still present when merging to master, the raw placeholder would ship to
+          # production, so fail the build here. The placeholder is expected transiently on docs-rel
+          # branches (before the Component Updates job runs), so this guard is scoped to master only.
+          if grep -qF '{{ WEEKLY_COMPONENT_RELEASE_UPDATES }}' docs/docs-content/release-notes/release-notes.md; then
+            echo "::error::Unfilled {{ WEEKLY_COMPONENT_RELEASE_UPDATES }} placeholder found in docs/docs-content/release-notes/release-notes.md. Run the Component Updates job on the release branch before merging to master." >&2
+            exit 1
+          fi
 
       - name: Setup Node.js environment
-        uses: actions/setup-node@v6
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
@@ -121,19 +155,22 @@ jobs:
           make build-ci
 
       - name: Build with cached packs
+        id: cached_packs
         if: ${{ env.BUILD_EXIT_CODE == '5' }}
         uses: ./.github/actions/build-cached-packs
         with:
           gh-token: ${{ secrets.GITHUB_TOKEN }}
       
       - name: Build with cached CVEs
+        id: cached_cves
         if: ${{ env.BUILD_EXIT_CODE == '7' }}
         uses: ./.github/actions/build-cached-cves
         with:
           gh-token: ${{ secrets.GITHUB_TOKEN }}
       - name: Post PR Comment (success)
         if: ${{ github.event_name == 'pull_request' && success() }}
-        uses: actions/github-script@v8
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/github-script@373c709c69115d41ff229c7e5df9f8788daa9553 # v9 as of May 10, 2026
         env:
           PR_NUMBER: ${{ github.event.pull_request.number }}
         with:
@@ -153,7 +190,8 @@ jobs:
 
       - name: Post PR Comment (failure)
         if: ${{ github.event_name == 'pull_request' && failure() }}
-        uses: actions/github-script@v8
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/github-script@373c709c69115d41ff229c7e5df9f8788daa9553 # v9 as of May 10, 2026
         with:
           script: |
             const issue_number = Number(process.env.PR_NUMBER || context.payload.pull_request?.number || context.issue?.number);

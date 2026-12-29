@@ -9,13 +9,6 @@ tags: ["verteX management appliance", "self-hosted", "vertex"]
 sidebar_position: 20
 ---
 
-:::preview
-
-This is a Tech Preview feature and is subject to change. Upgrades from a Tech Preview deployment may not be available.
-Do not use this feature in production workloads.
-
-:::
-
 Follow the instructions to upgrade the
 [VerteX Management Appliance](../install-palette-vertex/vertex-management-appliance.md) using a content bundle. The
 content bundle is used to upgrade the Palette VerteX instance to a chosen target version.
@@ -26,6 +19,20 @@ The upgrade process will incur downtime for the Palette VerteX management cluste
 remain operational.
 
 :::
+
+## Upgrade Notes
+
+- <PartialsComponent category="self-hosted" name="drbd-tls-switch" edition="Palette VerteX" />
+
+- <PartialsComponent category="self-hosted" name="zot-certificate-rotation" edition="Palette VerteX" />
+
+- <PartialsComponent category="self-hosted" name="nginx-traefik-upgrade" edition="Palette VerteX" />
+
+- <PartialsComponent category="self-hosted" name="certificate-loss" />
+
+- <PartialsComponent category="self-hosted" name="mongodb-fcv-precheck" edition="Palette VerteX" />
+
+<PartialsComponent category="self-hosted" name="upgrade-palette-upgrade-notes" edition="Palette VerteX" />
 
 ## Prerequisites
 

@@ -8,9 +8,8 @@ sidebar_position: 10
 ---
 
 Palette provides support for
-[Microsoft Entra ID](https://learn.microsoft.com/en-us/azure/aks/enable-authentication-microsoft-entra-id) for Azure
-Kubernetes Service (AKS) clusters. This allows you to manage access to your AKS clusters using Microsoft Entra ID
-identities.
+[Microsoft Entra ID](https://learn.microsoft.com/en-us/azure/aks/enable-authentication-microsoft-entra-id) for AKS
+clusters. This allows you to manage access to your AKS clusters using Microsoft Entra ID identities.
 
 This guide helps you configure your cluster profile with the appropriate settings to enable Microsoft Entra ID
 integration for your AKS clusters.

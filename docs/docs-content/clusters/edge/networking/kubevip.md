@@ -12,7 +12,7 @@ You can use kube-vip to provide a virtual IP address for your cluster and use it
 address.
 
 Kube-vip supports DHCP environments and can request additional IP address from the DHCP server automatically. Using
-kube-vip, you can expose services inside your cluster externally with a virtual IP address even if you do not have
+kube-vip, you can expose services inside your cluster externally with a virtual IP (VIP) address even if you do not have
 control over your host's network. Kube-vip can also act as a load balancer for both your control plane and Kubernetes
 services of type `LoadBalancer`.
 
@@ -34,16 +34,18 @@ these values when deploying a cluster or performing Day-2 cluster operations.
 | `cp_namespace`       | The namespace where the lease will reside.                                                      | `kube-system` |
 | `vip_ddns`           | Enables Dynamic DNS support.                                                                    | `{{ .DDNS}}`  |
 | `vip_leaderelection` | Enables Kubernetes LeaderElection.                                                              | `true`        |
-| `vip_leaseduration`  | Sets the lease duration in seconds.                                                             | `5`           |
-| `vip_renewdeadline`  | Specifies the deadline in seconds for renewing the lease.                                       | `3`           |
-| `vip_retryperiod`    | Number of times the leader holds the lease for.                                                 | `1`           |
+| `vip_leaseduration`  | Sets the lease duration in seconds.                                                             | `15`          |
+| `vip_renewdeadline`  | Specifies the deadline in seconds for renewing the lease.                                       | `10`          |
+| `vip_retryperiod`    | Sets the time in seconds to wait between attempts to get or renew the lease.                    | `2`           |
 | `address`            | Template placeholder for the virtual IP address.                                                | `{{ .VIP}}`   |
 
 :::warning
 
-Do not modify the default `address` value. Changing this value makes the cluster inaccessible. If no value is provided
-for the `vip_ddns` variable, it defaults to `false` if the `address` is a valid IP address and `true` if it is a domain
-name.
+- Do not modify the default `address` value. Changing this value makes the cluster inaccessible. If no value is provided
+  for the `vip_ddns` variable, it defaults to `false` if the `address` is a valid IP address and `true` if it is a
+  domain name.
+- If the VIP address assigned to the cluster during cluster creation is the same as the Edge host's IP address (for
+  example, in the case of single-node clusters), kube-vip is disabled automatically.
 
 :::
 

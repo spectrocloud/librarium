@@ -8,7 +8,8 @@ sidebar_custom_props:
   icon: "graph"
 ---
 
-The API documentation section includes documentation for Palette API and Edge Management API.
+The API documentation section includes documentation for Palette API, Edge Management API, PaletteAI Inference Launchpad
+Management API, and Artifact Studio API.
 
 ## Palette API
 
@@ -31,7 +32,7 @@ Palette supports two types of API authentication methods that can be used to aut
 
 #### Authorization Token
 
-You can acquire authorization tokens from Palette that have a 15-minute lifetime. The authorization token is passed as
+You can acquire authorization tokens from Palette that have a 240-minute lifetime. The authorization token is passed as
 part of the HTTP request header. You can use the authorization token to authenticate and authorize the request. The
 header name is `Authorization`, and the token is the header value. Refer to the
 [Authorization Token](/user-management/authentication/authorization-token) section to learn more about the authorization
@@ -72,7 +73,7 @@ All requests are in the `JSON` format. In general, the request payload has three
 
 :::info
 
-Certain update request schemas have restricted spec resource definitions, and specific fields like uid and creation
+Certain update request schemas have restricted spec resource definitions, and specific fields like `uid` and creation
 timestamp cannot be modified post-creation.
 
 :::
@@ -91,7 +92,7 @@ The API returns standard HTTP response codes:
 | **HTTP Code** | **Description**                                                                                                                         |
 | ------------- | --------------------------------------------------------------------------------------------------------------------------------------- |
 | 200           | Request succeeded. The response payload will vary depending upon the API. Refer to the respective API response schema.                  |
-| 201           | A resource was successfully created. The response payload contains the uid of the created resource.                                     |
+| 201           | A resource was successfully created. The response payload contains the `uid` of the created resource.                                   |
 | 204           | Response without any content for a successful operation. These operations include update, delete and the other actions on the resource. |
 | 400           | Bad request. The request does not adhere to the API request payload schema.                                                             |
 | 401           | Missing authorization token or invalid authorization token.                                                                             |
@@ -157,9 +158,9 @@ If you do not provide the ProjectUid header, then the assumed scope is of the te
 ### Pagination
 
 API endpoints that return a list have a limit of 50 items per return payload. Pagination is necessary for this purpose.
-The API response for the list includes the listMeta resource that contains the `continue` token. To perform pagination,
-you need to check whether the `continue` token value is present in the API response. For subsequent requests, use the
-`continue` token as a query parameter to paginate the remaining resource items.
+The API response for the list includes the `listmeta` resource that contains the `continue` token. To perform
+pagination, you need to check whether the `continue` token value is present in the API response. For subsequent
+requests, use the `continue` token as a query parameter to paginate the remaining resource items.
 
 ```json hideClipboard
     "listmeta": {
@@ -178,6 +179,74 @@ curl --location 'https://api.spectrocloud.com/v1/packs?continue=eyJvZmZzZXQiOjUw
  --header 'ProjectUid: yourProjectUid' \
  --header 'apiKey: yourAPIKey'
 ```
+
+### Migrate to the v2 Users and Teams Summary Endpoints
+
+The `POST /v1/users/summary` and `POST /v1/teams/summary` endpoints are deprecated. They return every user or team in a
+single response, which is slow for tenants with many users and teams. Use the paginated v2 endpoints instead. Refer to
+the [Deprecations](/release-notes/announcements#deprecations) table for the removal timeline.
+
+| Deprecated Endpoint      | Replacement              |
+| ------------------------ | ------------------------ |
+| `POST /v1/users/summary` | `POST /v2/users/summary` |
+| `POST /v1/teams/summary` | `POST /v2/teams/summary` |
+
+The v2 endpoints are available in Palette and Palette VerteX 4.10.32 and later, including self-hosted instances. They
+accept the same request body as the v1 endpoints, and each item in the response has the same fields. Only pagination
+changes. Use the following steps to update your scripts and integrations.
+
+1. Change the endpoint path from `/v1` to `/v2`. Keep the request body as it is.
+
+2. Optionally, set the page size with the `limit` query parameter. The default and maximum value is `50`. A larger
+   value, `0`, or no value returns pages of `50`.
+
+3. Read `listmeta.continue` in the response. If it is not empty, send the same request again with its value in the
+   `continue` query parameter to retrieve the next page.
+
+4. Repeat step 3 until `listmeta.continue` is an empty string, which marks the last page.
+
+Example of a first request for teams, two per page.
+
+```shell hideClipboard
+curl --location --request POST 'https://api.spectrocloud.com/v2/teams/summary?limit=2' \
+ --header 'Content-Type: application/json' \
+ --header 'apiKey: yourAPIKey' \
+ --data '{}'
+```
+
+The response contains the page of teams in `items` and the pagination details in `listmeta`.
+
+```json hideClipboard
+    "listmeta": {
+        "continue": "eyJvZmZzZXQiOjIsImNvdW50IjozLCJ0b2tlbiI6IiJ9",
+        "count": 3,
+        "limit": 2,
+        "offset": 2
+    }
+```
+
+Example of the next request, which passes the `continue` token back unchanged.
+
+```shell hideClipboard
+curl --location --request POST 'https://api.spectrocloud.com/v2/teams/summary?limit=2&continue=eyJvZmZzZXQiOjIsImNvdW50IjozLCJ0b2tlbiI6IiJ9' \
+ --header 'Content-Type: application/json' \
+ --header 'apiKey: yourAPIKey' \
+ --data '{}'
+```
+
+Keep the following behavior in mind when you page through results.
+
+- `listmeta.count` is the total number of records that match the filter.
+
+- `listmeta.offset` is the offset of the next page, not the current one, and is `0` on the last page. Don't send it back
+  as the position of the current page.
+
+- If you send both the `offset` and `continue` query parameters, Palette uses `offset` and ignores the position in the
+  token.
+
+- Pagination uses offsets, so creating or deleting users or teams while you page through the results can shift the
+  pages. If that happens, start again from the first page instead of reusing a `continue` token. The endpoints return
+  users oldest first and teams in alphabetical order by name.
 
 ### Rate Limits
 
@@ -416,3 +485,111 @@ The following is a list of endpoints that are only available to Edge hosts that 
 - `PUT https://edge-host-ip:5080/v1/edge-mgmt/cluster/profiles`
 - `PUT https://edge-host-ip:5080/v1/edge-mgmt/cluster/settings`
 - `POST https://edge-host-ip:5080/v1/edge-mgmt/cluster/profiles/variables/validate`
+
+## PaletteAI Inference Launchpad Management API
+
+Each PaletteAI Inference Launchpad appliance serves its own management API. Use it to automate the operations that the
+appliance console performs. These operations cover workspaces, clients, client API tokens, users, access grants,
+policies, models, usage, and integrations.
+
+<!-- prettier-ignore-start -->
+
+The OpenAPI specification for the PaletteAI Inference Launchpad Management API is available at <FullUrlLink path="/apis/inference-launchpad-v1/inference-launchpad-api.json" />.
+
+<!-- prettier-ignore-end -->
+
+### Paths {#inference-launchpad-paths}
+
+Every path in the reference starts with `/api`, such as `/api/workspaces`. Send each request to your appliance address,
+for example `https://<appliance-address>/api/workspaces`. Replace `<appliance-address>` with the address of your
+appliance.
+
+### Authentication {#inference-launchpad-authentication}
+
+The management API accepts only one credential, the console session cookie `lp_session`. The appliance sets the cookie
+when you sign in to the appliance console. API tokens do not work for management API requests.
+
+The sign-in script in [Import Users in Bulk](/paletteai-inference-launchpad/how-to-guides/import-users-in-bulk#sign-in)
+is the only documented way to get the cookie from a terminal. The script works only for an account that signs in with a
+username and password on the appliance sign-in page. It cannot sign in an account that uses an external identity
+provider. It also cannot sign in an account that requires multi-factor authentication or a passkey. When the session
+ends, run the script again.
+
+The script saves the cookie in a file named `cookies.txt` in the directory where you run it. Run each request from that
+directory, and pass the file with the `--cookie` option. The following `curl` command lists the workspaces.
+
+```shell
+curl --cacert "$HOME/Downloads/palette-ai-inference-launchpad-ca.crt" \
+  --cookie cookies.txt \
+  "https://<appliance-address>/api/workspaces"
+```
+
+Replace `<appliance-address>` with the address of your appliance. The `--cacert` option points to the platform CA
+certificate. To download it, refer to
+[Download the Platform CA Certificate](/paletteai-inference-launchpad/how-to-guides/use-claude-code#download-the-platform-ca-certificate).
+If your machine trusts the console certificate, remove the `--cacert` option.
+
+```bash hideClipboard title="Example Output"
+{"items":[{"name":"default-workspace","spec":{"displayName":"Default","policy":"default-policy"},...}],"listMeta":{"count":1}}
+```
+
+## Artifact Studio API
+
+Use the Artifact Studio API to browse the Spectro Cloud artifact catalog and to download the artifacts that your
+organization is entitled to from your own scripts and CI pipelines. The API includes packs, cluster profiles, PaletteAI
+profiles, Palette installers, and your saved profile bundles.
+
+<!-- prettier-ignore-start -->
+
+You can find the OpenAPI specification for the Artifact Studio API at the following location: <FullUrlLink path="/apis/artifact-studio-v2/artifact-studio-api.json" />
+
+<!-- prettier-ignore-end -->
+
+### Paths
+
+The base URL of the Artifact Studio API is `https://artifact-studio.spectrocloud.com`, and every path has the prefix
+`/v2/`, such as `/v2/packs/catalog`.
+
+### Authentication
+
+Send an Artifact Studio personal access key or an organization access token as a bearer token in the `Authorization`
+header. In Artifact Studio, you create personal access keys on the **API access keys** tab of the **Account** page.
+Organization admins create organization access tokens on the **Tokens** tab of the **Organization settings** page. For
+the steps, refer to [Create a Personal Access Key](/downloads/artifact-studio-v2#create-a-personal-access-key) and
+[Create an Organization Access Token](/downloads/artifact-studio-v2#create-an-organization-access-token).
+
+The catalog and search operations do not require a token. Without one, they return public and gated artifacts only.
+Downloads, profile bundles, and the current user operations require a token.
+
+The following curl command is an example. Replace `<access-key>` with your access key or token.
+
+```shell
+curl --header "Authorization: Bearer <access-key>" \
+  "https://artifact-studio.spectrocloud.com/v2/packs/catalog?q=edge-k8s&limit=10"
+```
+
+A key or token can access only the artifacts that your organization is entitled to. A request for a gated or private
+artifact outside those entitlements returns HTTP `403`.
+
+### Downloads
+
+The `/v2/download/` endpoints return a short-lived signed URL for an artifact. By default, the response is an HTTP `302`
+redirect to the signed URL. To receive a JSON body with the `url` and its `expires_at` time instead, set the `Accept`
+header to `application/json`.
+
+```shell
+curl --header "Authorization: Bearer <access-key>" \
+  --header "Accept: application/json" \
+  "https://artifact-studio.spectrocloud.com/v2/download/pack/<version-id>/download_url"
+```
+
+Replace `<version-id>` with the `id` of a pack version from the `versions` list of a pack catalog entry. For examples
+that download installers, packs, and profiles, refer to
+[Download Artifacts with the Artifact Studio API](./artifact-studio-v2/download-examples.md).
+
+### Pagination
+
+Most list endpoints use cursor-based pagination. Use the `limit` query parameter to set the page size. The `pagination`
+object in each response contains a `next_cursor` and a `prev_cursor` value. To request the next or previous page, pass
+that value in the `next` or `prev` query parameter. The endpoint that lists installer versions uses page numbers
+instead. To request a specific page, pass its number in the `page` query parameter.

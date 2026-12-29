@@ -109,8 +109,7 @@ guide.
 
 ## Limitations
 
-- Cluster templates can be used to deploy new clusters only. Certain Day-2 operations, such as attaching a cluster
-  template to an existing cluster and detaching clusters from cluster templates, are not supported at this time.
+- Detaching a cluster from a cluster template is not supported at this time.
 
 - Rollbacks are not supported at this time.
 
@@ -132,5 +131,7 @@ Once you have the following resources, refer to our [Create Cluster Templates](.
 learn how to create a cluster template and deploy clusters using cluster templates.
 
 For a full end-to-end example of deploying and upgrading multiple clusters using a cluster template, refer to the
-[Standardize Cluster Provisioning and Maintenance with Cluster Templates](../tutorials/clusters/cluster-templates/standardize-clusters-with-cluster-templates-ui.md)
+[Standardize Cluster Provisioning and Maintenance with Cluster Templates using the Palette UI](../tutorials/clusters/cluster-templates/standardize-clusters-with-cluster-templates-ui.md)
+or the
+[Standardize Cluster Provisioning and Maintenance with Cluster Templates using Terraform](../tutorials/clusters/cluster-templates/standardize-clusters-with-cluster-templates-terraform.md)
 tutorial.

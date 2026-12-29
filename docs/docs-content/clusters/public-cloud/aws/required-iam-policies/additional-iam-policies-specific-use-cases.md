@@ -18,28 +18,33 @@ If you plan to deploy Amazon Web Services (AWS) Elastic Kubernetes Service (EKS)
 If you are using the [Minimum Permissions Policies](./minimum-permissions-policies.md) for EKS (static or dynamic), this
 is _not_ required.
 
+Keep `iam:TagRole` and `iam:UntagRole` in this policy, even if a policy audit reports them as unused. AWS
+CloudFormation, not Palette, uses these actions to tag the IAM roles in the CloudFormation stack that Palette uses, and
+stack updates fail without them.
+
 <PartialsComponent category="permissions" name="aws-eks-controller-policy" />
 
 ## Global Role Additional Policies
 
-There may be situations where additional node-level policies must be added to your deployment. For instance, when you
-create a host cluster with the **AWS EBS CSI** storage layer, ensure **AmazonEBSCSIDriverPolicy** is included.
+There may be situations where additional node-level policies must be added to your deployment.
 
 This is _not_ required when using [Minimum Permissions Policies](./minimum-permissions-policies.md).
+
+The **Add IAM policies** option requires the `iam:ListPolicies` and `iam:GetPolicy` permissions. The
+**PaletteDeploymentPolicy** in the [Core IAM Policies](./core-iam-policies.md) includes both. If you use the
+[Minimum Permissions Policies](./minimum-permissions-policies.md) and want to attach additional policies, add
+`iam:ListPolicies` to the IAM User or Role that Palette uses. Also make sure that it has `iam:GetPolicy` on each policy
+that you attach.
 
 Use the following steps to add node-level policies.
 
 1. Log in to Palette.
-2. Switch to the **Tenant Admin** project, and click on the **Tenant Settings** on the main menu.
-3. Click on **Cloud Accounts**.
+2. Switch to the **Tenant Admin** project, and select **Tenant Settings** from the left main menu.
+3. Select **Cloud Accounts**.
 4. Add an AWS account if one does not exist.
-5. After validation of the AWS credentials, ensure `Add IAM policies` are enabled. You can specify additional Amazon
+5. After validation of the AWS credentials, ensure **Add IAM policies** is enabled. You can specify additional Amazon
    Resource Names (ARNs) to be attached. The attached policies will be included to all the clusters launched with this
    specific AWS cloud Account.
-
-**AmazonEBSCSIDriverPolicy:**
-
-<PartialsComponent category="permissions" name="aws-ebs-csi-driver-policy" />
 
 ## Host Resource Groups Policy
 
@@ -49,3 +54,42 @@ you must attach the **PaletteHostResourceGroupsPolicy** on top of the [Core IAM 
 [Minimum Permissions Policies](./minimum-permissions-policies.md).
 
 <PartialsComponent category="permissions" name="aws-host-resource-groups-policy" />
+
+## EKS Pod Identity with Minimum Permissions Policies
+
+:::info
+
+These permissions have been included in the prerequisites steps for enabling EKS Pod Identity in the
+[Add AWS Accounts](../add-aws-accounts.md) guide and are mentioned here for posterity and reference.
+
+:::
+
+If you are using [Minimum Permissions Policies](./minimum-permissions-policies.md) for EKS (static or dynamic) and you
+want to enable EKS Pod Identity, the following permissions policy must also be assigned to the IAM role or IAM target
+role created for Palette (for example, `SpectroCloudPaletteRole` or `SpectroCloudPaletteTargetRole`).
+
+<!-- prettier-ignore-start -->
+
+```json
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Effect": "Allow",
+      "Action": [
+        "eks:DescribeAddonVersions",
+        "eks:CreateAddon",
+        "eks:UpdateAddon"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Effect": "Allow",
+      "Action": ["iam:PassRole"],
+      "Resource": "*"
+    }
+  ]
+}
+```
+
+<!-- prettier-ignore-end -->

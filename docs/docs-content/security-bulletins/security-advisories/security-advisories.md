@@ -20,10 +20,532 @@ advisories are published.
 
 :::
 
+<!-- vale Vale.Spelling = NO -->
+
+<!-- vale Vale.Terms = NO -->
+
+## Security Advisory 024 - eMudhra Certificate Authority Compromise (TLS Trust Store Exposure)
+
+- **Release Date**: October 21, 2026
+- **Last Updated**: November 23, 2026
+- **Severity**: High
+- **CVSS Score**: 7.4 (CVSS:3.1/AV:N/AC:H/PR:N/UI:N/S:U/C:H/I:H/A:N)
+- **CVEs**: CVE-2026-111943
+
+### Summary
+
+The private keys of eight eMudhra intermediate Certificate Authority (CA) certificates have been found to be recoverable
+by anyone, due to a key-generation flaw during their creation in April 2025. These intermediates chain to two publicly
+trusted roots: emSign ECC Root CA - G3 and AAA Certificate Services (the legacy Comodo/Sectigo root, which cross-signs
+the same keys).
+
+<!-- vale Vale.Spelling = YES -->
+
+<!-- vale Vale.Terms = YES -->
+
+An attacker holding one of these keys can issue a fraudulent X.509 certificate for any hostname. Any TLS client that
+still trusts one of these roots, and that an attacker can position themselves to intercept, will accept the forged
+certificate as valid. This enables an attacker-in-the-middle to impersonate a TLS endpoint and compromise the
+confidentiality and integrity of the connection, regardless of which CA the legitimate endpoint uses.
+
+### Affected Deployments
+
+All Palette deployment models are affected: MTSaaS and DSaaS, self-hosted Palette Enterprise and VerteX, workload
+clusters on cloud infrastructure (EKS, AKS, GKE) and PXK, RKE2, and K3s clusters managed through Palette, and edge
+clusters.
+
+The exposure is narrow and client-side only.
+
+- Not affected:
+  - Inbound and serving traffic. When a Palette deployment acts as a server, such as the console or an API endpoint, it
+    presents its own certificate and consults no trust store. The compromised roots play no part.
+  - Internal traffic between management-plane components. These connections authenticate with private, platform-issued
+    certificates (pinned mutual TLS), not the public system trust store, so the compromised roots are not consulted.
+  - Palette's own certificates. By default Palette does not use certificates issued by these CAs.
+- Affected:
+  - outbound client connections where a Palette component validates the other end's certificate against a trust store
+    that still trusts the compromised roots. An attacker able to intercept such a connection could present a forged
+    certificate and have it accepted.
+
+### Impact
+
+Where an attacker holds a leaked key and an interception position, successful exploitation could allow them to:
+
+- Intercept and alter the edge-to-management control channel, including theft of the cluster service authentication
+  token.
+- Impersonate the management plane and inject control responses to an edge or on-premises cluster.
+- Intercept container image pulls on affected nodes, which can lead to a malicious image and node-level code execution.
+- Intercept other outbound TLS connections that rely on the system trust store, exposing credentials or data carried on
+  them.
+
+Unauthenticated exploitation of a Palette endpoint is not possible through this issue; it requires both a leaked key and
+a network interception position.
+
+### Recommended Actions
+
+a) Palette & VerteX Enterprise: Upgrade to a patched version when one is available for your release. Refer to
+[Mitigation Status](#mitigation-status) for the patched versions.
+
+b) Workload Clusters: Patch all underlying host operating systems used in:
+
+- Kubernetes clusters
+- Managed node pools
+- Edge and on-prem deployments
+
+For guidance on patching cluster nodes, refer to the [OS Patching](../../clusters/cluster-management/os-patching.md)
+documentation.
+
+c) Spectro Cloud patches multi-tenant SaaS and dedicated SaaS environments. Multi-tenant SaaS requires no action.
+Spectro Cloud upgrades each dedicated SaaS instance to the patched version for its release line in an agreed maintenance
+window. Contact your Spectro Cloud representative to confirm your window.
+
+d) Customers are advised to monitor and audit outbound connections and watch for anomalous activities.
+
+### Mitigation Status
+
+Spectro Cloud updates this advisory as each patch is released.
+
+#### Palette and VerteX Releases
+
+The following table lists the patch status of each Palette and VerteX version, what each version includes, and the
+deployments where each version is available. Spectro Cloud upgrades multi-tenant SaaS for all tenants at once. Each
+dedicated SaaS instance stays on its release line until Spectro Cloud upgrades it in a maintenance window agreed with
+you. In the Dedicated SaaS column, _Available_ means that you can schedule the upgrade to that version.
+
+| Version | Includes                                                                                 | Multi-Tenant SaaS | Dedicated SaaS | Palette and VerteX Management Appliances |
+| ------- | ---------------------------------------------------------------------------------------- | ----------------- | -------------- | ---------------------------------------- |
+| 4.10.34 | Rebuilt the remaining Palette and VerteX 4.10 images. Includes all patches from 4.10.33. | Released          | Available      | Released in 4.10.44 and later            |
+| 4.10.33 | Rebuilt most Palette and VerteX 4.10 images with updated trust stores.                   | Released          | Not applicable | Released                                 |
+| 4.9.66  | Rebuilt the Palette and VerteX 4.9 images with updated trust stores.                     | Not applicable    | Available      | Released in 4.9.68 and later             |
+| 4.8.74  | Rebuilt the Palette and VerteX 4.8 images with updated trust stores.                     | Not applicable    | Available      | Released                                 |
+
+#### Kubernetes Versions and Packs
+
+The following table lists the patch status of Kubernetes versions and packs.
+
+| Component                          | Status           |
+| ---------------------------------- | ---------------- |
+| Kubernetes versions                | Not yet released |
+| Verified packs with upstream fixes | Not yet released |
+
+#### Edge Hosts
+
+Provider images and Edge installer ISOs that you build with one of the following CanvOS versions no longer trust the
+affected root certificates:
+
+- 4.10.15 or a later 4.10 version
+  - 4.10.11 and 4.10.11-rev.1 also include this change.
+- 4.9.44 or a later 4.9 version
+- 4.8.32 or a later 4.8 version
+
+Appliance mode Edge hosts that use images built with any other CanvOS version can use a workaround to remove the
+affected root certificates from the host trust store. The workaround applies to hosts that run Ubuntu, SUSE Linux
+Enterprise Micro, Red Hat Enterprise Linux, or Rocky Linux. Refer to
+[Troubleshooting - Edge](../../troubleshooting/edge/edge.md#scenario---appliance-mode-edge-hosts-trust-compromised-emudhra-certificate-authorities)
+for the steps.
+
+### References
+
+<!-- vale Vale.Spelling = NO -->
+
+<!-- vale Vale.Terms = NO -->
+
+- [CVE-2026-111943](https://www.cve.org/CVERecord?id=CVE-2026-111943): Go crypto/x509 rejects the compromised eMudhra
+  intermediate keys (Go 1.26.10 and 1.27.3)
+- [eMudhra intermediate CA compromise disclosure and affected-certificate list](https://pages.ubuntu.com/index.php/email/emailWebview?email=MDY2LUVPVi0zMzUAAAGk_S30_XSWMHDaLMex5Embq656LtcJgVxRqamKoeYg90j8Fu2L9_EhkWddrEUrP_mGrUWphu-CnbolCVgP7QQ6J5glmpN21LcMeg)
+- [CWE-295: Improper Certificate Validation](https://cwe.mitre.org/data/definitions/295.html)
+- [CWE-347: Improper Verification of Cryptographic Signature](https://cwe.mitre.org/data/definitions/347.html)
+
+<!-- vale Vale.Spelling = YES -->
+
+<!-- vale Vale.Terms = YES -->
+
+## Security Advisory 018 - Multiple Container Runtime Vulnerabilities
+
+- **Release Date**: June 24, 2026
+- **Last Updated**: June 24, 2026
+- **CVEs**:
+  - [CVE-2026-50195](#cve-2026-50195---improper-validation-during-container-restoration)
+  - [CVE-2026-53488](#cve-2026-53488---improper-handling-of-container-image-metadata)
+  - [CVE-2026-53492](#cve-2026-53492---improper-validation-of-restoration-metadata)
+  - [CVE-2026-53489](#cve-2026-53489---arbitrary-host-file-read-via-symlinked-log-paths)
+  - [CVE-2026-47262](#cve-2026-47262---resource-exhaustion-leading-to-service-disruption)
+
+### Overview
+
+Multiple vulnerabilities have been identified in [containerd](https://github.com/containerd/containerd) that could allow
+attackers to achieve remote code execution, privilege escalation, information disclosure, denial of service, and bypass
+Kubernetes security controls.
+
+The vulnerabilities affect multiple container runtime components responsible for image management, container
+restoration, resource access controls, logging, and workload lifecycle operations.
+
+### CVE-2026-50195 - Improper Validation During Container Restoration
+
+- **Severity**: HIGH
+- **CVSS Score**: 8.8
+
+A flaw in container restoration handling may allow a malicious actor with the ability to influence restoration
+operations to affect other workloads on the same node. Under certain conditions, successful exploitation could result in
+unauthorized code execution within other workloads.
+
+#### Impact
+
+- Cross-pod code execution
+- Compromise of workloads sharing a node
+- Potential lateral movement within a Kubernetes cluster
+
+### CVE-2026-53488 - Improper Handling of Container Image Metadata
+
+- **Severity**: HIGH
+- **CVSS Score**: 8.3
+
+A vulnerability in the processing of container image metadata could allow a specially crafted image to trigger
+unintended actions on an affected host. Successful exploitation may result in elevated access on the node.
+
+#### Impact
+
+- Arbitrary host command execution
+- Potential node compromise
+- Escalation from image author to node-level access
+
+None of the annotations required for exploitation are enabled by default on Palette deployments or workload clusters.
+
+### CVE-2026-53492 - Improper Validation of Restoration Metadata
+
+- **Severity**: MEDIUM
+- **CVSS Score**: 6.8
+
+A vulnerability affecting container restoration workflows may allow security controls governing device and resource
+access to be bypassed. Under certain circumstances, an attacker could gain access to resources that would otherwise be
+restricted.
+
+#### Impact
+
+- Unauthorized device access
+- Host mount injection
+- Bypass of Kubernetes device enforcement policies
+
+### CVE-2026-53489 - Arbitrary Host File Read via Symlinked Log Paths
+
+- **Severity**: MEDIUM
+- **CVSS Score**: 6.5
+
+A flaw in restoration-related file handling may allow unauthorized access to information stored on the host system.
+Successful exploitation could result in exposure of sensitive data.
+
+#### Impact
+
+- Arbitrary host file read
+- Exposure of sensitive configuration or credential data
+
+### CVE-2026-47262 - Resource Exhaustion Leading to Service Disruption
+
+- **Severity**: MEDIUM
+- **CVSS Score**: 6.8
+
+A vulnerability in image processing may allow an attacker to cause excessive resource consumption on an affected node.
+Successful exploitation could disrupt container management services and impact workload availability.
+
+#### Impact
+
+- Node-level denial of service
+- Container startup and management failures
+- Potential disruption of all workloads on the affected node
+
+### Affected Deployments
+
+- Workload Clusters
+  - Managed Kubernetes clusters (EKS, AKS, GKE)
+  - PXK clusters managed through Palette
+  - RKE2 and K3s clusters managed through Palette
+  - Palette Enterprise and Palette VerteX deployments
+- Palette Enterprise & Palette VerteX Deployments
+  - SaaS deployments
+  - Self hosted deployments
+
+### Mitigation and Remediation
+
+- SaaS deployments
+  - Multi-tenant and dedicated SaaS clusters are being reviewed and patched as part of the standard update.
+- Self-Hosted Palette Enterprise and Palette VerteX Deployments
+  - Self-hosted installations deployed on managed Kubernetes clusters, such as EKS, should update the clusters with the
+    fixes provided by the cloud vendor.
+  - Deployments on customer infrastructure must upgrade to Kubernetes versions that include the patches.
+  - Patched versions of the Palette Enterprise and Palette VerteX appliances downloaded from Artifact Studio will be
+    available in an upcoming release.
+- Workload Clusters
+  - Managed Kubernetes clusters (AKS, EKS, GKE) managed by Palette or VerteX should be updated with patches from the
+    cloud vendor as soon as they are available. This requires patching the OS on cluster nodes. For guidance on patching
+    cluster nodes, refer to [OS Patching](../../clusters/cluster-management/os-patching.md).
+  - Patched OS images for other clusters will be available in an upcoming release. We advise all customers to upgrade to
+    the latest Kubernetes patch versions as soon as they are available.
+  - Patches for Edge clusters will be available in an upcoming release. We advise all customers to upgrade the clusters
+    to the patched versions as soon as possible.
+
+Until you can deploy patches, consider the following mitigations:
+
+- Restrict the use of checkpoint and restore functionality to trusted administrators.
+- Disable checkpoint and restore if it is not required.
+- Disable the Container Device Interface (CDI) where device injection capabilities are not needed.
+- Enforce image provenance and only allow trusted container images from approved registries.
+- Implement image signing and verification controls.
+- Restrict node access and monitor for unexpected container restores.
+- Audit Kubernetes workloads for unauthorized device assignments, host mounts, and privileged execution.
+- Monitor containerd processes for abnormal memory consumption and unexpected restarts.
+
+### References
+
+- [GitHub Advisories](https://github.com/containerd/containerd/security/advisories?page=1)
+- [AWS Advisory](https://aws.amazon.com/security/security-bulletins/2026-046-aws/)
+
+## Security Advisory 017 - Improper Access Control for Debugging and Profiling Interface in Stylus
+
+- **Release Date**: June 4, 2026
+- **Last Updated**: June 15, 2026
+- **Severity**: HIGH
+
+### Summary
+
+Spectro Cloud has identified an issue where the
+[Go debugging and profiling interface (`debug/pprof`)](https://pkg.go.dev/net/http/pprof) may be accessible on certain
+ports on Stylus (Palette Edge agent) deployments. The exposed interface is intended for application debugging and
+performance analysis. If accessible, it can provide detailed runtime information about the process, including goroutine
+stacks, heap information, memory allocations, thread information, and CPU profiling data.
+
+Spectro Cloud is not aware of any evidence of active exploitation in customer environments at the time of publication.
+Spectro Cloud has identified the root cause and is developing a fix.
+
+### Affected Deployments
+
+- [Centrally managed Edge clusters](../../clusters/edge/edge-native-lifecycle.md#central-clusters)
+- [Locally managed Edge clusters](../../clusters/edge/edge-native-lifecycle.md#local-clusters)
+- Self-hosted [Palette Management Appliance](../../enterprise-version/install-palette/palette-management-appliance.md)
+  and [VerteX Management Appliance](../../vertex/install-palette-vertex/vertex-management-appliance.md) installations
+
+### Impact
+
+Successful access to the exposed `debug/pprof` endpoint may allow an authenticated or network-adjacent attacker to
+obtain sensitive runtime information, including:
+
+- Goroutine stack traces
+- Memory allocation and heap information
+- Thread creation statistics
+- Process execution traces
+- Command-line runtime parameters
+
+While the interface does not directly provide remote code execution, exposed profiling information may assist attackers
+in reconnaissance, vulnerability research, denial-of-service analysis, or chaining with other vulnerabilities. The risk
+is limited to environments where the endpoint is reachable over the network.
+
+### Recommended Actions
+
+Customers are encouraged to take the following actions:
+
+- Restrict network access to affected ports to required Kubernetes control-plane components only.
+- Review firewall rules, security groups, and network policies to ensure the endpoint is not accessible from untrusted
+  networks.
+- Block direct user or workload access where possible.
+- Apply network segmentation controls.
+- Monitor for unexpected access attempts to `/debug/pprof/*` endpoints.
+- Upgrade to a fixed release once remediation becomes available.
+
+### Fix Availability
+
+Palette and Palette VerteX version 4.9.16 has addressed this security advisory.
+
+Additionally, this remediation was backported to Palette 4.8.61 and 4.7.45 releases.
+
+## Security Advisory 016 - Upload Service Authentication Bypass
+
+- **Release Date**: June 4, 2026
+- **Last Updated**: June 15, 2026
+- **Severity**: CRITICAL
+
+### Summary
+
+Spectro Cloud has identified and remediated a vulnerability that could allow unauthenticated users to
+[upload content bundles](../../clusters/edge/local-ui/cluster-management/upload-content-bundle.md) to Edge hosts under
+certain conditions. The issue was corrected in Palette version 4.9.14.
+
+The vulnerability resulted from an authentication validation logic error that could permit requests that did not provide
+valid authentication credentials to bypass intended access controls for the upload endpoint.
+
+### Affected Deployments
+
+This issue affects all multi-tenant SaaS, dedicated SaaS, self-hosted, and appliance-based deployments earlier than
+version 4.9.14.
+
+### Impact
+
+A successful exploitation of this vulnerability could have allowed an unauthenticated actor with network access to the
+affected upload service endpoint to upload content bundles to the Edge host. Depending on the deployment configuration
+and network exposure of the affected endpoint, an attacker may have been able to write files to locations used by the
+content management service. This could result in unauthorized modification of content stored on the affected Edge
+system.
+
+Spectro Cloud has not identified evidence of active exploitation of this vulnerability in customer environments at the
+time of this advisory.
+
+### Fix Availability
+
+This issue has been fully remediated in release 4.9.14 for the Spectro Cloud managed SaaS solution.
+
+Additionally, this remediation was backported to Palette 4.8.61 and 4.7.45 releases.
+
+### Recommended Actions
+
+Customers are encouraged to take the following actions:
+
+- Upgrade self-hosted deployments to 4.9.14 or a later as soon as possible.
+- Upgrade both the Palette software and the Edge host components. Ensure that affected Edge hosts are upgraded to the
+  corresponding Stylus Agent version (4.9.10) containing the fix.
+- Review system and application logs for unexpected upload activity.
+
+### References
+
+- [CWE-287 - Improper Authentication](https://cwe.mitre.org/data/definitions/287.html)
+- [CWE-306 - Missing Authentication for Critical Function](https://cwe.mitre.org/data/definitions/306.html)
+- [OWASP Top 10 2021 A01 – Broken Access Control](https://owasp.org/Top10/2021/A01_2021-Broken_Access_Control/index.html)
+- [OWASP Top 10 2021 A07 – Identification and Authentication Failures](https://owasp.org/Top10/2021/A07_2021-Identification_and_Authentication_Failures/index.html)
+
+## Security Advisory 015 - Exposure of Cluster-Scoped Service Credentials Through Manifest Endpoints
+
+- **Release Date**: June 3, 2026
+- **Last Updated**: June 15, 2026
+- **Severity**: HIGH
+
+### Summary
+
+Spectro Cloud has identified a security vulnerability affecting specific manifest-related API endpoints, which, under
+certain conditions, may expose cluster-scoped service credentials.
+
+The impact is architecturally isolated. Service credentials are restricted tokens that do not permit direct access to
+any management plane APIs. The issue is confined to the affected cluster, with no evidence of cross-tenant exposure.
+Spectro Cloud confirms that no administrative kubeconfig assets are exposed by this issue.
+
+Spectro Cloud is actively developing and validating remediation measures to enhance protections around the affected
+endpoints and their credential handling.
+
+### Affected Deployments
+
+All Palette Enterprise and Palette VerteX deployment methods (multi-tenant SaaS, dedicated SaaS, and self-hosted) are
+affected, specifically:
+
+- Clusters originally created outside of Palette and subsequently imported into or taken over by Palette
+- Private Cloud Gateways (PCGs) created using the Palette CLI
+
+All clusters created and continuously managed by Palette (workload clusters) are _not_ affected.
+
+### Impact
+
+Under specific conditions, the exposure of cluster-scoped service credentials could grant an attacker limited access to
+a subset of cluster-associated services. Crucially, this vulnerability does not provide direct access to core management
+functions or administrative assets.
+
+Several existing, in-place controls significantly reduce the practical impact of this issue:
+
+- Credentials are scoped and limited to a single cluster.
+- Authorization enforcement prevents access outside the associated environment.
+- Credentials are automatically invalidated upon deletion of the associated cluster or PCG.
+
+### Fix Availability
+
+Palette and Palette VerteX version 4.9.16 has addressed this security advisory. Self-hosted customers are advised to
+upgrade to Palette version 4.9.16 or later.
+
+Additionally, this remediation was backported to Palette 4.8.61 and 4.7.45 releases.
+
+### Recommended Actions
+
+Customers are encouraged to implement the following actions to further reduce potential exposure:
+
+- Restrict network access to management interfaces and APIs.
+- Limit access exclusively to trusted administrative networks.
+- Actively monitor for unexpected or anomalous API activity.
+- Adhere to standard credential and cluster lifecycle management best practices.
+
+## Security Advisory 014 - Linux Kernel "Dirty Frag" and "Fragnesia" Privilege Escalation Vulnerabilities
+
+- **Release Date**: May 14, 2026
+- **Last Updated**: December 14, 2026
+- **Severity**: HIGH
+- **CVEs**: [CVE-2026-43284](https://nvd.nist.gov/vuln/detail/CVE-2026-43284),
+  [CVE-2026-43500](https://nvd.nist.gov/vuln/detail/CVE-2026-43500), and
+  [CVE-2026-46300](https://nvd.nist.gov/vuln/detail/CVE-2026-46300)
+
+### Summary
+
+Spectro Cloud is aware of three high-severity Linux kernel vulnerabilities that allow local privilege escalation through
+improper handling of fragmented network packet data:
+
+- [CVE-2026-43284](https://nvd.nist.gov/vuln/detail/CVE-2026-43284) and
+  [CVE-2026-43500](https://nvd.nist.gov/vuln/detail/CVE-2026-43500) - Collectively referred to as "Dirty Frag"
+- [CVE-2026-46300](https://nvd.nist.gov/vuln/detail/CVE-2026-46300) - Known as "Fragnesia"
+
+These flaws allow an attacker to modify protected memory regions during packet decryption, potentially overwriting
+sensitive data and escalating privileges to root.
+
+A public proof-of-concept (PoC) exploit is available, which increases the risk of exploitation on unpatched systems.
+
+### Applicable Systems
+
+The vulnerabilities affect Linux kernel versions 4.10 through 7.x, with version-specific exposure varying by
+distribution. Systems with ESP/IPsec, RxRPC, or related networking modules available are especially at risk.
+
+Spectro Cloud's platform components do not require these kernel modules and do not need them to be loaded. Workload
+clusters also do not need these modules to function. However, customer-managed nodes and workloads running affected
+Linux kernels can be modified to load the affected kernel modules even if not enabled by default.
+
+### Impact
+
+An attacker with local access to a vulnerable system may:
+
+- Escalate privileges to root
+- Modify protected files or memory
+- Compromise the underlying host from a containerized workload
+
+Container isolation does not protect against this vulnerability, as exploitation targets the host kernel directly.
+Workloads with access to specific socket types or elevated capabilities are at higher risk.
+
+### Recommended Actions
+
+Move all cluster nodes to a kernel that contains the fixes. The action depends on the node type.
+
+| Node type                                    | Action                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ubuntu nodes that Palette provisioned        | Update the cluster to the latest Kubernetes patch version that your cluster profile supports. Updating to a newer Kubernetes version, including a patch version, repaves the nodes with a VM image that contains a newer kernel. OS patching does not change the kernel. Refer to [Scope of OS Patching](../../clusters/cluster-management/os-patching.md#scope-of-os-patching).                                                                                            |
+| RHEL nodes that Palette provisioned          | Apply OS patching with **Reboot if required** enabled. OS patching installs the updated kernel package, and the reboot restarts the node with the new kernel. Refer to [OS Patching](../../clusters/cluster-management/os-patching.md).                                                                                                                                                                                                                                     |
+| Managed Kubernetes nodes in EKS, AKS, or GKE | Apply the node image updates that the cloud vendor publishes. For EKS clusters, you can trigger the update from Palette.                                                                                                                                                                                                                                                                                                                                                    |
+| Edge nodes                                   | Set `UPDATE_KERNEL` to `true` in the **.arg** file, rebuild the provider images, and then update the cluster to use the new provider image. The kernel on an Edge host changes only when the nodes run a new provider image. Refer to [Build Provider Images](../../clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images/build-provider-images.md) and [Edge Artifact Build Configurations](../../clusters/edge/edgeforge-workflow/palette-canvos/arg.md). |
+| Edge nodes with FIPS enabled                 | Keep `FIPS_ENABLED` set to `true` and `UPDATE_KERNEL` set to `false`. Setting both to `true` fails the build. Build a new FIPS-compliant base OS image that contains the FIPS kernel with the fix. Then build the provider images from that base image and upgrade the cluster. Refer to [Build FIPS-Compliant Edge Artifacts](../../clusters/edge/edgeforge-workflow/palette-canvos/fips.md).                                                                              |
+| Agent mode nodes                             | Run your own OS update process on the nodes that you supply. Refer to [Configure OS Upgrades](../../deployment-modes/agent-mode/manage-agent/os-upgrades.md).                                                                                                                                                                                                                                                                                                               |
+| Imported clusters                            | Run your own OS update process on the nodes that you supply. Refer to [Imported Clusters](../../clusters/imported-clusters/imported-clusters.md).                                                                                                                                                                                                                                                                                                                           |
+
+### Mitigation
+
+If you cannot update the kernel immediately, apply the following temporary mitigations.
+
+1. Block or unload the ESP, IPsec, and RxRPC kernel modules on nodes that do not use them.
+2. Restrict local access to cluster nodes to trusted administrators.
+3. Keep untrusted workloads away from the affected network interfaces. Do not run them with host network access, and
+   drop the `CAP_NET_RAW` and `CAP_NET_ADMIN` capabilities. This removes the main path from a pod to the ESP and IPsec
+   interfaces. RxRPC requires no capabilities, so also block the RxRPC socket family for untrusted workloads with a
+   seccomp or AppArmor profile, such as an AppArmor rule that denies `network rxrpc`. Refer to
+   [Restrict a Container's Syscalls with seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/) and
+   [Restrict a Container's Access to Resources with AppArmor](https://kubernetes.io/docs/tutorials/security/apparmor/).
+
+### References
+
+- [NIST NVD - CVE-2026-43284](https://nvd.nist.gov/vuln/detail/CVE-2026-43284)
+- [NIST NVD - CVE-2026-43500](https://nvd.nist.gov/vuln/detail/CVE-2026-43500)
+- [NIST NVD - CVE-2026-46300](https://nvd.nist.gov/vuln/detail/CVE-2026-46300)
+- [Ubuntu Advisory - Dirty Frag Linux kernel local privilege escalation vulnerability mitigations](https://ubuntu.com/blog/dirty-frag-linux-vulnerability-fixes-available)
+
 ## Security Advisory 013 - Linux Kernel "Copy Fail" Privilege Escalation Vulnerability
 
 - **Release Date**: May 4, 2026
-- **Last Updated**: May 4, 2026
+- **Last Updated**: December 14, 2026
 - **Severity**: HIGH
 - **CVE**: [CVE-2026-31431](https://nvd.nist.gov/vuln/detail/CVE-2026-31431)
 
@@ -59,21 +581,32 @@ Successful exploitation allows:
 
 ### Recommended Actions
 
-Spectro Cloud strongly recommends patching all underlying host operating systems used in:
+Move all cluster nodes to a kernel that contains the fix. The action depends on the node type.
 
-- Kubernetes clusters
-- Managed node pools
-- Edge and on-prem deployments
+| Node type                                    | Action                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| -------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Ubuntu nodes that Palette provisioned        | Update the cluster to the latest Kubernetes patch version that your cluster profile supports. Updating to a newer Kubernetes version, including a patch version, repaves the nodes with a VM image that contains a newer kernel. OS patching does not change the kernel. Refer to [Scope of OS Patching](../../clusters/cluster-management/os-patching.md#scope-of-os-patching).                                                                                            |
+| RHEL nodes that Palette provisioned          | Apply OS patching with **Reboot if required** enabled. OS patching installs the updated kernel package, and the reboot restarts the node with the new kernel. Refer to [OS Patching](../../clusters/cluster-management/os-patching.md).                                                                                                                                                                                                                                     |
+| Managed Kubernetes nodes in EKS, AKS, or GKE | Apply the node image updates that the cloud vendor publishes. For EKS clusters, you can trigger the update from Palette.                                                                                                                                                                                                                                                                                                                                                    |
+| Edge nodes                                   | Set `UPDATE_KERNEL` to `true` in the **.arg** file, rebuild the provider images, and then update the cluster to use the new provider image. The kernel on an Edge host changes only when the nodes run a new provider image. Refer to [Build Provider Images](../../clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images/build-provider-images.md) and [Edge Artifact Build Configurations](../../clusters/edge/edgeforge-workflow/palette-canvos/arg.md). |
+| Edge nodes with FIPS enabled                 | Keep `FIPS_ENABLED` set to `true` and `UPDATE_KERNEL` set to `false`. Setting both to `true` fails the build. Build a new FIPS-compliant base OS image that contains the FIPS kernel with the fix. Then build the provider images from that base image and upgrade the cluster. Refer to [Build FIPS-Compliant Edge Artifacts](../../clusters/edge/edgeforge-workflow/palette-canvos/fips.md).                                                                              |
+| Agent mode nodes                             | Run your own OS update process on the nodes that you supply. Refer to [Configure OS Upgrades](../../deployment-modes/agent-mode/manage-agent/os-upgrades.md).                                                                                                                                                                                                                                                                                                               |
+| Imported clusters                            | Run your own OS update process on the nodes that you supply. Refer to [Imported Clusters](../../clusters/imported-clusters/imported-clusters.md).                                                                                                                                                                                                                                                                                                                           |
 
 ### Mitigation
 
-1. Apply vendor kernel patches immediately
-   - Upgrade to patched kernel versions where available
-2. Reboot nodes after patching
-   - Ensures vulnerable kernel components are unloaded
-3. Apply temporary mitigations if patching is delayed
-   - Disable or block the `algif_aead` module
-   - Restrict AF_ALG access
+If you cannot update the kernel immediately, apply the following temporary mitigations.
+
+1. Disable or block the `algif_aead` kernel module on nodes that do not use it.
+2. Block the AF_ALG socket family for untrusted workloads with a seccomp or AppArmor profile. AF_ALG requires no
+   capabilities, so a profile is the only control at the pod level. Refer to
+   [Restrict a Container's Syscalls with seccomp](https://kubernetes.io/docs/tutorials/security/seccomp/) and
+   [Restrict a Container's Access to Resources with AppArmor](https://kubernetes.io/docs/tutorials/security/apparmor/).
+
+   The default seccomp profile in containerd blocks AF_ALG from versions 1.7.32, 2.0.9, 2.2.4, and 2.3.1 onward within
+   each release line, and in every 2.4 release. Kubernetes applies this profile only to pods that set the seccomp
+   profile type to `RuntimeDefault`, or to all pods when the Kubelet `seccompDefault` setting is enabled. Releases in
+   the 2.1 line, and releases earlier than those versions, do not block AF_ALG even when a pod sets `RuntimeDefault`.
 
 ### References
 
@@ -109,7 +642,7 @@ The following Nginx versions are affected by [CVE-2026-4342](https://github.com/
 
 - **Palette Enterprise and Palette VerteX environments** - All multi-tenant SaaS, dedicated SaaS, self-hosted, and
   appliance-based deployments earlier than version 4.8.40.
-- **Workload Clusters** - All workload clusters using the <VersionedLink text="Nginx" url="/integrations/packs/?pack=nginx" /> pack with an affected Nginx version.
+- **Workload Clusters** - All workload clusters using the Nginx pack with an affected Nginx version.
 
 <!-- prettier-ignore-end -->
 
@@ -127,7 +660,7 @@ Kubernetes Secrets.
   process. No action is required.
 - **Self-Hosted Deployments** - Palette version 4.8.51 has the fixed version of the `ingress-nginx` controller. Users should update their environments to this version.
 - **Workload Clusters** - Upgrade
-  your workload clusters to use the latest version of the <VersionedLink text="Nginx" url="/integrations/packs/?pack=nginx" /> pack. If using vendor-managed ingress add-ons, follow your cloud provider's patch guidance.
+  your workload clusters to use the latest version of the Nginx pack. If using vendor-managed ingress add-ons, follow your cloud provider's patch guidance.
 
 <!-- prettier-ignore-end -->
 
@@ -297,7 +830,7 @@ Palette version 4.8.27 uses Nginx controller version 1.13.7.
 
 1. **Workload Clusters**
 
-   - All clusters using the <VersionedLink text="Nginx" url="/integrations/packs/?pack=nginx" /> pack.
+   - All clusters using the Nginx pack.
 
 2. **Palette Enterprise and Palette VerteX deployments**
 
@@ -687,9 +1220,9 @@ This advisory will be updated to reflect availability of the fixes described abo
 ### Resources
 
 - [Common Vulnerabilities and Exposures (CVE) - CVE-2025-14847](https://www.cve.org/CVERecord?id=CVE-2025-14847)
-- [MongoDB Community Hub - Important MongoDB patch available](https://www.mongodb.com/community/forums/t/important-mongodb-patch-available/332977)
+- [MongoDB Jira - SERVER-115508: Make minimally sized buffers for uncompressed Messages](https://jira.mongodb.org/browse/SERVER-115508)
 - [NIST: National Vulnerability Database - CVE-2025-14847 Detail](https://nvd.nist.gov/vuln/detail/CVE-2025-14847)
-- [Upwind - CVE-2025-14847: MongoDB zlib Compression Memory Disclosure](https://www.upwind.io/feed/cve-2025-14847-mongodb-zlib-memory-disclosure)
+- [Wiz - MongoBleed: Critical MongoDB Vulnerability CVE-2025-14847](https://www.wiz.io/blog/mongobleed-cve-2025-14847-exploited-in-the-wild-mongodb)
 
 ## Security Advisory 006.1 - Shai Hulud npm Supply Chain Attack - Supplemental Update
 

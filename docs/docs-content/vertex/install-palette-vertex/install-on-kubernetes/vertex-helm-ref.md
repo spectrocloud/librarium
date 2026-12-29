@@ -19,10 +19,10 @@ To learn how to install Palette VerteX using the Helm Chart, refer to the Kubern
 
 The following parameters are required for a successful installation of Palette VerteX.
 
-| **Parameters**                                                  | **Description**                                                                                                                                                                                                                                                              | **Type** |
-| --------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `config.env.rootDomain`                                         | Used to configure the domain for the Palette installation. We recommend you create a CNAME DNS record that supports multiple subdomains. You can achieve this using a wild card prefix, `*.vertex.abc.com`. Review the [Environment parameters](#environment) to learn more. | String   |
-| `config.env.ociPackRegistry` or `config.env.ociPackEcrRegistry` | Specifies the FIPS image registry for Palette VerteX. You can use an a self-hosted OCI registry or a public OCI registry we maintain and support. For more information, refer to the [Registry](#registries) section.                                                        | Object   |
+| **Parameters**                                          | **Description**                                                                                                                                                                                                                                                              | **Type** |
+| ------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
+| `config.env.rootDomain`                                 | Used to configure the domain for the Palette installation. We recommend you create a CNAME DNS record that supports multiple subdomains. You can achieve this using a wild card prefix, `*.vertex.abc.com`. Review the [Environment parameters](#environment) to learn more. | String   |
+| `config.ociPackRegistry` or `config.ociPackEcrRegistry` | Specifies the FIPS image registry for Palette VerteX. You can use an a self-hosted OCI registry or a public OCI registry we maintain and support. For more information, refer to the [Registry](#registries) section.                                                        | Object   |
 
 :::warning
 
@@ -37,35 +37,107 @@ The global block allows you to provide configurations that apply globally to the
 
 ### Image Pull Secret
 
-This section is only relevant if you are using your own private registry to host the images required for the Palette
-installation process.
+:::warning
 
-The `imagePullSecret` block allows you to provide image pull secrets that will be used to authenticate with private
-registries to obtain the images required for Palette VerteX installation.
-
-| **Parameters**     | **Description**                                                                                                                                                                                                                                                                                             | **Type** | **Default value** |
-| ------------------ | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------- |
-| `create`           | Specifies whether to create a secret containing credentials to your own private image registry.                                                                                                                                                                                                             | Boolean  | `false`           |
-| `dockerConfigJson` | The **config.json** file value containing the registry URL and credentials for your image registry in base64 encoded format on a single line. For more information about the **config.json** file, refer to [Kubernetes Documentation](https://kubernetes.io/docs/concepts/containers/images/#config-json). | String   | None              |
-
-:::info
-
-To obtain the base-64 encoded version of the credential `config.json` file, you can issue the following command. Replace
-`<path/to/.docker/config.json>` with the path to your `config.json` file. The `tr -d '\n'` removes new line characters
-and produce the output on a single line.
-
-```shell
-cat <path/to/.docker/config.json> | base64 | tr -d '\n'
-```
+Spectro Cloud's image pull secret will be required in an upcoming release for any users pulling images from a Spectro
+Cloud-owned registry. This is a breaking change. We recommend obtaining your secret as soon as possible to avoid service
+disruptions. Refer to
+[Configure Image Pull Secret for Security-Hardened Images](../../system-management/configure-image-pull-secret.md) for
+more information.
 
 :::
+
+The `imagePullSecret` block configures the image pull secret used to authenticate with private registries. Palette
+VerteX always creates a Kubernetes Secret named `spectro-image-pull-secret` from this value and distributes it to the
+management plane, workload clusters, and PCGs. The secret serves the following purposes:
+
+- **Spectro Cloud registry authentication** - Authenticates with Spectro Cloud's registries to pull security-hardened
+  images. These images are used by the management plane, workload clusters, and PCGs. To obtain this secret, contact
+  your Spectro Cloud customer support representative. In the message that they send, use the value that is labeled
+  **Docker Configuration JSON (`dockerconfigjson`)**. The value is already base64-encoded. Refer to
+  [Configure Image Pull Secret for Security-Hardened Images](../../system-management/configure-image-pull-secret.md) for
+  more information.
+
+- **Private registry authentication** - If you host Palette images in your own private registry, the secret provides the
+  credentials needed to pull those images.
+
+| **Parameters**     | **Description**                                                                                                                                                                                                                                                                                                 | **Type** | **Default value** |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------- |
+| `dockerConfigJson` | The values of the `config.json` file encoded in base64 as a single string, containing the registry URL and credentials for your image registry. For more information about the `config.json` file, refer to the [Kubernetes Documentation](https://kubernetes.io/docs/concepts/containers/images/#config-json). | String   | `""`              |
 
 ```yaml
 global:
   imagePullSecret:
-    create: true
     dockerConfigJson: ewoJImF1dGhzHsKCQkiaG9va3......MiOiAidHJ1ZSIKCX0KfQ # Base64 encoded config.json
 ```
+
+:::info
+
+To obtain the base64-encoded version of your `config.json` file, use the following command. Replace
+`<path/to/.docker/config.json>` with the path to your `config.json` file. The `tr --delete '\n'` removes new line
+characters and produces the output on a single line.
+
+```shell
+cat <path/to/.docker/config.json> | base64 | tr --delete '\n'
+```
+
+:::
+
+### IP Family
+
+The `ipFamily` block configures IPv6 support. Use it when you install Palette VerteX on a Kubernetes cluster that uses
+IPv6 or dual-stack networking. Both parameters keep the IPv4-only behavior by default. This block is available in the
+Helm charts for Palette VerteX 4.10.47 and later. Refer to
+[Install Palette VerteX on an IPv6 EKS Cluster](./install-ipv6-eks.md) for an example.
+
+| **Parameters**          | **Description**                                                                                                                                                                                                                                                                                                        | **Type** | **Default value** |
+| ----------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------- |
+| `enableIPv6`            | Specifies whether Palette VerteX services listen on IPv6 addresses in addition to IPv4 addresses. A value of `true` also adds the `::1` address and the `fd00::/8` range to the `NO_PROXY` list. Set to `true` when the cluster uses IPv6 or dual-stack networking. A cluster that uses IPv6 only requires this value. | Boolean  | `false`           |
+| `serviceIpFamilyPolicy` | The IP family policy (`spec.ipFamilyPolicy`) of the ingress and gRPC services. Allowed values are `""`, `PreferDualStack`, and `RequireDualStack`. The table after the example describes the effect of each value.                                                                                                     | String   | `""`              |
+
+The following example is for a cluster that uses dual-stack networking.
+
+```yaml
+global:
+  ipFamily:
+    enableIPv6: true
+    serviceIpFamilyPolicy: RequireDualStack
+```
+
+The effect of the `serviceIpFamilyPolicy` value depends on whether the cluster uses dual-stack or single-stack
+networking.
+
+| **Value**          | **Dual-stack cluster**                                                                                                         | **Single-stack cluster**                                          |
+| ------------------ | ------------------------------------------------------------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| `""`               | The services receive one cluster IP address from the first service Classless Inter-Domain Routing (CIDR) range of the cluster. | The services receive one cluster IP address.                      |
+| `PreferDualStack`  | The services receive both an IPv4 and an IPv6 cluster IP address.                                                              | The services receive one cluster IP address, and no error occurs. |
+| `RequireDualStack` | The services receive both an IPv4 and an IPv6 cluster IP address.                                                              | The services cannot be created.                                   |
+
+On a cluster that uses dual-stack networking, we recommend `RequireDualStack`. If the cluster does not provide both IP
+families, `PreferDualStack` falls back to one IP family without an error, so the services might not receive IPv6
+addresses.
+
+You cannot use `serviceIpFamilyPolicy` to request services that use IPv6 only. With an empty value, the services use the
+first service CIDR range of the cluster, which is an IPv6 range on an Amazon EKS cluster that uses the IPv6 IP address
+family. Do not use `RequireDualStack` on an IPv6 EKS cluster, because its services use one IP family.
+
+The `serviceIpFamilyPolicy` parameter does not give the load balancers IPv6 addresses on its own. The load balancer
+controller of your cluster must also create dual-stack load balancers. On AWS, add the following annotation to the
+ingress service and, if `grpc.external` is `true`, to the gRPC service. For other providers, refer to the documentation
+of your load balancer controller.
+
+```yaml
+ingress:
+  ingress:
+    annotations:
+      service.beta.kubernetes.io/aws-load-balancer-ip-address-type: dualstack
+grpc:
+  annotations:
+    service.beta.kubernetes.io/aws-load-balancer-ip-address-type: dualstack
+```
+
+If you map your domain to the IP addresses of a dual-stack load balancer, create `AAAA` DNS records in addition to the
+`A` records.
 
 ## MongoDB
 
@@ -75,21 +147,25 @@ Palette VerteX uses MongoDB Enterprise as its internal database and supports two
 
 - MongoDB Enterprise is hosted on a Software-as-a-Service (SaaS) platform, such as MongoDB Atlas. If you choose to use
   MongoDB Atlas, ensure the MongoDB database has a user named `hubble` with the permission `readWriteAnyDatabase`. Refer
-  to the [Add a Database User](https://www.mongodb.com/docs/guides/atlas/db-user/) guide for guidance on how to create a
-  database user in Atlas.
+  to the [Configure Database Users](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) guide for guidance
+  on how to create a database user in Atlas.
 
 The table below lists the parameters used to configure a MongoDB deployment.
 
-| **Parameters**     | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                      | **Type** | **Default value**                           |
-| ------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------- |
-| `internal`         | Specifies the MongoDB deployment either in-cluster or using Mongo Atlas.                                                                                                                                                                                                                                                                                                                                                                             | Boolean  | `true`                                      |
-| `databaseUrl`      | The URL for MongoDB Enterprise. If using a remote MongoDB Enterprise instance, provide the remote URL. This parameter must be updated if `mongo.internal` is set to `false`. You also need to ensure the MongoDB database has a user named `hubble` with the permission `readWriteAnyDatabase`. Refer to the [Add a Database User](https://www.mongodb.com/docs/guides/atlas/db-user/) guide for guidance on how to create a database user in Atlas. | String   | `mongo-0.mongo,mongo-1.mongo,mongo-2.mongo` |
-| `databasePassword` | The base64-encoded MongoDB Enterprise password. If you don't provide a value, a random password will be auto-generated.                                                                                                                                                                                                                                                                                                                              | String   | `""`                                        |
-| `replicas`         | The number of MongoDB replicas to start.                                                                                                                                                                                                                                                                                                                                                                                                             | Integer  | `3`                                         |
-| `memoryLimit`      | Specifies the memory limit for each MongoDB Enterprise replica.                                                                                                                                                                                                                                                                                                                                                                                      | String   | `4Gi`                                       |
-| `cpuLimit`         | Specifies the CPU limit for each MongoDB Enterprise member.                                                                                                                                                                                                                                                                                                                                                                                          | String   | `2000m`                                     |
-| `pvcSize`          | The storage settings for the MongoDB Enterprise database. Use increments of `5Gi` when specifying the storage size. The storage size applies to each replica instance. The total storage size for the cluster is `replicas` \* `pvcSize`.                                                                                                                                                                                                            | string   | `20Gi`                                      |
-| `storageClass`     | The storage class for the MongoDB Enterprise database.                                                                                                                                                                                                                                                                                                                                                                                               | String   | `""`                                        |
+| **Parameters**     | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                       | **Type** | **Default value**                           |
+| ------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ------------------------------------------- |
+| `internal`         | Specifies the MongoDB deployment either in-cluster or using Mongo Atlas.                                                                                                                                                                                                                                                                                                                                                                                              | Boolean  | `true`                                      |
+| `databaseUrl`      | The URL for MongoDB Enterprise. If using a remote MongoDB Enterprise instance, provide the remote URL. This parameter must be updated if `mongo.internal` is set to `false`. You also need to ensure the MongoDB database has a user named `hubble` with the permission `readWriteAnyDatabase`. Refer to the [Configure Database Users](https://www.mongodb.com/docs/atlas/security-add-mongodb-users/) guide for guidance on how to create a database user in Atlas. | String   | `mongo-0.mongo,mongo-1.mongo,mongo-2.mongo` |
+| `databasePassword` | The base64-encoded MongoDB Enterprise password. If you don't provide a value, a random password will be auto-generated.                                                                                                                                                                                                                                                                                                                                               | String   | `""`                                        |
+| `replicas`         | The number of MongoDB replicas to start.                                                                                                                                                                                                                                                                                                                                                                                                                              | Integer  | `3`                                         |
+| `memoryLimit`      | Specifies the memory limit for each MongoDB Enterprise replica.                                                                                                                                                                                                                                                                                                                                                                                                       | String   | `4Gi`                                       |
+| `cpuLimit`         | Specifies the CPU limit for each MongoDB Enterprise member.                                                                                                                                                                                                                                                                                                                                                                                                           | String   | `2000m`                                     |
+| `pvcSize`          | The storage settings for the MongoDB Enterprise database. Use increments of `5Gi` when specifying the storage size. The storage size applies to each replica instance. The total storage size for the cluster is `replicas` \* `pvcSize`.                                                                                                                                                                                                                             | string   | `20Gi`                                      |
+| `storageClass`     | The storage class for the MongoDB Enterprise database.                                                                                                                                                                                                                                                                                                                                                                                                                | String   | `""`                                        |
+| `nodeSelector`     | A map of node labels that constrains the MongoDB pods to nodes with matching labels. An empty map is omitted from the StatefulSet.                                                                                                                                                                                                                                                                                                                                    | Object   | `{}`                                        |
+| `nodeAffinity`     | A Kubernetes node affinity specification that gives you finer-grained control than `nodeSelector` over which nodes the MongoDB pods can schedule onto. An empty map is omitted from the StatefulSet.                                                                                                                                                                                                                                                                  | Object   | `{}`                                        |
+| `tolerations`      | A list of Kubernetes tolerations that allow the MongoDB pods to schedule onto nodes with matching taints. Pair it with `nodeSelector` or `nodeAffinity` to reserve dedicated, tainted nodes for MongoDB. An empty list is omitted from the StatefulSet.                                                                                                                                                                                                               | Array    | `[]`                                        |
+| `podAntiAffinity`  | A Kubernetes pod anti-affinity specification that controls how the MongoDB replicas spread across nodes. By default, the replicas spread across separate hosts using the `kubernetes.io/hostname` topology key. Override this parameter to change the spread behavior, or set it to `{}` to disable anti-affinity.                                                                                                                                                    | Object   | Spreads replicas across hosts               |
 
 ```yaml
 mongo:
@@ -101,7 +177,24 @@ mongo:
   memoryLimit: "4Gi"
   pvcSize: "20Gi"
   storageClass: ""
+  nodeSelector: {}
+  nodeAffinity: {}
+  tolerations: []
+  podAntiAffinity:
+    requiredDuringSchedulingIgnoredDuringExecution:
+      - labelSelector:
+          matchExpressions:
+            - key: role
+              operator: In
+              values:
+                - mongo
+        topologyKey: kubernetes.io/hostname
 ```
+
+To keep the MongoDB replicas on dedicated nodes, label and taint those nodes. Use `nodeSelector` or `nodeAffinity` to
+target the node labels, and a `tolerations` entry to tolerate the node taint. Because these settings are part of the
+Helm values, they persist across `helm upgrade` operations, unlike changes applied directly to the StatefulSet with
+`kubectl patch`.
 
 ## Config
 
@@ -280,8 +373,8 @@ AWS ECR registry. Our support team provides the credentials for the OCI ECR regi
 | --------------------------------------- | -------------------------------------------------------------------------------------------------- | -------- | ----------------- |
 | `ociPackEcrRegistry.endpoint`           | The endpoint URL for the registry.                                                                 | String   | `""`              |
 | `ociPackEcrRegistry.name`               | The name of the registry.                                                                          | String   | `""`              |
-| `ociPackEcrRegistry.accessKey`          | The base64-encoded access key for the registry.                                                    | String   | `""`              |
-| `ociPackEcrRegistry.secretKey`          | The base64-encoded secret key for the registry.                                                    | String   | `""`              |
+| `ociPackEcrRegistry.accessKey`          | The access key for the registry.                                                                   | String   | `""`              |
+| `ociPackEcrRegistry.secretKey`          | The secret key for the registry.                                                                   | String   | `""`              |
 | `ociPackEcrRegistry.baseContentPath`    | The base path for the registry.                                                                    | String   | `""`              |
 | `ociPackEcrRegistry.isPrivate`          | Specifies whether the registry is private.                                                         | Boolean  | `true`            |
 | `ociPackEcrRegistry.insecureSkipVerify` | Specifies whether to skip Transport Layer Security (TLS) verification for the registry connection. | Boolean  | `false`           |
@@ -393,25 +486,13 @@ grpc:
 
 ## Ingress
 
-Beginning with 4.8.47, Palette VerteX deploys both a Traefik ingress controller and an Nginx ingress controller. Traefik
-is the default ingress controller and handles traffic routing to the Palette VerteX control plane. Ingress Nginx acts as
-a fallback and does not actively serve traffic. The `ingress.type` parameter determines which one serves as the primary
-ingress controller. If your cluster already uses an ingress controller, set `ingress.enabled` to `false`.
-
-:::warning
-
-The internal [Ingress Nginx](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/) controller used by
-Palette management plane services is now [deprecated](../../../release-notes/announcements.md#deprecations) and will be
-removed in a future release. To avoid service disruptions, set `ingress.type` to `traefik`.
-
-:::
+Palette VerteX uses Traefik as the management cluster ingress controller. If your cluster already has an ingress
+controller, set `ingress.enabled` to `false`.
 
 | **Parameters**                         | **Description**                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | **Type** | **Default value** |
 | -------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- | ----------------- |
-| `enabled`                              | Specifies whether to deploy ingress controllers. Set to `false` if you do not want ingress controllers deployed, such as if you have an existing ingress service configured on an existing Kubernetes cluster you are installing Palette VerteX on.                                                                                                                                                                                                                                                                                                                                                                                                  | Boolean  | `true`            |
-| `type`                                 | Specifies the type of ingress controller to use as the primary ingress. Options are `"nginx"` or `"traefik"`. <br /> <br /> **WARNING:** The internal [Ingress Nginx](https://www.kubernetes.dev/blog/2025/11/12/ingress-nginx-retirement/) controller used by Palette management plane services is now [deprecated](../../../release-notes/announcements.md#deprecations) and will be removed in a future release. To avoid service disruptions, set `ingress.type` to `traefik`.                                                                                                                                                                   | String   | `"traefik"`       |
-| `traefik.hostPort`                     | Specifies whether the Traefik ingress controller uses host ports. When set to `true`, Traefik binds directly to ports 80 and 443 on the host nodes, and no `LoadBalancer` service is created. This setting is intended for environments without a cloud load balancer, such as [VerteX Management Appliance](../../install-palette-vertex/vertex-management-appliance.md) or [Palette CLI](../../install-palette-vertex/install-on-vmware/install-on-vmware.md) deployments. For [Helm chart installations](../../install-palette-vertex/install-on-kubernetes/install-on-kubernetes.md) on existing Kubernetes clusters, leave this set to `false`. | Boolean  | `false`           |
-| `ingress.internal`                     | Specifies whether to use host networking instead of a cloud load balancer for the ingress controller. When set to `false`, a `LoadBalancer` service is created to expose the ingress controller. When set to `true`, the ingress controller binds directly to the host network and no `LoadBalancer` service is created.                                                                                                                                                                                                                                                                                                                             | Boolean  | `false`           |
+| `ingress.enabled`                      | Specifies whether to deploy the Traefik ingress controller. Set to `false` if you do not want Palette VerteX to deploy an ingress controller, such as if you have an existing ingress service configured on the Kubernetes cluster.                                                                                                                                                                                                                                                                                                                                                                                                                  | Boolean  | `true`            |
+| `ingress.traefik.hostPort`             | Specifies whether the Traefik ingress controller uses host ports. When set to `true`, Traefik binds directly to ports 80 and 443 on the host nodes, and no `LoadBalancer` service is created. This setting is intended for environments without a cloud load balancer, such as [VerteX Management Appliance](../../install-palette-vertex/vertex-management-appliance.md) or [Palette CLI](../../install-palette-vertex/install-on-vmware/install-on-vmware.md) deployments. For [Helm chart installations](../../install-palette-vertex/install-on-kubernetes/install-on-kubernetes.md) on existing Kubernetes clusters, leave this set to `false`. | Boolean  | `false`           |
 | `ingress.certificate`                  | Specify the base64-encoded x509 SSL certificate for the ingress controller. If left blank, a self-signed certificate is generated.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | String   | `""`              |
 | `ingress.key`                          | Specify the base64-encoded x509 SSL certificate key for the ingress controller.                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | String   | `""`              |
 | `ingress.annotations`                  | A map of key-value pairs that specifies load balancer annotations for the ingress service. Annotations control cloud-provider-specific load balancer behavior such as internal routing, SSL certificates, and backend protocols. Misconfigured annotations can make the Palette VerteX management plane unreachable. We recommend consulting with our Support team before modifying these values.                                                                                                                                                                                                                                                    | Object   | `{}`              |
@@ -421,11 +502,9 @@ removed in a future release. To avoid service disruptions, set `ingress.type` to
 ```yaml
 ingress:
   enabled: true
-  type: "traefik"
   traefik:
     hostPort: false
   ingress:
-    internal: false
     certificate: ""
     key: ""
     annotations: {}
@@ -518,3 +597,7 @@ Due to node affinity configurations, you must set `scheduleOnControlPlane: false
 [GCP GKE](../../../clusters/public-cloud/gcp/create-gcp-gke-cluster.md).
 
 :::
+
+## Observability
+
+<PartialsComponent category="self-hosted" name="helm-ref-observability" edition="vertex" version="Palette VerteX" />

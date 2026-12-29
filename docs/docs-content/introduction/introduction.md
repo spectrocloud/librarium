@@ -2,16 +2,14 @@
 sidebar_label: "What is Palette?"
 title: "What is Palette?"
 description:
-  "Learn what Spectro Cloud's Palette platform is, and how it reduce the complexities your encounter today with
+  "Learn what Spectro Cloud's Palette platform is and how it reduces the complexities you encounter today with
   Kubernetes."
 icon: ""
 hide_table_of_contents: false
 sidebar_custom_props:
   icon: "palette"
-slug: /
+slug: /palette
 ---
-
-<AskAI />
 
 Palette is a complete and integrated platform that enables organizations to effectively manage the entire lifecycle of
 any combination of new or existing, simple or complex, small or large Kubernetes environments, whether in a data center
@@ -100,6 +98,12 @@ existing tools and methodologies.
 With an open and enterprise-grade platform, IT leaders can get peace of mind without being locked into proprietary
 orchestration technologies or one-size-fits-all solutions. This helps lower the total cost of ownership (TCO) and reduce
 operational risk.
+
+## PaletteAI
+
+PaletteAI is a platform for teams that run AI and ML workloads. Platform engineers deploy and manage GPU-enabled
+clusters, and application engineers independently deploy AI and ML applications and models on those clusters. To learn
+more, refer to the [PaletteAI documentation](https://docs.palette-ai.com/).
 
 ## Next Steps
 

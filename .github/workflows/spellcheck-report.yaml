@@ -14,6 +14,9 @@ concurrency:
   cancel-in-progress: true
  
 
+permissions:
+  contents: read
+
 jobs:
   spellcheck_librarium:
     name: Spellcheck Entire Librarium
@@ -22,7 +25,7 @@ jobs:
     steps:
       
       - name: Checkout Repository
-        uses: actions/checkout@v6
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           token: ${{ secrets.GITHUB_TOKEN }}
 
@@ -40,9 +43,11 @@ jobs:
             exit 1
           fi
 
-          # Download the latest Vale release for the detected architecture
-          latest_version=$(curl -s https://api.github.com/repos/vale-cli/vale/releases/latest | grep '"tag_name":' | sed -E 's/.*"([^"]+)".*/\1/')
-          wget https://github.com/vale-cli/vale/releases/download/$latest_version/vale_${latest_version:1}_$arch.tar.gz -O vale.tar.gz
+          # Download a pinned Vale release for the detected architecture. Results differ between Vale versions, so
+          # update this version deliberately and re-baseline vale-spellcheck-ignore.txt when you do.
+          # Keep in sync with the version pinned on the Writing Checks job in pull_request.yaml. See DOC-3479, DOC-3637.
+          vale_version=v3.31.0
+          wget https://github.com/vale-cli/vale/releases/download/$vale_version/vale_${vale_version:1}_$arch.tar.gz -O vale.tar.gz
 
           # Extract the binary
           tar -xzf vale.tar.gz
@@ -55,12 +60,16 @@ jobs:
         run: |
           # Copy contents from vale-spellcheck.ini to .vale.ini
           cp vale-spellcheck.ini .vale.ini
+          mkdir -p vale/styles
           vale sync
 
       - name: Run Spellcheck
         run: |
-          # Run Vale on all markdown files in the docs directory and all mdx files in _partials
-          find docs/docs-content _partials -type f \( -name '*.md' -o -name '*.mdx' \) \
+          # Run Vale on all markdown files in the docs directory and all mdx files in _partials.
+          # docs/products holds independently versioned product doc sets (see productDocs.js);
+          # listing the parent means a new product is covered without editing this workflow.
+          # docs/api-content is deliberately excluded -- it is generated from OpenAPI specs.
+          find docs/docs-content docs/products _partials -type f \( -name '*.md' -o -name '*.mdx' \) \
             ! -iname '*cve*' \
             ! -path 'docs/docs-content/security-bulletins/*' \
             ! -path 'docs/docs-content/security-bulletins/**/*' \
@@ -86,7 +95,7 @@ jobs:
 
       - name: Upload Vale Results
         if: ${{ env.VALE_ERRORS_FOUND == 'true'}}
-        uses: actions/upload-artifact@v7
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7
         with:
           name: "vale-spellcheck-results"
           path: vale-spellcheck-results.txt
@@ -100,7 +109,7 @@ jobs:
 
       - name: Slack Notification No Vale Errors
         if: ${{ env.VALE_ERRORS_FOUND == 'false'}}
-        uses: rtCamp/action-slack-notify@v2.3.3
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
           SLACK_USERNAME: "spectromate"
@@ -112,7 +121,7 @@ jobs:
       
       - name: Slack Notification Vale Errors
         if: ${{ env.VALE_ERRORS_FOUND == 'true'}}
-        uses: rtCamp/action-slack-notify@v2.3.3
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
           SLACK_USERNAME: "spectromate"
@@ -124,7 +133,7 @@ jobs:
 
       - name: Failure Slack Notification
         if: ${{ failure() }}
-        uses: rtCamp/action-slack-notify@v2.3.3
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
           SLACK_COLOR: ${{ job.status }}

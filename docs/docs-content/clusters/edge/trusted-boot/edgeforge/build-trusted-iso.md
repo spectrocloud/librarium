@@ -11,9 +11,6 @@ This document guides you through the process of producing Edge Installer ISOs th
 
 ## Limitation
 
-- Trusted Boot is only supported for clusters with a connection to a Palette instance. Therefore, you cannot set
-  `managementMode` to `local` in the `user-data` file.
-
 - <PartialsComponent category="clusters-edge" name="uki-kairos-limitation" />
 
 ## Prerequisites
@@ -47,10 +44,7 @@ This document guides you through the process of producing Edge Installer ISOs th
 
 <PartialsComponent category="palette-edge-canvos-version" name="canvos-version" />
 
-5. If you are using a self-hosted instance of Palette and have determined a specific CanvOS version, check out the
-   corresponding tag.
-
-   Otherwise, check out the newest available tag. This guide uses `v4.4.0` tag as an example.
+5. Check out the CanvOS tag that corresponds to your Palette release. This guide uses the tag `v4.4.0` as an example.
 
    ```shell
    git checkout v4.4.0
@@ -64,7 +58,7 @@ This document guides you through the process of producing Edge Installer ISOs th
 
    ```
    OS_DISTRIBUTION=ubuntu
-   OS_VERSION=23.10
+   OS_VERSION=24.04
    IS_UKI=true
    AUTO_ENROLL_SECUREBOOT_KEYS=true
    ```

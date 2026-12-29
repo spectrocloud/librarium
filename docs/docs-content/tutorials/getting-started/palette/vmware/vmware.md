@@ -13,7 +13,7 @@ Palette supports integration with [VMware](https://www.vmware.com). You can depl
 section are centered around a fictional case study company. This approach gives you a solution focused approach, while
 introducing you to Palette workflows and capabilities.
 
-## 🧑‍🚀 Welcome to Spacetastic!
+## 🧑‍🚀 Welcome to Spacetastic
 
 <PartialsComponent category="getting-started" name="spacetastic-landing-intro" />
 
@@ -42,7 +42,7 @@ Once your cluster is deployed, you can update it using cluster profile updates.
       title: "Create a Cluster Profile",
       description: "Create a full cluster profile in Palette.",
       buttonText: "Learn more",
-      url: "/tutorials/getting-started/palette/create-cluster-profile",
+      url: "/tutorials/getting-started/palette/vmware/create-cluster-profile",
     },
     {
       title: "Deploy a Cluster",

@@ -3,9 +3,8 @@ partial_category: self-hosted
 partial_name: installation-steps-validate
 ---
 
-1. Log in to the Local UI of the leader host using the URL `https://<node-ip>:5080`. Replace `<node-ip>` with the IP
-   address of the leader host. If you have changed the default port of the console, replace `5080` with the Local UI
-   port.
+1. Log in to the Local UI of the leader host using the URL `https://<host-ip>:5080`. Replace `<host-ip>` with the IP
+   address of the leader host.
 
 2. In Local UI, click on **Cluster** in the left main menu.
 
@@ -24,7 +23,7 @@ partial_name: installation-steps-validate
 
    ```bash
    kubectl get pods --all-namespaces --output custom-columns="NAMESPACE:metadata.namespace,NAME:metadata.name,STATUS:status.phase" \
-   | grep --extended-regexp '^(cp-system|hubble-system|ingress-nginx|ingress-traefik|jet-system|ui-system)\s'
+   | grep --extended-regexp '^(cp-system|hubble-system|ingress-traefik|jet-system|ui-system)\s'
    ```
 
    Your output should look similar to the following.
@@ -67,9 +66,6 @@ partial_name: installation-steps-validate
    hubble-system    timeseries-7c4d6647b5-nl86q             Running
    hubble-system    user-57f7759745-8fjx8                   Running
    hubble-system    user-57f7759745-hxz4n                   Running
-   ingress-nginx    ingress-nginx-controller-m5z54          Running
-   ingress-nginx    ingress-nginx-controller-qsf6m          Running
-   ingress-nginx    ingress-nginx-controller-w64pz          Running
    ingress-traefik  traefik-ingress-controller-9dmzq        Running    
    ingress-traefik  traefik-ingress-controller-tpwtf        Running
    ingress-traefik  traefik-ingress-controller-xz4jf        Running     

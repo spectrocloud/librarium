@@ -13,13 +13,15 @@ support team by opening up a ticket through our [support page](http://support.sp
 
 - [Automation](automation.md)
 
+- [Backup and Restore](backup-restore.md)
+
 - [Cluster Deployment](cluster-deployment.md)
 
 - [Edge](edge/edge.md)
 
 - [Enterprise Install](enterprise-install.md)
 
-- [Nodes & Clusters](nodes.md)
+- [Nodes & Clusters](./nodes/nodes.md)
 
 - [Kubernetes Debugging](kubernetes-tips.md)
 
@@ -30,6 +32,8 @@ support team by opening up a ticket through our [support page](http://support.sp
 - [Palette Upgrade](palette-upgrade.md)
 
 - [Private Cloud Gateway](pcg.md)
+
+- [System Management](system-management.md)
 
 - [Virtual Machine Orchestrator](vmo-issues.md)
 

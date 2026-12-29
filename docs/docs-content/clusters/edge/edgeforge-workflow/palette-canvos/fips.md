@@ -17,10 +17,12 @@ This page guides you through the process of building FIPS-compliant Edge Install
 
 ## Limitations
 
-- FIPS-compliant Edge installer does not work with secure boot. You need to disable secure boot first before installing
-  Palette on your device. The process to disable secure boot varies by device, but generally, you can press F2 upon
-  powering up the Edge host, and find the option to disable secure boot in the Basic Input/Output System (BIOS)
-  interface.
+- If you are not using [Trusted Boot](../../trusted-boot/trusted-boot.md), you must disable Unified Extensible Firmware
+  Interface (UEFI) Secure Boot on the Edge host before installing the FIPS-compliant Edge Installer ISO. The FIPS
+  installer ISO is not signed with the device's factory Secure Boot keys, so the device firmware rejects it with a
+  `Bad Shim Signature` error. The process to disable Secure Boot varies by device, but generally, you can press **F2**
+  upon powering up the Edge host and find the option to disable Secure Boot in the Basic Input/Output System (BIOS)
+  interface. This limitation does not apply when using Trusted Boot, which enrolls its own Secure Boot keys.
 
 ## Prerequisites
 
@@ -88,10 +90,7 @@ Palette is not FIPS compliant. If you need a FIPS-compliant solution, you need t
 
 <PartialsComponent category="palette-edge-canvos-version" name="canvos-version" />
 
-5. If you are using a self-hosted instance of Palette and have determined a specific CanvOS version, checkout out the
-   corresponding tag.
-
-   Otherwise, check out the newest available tag. This guide uses `v4.4.12` as an example.
+5. Check out the CanvOS tag that corresponds to your Palette release. This guide uses the tag `v4.4.12` as an example.
 
    ```bash
    git tag

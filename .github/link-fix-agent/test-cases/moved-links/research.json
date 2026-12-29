@@ -1,0 +1,87 @@
+[
+  {
+    "url": "https://linbit.com/drbd-user-guide/drbd-guide-9_0-en/",
+    "statuses": [403],
+    "pages": ["docs/docs-content/troubleshooting/enterprise-install.md"],
+    "outcome": "false-positive",
+    "newUrl": "",
+    "evidence": "The first retry fetch loaded the real page, titled \"DRBD 9.0 en - LINBIT\" with the heading \"The DRBD 9 User Guide\". The 403 in the report was most likely a bot block or a passing error.",
+    "costUsd": 0.03
+  },
+  {
+    "url": "https://facebook.github.io/zstd/",
+    "statuses": [404],
+    "pages": ["docs/docs-content/ai-workloads/edge-ai/prepare-jetson-host.md"],
+    "outcome": "moved",
+    "newUrl": "https://meta.github.io/zstd/",
+    "evidence": "The old URL loads a page titled \"Documentation moved\" that sends readers to https://meta.github.io/zstd/. Fetching that URL loads \"Zstandard - Real-time data compression algorithm,\" the same project homepage.",
+    "costUsd": 0.03
+  },
+  {
+    "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration-guide-8-0/deploying-ovf-templatesvsphere-vm-admin.html",
+    "statuses": [404],
+    "pages": ["docs/docs-content/clusters/data-center/vmware/create-manage-vmware-clusters.md"],
+    "outcome": "moved",
+    "newUrl": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration/deploying-ovf-templates.html",
+    "evidence": "The old URL returns 404. The same vSphere 8.0 content is now at the new URL under the renamed guide path \"vsphere-virtual-machine-administration\". I fetched that page and confirmed its title, \"Deploy and Export OVF and OVA Templates\", which includes the \"Deploy an OVF or OVA Template\" steps.",
+    "costUsd": 0.07
+  },
+  {
+    "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management-8-0/vsphere-tags-and-attributes-host-management/vsphere-tags-host-management.html",
+    "statuses": [404],
+    "pages": ["docs/docs-content/clusters/data-center/vmware/architecture.md"],
+    "outcome": "moved",
+    "newUrl": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/vsphere-tags-and-attributes/vsphere-tags.html",
+    "evidence": "The original URL returns 404 and does not redirect. A site search found the same vSphere 8.0 page with the \"-8-0\" and \"-host-management\" folder suffixes removed from its path; a fetch loads it, titled \"What Are vSphere Tags and How to Use Them\" (VMware vSphere 8.0).",
+    "costUsd": 0.08
+  },
+  {
+    "url": "https://www.ibm.com/docs/en/kubecost/self-hosted/3.x?topic=navigating-kubecost-ui",
+    "statuses": [403],
+    "pages": [
+      "docs/docs-content/tutorials/clusters/cluster-templates/standardize-clusters-with-cluster-templates-ui.md"
+    ],
+    "outcome": "false-positive",
+    "newUrl": "",
+    "evidence": "The first retry fetch loaded the real page, titled \"Navigating the Kubecost UI | IBM Kubecost Self Hosted 3.x | IBM Documentation\", with its UI navigation content. The 403 in the report was most likely a bot block or a passing error.",
+    "costUsd": 0.04
+  },
+  {
+    "url": "https://www.ibm.com/docs/en/linux-on-systems?topic=recommendations-bonding-modes",
+    "statuses": [403],
+    "pages": ["docs/docs-content/clusters/edge/local-ui/host-management/configure-network-interfaces.md"],
+    "outcome": "false-positive",
+    "newUrl": "",
+    "evidence": "The first fetch loaded the real page, titled \"Bonding modes | Linux on IBM Systems | IBM Documentation\". It covers Linux bonding modes 0–6. The 403 in the report was probably a bot block.",
+    "costUsd": 0.04
+  },
+  {
+    "url": "https://support.broadcom.com/",
+    "statuses": [403],
+    "pages": [
+      "docs/docs-content/vertex/install-palette-vertex/install-on-vmware/airgap-install/environment-setup/vmware-vsphere-airgap-instructions.md"
+    ],
+    "outcome": "needs-human",
+    "newUrl": "",
+    "evidence": "All four fetches of https://support.broadcom.com/ returned 403 Forbidden: the first fetch and three retries, two of which used the variants without the trailing slash and with '/#'. No fetch loaded the page, so I can't confirm it's the Broadcom support portal. It is probably a bot block on a login portal, but a person needs to check it in a browser.",
+    "costUsd": 0.05
+  },
+  {
+    "url": "https://www.ibm.com/docs/en/kubecost",
+    "statuses": [403],
+    "pages": ["docs/docs-content/tutorials/getting-started/palette/azure/deploy-manage-k8s-cluster-tf.md"],
+    "outcome": "false-positive",
+    "newUrl": "",
+    "evidence": "A fresh fetch of https://www.ibm.com/docs/en/kubecost loaded the real page, titled \"IBM Kubecost | IBM Documentation\", with no redirect. The 403 in the report was probably IBM blocking the link checker as a bot.",
+    "costUsd": 0.04
+  },
+  {
+    "url": "https://docs.kubecost.com/architecture/pricing-sources-matrix",
+    "statuses": [403],
+    "pages": ["docs/docs-content/tutorials/getting-started/palette/vmware/deploy-manage-k8s-cluster-tf.md"],
+    "outcome": "moved",
+    "newUrl": "https://www.ibm.com/docs/en/SSW0JQG_2.x/architecture/pricing-sources-matrix.html",
+    "evidence": "The old URL returns 301 to https://www.apptio.com/architecture/pricing-sources-matrix?src=kc-docs, which returns 301 to the IBM docs page. That page loads with the title \"Kubecost Pricing Sources | IBM Kubecost Self Hosted 2.x | IBM Documentation\" and covers the same pricing sources (on-demand APIs, cloud billing, custom/CSV pricing, rate cards, spot feed).",
+    "costUsd": 0.08
+  }
+]

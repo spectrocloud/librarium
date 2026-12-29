@@ -1,3 +1,18 @@
 [build]
   ignore = "./scripts/netlify.sh"
   command = "npm run build"
+
+[build.environment]
+NODE_OPTIONS = "--max_old_space_size=6144"
+
+# DOC 3427: deploy previews skip the pack pages to stay under the build machine's memory limit, unless the PR has the
+# pack-pr label or changes pack files. Refer to scripts/netlify-preview-build.sh. Production (Release to Production) and the
+# version-* branch deploys still build them.
+[context.deploy-preview]
+  command = "./scripts/netlify-preview-build.sh"
+
+# DOC 3452: the twice-daily version-* branch deploys (refer to scripts/netlify.sh) always build the pack pages, and a
+# plain npm run build can go over the build machine's memory limit. The script builds every deploy in two processes
+# (DOC 3630).
+[context.branch-deploy]
+  command = "./scripts/netlify-preview-build.sh"

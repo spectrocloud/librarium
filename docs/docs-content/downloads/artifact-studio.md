@@ -1,9 +1,9 @@
 ---
-sidebar_label: "Artifact Studio"
-title: "Artifact Studio"
-description: "Overview of the Artifact Studio"
+sidebar_label: "Artifact Studio v1"
+title: "Artifact Studio v1"
+description: "Overview of the previous version of Artifact Studio (v1)"
 hide_table_of_contents: false
-sidebar_position: 10
+sidebar_position: 11
 sidebar_custom_props:
   icon: "layer-group"
 tags: ["downloads", "artifact-studio"]
@@ -14,6 +14,14 @@ airgapped, regulatory-focused, and security-conscious organizations populate the
 installers to be used with self-hosted [Palette](../enterprise-version/enterprise-version.md) or
 [Palette VerteX](../vertex/vertex.md). It provides a single location for packs and images, streamlining access and
 management.
+
+:::warning
+
+This page describes the previous version of Artifact Studio (v1), which is available until it is retired.
+[Artifact Studio v2](./artifact-studio-v2.md) is the default version. To use the previous version, select **Switch to
+the previous version** in the banner at the top of Artifact Studio. The banner displays the retirement date.
+
+:::
 
 ## Use Cases
 
@@ -26,8 +34,11 @@ CLI.
 
 Following are the main use cases:
 
-- Install Palette Enterprise (content bundle, ISO, or Helm chart).
-- Install Palette VerteX (content bundle, ISO, or Helm chart).
+- Install Palette Enterprise (content bundle, ISO, Helm chart, or MOK key for Secure Boot).
+- Install Palette VerteX (content bundle, ISO, Helm chart, or MOK key for Secure Boot).
+- Install PaletteAI (content bundle, ISO, or MOK key for Secure Boot).
+- Install PaletteAI VerteX (content bundle, ISO, or MOK key for Secure Boot).
+- Install PaletteAI VM Launchpad (content bundle, ISO, or MOK key for Secure Boot).
 - Create and download pack bundles.
 - Browse the pack catalog to download individual packs.
 - Download [PaletteAI profile bundles](https://docs.palette-ai.com/docs/what-is-paletteai/concepts/profile-bundles/) and
@@ -36,15 +47,58 @@ Following are the main use cases:
   about PaletteAI.
 - Download [ready-to-use validated stacks](https://artifact-studio.spectrocloud.com/profiles-hub) to help you get
   started immediately.
-
-:::preview
-
-:::
+- Download Software Bill of Materials (SBOMs) for appliances and packs. Each image contains attestations that can be
+  viewed once the pack is uploaded to a registry.
 
 ## Access Artifact Studio
 
 Access to Artifact Studio is available to all Spectro Cloud customers. To gain access, contact your Spectro Cloud
 representative or [open a support ticket](https://support.spectrocloud.io/).
+
+## Download PaletteAI Studio stacks
+
+1. Navigate to [Artifact Studio](https://artifact-studio.spectrocloud.com/) and log in.
+
+   :::tip
+
+   If you do not have access to Artifact Studio, contact your Spectro Cloud representative or
+   [open a support ticket](https://support.spectrocloud.io/).
+
+   :::
+
+2. In the **PaletteAI Studio** section, select either **Explore solutions** for AI/ML solutions for production, or
+   **Explore NVIDIA AI Essentials** for NVIDIA specific AI solutions.
+
+3. In the **Explore solutions** section, from the top menu, choose any applicable filters beside the search bar, such as
+   **Type**, **Infrastructure**, and **Environment**. Use the **Search** bar to filter your results further.
+
+   To access exclusive reference architectures, solutions, and curated stacks, click **Unlock with access key** and
+   enter your access key. If you do not have an access key, reach out to your Spectro Cloud representative or partner to
+   request access.
+
+   ![Image showing details of exclusive content](/downloads/downloads_artifact-studio_privai_exclusive-content-4-9.webp)
+
+4. Select **View details** to display more information about a specific stack.
+
+5. Select the check box of each stack you want to download. In each stack, select the version of the stack you want to
+   use. Once selected, the stack appears in the **Selected Profiles** pane on the right.
+
+   ![Image showing details of selecting stack and version](/downloads/downloads_artifact-studio_privai_select-stack-ver-4-9.webp)
+
+6. Repeat step 5 until you have added all necessary stacks. When finished, select the **I'm not a robot** reCAPTCHA
+   checkbox, and select **Download Bundle**. Alternatively, you can **Copy all URLs** so that you can download the
+   applicable files later in an alternate manner of your choosing, such as via `curl`.
+
+   :::tip
+
+   Ensure that pop-ups are enabled in your browser for [Artifact Studio](https://artifact-studio.spectrocloud.com/) to
+   allow for multiple artifact downloads.
+
+   :::
+
+To download additional stacks, select **Artifact Studio Home** in the top-left corner, and repeat the above process. For
+information on how to verify the authenticity and integrity of your bundles, refer to the
+[Verify Signatures](#verify-signatures) section.
 
 ## Download Palette Enterprise
 
@@ -63,11 +117,12 @@ representative or [open a support ticket](https://support.spectrocloud.io/).
 3. **Download** the appropriate **Content bundle**, **Palette management appliance ISO**, or **Helm installation** that
    is applicable to your environment and use case.
 
-   | **Download Option**   | **Use Case**                                                                                                                                     |
-   | --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------ |
-   | **Content bundle**    | Used for traditional application install. A signature file (`sig.bin`) is included with the ZST bundle.                                          |
-   | **ISO**               | Used to install from an ISO on a virtual machine, edge device, or bare-metal system. A signature file (`sig.bin`) is included with the ISO file. |
-   | **Helm installation** | Used to install with Helm charts.                                                                                                                |
+   | **Download Option**         | **Use Case**                                                                                                                                                                                                  |
+   | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Content bundle**          | Content bundle to pair with the slim **Appliance ISO** or to use when upgrading an appliance. A signature file (`sig.bin`) is included with the ZST bundle.                                                   |
+   | **Appliance ISO**           | Slim ISO without an embedded content bundle. Pair with the **Content bundle** to install on a virtual machine, edge device, or bare-metal system. A signature file (`sig.bin`) is included with the ISO file. |
+   | **MOK Key for Secure Boot** | Machine Owner Key (MOK) to use for secure boot with MokManager on the appliance host.                                                                                                                         |
+   | **Helm installation**       | Used to install with Helm charts.                                                                                                                                                                             |
 
 Once you have the file, you can deploy Palette as a self-hosted application. For ISO downloads, review the
 [Palette Management Appliance Installation guide](../enterprise-version/install-palette/palette-management-appliance.md)
@@ -90,11 +145,12 @@ for more information on deploying Palette locally.
 3. **Download** the appropriate **Content bundle**, **Palette management appliance ISO**, or **Helm installation** that
    is applicable to your environment and use case.
 
-   | **Download Option**   | **Use Case**                                                                                                                                        |
-   | --------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-   | **Content bundle**    | Used for traditional application install. A signature file (`sig.bin`) is included with the ZST bundle.                                             |
-   | **ISO**               | Used for installation from ISO device in a virtual machine, edge device, or bare-metal. A signature file (`sig.bin`) is included with the ISO file. |
-   | **Helm installation** | Used to install with Helm charts.                                                                                                                   |
+   | **Download Option**         | **Use Case**                                                                                                                                                                                                  |
+   | --------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+   | **Content bundle**          | Content bundle to pair with the slim **Appliance ISO** or to use when upgrading an appliance. A signature file (`sig.bin`) is included with the ZST bundle.                                                   |
+   | **Appliance ISO**           | Slim ISO without an embedded content bundle. Pair with the **Content bundle** to install on a virtual machine, edge device, or bare-metal system. A signature file (`sig.bin`) is included with the ISO file. |
+   | **MOK Key for Secure Boot** | Machine Owner Key (MOK) to use for secure boot with MokManager on the appliance host.                                                                                                                         |
+   | **Helm installation**       | Used to install with Helm charts.                                                                                                                                                                             |
 
 Once you have the file, you can deploy Palette VerteX as a self-hosted application. For ISO downloads, review the
 [VerteX Management Appliance Installation guide](../vertex/install-palette-vertex/vertex-management-appliance.md) for
@@ -119,7 +175,7 @@ Agent mode binaries cannot be downloaded at this time.
 
    :::
 
-   ![Image of Create pack bundle](../../../static/assets/docs/images/downloads/downloads_artifact-studio-build-bundle-4-7-45.webp)
+   ![Image of Create pack bundle](/downloads/downloads_artifact-studio-build-bundle-4-7-45.webp)
 
 3. On the **Select Product** page, select either **Palette Enterprise Appliance** or **Palette Vertex Appliance**.
 
@@ -330,7 +386,7 @@ To verify the integrity and authenticity of your artifacts, you can do a checksu
 ## Upload Packs to Management Appliances
 
 For information on uploading packs to your self-hosted Palette or Palette VerteX instance, refer to the appropriate
-guide:
+guide. Each image contains attestations that can be viewed once the pack is uploaded to a registry.
 
 - [Upload Packs to Palette](../enterprise-version/install-palette/palette-management-appliance.md#upload-packs-to-palette)
 

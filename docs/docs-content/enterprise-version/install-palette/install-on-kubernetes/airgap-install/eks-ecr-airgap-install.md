@@ -18,6 +18,8 @@ into your own Amazon Elastic Container Registry (ECR) so that your cluster never
 
 Before you begin, ensure you meet the following prerequisites.
 
+<PartialsComponent category="self-hosted" name="helm-client-version" />
+
 ### AWS Infrastructure
 
 - An AWS account with permissions to create ECR repositories.
@@ -45,7 +47,7 @@ Before you begin, ensure you meet the following prerequisites.
         aws eks update-kubeconfig --region <region-code> --name <cluster-name>
         ```
 
-  - [Helm 3](https://helm.sh/docs/intro/install/) - Required to install the Palette Helm charts.
+  - [Helm](https://helm.sh/docs/intro/install/) **v3.14.0 or later** - Required to install the Palette Helm charts.
 
   - [crane](https://github.com/google/go-containerregistry/blob/main/cmd/crane/README.md) - Required to copy container
     images between registries without a local Docker daemon.
@@ -820,13 +822,12 @@ Finally, install Palette. Image Swap handles all image rewriting automatically, 
    ```
 
 10. Verify the installation is complete. Installation is complete when all pods in the `cp-system`, `hubble-system`,
-    `ingress-nginx`, `ingress-traefik`, `jet-system`, and `ui-system` namespaces are in a `Running` or `Completed`
-    state.
+    `ingress-traefik`, `jet-system`, and `ui-system` namespaces are in a `Running` or `Completed` state.
 
     <PartialsComponent category="self-hosted" name="install-on-kubernetes-al2" edition="Palette" />
 
     ```shell
-    kubectl get pods --all-namespaces | grep --extended-regexp '(cp-system|hubble-system|ingress-nginx|ingress-traefik|jet-system|ui-system)'
+    kubectl get pods --all-namespaces | grep --extended-regexp '(cp-system|hubble-system|ingress-traefik|jet-system|ui-system)'
     ```
 
     ```shell title="Example output" hideClipboard
@@ -870,9 +871,6 @@ Finally, install Palette. Image Swap handles all image rewriting automatically, 
     hubble-system      timeseries-55b4dd666-lkw6r                   1/1     Running     0               8m14s
     hubble-system      user-78dc58468d-cm2hk                        1/1     Running     0               8m13s
     hubble-system      user-78dc58468d-hqbzm                        1/1     Running     0               8m13s
-    ingress-nginx      ingress-nginx-controller-bgfcw               1/1     Running     1 (7m ago)      8m12s
-    ingress-nginx      ingress-nginx-controller-cb5zs               1/1     Running     0               8m11s
-    ingress-nginx      ingress-nginx-controller-z4x4w               1/1     Running     0               8m11s
     ingress-traefik    traefik-ingress-controller-9dmzq             1/1     Running     0               51m
     ingress-traefik    traefik-ingress-controller-tpwtf             1/1     Running     0               51m
     ingress-traefik    traefik-ingress-controller-xz4jf             1/1     Running     0               51m

@@ -32,7 +32,7 @@ probe will stop receiving responses and the surviving node will remain the leade
 
 To create two-node Edge clusters, ensure you set the `TWO_NODE` argument to `true` during EdgeForge when building
 provider images, and toggle on **Two-Node Mode** during Edge cluster creation. For more information, refer to
-[Build Provider Images](../edgeforge-workflow/palette-canvos/build-provider-images.md) and
+[Build Provider Images](../edgeforge-workflow/palette-canvos/build-provider-images/build-provider-images.md) and
 [Create Cluster Definition](../site-deployment/cluster-deployment.md). If you create a two-node cluster, you must use
 exactly two nodes in the control plane. You will also not be able to change it to a regular etcd-backed cluster or
 change the number of nodes.
@@ -48,8 +48,17 @@ change the number of nodes.
   [Deployment Modes](../../../deployment-modes/deployment-modes.md).
 - Two-node clusters can only have exactly two nodes in the control plane pool. You cannot adjust the number of the nodes
   in the control plane pool after cluster creation.
-- Two-node clusters only support K3s and Palette Optimized Canonical Kubernetes. Other Kubernetes distributions are not
-  supported.
+- Two-node clusters only support K3s on Ubuntu 22.04 or Ubuntu 24.04. Other Kubernetes distributions and operating
+  systems are not supported.
+- Two-node clusters do not support FIPS, because K3s is not available as a FIPS-certified distribution.
+
+## Network Configuration
+
+Two-node clusters use the Palette Optimized K3s pack, which disables the Flannel Container Network Interface (CNI) that
+is built into K3s. Ensure that exactly one component in your cluster profile provides the CNI. If no component provides
+the CNI, the cluster's virtual IP address never becomes available, and both nodes repeatedly promote themselves to
+leader and restart K3s. To configure the CNI, refer to
+[K3s Network Configuration](./architecture.md#k3s-network-configuration).
 
 ## Use Cases
 

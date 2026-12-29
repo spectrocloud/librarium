@@ -92,7 +92,9 @@ subject to change. For production workloads, create the `.arg` and `user-data` f
    git tag
    ```
 
-3. Check out the latest available tag. This guide uses the tag `v4.7.2` as an example.
+3. Check out the CanvOS tag that corresponds to your Palette release. Refer to the
+   [Edge Compatibility Matrix](/clusters/edge/edge-compatibility-matrix/) to identify the correct CanvOS, Stylus, and
+   Edge host version. This guide uses the tag `v4.7.2` as an example.
 
    ```bash
    git checkout v4.7.2
@@ -126,6 +128,15 @@ subject to change. For production workloads, create the `.arg` and `user-data` f
    Edge hosts installed in local management mode require you to provide assets needed to provision clusters. For more
    information about the deployment lifecycle of locally managed Edge hosts, refer to
    [Edge Deployment Lifecycle](../edge-native-lifecycle.md).
+
+   :::info
+
+   If you are preparing user data for a Palette appliance, also set
+   [`stylus.applianceType`](../edge-configuration/installer-reference.md) to identify the appliance variant, for example
+   `paletteai` or `vm-launchpad`. Local UI uses this value to enable appliance-specific behavior, such as guiding the
+   redeploy flow after a cluster deletion.
+
+   :::
 
 8. If you want to deploy a locally managed Edge host, skip this step.
 
@@ -305,11 +316,11 @@ subject to change. For production workloads, create the `.arg` and `user-data` f
     apply to the builder machine during the build process, while the settings in `user-data` apply to the Edge host
     after installation.
 
-    | Parameter                | Description                                                                           |
-    | ------------------------ | ------------------------------------------------------------------------------------- |
-    | `siteNetwork.httpProxy`  | The URL of the HTTP proxy endpoint.                                                   |
-    | `siteNetwork.httpsProxy` | The URL of the HTTPS proxy endpoint.                                                  |
-    | `siteNetwork.noProxy`    | The list of IP addresses or CIDR ranges to exclude routing through the network proxy. |
+    | **Parameter**                    | **Description**                                                                            |
+    | -------------------------------- | ------------------------------------------------------------------------------------------ |
+    | `stylus.site.network.httpProxy`  | The URL of the HTTP proxy endpoint.                                                        |
+    | `stylus.site.network.httpsProxy` | The URL of the HTTPS proxy endpoint.                                                       |
+    | `stylus.site.network.noProxy`    | The list of IP addresses or CIDR ranges to exclude from routing through the network proxy. |
 
     :::warning
 
@@ -439,8 +450,8 @@ during the EdgeForge build process.
 
 ```
 IMAGE_REGISTRY=spectrocloud
-OS_DISTRIBUTION=Ubuntu
-OS_VERSION=22
+OS_DISTRIBUTION=ubuntu
+OS_VERSION=24.04
 IMAGE_REPO=ubuntu-secure
 CUSTOM_TAG=trusted-boot
 K8S_DISTRIBUTION=rke2
@@ -467,8 +478,8 @@ Therefore, you must specify `TWO_NODE=true` during the EdgeForge process in your
 
 ```
 IMAGE_REGISTRY=spectrocloud
-OS_DISTRIBUTION=Ubuntu
-OS_VERSION=22
+OS_DISTRIBUTION=ubuntu
+OS_VERSION=22.04
 IMAGE_REPO=ubuntu
 CUSTOM_TAG=two-node
 K8S_DISTRIBUTION=k3s

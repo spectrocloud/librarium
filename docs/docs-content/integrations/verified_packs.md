@@ -55,10 +55,10 @@ Use the following steps to create a cluster profile by adding one or more layers
 
 6. Select **Add New Pack**.
 
-7. Toggle the **Verified** checkbox to display all verified packs. Select the pack you want to add to the cluster
-   profile.
+7. From the **Source** drop-down menu, select **Spectro Cloud (Verified)** to display only verified packs. Select the
+   pack that you want to add to the cluster profile.
 
-   ![A screenshot of selecting Palette Registry](/integrations_verified-packs_add-pack.webp)
+   ![A screenshot of the pack selection view with Spectro Cloud (Verified) selected in the Source drop-down menu.](/integrations_verified-packs_add-pack.webp)
 
 8. Fill out the required input fields and click on **Confirm & Create**.
 

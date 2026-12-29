@@ -394,14 +394,14 @@ The default container runtime for OVAs is [Podman](https://podman.io/), not Dock
         [Additional OVAs](../../../../../downloads/self-hosted-palette/additional-ovas.md) page for a list of additional OS OVAs.
 
         You can terminate the deployment after the OVA is available in the `spectro-templates` folder. Refer to the
-        [Deploy an OVF or OVA Template](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration-guide-8-0/deploying-ovf-templatesvsphere-vm-admin.html)
+        [Deploy an OVF or OVA Template](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration/deploying-ovf-templates.html)
         guide for more information about deploying an OVA in vCenter.
 
 :::warning
 
 If you encounter an error message during the OVA deployment stating unable to retrieve manifest or certificate, refer to
-this [known issue](https://kb.vmware.com/s/article/79986) from VMware's knowledge base for guidance on how to resolve
-the issue.
+this [known issue](https://knowledge.broadcom.com/external/article/318572/unable-to-retrieve-manifest-or-certifica.html)
+from Broadcom's knowledge base for guidance on how to resolve the issue.
 
 :::
 

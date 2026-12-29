@@ -25,6 +25,70 @@ if (process.env.DISABLE_PACKS_INTEGRATIONS === "true") {
 
 let redirects = [
   {
+    from: `/vm-management/launchpad-for-vms/`,
+    to: `/vm-management/vm-launchpad/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/install-vmla-iso/`,
+    to: `/vm-management/vm-launchpad/install/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/getting-started-wiz/`,
+    to: `/vm-management/vm-launchpad/getting-started-wiz/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/quick-start/`,
+    to: `/vm-management/vm-launchpad/quick-start/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/troubleshooting/`,
+    to: `/vm-management/vm-launchpad/troubleshooting/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/vmo-networking/`,
+    to: `/vm-management/vm-launchpad/vmo-networking/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/vmo-overcommit-memory-optimization-appliance/`,
+    to: `/vm-management/vm-launchpad/vmo-overcommit-memory-optimization-appliance/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/virtual-machines/`,
+    to: `/vm-management/vm-launchpad/virtual-machines/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/virtual-machines/creating/`,
+    to: `/vm-management/vm-launchpad/virtual-machines/creating/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/virtual-machines/managing/`,
+    to: `/vm-management/vm-launchpad/virtual-machines/managing/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/virtual-machines/templates/`,
+    to: `/vm-management/vm-launchpad/virtual-machines/templates/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/virtual-machines/golden-images/`,
+    to: `/vm-management/vm-launchpad/virtual-machines/golden-images/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/virtual-machines/image-customization/`,
+    to: `/vm-management/vm-launchpad/virtual-machines/image-customization/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/virtual-machines/instance-types/`,
+    to: `/vm-management/vm-launchpad/virtual-machines/instance-types/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/virtual-machines/snapshots/`,
+    to: `/vm-management/vm-launchpad/virtual-machines/snapshots/`,
+  },
+  {
+    from: `/vm-management/launchpad-for-vms/virtual-machines/packages/`,
+    to: `/vm-management/vm-launchpad/virtual-machines/packages/`,
+  },
+  {
     from: `/api/`,
     to: `/api/introduction/`,
   },
@@ -82,11 +146,11 @@ let redirects = [
   },
   {
     from: `/introduction/`,
-    to: `/`,
+    to: `/palette/`,
   },
   {
     from: `/introduction/what-is/`,
-    to: `/`,
+    to: `/palette/`,
   },
   {
     from: `/getting-started/free-cloud-credit/`,
@@ -111,6 +175,38 @@ let redirects = [
   {
     from: `/clusters/public-cloud/eks`,
     to: `/clusters/public-cloud/aws/eks`,
+  },
+  {
+    from: `/clusters/public-cloud/aws/eks-hybrid-nodes/eks-hybrid-nodes`,
+    to: `/clusters/public-cloud/aws/eks/`,
+  },
+  {
+    from: `/clusters/public-cloud/aws/eks-hybrid-nodes/architecture`,
+    to: `/clusters/public-cloud/aws/eks/`,
+  },
+  {
+    from: `/clusters/public-cloud/aws/eks-hybrid-nodes/import-eks-cluster-enable-hybrid-mode`,
+    to: `/clusters/public-cloud/aws/eks/`,
+  },
+  {
+    from: `/clusters/public-cloud/aws/eks-hybrid-nodes/create-hybrid-node-pools`,
+    to: `/clusters/public-cloud/aws/eks/`,
+  },
+  {
+    from: `/clusters/public-cloud/aws/eks-hybrid-nodes/prepare-environment/prepare-environment`,
+    to: `/clusters/public-cloud/aws/eks/`,
+  },
+  {
+    from: `/clusters/public-cloud/aws/eks-hybrid-nodes/prepare-environment/prepare-network`,
+    to: `/clusters/public-cloud/aws/eks/`,
+  },
+  {
+    from: `/clusters/public-cloud/aws/eks-hybrid-nodes/prepare-environment/prepare-eks-cluster`,
+    to: `/clusters/public-cloud/aws/eks/`,
+  },
+  {
+    from: `/clusters/public-cloud/aws/eks-hybrid-nodes/prepare-environment/prepare-edge-hosts`,
+    to: `/clusters/public-cloud/aws/eks/`,
   },
   {
     from: `/clusters/public-cloud/aks/`,
@@ -169,8 +265,27 @@ let redirects = [
     to: `/tags/tutorial/`,
   },
   {
-    from: `/kubernetes-knowlege-hub/how-to/deploy-stateless-frontend-app/`,
-    to: `/kubernetes-knowlege-hub/tutorials/deploy-stateless-frontend-app/`,
+    from: `/kubernetes-knowlege-hub/`,
+    to: `/tutorials/`,
+  },
+  {
+    from: `/kubernetes-knowlege-hub/how-to/`,
+    to: `/tutorials/`,
+  },
+  {
+    from: `/kubernetes-knowlege-hub/how-to/how-to-retrieve-images-from-private-registry/`,
+    to: `/registries-and-packs/registries/`,
+  },
+  {
+    from: `/kubernetes-knowlege-hub/tutorials/`,
+    to: `/tutorials/`,
+  },
+  {
+    from: [
+      `/kubernetes-knowlege-hub/tutorials/deploy-stateless-frontend-app/`,
+      `/kubernetes-knowlege-hub/how-to/deploy-stateless-frontend-app/`,
+    ],
+    to: `/tutorials/pde/deploy-app/`,
   },
   {
     from: `/devx/resource-quota/`,
@@ -209,14 +324,6 @@ let redirects = [
     to: `/vm-management/rbac/add-roles-and-role-bindings/`,
   },
   {
-    from: `/vm-management/vm-packs-profiles/vm-dashboard/`,
-    to: `/vm-management/create-manage-vm`,
-  },
-  {
-    from: `/vm-management/vm-packs-profiles/create-vm-dashboard-profile/`,
-    to: `/vm-management/create-vmo-profile/`,
-  },
-  {
     from: `/knowledgebase/`,
     to: `/tags/`,
   },
@@ -226,7 +333,7 @@ let redirects = [
   },
   {
     from: `/knowledgebase/how-to/`,
-    to: `/tags/how-to/`,
+    to: `/tutorials/`,
   },
   {
     from: `/cluster-profiles/`,
@@ -611,6 +718,10 @@ let redirects = [
     to: "/automation/palette-cli/commands/ec/",
   },
   {
+    from: "/automation/palette-cli/commands/validate-auth/",
+    to: "/automation/palette-cli/commands/",
+  },
+  {
     from: "/enterprise-version/install-palette/install-on-vmware/airgap-install/vmware-vsphere-airgap-instructions/",
     to: "/enterprise-version/install-palette/install-on-vmware/airgap-install/environment-setup/vmware-vsphere-airgap-instructions/",
   },
@@ -973,6 +1084,43 @@ let redirects = [
   {
     from: `/clusters/cluster-groups/vcluster-upgrade/`,
     to: `/clusters/cluster-groups/vcluster-upgrades/`,
+  },
+  {
+    from: "/clusters/data-center/maas/create-manage-maas-openshift-clusters-hypershift/build-import-rhcos-image/",
+    to: "/clusters/data-center/maas/create-manage-maas-openshift-clusters-hypershift/prepare-coreos-image/",
+  },
+
+  // Redirects for EdgeForge Provider Images
+
+  {
+    from: `/clusters/edge/edgeforge-workflow/palette-canvos/build-aws-cloud-image/`,
+    to: `/clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images/build-aws-cloud-image/`,
+  },
+  {
+    from: `/clusters/edge/edgeforge-workflow/palette-canvos/build-maas-image/`,
+    to: `/clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images/build-maas-image/`,
+  },
+  {
+    from: `/clusters/edge/edgeforge-workflow/palette-canvos/build-rhel-stig-image/`,
+    to: `/clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images/build-rhel-stig-image/`,
+  },
+
+  // Image Pull Secret
+
+  {
+    from: `/enterprise-version/configure-image-pull-secret/`,
+    to: `/enterprise-version/system-management/configure-image-pull-secret/`,
+  },
+  {
+    from: `/vertex/configure-image-pull-secret/`,
+    to: `/vertex/system-management/configure-image-pull-secret/`,
+  },
+
+  // Palette MCP: Gemini CLI replaced by Antigravity CLI
+
+  {
+    from: `/automation/palette-mcp/setup/mcp-setup-gemini/`,
+    to: `/automation/palette-mcp/setup/mcp-setup-antigravity/`,
   },
 ];
 

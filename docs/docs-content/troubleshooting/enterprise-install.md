@@ -10,6 +10,293 @@ tags: ["troubleshooting", "self-hosted", "palette", "vertex"]
 
 Refer to the following sections to troubleshoot errors encountered when installing an Enterprise Cluster.
 
+## Scenario - Palette/VerteX Management Appliance Upgrade Stalls Because DRBD Connections Do Not Use TLS
+
+Palette Management Appliance version 4.9.44 and later, and VerteX Management Appliance version 4.10.11 and later,
+encrypt [Distributed Replicated Block Device (DRBD)](https://linbit.com/drbd-user-guide/drbd-guide-9_0-en/) replication
+traffic between appliance nodes with TLS. DRBD cannot switch an active connection to TLS, so connections that were open
+before you upgraded to one of these versions keep using plain TCP. This issue affects three-node appliances only. On a
+single-node appliance, volumes have no replicas on other nodes, so there are no connections to switch.
+
+On a three-node appliance, the volume of the internal Zot registry has a replica on each node and a connection between
+each pair of nodes. Its plain TCP connections keep working until a node restarts, the LINSTOR satellite pods restart, or
+the Zot pod moves to another node, for example during a later upgrade. Some connections can then reopen with TLS while
+others stay on plain TCP. LINSTOR fails to apply the TLS setting to the connections that stay on plain TCP, the volume
+cannot attach, and the Zot pod cannot start. Because the management cluster pulls its images from Zot, pods enter the
+`ImagePullBackOff` state, and the upgrade stalls.
+
+The following symptoms point to this issue:
+
+- Management cluster pods are in the `ImagePullBackOff` state, and the Zot pod in the `zot-system` namespace does not
+  start.
+
+- The LINSTOR error reports contain `Failed to adjust DRBD resource`, `Failure: (162) Invalid configuration request`,
+  and `transport net_conf_change failed: -22`. To list the error reports, complete steps 1 - 4 of
+  [Debug Steps](#debug-steps-drbd-tls), and then issue the command
+  `kubectl exec --namespace piraeus-system deployment/linstor-controller -- linstor error-reports list`.
+
+- The Zot volume does not attach, and the LINSTOR CSI driver reports `could not determine device path`.
+
+To resolve this issue, close the plain TCP connection of the Zot volume, and let LINSTOR reopen it with TLS. Zot is the
+only appliance volume with replicas on more than one node. Other volumes, such as the MongoDB volumes, have a single
+replica and no DRBD connections, so this issue does not affect them. The steps change only the Zot volume, and they stop
+only Zot, so the registry is unavailable for a few minutes. Use the [Debug Steps](#debug-steps-drbd-tls) in the
+following cases:
+
+- If your upgrade stalled, complete the debug steps, and then [resume the stalled upgrade](#resume-the-stalled-upgrade)
+  one node at a time. Each node reboots during its upgrade, so Local UI and the management plane can be briefly
+  unavailable.
+
+- If your appliance runs Palette Management Appliance 4.9.44 or later, or VerteX Management Appliance 4.10.11 or later,
+  complete the debug steps before you upgrade. If you upgraded to one of these versions from an earlier version,
+  complete them after the upgrade completes.
+
+:::danger
+
+This issue is not a split-brain, and the data on all three replicas remains intact. Do not take any of the following
+actions:
+
+- Run `drbdadm invalidate` or any command with the `--discard-my-data` option.
+
+- Delete the Zot PersistentVolumeClaim (PVC), PersistentVolume (PV), or VolumeAttachment.
+
+- Run `drbdadm adjust`. After a failed adjust, LINSTOR restores the previous resource file, so a manual `drbdadm adjust`
+  reopens the connection with plain TCP.
+
+- Run `drbdadm connect` or `drbdadm disconnect` on any volume or connection other than the one in step 10.
+
+- Use the `suspend-io`, `disconnect`, and `adjust` sequence from the upstream Piraeus TLS guide.
+
+:::
+
+### Debug Steps {#debug-steps-drbd-tls}
+
+1. Log in to the Local UI of the leader node of your management cluster. By default, Local UI is accessible at
+   `https://<node-ip>:5080`. Replace `<node-ip>` with the IP address of the leader node.
+
+2. From the left main menu, select **Cluster**.
+
+3. On the **Overview** tab, in the **Environment** section, select the **Admin Kubeconfig File** link to download the
+   kubeconfig file of the management cluster.
+
+4. Open a terminal session in an environment that has network access to the management cluster, and set the `KUBECONFIG`
+   environment variable to the path of the kubeconfig file that you downloaded in step 3.
+
+   ```shell
+   export KUBECONFIG="<path-to-kubeconfig-file>"
+   ```
+
+   Replace `<path-to-kubeconfig-file>` with the path to the kubeconfig file.
+
+5. Issue the following command to find the name of the DRBD resource that backs the Zot volume. The resource has the
+   same name as the PV that is bound to the `zot-pvc` PVC. Use the same terminal session for the remaining steps,
+   because they reuse the variables that you set.
+
+   ```shell
+   ZOT_RESOURCE=$(kubectl get pvc zot-pvc --namespace zot-system --output jsonpath='{.spec.volumeName}')
+   echo $ZOT_RESOURCE
+   ```
+
+   ```shell hideClipboard title="Example output"
+   pvc-6d603d91-d5f6-459a-b600-0a699cbb4936
+   ```
+
+6. Issue the following command to check the disks and connections of the Zot volume on each LINSTOR satellite pod. The
+   command only reads information. Each satellite pod name includes the name of its node.
+
+   ```shell
+   for SATELLITE in $(kubectl get pods --namespace piraeus-system --selector app.kubernetes.io/component=linstor-satellite --output name); do
+     echo "== $SATELLITE"
+     kubectl exec --namespace piraeus-system $SATELLITE --container linstor-satellite -- drbdsetup status --verbose $ZOT_RESOURCE | grep --extended-regexp 'connection|tls|disk'
+   done
+   ```
+
+   Each satellite pod lists its own disk, the disks of the other two nodes, and its connection to each of them, so every
+   connection appears twice, once for each of its nodes. A connection that shows `tls:no`, or that has no `tls:` field,
+   uses plain TCP. Use the output to decide how to continue.
+
+   - If every `disk:` and `peer-disk:` value is `UpToDate` and every connection shows `tls:yes`, the Zot volume already
+     uses TLS, and this issue does not apply. You do not need to continue.
+
+   - If every disk is `UpToDate` and only the connection between one pair of nodes uses plain TCP, continue to the next
+     step.
+
+   - If any disk is not `UpToDate`, or the connections between more than one pair of nodes use plain TCP, stop and
+     contact Spectro Cloud support.
+
+7. Back up the appliance database before you make any changes, and store the backup outside the appliance. Follow the
+   steps in
+   [Take a Database Backup](../enterprise-version/install-palette/palette-management-appliance-backup-restore.md#take-a-database-backup)
+   for the Palette Management Appliance or
+   [Take a Database Backup](../vertex/install-palette-vertex/vertex-management-appliance-backup-restore.md#take-a-database-backup)
+   for the VerteX Management Appliance.
+
+8. Issue the following commands to set variables for the two nodes whose connection uses plain TCP, and to find the
+   satellite pod of the first node.
+
+   ```shell
+   NODE_A="<node-a>"
+   NODE_B="<node-b>"
+   SAT_A=$(kubectl get pods --namespace piraeus-system --selector app.kubernetes.io/component=linstor-satellite --field-selector spec.nodeName=$NODE_A --output name)
+   echo $SAT_A
+   ```
+
+   Replace `<node-a>` and `<node-b>` with the names of the two nodes whose connection uses plain TCP, as they appear in
+   the output of `kubectl get nodes`. Check that the output shows the name of one satellite pod.
+
+9. Scale down the Zot deployment so that the volume is no longer in use.
+
+   ```shell
+   kubectl scale deployment zot --namespace zot-system --replicas=0
+   ```
+
+   Wait until the Zot pod no longer appears in the output of the following command. This can take a minute.
+
+   ```shell
+   kubectl get pods --namespace zot-system
+   ```
+
+   Then, issue the following command and check that the `READY` column shows `0/0`.
+
+   ```shell
+   kubectl get deployment zot --namespace zot-system
+   ```
+
+10. Repeat the last command of step 9 and check that the Zot deployment still shows `0/0`. Then, issue the following
+    commands to close the connection from `NODE_A` to `NODE_B` and display the connections of the Zot volume on
+    `NODE_A`.
+
+    ```shell
+    kubectl exec --namespace piraeus-system $SAT_A --container linstor-satellite -- drbdadm disconnect $ZOT_RESOURCE:$NODE_B
+    kubectl exec --namespace piraeus-system $SAT_A --container linstor-satellite -- drbdsetup status --verbose $ZOT_RESOURCE | grep --extended-regexp 'connection|tls'
+    ```
+
+    In the output, the connection to `NODE_B` shows `StandAlone`, and the connection to the third node shows `Connected`
+    and `tls:yes`. `NODE_A` stays in sync with the third node while its connection to `NODE_B` is closed, which keeps
+    the data available. Do not continue unless the connection to the third node shows `Connected`. If it does not,
+    contact Spectro Cloud support.
+
+11. Issue the following command and wait until all three satellite pods are in the `Running` state. LINSTOR reopens the
+    connection only when the satellite pod on every node that holds a replica is running.
+
+    ```shell
+    kubectl get pods --namespace piraeus-system --selector app.kubernetes.io/component=linstor-satellite
+    ```
+
+12. Issue the following command to set a placeholder property on the Zot volume. The property has no effect on the
+    volume, but setting it prompts LINSTOR to apply the volume configuration again, which reopens the connection with
+    TLS.
+
+    ```shell
+    kubectl exec --namespace piraeus-system deployment/linstor-controller -- linstor resource-definition set-property $ZOT_RESOURCE Aux/touch 1
+    ```
+
+    Check that the command reports success for each node.
+
+13. Wait 30 seconds, and then repeat step 6. Check that every connection shows `Connected` and `tls:yes`, and that every
+    disk shows `UpToDate`.
+
+14. Issue the following command to remove the placeholder property. Issue it even if the command in step 12 returned an
+    error.
+
+    ```shell
+    kubectl exec --namespace piraeus-system deployment/linstor-controller -- linstor resource-definition set-property $ZOT_RESOURCE Aux/touch
+    ```
+
+    If the connection between `NODE_A` and `NODE_B` did not show `Connected` and `tls:yes` in step 13, wait a few
+    minutes and repeat step 6. If the connection still has not reopened, repeat steps 11 - 14 once. If the connection
+    does not reopen after the second attempt, contact Spectro Cloud support.
+
+15. Scale the Zot deployment back up and wait for the rollout to complete.
+
+    ```shell
+    kubectl scale deployment zot --namespace zot-system --replicas=1
+    kubectl rollout status deployment zot --namespace zot-system
+    ```
+
+    Then, issue the following command to check that the registry responds.
+
+    ```shell
+    curl --insecure --silent --output /dev/null --write-out '%{http_code}\n' https://<node-ip>:30003/v2/
+    ```
+
+    Replace `<node-ip>` with the IP address of any node. The registry is available if the command returns `401` or
+    `200`.
+
+    If your upgrade stalled, continue to [Resume the Stalled Upgrade](#resume-the-stalled-upgrade). Otherwise, the Zot
+    volume now uses TLS, and you can upgrade your appliance.
+
+### Resume the Stalled Upgrade
+
+Complete the following steps in the same terminal session to let the management cluster recover and to resume the node
+upgrades one node at a time.
+
+1. Wait for the pods in the `ImagePullBackOff` state to start. They start on their own over the next few minutes. Issue
+   the following command, and repeat it until it returns no pods.
+
+   ```shell
+   kubectl get pods --all-namespaces | grep --extended-regexp 'ImagePullBackOff|ErrImagePull'
+   ```
+
+   Pods in the `palette-system` namespace that show `ContainerStatusUnknown` are usually left over from the stalled
+   upgrade, and you can ignore them.
+
+2. Issue the following commands to check the MongoDB pods and replica set.
+
+   ```shell
+   kubectl get pods --namespace hubble-system --selector role=mongo
+   kubectl exec --namespace hubble-system mongo-0 --container mongo -- sh -c 'HOME=/tmp mongosh --quiet --username "$MONGO_INITDB_ROOT_USERNAME" --password "$MONGO_INITDB_ROOT_PASSWORD" --authenticationDatabase admin --eval "rs.status().members.forEach(m => print(m.name, m.stateStr, m.health))"'
+   ```
+
+   Check that all three `mongo-*` pods are `Running` and ready, and that the second command lists three members, one
+   `PRIMARY` and two `SECONDARY`, each with a health of `1`. A member whose pod must pull its image first can take a few
+   more minutes. Wait until all three members are healthy before you continue, because the node upgrades restart the
+   nodes one at a time.
+
+3. Issue the following command to check the upgrade status of each node.
+
+   ```shell
+   kubectl get nodes --output custom-columns='NODE:.metadata.name,VERSION:.status.nodeInfo.kubeletVersion,TASK:.metadata.labels.task\.cluster\.spectrocloud\.com/control-plan,RETRY_AT:.metadata.annotations.retry-at\.task\.cluster\.spectrocloud\.com/control-plan'
+   ```
+
+   A node whose `TASK` value starts with `failed-` retries its upgrade on its own at the `RETRY_AT` time, which can be
+   up to 24 hours away. You do not need to update the cluster profile, even if Local UI prompts you to.
+
+4. Issue the following command to retry the upgrade of one node now instead of waiting. The trailing hyphen removes the
+   `retry-at` annotation, so the node retries its upgrade immediately.
+
+   ```shell
+   kubectl annotate node <node-name> retry-at.task.cluster.spectrocloud.com/control-plan-
+   ```
+
+   Replace `<node-name>` with the name of the first node whose `TASK` value starts with `failed-` in the output of
+   step 3.
+
+   The node upgrades and reboots, which takes 10 to 15 minutes. Repeat step 3 to follow its progress. The node upgrade
+   is complete when the node shows the new version and its `TASK` value no longer starts with `failed-`. If a node shows
+   the new version but its `TASK` value still starts with `failed-`, do not remove the annotation again. While a node
+   reboots, the Zot pod can stop briefly and move to another node.
+
+5. Before you upgrade the next node, repeat step 2, and issue the following command to check every DRBD volume on each
+   satellite pod.
+
+   ```shell
+   for SATELLITE in $(kubectl get pods --namespace piraeus-system --selector app.kubernetes.io/component=linstor-satellite --output name); do
+     echo "== $SATELLITE"
+     kubectl exec --namespace piraeus-system $SATELLITE --container linstor-satellite -- drbdsetup status --verbose | grep --extended-regexp '^pvc|tls:|disk:'
+   done
+   ```
+
+   Continue only when the MongoDB check passes, every `disk:` and `peer-disk:` value is `UpToDate`, and every connection
+   shows `tls:yes`. Only the Zot volume has connections between nodes, so every `tls:` value in the output belongs to
+   the Zot volume. Right after a reboot, some disks can briefly show `Inconsistent` or `Outdated`, with
+   `replication:SyncSource` or `replication:SyncTarget`, while they resynchronize. Wait until they return to `UpToDate`.
+
+6. Repeat steps 4 and 5 for each remaining node whose `TASK` value starts with `failed-`. If a node starts its retry on
+   its own when its `RETRY_AT` time passes, wait for it to finish before you start another node.
+
+If any check fails, contact Spectro Cloud support.
+
 ## Scenario - Errors in API Calls After Traefik Migration
 
 After the migration to [Traefik](https://traefik.io/traefik/) as the default ingress controller in Palette version
@@ -766,6 +1053,196 @@ guide.
 
 Palette recreates all resources with the correct configuration.
 
+## Scenario - MongoDB Feature Compatibility Version Mismatch after Palette Upgrade
+
+When you upgrade a self-hosted Palette or Palette VerteX management cluster to 4.8, the `mongo` Pods in the
+`hubble-system` namespace can fail to start and enter `CrashLoopBackOff`. Palette 4.8 ships MongoDB 8.0, which requires
+a MongoDB Feature Compatibility Version (FCV) of 7.0 or later. Clusters whose MongoDB data was first created on Palette
+4.5.x through 4.6.9 might still be at FCV 6.0.
+
+When an upgrade fails due to this problem, the following message is added to the `mongo` container log.
+
+```shell title="Example error output" hideClipboard
+"msg":"Wrong mongod version"
+UPGRADE PROBLEM: Found an invalid featureCompatibilityVersion document
+Invalid feature compatibility version value '6.0'; expected '7.0' or '7.3' or '8.0'
+```
+
+The number of affected members varies. Recovery depends on whether any member is still running the MongoDB 7 image and
+is Ready.
+
+### Debug Steps
+
+1. Log in to the Palette or Palette VerteX
+   [system console](../enterprise-version/system-management/system-management.md#access-the-system-console).
+
+2. From the left main menu, select **Enterprise Cluster**.
+
+3. On the **Overview** tab, download the **Kubernetes Config File**.
+
+4. Open a terminal window and set `KUBECONFIG` to point to the kubeconfig file you downloaded.
+
+   ```shell
+   export KUBECONFIG=~/Downloads/spectro-mgmt-cluster.kubeconfig
+   ```
+
+5. Check which MongoDB Pods are still on the previous release's image.
+
+   ```shell
+   kubectl --namespace hubble-system get pods --selector role=mongo \
+     --output custom-columns='POD:.metadata.name,READY:.status.containerStatuses[0].ready,IMAGE:.spec.containers[0].image'
+   ```
+
+6. Choose the recovery path based on the output of the previous step.
+
+   - **If two Pods are still on the previous MongoDB 7 image**, proceed to step 7. The crash-looping Pod starts on its
+     next restart once the FCV is raised, and the upgrade continues. No image rollback or `helm rollback` is required.
+
+   - **If all three Pods are already on the MongoDB 8 image**, first roll the `mongo` container image back to the
+     previous MongoDB 7 tag and wait for the Pods to become Ready, then proceed to step 7. After the FCV is raised,
+     restore the MongoDB 8 image or re-run the upgrade.
+
+     :::warning
+
+     Rolling the image back is safe in this situation only because MongoDB 8 never completed startup and so never
+     upgraded the on-disk data files. Do not roll a MongoDB 7 image onto data that a MongoDB 8 server has already opened
+     successfully.
+
+     :::
+
+7. From the output of step 5, select any Pod that is Ready and still on the MongoDB 7 image, and save its name and an
+   environment variable.
+
+   ```shell
+   export MONGO_POD=mongo-0
+   ```
+
+8. Run the following command to find the current MongoDB FCV.
+
+   <Tabs queryString="platform" defaultValue={props.edition === "Palette VerteX" ? "vertex" : "palette"}>
+
+   <TabItem label="Palette" value="palette">
+
+   ```shell
+   kubectl exec --namespace hubble-system "${MONGO_POD}" --container mongo -- bash -c \
+   'mongosh \
+      --username "$MONGO_INITDB_ROOT_USERNAME" \
+      --password "$MONGO_INITDB_ROOT_PASSWORD" \
+      admin --quiet \
+      --eval "printjson(db.adminCommand({ getParameter: 1, featureCompatibilityVersion: 1 }))"'
+   ```
+
+   </TabItem>
+
+   <TabItem label="Palette VerteX" value="vertex">
+
+   ```shell
+   kubectl exec --namespace hubble-system "${MONGO_POD}" --container mongo -- bash -c \
+   'mongosh \
+      --username "$MONGODB_INITDB_ROOT_USERNAME" \
+      --password "$MONGODB_INITDB_ROOT_PASSWORD" \
+      --host "$HOSTNAME" \
+      --tls \
+      --tlsCAFile /var/mongodb/tls/ca.crt \
+      --tlsCertificateKeyFile /var/mongodb/tls/tls-combined.pem \
+      --tlsAllowInvalidHostnames \
+      admin --quiet \
+      --eval "printjson(db.adminCommand({ getParameter: 1, featureCompatibilityVersion: 1 }))"'
+   ```
+
+   </TabItem>
+
+   </Tabs>
+
+9. If the value is `6.0`, you must raise it on the ReplicaSet primary. Run the following command to identify the primary
+   Pod and save its name to `MONGO_PRIMARY`.
+
+   <Tabs queryString="platform" defaultValue={props.edition === "Palette VerteX" ? "vertex" : "palette"}>
+
+   <TabItem label="Palette" value="palette">
+
+   ```shell
+   MONGO_PRIMARY=$(
+      kubectl exec --namespace hubble-system "${MONGO_POD}" --container mongo -- bash -c \
+        'mongosh \
+           --username "$MONGO_INITDB_ROOT_USERNAME" \
+           --password "$MONGO_INITDB_ROOT_PASSWORD" \
+           admin --quiet \
+           --eval "print(JSON.stringify(rs.hello()))"' \
+      | jq --raw-output .primary \
+      | awk -F. '{print $1}'
+   )
+   ```
+
+   </TabItem>
+
+   <TabItem label="Palette VerteX" value="vertex">
+
+   ```shell
+   MONGO_PRIMARY=$(
+      kubectl exec --namespace hubble-system "${MONGO_POD}" --container mongo -- bash -c \
+        'mongosh \
+           --username "$MONGODB_INITDB_ROOT_USERNAME" \
+           --password "$MONGODB_INITDB_ROOT_PASSWORD" \
+           --host "$HOSTNAME" \
+           --tls \
+           --tlsCAFile /var/mongodb/tls/ca.crt \
+           --tlsCertificateKeyFile /var/mongodb/tls/tls-combined.pem \
+           --tlsAllowInvalidHostnames \
+           admin --quiet \
+           --eval "print(JSON.stringify(rs.hello()))"' \
+      | jq --raw-output .primary \
+      | awk -F. '{print $1}'
+   )
+   ```
+
+   </TabItem>
+
+   </Tabs>
+
+10. Raise FCV to 7.0 on the primary Pod.
+
+::: warning Raising the feature compatibility version cannot be undone in place. Raise it to `7.0` only. Do not set a
+higher value. :::
+
+    <Tabs queryString="platform" defaultValue={props.edition === "Palette VerteX" ? "vertex" : "palette"}>
+
+    <TabItem label="Palette" value="palette">
+
+    ```shell
+    kubectl exec --namespace hubble-system "${MONGO_PRIMARY}" --container mongo -- bash -c \
+      'mongosh \
+         --username "$MONGO_INITDB_ROOT_USERNAME" \
+         --password "$MONGO_INITDB_ROOT_PASSWORD" \
+         admin --quiet \
+         --eval "printjson(db.adminCommand({ setFeatureCompatibilityVersion: \"7.0\", confirm: true }))"'
+    ```
+
+    </TabItem>
+
+    <TabItem label="Palette VerteX" value="vertex">
+
+    ```shell
+    kubectl exec --namespace hubble-system "${MONGO_PRIMARY}" --container mongo -- bash -c \
+      'mongosh \
+         --username "$MONGODB_INITDB_ROOT_USERNAME" \
+         --password "$MONGODB_INITDB_ROOT_PASSWORD" \
+         --host "$HOSTNAME" \
+         --tls \
+         --tlsCAFile /var/mongodb/tls/ca.crt \
+         --tlsCertificateKeyFile /var/mongodb/tls/tls-combined.pem \
+         --tlsAllowInvalidHostnames \
+         admin --quiet \
+         --eval "printjson(db.adminCommand({ setFeatureCompatibilityVersion: \"7.0\", confirm: true }))"'
+    ```
+
+    </TabItem>
+
+    </Tabs>
+
+Confirm that the change replicated. Repeat the check command from step 8 for `mongo-0`, `mongo-1` and `mongo-2` in turn,
+substituting the Pod name, and confirm each returns `7.0` before you resume the upgrade.
+
 ## Scenario - VerteX Management Appliance Fails to Upgrade due to Stuck LINSTOR Satellite Pods
 
 When attempting to upgrade the VerteX Management Appliance, the `linstor-satellite.*` and `linstor-csi-node.*` pods may
@@ -1439,3 +1916,101 @@ resolve this issue, you must manually set these endpoints.
    ```
 
 MAAS and VMware vSphere clusters will now be successfully provisioned on your self-hosted Palette environment.
+
+## Scenario - Rollback LINSTOR High Availability Configuration on Single Node Environments
+
+[Palette Management Appliance](../enterprise-version/upgrade/palette-management-appliance.md) and
+[VerteX Management Appliance](../vertex/upgrade/vertex-management-appliance.md) upgrades from 4.7.27 require executing
+an additional script that configures the `linstor-lvm-storage` StorageClass. This script should only be executed for
+High Availability (HA) environments.
+
+If you accidentally used the script in a single-node environment, take the following steps to rollback the changes and
+restore your environment configuration.
+
+### Debug Steps
+
+1. Log in to Local UI of the leader node of your Palette management cluster. For example,
+   `https://<palette-leader-node-ip>:5080`.
+
+2. From the left main menu, click **Cluster**.
+
+3. On the **Overview** tab, within the **Environment** section, click the link for the **Admin Kubeconfig File** to
+   download the kubeconfig file.
+
+4. On your local machine, ensure you have `kubectl` installed and set the `KUBECONFIG` environment variable to point to
+   the downloaded kubeconfig file.
+
+   ```bash
+   export KUBECONFIG=/path/to/downloaded/kubeconfig/file
+   ```
+
+5. Export the `linstor-lvm-storage` StorageClass configuration and save it to the `linstor-lvm-storage.yaml` YAML file.
+
+   ```bash
+   kubectl get storageclass linstor-lvm-storage --output yaml > linstor-lvm-storage.yaml
+   ```
+
+6. Use your preferred editor to modify the `linstor-lvm-storage.yaml`. Change value of the `placementCount` field to
+   `1`. The upgrade script will have set it to `3`.
+
+   ```yaml {12}
+   allowVolumeExpansion: true
+   apiVersion: storage.k8s.io/v1
+   kind: StorageClass
+   metadata:
+     annotations:
+       helm.sh/hook: post-install,post-upgrade
+       kubectl.kubernetes.io/last-applied-configuration: |
+         {"allowVolumeExpansion":true,"apiVersion":"storage.k8s.io/v1","kind":"StorageClass","metadata":{"annotations":{"helm.sh/hook":"post-install,post-upgrade","storageclass.kubernetes.io/is-default-class":"false"},"name":"linstor-lvm-storage"},"parameters":{"placementCount":"3","resourceGroup":"lvm-ha","storagePool":"lvm-thin"},"provisioner":"linstor.csi.linbit.com","reclaimPolicy":"Delete","volumeBindingMode":"WaitForFirstConsumer"}
+       storageclass.kubernetes.io/is-default-class: "false"
+       name: linstor-lvm-storage
+   parameters:
+     placementCount: "1"
+     resourceGroup: lvm-ha
+     storagePool: lvm-thin
+   provisioner: linstor.csi.linbit.com
+   reclaimPolicy: Delete
+   volumeBindingMode: WaitForFirstConsumer
+   ```
+
+7. Navigate back to your terminal. Execute the following command to delete the existing StorageClass.
+
+   ```bash
+   kubectl delete storageclass linstor-lvm-storage
+   ```
+
+8. Create the StorageClass using the modified file.
+
+   ```bash
+   kubectl apply --file linstor-lvm-storage.yaml
+   ```
+
+<!-- prettier-ignore-start -->
+
+9. Delete the <VersionedLink text="Zot Registry" url="/integrations/packs/?pack=zot-registry" /> pack from the cluster. Replace the `cluster-namespace` placeholder with your own value.
+
+
+   <Tabs>
+
+   <TabItem label="Palette" value="palette">
+
+   ```bash
+   kubectl delete pack --namespace <cluster-namespace> zot-registry
+   ```
+
+   </TabItem>
+
+   <TabItem label="Palette VerteX" value="vertex">
+
+   ```bash
+   kubectl delete pack --namespace <cluster-namespace> zot-registry-fips
+   ```
+
+   </TabItem>
+   </Tabs>
+
+<!-- prettier-ignore-end -->
+
+10. Upload the content bundle for your current version of the management appliance to reinstall the Zot Registry pack.
+    Refer to the [Upload Content Bundle](../clusters/edge/local-ui/cluster-management/upload-content-bundle.md) guide
+    for further information.

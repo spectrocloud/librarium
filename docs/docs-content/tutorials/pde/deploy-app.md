@@ -70,8 +70,7 @@ virtual cluster will reside on the workload clusters belonging to the cluster gr
 Virtual clusters are standalone Kubernetes environments that sit on top of what you would consider a traditional
 Kubernetes cluster or host cluster. Palette Virtual Clusters are Kubernetes clusters that run as nested clusters within
 an existing host cluster and share the host cluster resources, such as CPU, memory, and storage. Palette Virtual
-Clusters use k3s, a highly available, certified Kubernetes distribution designed for production workloads. Palette
-Virtual Clusters are also powered by vCluster.
+Clusters use the CNCF Kubernetes distribution and are powered by vCluster.
 
 :::
 
@@ -322,7 +321,7 @@ Once the app is successfully deployed, the cluster details page will expose the 
 
 ![Cluster 2's details page](/tutorials/deploy-app/devx_apps_deploy-apps_cluster-2-details-page.webp)
 
-Click on the UI’s service URL for port **8080** to access the Hello Universe application in a three-tier configuration.
+Click on the UI service URL for port **8080** to access the Hello Universe application in a three-tier configuration.
 
 ![View of the self-hosted version of Hello Universe](/tutorials/deploy-app/devx_apps_deploy-app_self-hosted-hello-universe.webp)
 
@@ -1196,7 +1195,7 @@ hyperlink for port 8080 and port 3000 is available.
 
 ![A view of the scenario-2 overview page](/tutorials/deploy-app/devx_apps_deploy_scenario-2-overview.webp)
 
-Click on the UI’s service URL for port **8080** to access the Hello Universe application in a three-tier configuration.
+Click on the UI service URL for port **8080** to access the Hello Universe application in a three-tier configuration.
 
 <br />
 

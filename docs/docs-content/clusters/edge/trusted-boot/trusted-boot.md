@@ -36,10 +36,19 @@ software verified through cryptographic signatures. In the event that an Edge de
 release the key to decrypt the disk encryption if the boot process is tampered with, ensuring your user data remains
 encrypted.
 
+## Supported Clusters
+
+The following table lists the supported configurations for clusters deployed on Trusted Boot-enabled Edge hosts.
+
+| **Distribution**                                                        |    **OS**    |     **Local**      |    **Central**     |  **Single Node**   |   **Multi-Node**   |    **Non-FIPS**    |    **Overlay**     |
+| ----------------------------------------------------------------------- | :----------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: | :----------------: |
+| <VersionedLink text="K3s" url="/integrations/packs/?pack=edge-k3s" />   | Ubuntu 24.04 | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| <VersionedLink text="PXK-E" url="/integrations/packs/?pack=edge-k8s" /> | Ubuntu 24.04 | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+| <VersionedLink text="RKE2" url="/integrations/packs/?pack=edge-rke2" /> | Ubuntu 24.04 | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: | :white_check_mark: |
+
 ## Limitations
 
-- Trusted Boot is only supported in environments that use Ubuntu 24.04 as the OS and RKE2 or K3s as the Kubernetes
-  distribution.
+- Trusted Boot is not supported in [Agent Mode](../../../deployment-modes/agent-mode/agent-mode.md).
 
 - <PartialsComponent category="clusters-edge" name="uki-kairos-limitation" />
 
@@ -71,9 +80,9 @@ Boot enabled.
 - [EdgeForge Workflow with Trusted Boot](./edgeforge/edgeforge.md)
 
 After you build the artifacts, you should check the boot size limit of your Edge host before installing Palette on your
-Edge host. Trusted Boot uses the Unified Kernel Image (UKI), which is a single file that encompasses the Operating
-System (OS) and other needed bits in order to boot the full system. As a result, the Extensible Firmware Interface (EFI)
-file, which contains the UKI, can grow quite large and can pose a limitation depending on your hardware conditions.
+Edge host. Trusted Boot uses the Unified Kernel Image (UKI), which is a single file that encompasses the OS and other
+needed bits in order to boot the full system. As a result, the Extensible Firmware Interface (EFI) file, which contains
+the UKI, can grow quite large and can pose a limitation depending on your hardware conditions.
 
 - [Check Device Boot Limit](./edgeforge/check-efi-limit.md)
 

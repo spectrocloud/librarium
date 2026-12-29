@@ -16,6 +16,9 @@ service principal you want to use with Palette and the appropriate
 and VerteX can deploy and manage clusters on Azure in all use cases, use a subscription as the scope level for the role
 assignment.
 
+This page covers cloud accounts that use **Service principal** authentication. For the roles that **Managed identity**
+cloud accounts and their identities need, refer to [Use Azure Managed Identities](./azure-managed-identities.md).
+
 :::warning
 
 We recommend against assigning the built-in Azure
@@ -37,13 +40,6 @@ We support the following use cases:
 
 - [AKS Dynamic Placement](#aks-dynamic-placement) - Palette creates resources required for your AKS cluster.
 
-:::tip
-
-You can use Palette CLI to verify you have setup the correct permissions. Check out the Palette CLI
-[`validate-auth`](../../../automation/palette-cli/commands/validate-auth.md) command section for more information.
-
-:::
-
 Review the sections below to learn how to create a custom role in Azure and assign it to the service principal you want
 to use with Palette.
 
@@ -53,6 +49,11 @@ If you want to enable
 [Microsoft Entra ID integration](https://learn.microsoft.com/en-us/azure/aks/enable-authentication-microsoft-entra-id)
 for your AKS clusters, you need to assign the **Azure Kubernetes Service RBAC Cluster Admin** built-in role to the
 service principal you want to use with Palette.
+
+To look up Microsoft Entra admin groups for AKS clusters, the service principal also needs the Microsoft Graph
+`Group.Read.All` permission. For **Managed identity** cloud accounts, the management identity needs this permission
+instead. Refer to
+[Assign Roles to the Management Identity](./azure-managed-identities.md#assign-roles-to-the-management-identity).
 
 Review the
 [Microsoft Entra ID Integration - Prerequisites](./enable-iam-features-aks/enable-microsoft-entra-id-aks.md#prerequisites)

@@ -43,6 +43,12 @@ html[data-theme="dark"] {
   --simpleCardSubtle: var(--ifm-color-success-contrast-foreground);
   --simpleCardButtonIcon: #f3f0ee;
   --simpleCardBorder: #0b3433;
+  --landingHeroBorder: #1e3332;
+  --landingSectionBackground: var(--ifm-background-color);
+  --landingBorder: #1e3332;
+  --landingCardBackground: #012121;
+  --landingCardText: #f7f1ed;
+  --landingCardMuted: #beb9b6;
   --custom-table-header-color: var(--ifm-dropdown-background-color);
   --custom-release-notes-background-color: var(--ifm-breadcrumb-item-background-active);
   --custom-release-notes-background-font-color: var(--ifm-navbar-link-color);
@@ -53,6 +59,7 @@ html[data-theme="dark"] {
   --custom-sidebar-icon-color: #aeb1be;
   --custom-purple-alert-bg-color: #463250e6;
   --custom-byzantine-alert-bg-color: #621f47e6;
+  --custom-orange-alert-bg-color: #622600;
   --custom-breaking-changes-background-color: #392840;
 
   .theme-last-updated {

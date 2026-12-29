@@ -9,30 +9,42 @@ keywords: ["self-hosted", "vertex"]
 ---
 
 This guide takes you through the process of upgrading a self-hosted airgap Palette VerteX instance installed on VMware
-vSphere. Before upgrading Palette VerteX to a new major version, you must first update it to the latest patch version of
-the latest minor version available. Refer to the [Supported Upgrade Paths](../upgrade.md#supported-upgrade-paths)
-section for details.
+vSphere.
 
-:::warning
+## Upgrade Notes
 
-If you are upgrading from a Palette VerteX version that is older than 4.4.14, ensure that you have executed the utility
-script to make the CNS mapping unique for the associated PVC. For more information, refer to the
-[Troubleshooting guide](../../../troubleshooting/enterprise-install.md#scenario---non-unique-vsphere-cns-mapping).
+### All Versions
 
-:::
+- Before upgrading Palette VerteX to a new major version, you must first update it to the latest patch version of the
+  latest minor version available. Refer to the [Supported Upgrade Paths](../upgrade.md#supported-upgrade-paths) section
+  for details.
 
-If your setup includes a PCG, you must also
-[allow the PCG to upgrade automatically](../../../clusters/pcg/manage-pcg/pcg-upgrade.md) before each major or minor
-Palette VerteX upgrade.
+- If your setup includes a PCG, you must also
+  [allow the PCG to upgrade automatically](../../../clusters/pcg/manage-pcg/pcg-upgrade.md) before each major or minor
+  Palette VerteX upgrade.
 
-## Limitations
+### Specific Versions
 
-- When upgrading airgapped self-hosted Palette VerteX to version 4.6.32, the IPAM controller may report an
-  `Exhausted IP Pools` error despite having available IP addresses, preventing the cluster from upgrading. This is due
-  to a race condition in CAPV version 1.12.0, which may lead to an orphaned IP claim. To resolve this, delete the
-  orphaned IP claim and re-run the upgrade. Refer to
+- **(4.8.x to 4.9.23+)** Direct upgrades from any `4.8.x` release to `4.9.23` or later are not supported, because they
+  skip a Kubernetes minor version. Upgrade to a `4.9.x` release on Kubernetes `1.33.10` first (we recommend `4.9.14`),
+  then upgrade to your target `4.9.23` or later release. Refer to the
+  [Kubernetes Version Constraint](../upgrade.md#kubernetes-version-constraint) section for details.
+
+- <PartialsComponent category="self-hosted" name="nginx-traefik-upgrade" edition="Palette VerteX" />
+
+- <PartialsComponent category="self-hosted" name="mongodb-fcv-precheck" edition="Palette VerteX" />
+
+- **(pre-4.6.32 to 4.6.32)** When upgrading airgapped self-hosted Palette VerteX to version 4.6.32, the IPAM controller
+  may report an `Exhausted IP Pools` error despite having available IP addresses, preventing the cluster from upgrading.
+  This is due to a race condition in CAPV version 1.12.0, which may lead to an orphaned IP claim. To resolve this,
+  delete the orphaned IP claim and re-run the upgrade. Refer to
   [Scenario - IP Pool Exhausted During Airgapped Upgrade](../../../troubleshooting/enterprise-install.md#scenario---ip-pool-exhausted-during-airgapped-upgrade)
   for additional information.
+
+- **(pre-4.4.14 to 4.4.14+)** If you are upgrading from a Palette VerteX version that is older than 4.4.14, ensure that
+  you have executed the utility script to make the CNS mapping unique for the associated PVC. For more information,
+  refer to the
+  [Troubleshooting guide](../../../troubleshooting/enterprise-install.md#scenario---non-unique-vsphere-cns-mapping).
 
 ## Prerequisites
 
@@ -93,7 +105,7 @@ one through four. Otherwise, start at step five.
 
    Once the OS and Kubernetes OVA is available in your **spectro-templates** directory, you can terminate its
    deployment. Refer to the
-   [Deploy an OVF or OVA Template](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration-guide-8-0/deploying-ovf-templatesvsphere-vm-admin.html)
+   [Deploy an OVF or OVA Template](https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration/deploying-ovf-templates.html)
    guide for more information on deploying OVAs in vCenter.
 
 5. In your terminal, use the following command template to SSH into the Palette VerteX airgap support VM. Enter the path

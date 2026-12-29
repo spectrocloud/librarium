@@ -145,8 +145,9 @@ View the available [git tags](https://github.com/spectrocloud/CanvOS/tags).
 git tag --sort=v:refname
 ```
 
-Check out the desired tag. We recommend using a CanvOS minor version that matches or is older than Palette's minor
-version. This tutorial uses the tag `v4.7.16` as an example.
+Check out the CanvOS tag that corresponds to your Palette release. Refer to the
+[Edge Compatibility Matrix](/clusters/edge/edge-compatibility-matrix/) to identify the correct CanvOS, Stylus, and Edge
+host version. This tutorial uses the tag `v4.7.16` as an example.
 
 ```bash
 git checkout v4.7.16
@@ -914,6 +915,8 @@ with any other IP addresses in the network.
 
 If available, you can optionally select an SSH key to remote into the host cluster and provide a Network Time Protocol
 (NTP) server list.
+
+<PartialsComponent category="clusters-edge" name="ntp-warning-edge" />
 
 Click **Next** to continue.
 

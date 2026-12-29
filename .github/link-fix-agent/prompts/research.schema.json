@@ -1,0 +1,16 @@
+{
+  "type": "object",
+  "properties": {
+    "outcome": { "type": "string", "enum": ["moved", "false-positive", "needs-human"] },
+    "newUrl": {
+      "type": "string",
+      "description": "For moved: the new URL, fetched and verified, with a #fragment only when the content fills one section of the page. Empty otherwise."
+    },
+    "evidence": {
+      "type": "string",
+      "description": "One or two sentences: the redirect or the new page's title, or the status of each fetch. For needs-human, also where you looked."
+    }
+  },
+  "required": ["outcome", "newUrl", "evidence"],
+  "additionalProperties": false
+}

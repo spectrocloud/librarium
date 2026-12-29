@@ -23,9 +23,9 @@ Before forming a cluster, the Edge hosts must be prepared and registered with Pa
 [EdgeForge workflow](../../../clusters/edge/edgeforge-workflow/edgeforge-workflow.md), which is responsible for building
 the required Edge artifacts, such as the
 [Installer ISO](../../../clusters/edge/edgeforge-workflow/palette-canvos/build-installer-iso.md) and
-[Provider Images](../../../clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images.md). Once these
-artifacts are built, you can use the Installer ISO to bootstrap the Edge installation on your Edge host and the Provider
-Images to create a cluster profile.
+[Provider Images](../../../clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images/build-provider-images.md).
+Once these artifacts are built, you can use the Installer ISO to bootstrap the Edge installation on your Edge host and
+the Provider Images to create a cluster profile.
 
 This tutorial will help you understand how the different Edge components work together. You will build and test the Edge
 artifacts and deploy an Edge cluster without the need for a complex lab environment or separate physical devices.
@@ -109,7 +109,9 @@ Check the available git tags.
 git tag
 ```
 
-Check out the newest available tag. This tutorial uses the tag **v4.4.12** as an example.
+Check out the CanvOS tag that corresponds to your Palette release. Refer to the
+[Edge Compatibility Matrix](/clusters/edge/edge-compatibility-matrix/) to identify the correct CanvOS, Stylus, and Edge
+host version. This tutorial uses the tag **v4.4.12** as an example.
 
 ```
 git checkout v4.4.12
@@ -138,7 +140,7 @@ CUSTOM_TAG=$CUSTOM_TAG
 IMAGE_REGISTRY=spectrocloud
 OS_DISTRIBUTION=ubuntu
 IMAGE_REPO=ubuntu
-OS_VERSION=22
+OS_VERSION=22.04
 K8S_DISTRIBUTION=k3s
 ISO_NAME=palette-installer
 ARCH=amd64
@@ -370,7 +372,7 @@ Kubernetes version must match the version used in the provider images.
 
 | **Pack Name**         | **Version** | **Registry** | **Layer**  |
 | --------------------- | ----------- | ------------ | ---------- |
-| Palette Optimized K3S | 1.29.6      | Public Repo  | Kubernetes |
+| Palette Optimized K3s | 1.29.6      | Public Repo  | Kubernetes |
 
 Click **Values** under **Pack Details**, and replace the predefined **cluster-cidr** and **service-cidr** IP CIDRs if
 they overlap with your network. For example, you can set the **cluster-cidr** parameter to `"100.64.0.0/18"` and
@@ -562,6 +564,8 @@ The output displays the IP addresses that are currently in use on your network.
 :::
 
 Optionally, you can also select an SSH key to access the cluster's nodes and a Network Time Protocol (NTP) server list.
+
+<PartialsComponent category="clusters-edge" name="ntp-warning-edge" />
 
 Click **Next** to continue.
 

@@ -6,6 +6,9 @@ on:
     - cron: "0 17 * * 2,5"
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   scan-clusters:
     name: cluster-scan
@@ -16,13 +19,13 @@ jobs:
         environment: [PROD, DEV, STAGE]
 
     steps:
-      - name: Checkout Palette Samples Repository
-        uses: actions/checkout@v6
-        with: 
-          repository: spectrocloud/palette-samples
+      - name: Checkout Spectro Samples Repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: spectrocloud/spectro-samples
 
       - name: Set Up Go
-        uses: actions/setup-go@v6
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7
         with:
           go-version-file: "scripts/cluster-scanner/go.mod"
 
@@ -48,8 +51,10 @@ jobs:
         env:
           PALETTE_API_KEY: ${{ env.PALETTE_API_KEY }}
           PALETTE_HOST: ${{ env.PALETTE_HOST }}
+          # Scan only public cloud clusters, which incur costs. Edge devices and other cloud types are skipped.
+          SCAN_CLOUD_TYPES: "aws,eks,azure,aks,gcp,gke"
         run: |
-          set -e
+          set -euo pipefail
           go build -o cluster-scanner
           ./cluster-scanner | tee result.log
 
@@ -61,14 +66,14 @@ jobs:
             {
               echo 'LOG_MESSAGE<<EOF'
               echo "Palette Environment: ${{ matrix.environment }}"
-              sed 's/^.*msg=//' result.log | sed -n '/The following clusters/,/$/p' | sed 's/"//g'
+              sed 's/^.*msg=//' result.log | sed -n '/The following clusters/,$p' | sed 's/"//g'
               echo EOF
             } >> "$GITHUB_ENV"
           fi
 
       - name: Send Slack Notification
         if: ${{ success() && env.CLUSTERS_FOUND == 'true' }}
-        uses: rtCamp/action-slack-notify@v2.3.3
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
           SLACK_COLOR: "good"
@@ -78,7 +83,7 @@ jobs:
 
       - name: Slack Notification on Failure
         if: ${{ failure() }}
-        uses: rtCamp/action-slack-notify@v2.3.3
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
           SLACK_COLOR: "danger"

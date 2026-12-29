@@ -17,7 +17,6 @@ import { faShield } from '@fortawesome/free-solid-svg-icons';
 import { faWarehouse } from '@fortawesome/free-solid-svg-icons';
 import { faFlagCheckered } from '@fortawesome/free-solid-svg-icons';
 import { faPalette } from '@fortawesome/free-solid-svg-icons';
-import { faBookmark } from '@fortawesome/free-solid-svg-icons';
 import { faGavel } from '@fortawesome/free-solid-svg-icons';
 import { faTowerObservation } from '@fortawesome/free-solid-svg-icons';
 import { faLock } from '@fortawesome/free-solid-svg-icons';
@@ -26,6 +25,7 @@ import { faScrewdriverWrench } from '@fortawesome/free-solid-svg-icons';
 import { faBrain } from '@fortawesome/free-solid-svg-icons';
 import { faFlag } from '@fortawesome/free-solid-svg-icons';
 import { faEyeSlash } from '@fortawesome/free-solid-svg-icons';
+import { faMicrochip } from '@fortawesome/free-solid-svg-icons';
 
 export const fontAwesomeIcons = {
   "cubes": faCubes,
@@ -47,7 +47,6 @@ export const fontAwesomeIcons = {
   "warehouse": faWarehouse,
   "flag-checkered": faFlagCheckered,
   "palette": faPalette,
-  "bookmark": faBookmark,
   "gavel": faGavel,
   "tower-observation": faTowerObservation,
   "lock": faLock,
@@ -55,5 +54,6 @@ export const fontAwesomeIcons = {
   "screwdriver-wrench": faScrewdriverWrench,
   "brain": faBrain,
   "flag": faFlag,
-  "eye-slash": faEyeSlash
+  "eye-slash": faEyeSlash,
+  "microchip": faMicrochip
 };

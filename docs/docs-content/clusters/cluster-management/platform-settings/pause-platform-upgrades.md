@@ -9,12 +9,13 @@ tags: ["clusters", "cluster management"]
 
 Palette supports the **Pause Agent Upgrades** feature to exclude a cluster or a group of clusters from having their
 Palette agent automatically upgraded when Palette is upgraded. This feature only pauses upgrades for Palette agents, not
-updates to the clusters themselves.
+updates to the clusters themselves. To hold cluster profile updates on centrally managed Edge Native clusters until an
+operator releases them at the device, use the [update lock](../../edge/cluster-management/lock-profile-updates.md).
 
-If you specify a Palette agent image to use in the operating system pack of your cluster profile using the
-`stylusPackage` parameter, pausing platform upgrades will have no effect on that cluster. It will always use the Palette
-agent image specified in the pack. For more information, refer to
-[Configure Palette Agent Version](../../edge/cluster-management/agent-upgrade-airgap.md).
+If you specify a Palette agent image in the operating system pack of your cluster profile using the `stylusPackage`
+parameter, the Edge host installs that agent version when Palette applies the cluster profile. The `stylusPackage`
+parameter alone does not keep the agent on that version. Unless you pause agent upgrades, Palette continues to upgrade
+the agent automatically even if you set `stylusPackage`.
 
 ## Pause Agent Upgrade Scopes
 
@@ -57,10 +58,66 @@ settings. Note that only the settings at the cluster level determines whether th
 | Upgrades paused  | Upgrades paused  | Upgrades enabled | Palette agent will upgrade automatically. |
 | Upgrades enabled | Upgrades enabled | Upgrade paused   | Palette agent upgrades are paused.        |
 
+### Re-Pause Agent Upgrades on All Clusters
+
+While **Pause Agent Upgrades** is enabled for a tenant or project, the **Re-pause agent upgrades on all clusters**
+button appears below the setting in **Platform Settings**. Use the button to pause agent upgrades again on all clusters
+in that scope, including clusters and projects where you resumed agent upgrades after you enabled the setting. Like
+other changes in a higher-level scope, the re-pause also applies to Private Cloud Gateways (PCGs) and Edge hosts in that
+scope that are not part of a cluster. Refer to
+[Agent Upgrades for PCG and Edge Hosts](#agent-upgrades-for-pcg-and-edge-hosts) for more information.
+
+Palette applies the re-pause in a single action. If you disable and re-enable **Pause Agent Upgrades** instead, agent
+upgrades resume on all clusters in the scope until you enable the setting again. Palette can start upgrading agents
+during that time.
+
+Palette does not restore the overrides that the re-pause replaces. To resume agent upgrades on a specific cluster or
+project afterward, change its setting again.
+
+Use the following steps to re-pause agent upgrades on all clusters in a project or tenant.
+
+<Tabs groupId="pauseUpgrades">
+
+<TabItem value="projectScope" label="All Clusters - Project Scope">
+
+1. Log in to [Palette](https://console.spectrocloud.com).
+
+2. From the left main menu, select **Project Settings**.
+
+3. Select **Platform Settings**.
+
+4. Select **Re-pause agent upgrades on all clusters**.
+
+5. In the confirmation dialog, select **Confirm**.
+
+6. To verify the re-pause, open the **Cluster Settings** of a cluster where you resumed agent upgrades, as described in
+   the **Single Cluster** tab in [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
+
+</TabItem>
+
+<TabItem value="tenantScope" label="All Clusters - Tenant Scope">
+
+1. Log in to [Palette](https://console.spectrocloud.com) as a tenant administrator.
+
+2. From the left main menu, select **Tenant Settings**.
+
+3. Select **Platform Settings**.
+
+4. Select **Re-pause agent upgrades on all clusters**.
+
+5. In the confirmation dialog, select **Confirm**.
+
+6. To verify the re-pause, open the **Cluster Settings** of a cluster where you resumed agent upgrades, as described in
+   the **Single Cluster** tab in [Validate](#validate). Its **Pause Agent Upgrades** toggle button is checked.
+
+</TabItem>
+
+</Tabs>
+
 ## Agent Upgrades for PCG and Edge Hosts
 
-Aside from clusters, you can also pause the agent upgrades on Private Cloud Gateways (PCG) and Edge hosts that are
-registered with Palette but are not part of a cluster.
+Aside from clusters, you can also pause the agent upgrades on PCGs and Edge hosts that are registered with Palette but
+are not part of a cluster.
 
 Since PCGs are scoped to tenants, you can pause the agent upgrades on a PCG by pausing agent upgrades on the tenant to
 which the PCG is associated. You can also pause or resume upgrades for a PCG in the PCG details page through **Cluster
@@ -71,7 +128,8 @@ Edge hosts that are part of a cluster have their agent upgrades managed by the s
 that are not part of a cluster have their agent upgrades managed at the project and tenant level. Similar to clusters,
 pausing or resuming agent upgrades at the tenant level will automatically pause or resume agent upgrades for all
 projects within that tenant. However, you can override the tenant level setting by manually changing the upgrade setting
-at the project level.
+at the project level. If you pause agent upgrades, a connected Edge host also keeps its current agent version when you
+add it to a cluster or use it to create one.
 
 The following is a table showing the scopes at which you can pause agent upgrades for different objects. The same
 relationship between the scopes applies: Changing the setting in a higher scope will trigger a one-time change to the
@@ -82,6 +140,41 @@ lower scopes, and changing the setting at the lower scope will override the sett
 | Cluster         | ✅                     | ✅      | ✅     |
 | PCG             | ✅                     | ❌      | ✅     |
 | Idle Edge hosts | ❌                     | ✅      | ✅     |
+
+## Agent Upgrades for Virtual Clusters
+
+A [Palette Virtual Cluster](../../palette-virtual-clusters/palette-virtual-clusters.md) runs on a host cluster in its
+cluster group. The Palette agent on a virtual cluster installs some components into the host cluster that the host
+cluster's own Palette agent also manages. If the virtual cluster's agent upgrades first, it upgrades those shared
+components before the host cluster's agent does. The host cluster can then no longer scale, repave, or replace its
+nodes, and its virtual clusters stop applying cluster profile changes. Workloads continue to run.
+
+:::warning
+
+Do not let the Palette agent on a virtual cluster upgrade before the Palette agent on its host cluster. If you cannot
+upgrade the Palette agent on the host cluster yet, keep **Pause Agent Upgrades** enabled on its virtual clusters.
+
+:::
+
+For the most control over the order, change the setting on each cluster individually. If you resume agent upgrades at
+the project or tenant scope instead, the host cluster and its virtual clusters all upgrade, in no set order. To find the
+setting on a cluster, refer to the **Single Cluster** tab in [Enablement](#enablement).
+
+Use the following order to upgrade the Palette agents on a host cluster and its virtual clusters.
+
+1. Enable **Pause Agent Upgrades** on each virtual cluster that runs on the host cluster, if it is not already enabled.
+
+2. On the host cluster's **Overview** tab, note the version in the **Agent version** field.
+
+3. Disable **Pause Agent Upgrades** on the host cluster.
+
+4. Wait until the **Agent version** field on the host cluster's **Overview** tab shows a newer version. The host
+   cluster's agent upgrade is then complete.
+
+5. Disable **Pause Agent Upgrades** on the virtual clusters.
+
+If a host cluster is already affected, disable **Pause Agent Upgrades** on the host cluster. After its agent upgrade
+completes, the host cluster recovers, and its virtual clusters can finish their agent upgrades.
 
 ## Limitations
 
@@ -96,6 +189,20 @@ lower scopes, and changing the setting at the lower scope will override the sett
   Using an agent version older than 4.5.0 with Palette/VerteX versions 4.5.x or later may lead to image download issues,
   issues with pushing images to the local registry, and cluster deployment issues. Ensure that you enable platform
   upgrades so your agent can be upgraded to be compatible with Palette/VerteX.
+
+## Agent Version Drift Warning
+
+While agent upgrades are paused, your Palette or VerteX instance continues to advance. If the management plane moves
+more than two major versions ahead of a cluster's agents, that cluster falls outside the supported N-2 compatibility
+window and a warning banner appears on the cluster.
+
+The banner advises you to disable **Pause Agent Upgrades** so the agents can update to the latest version. Leaving a
+cluster outside the compatibility window might make it unhealthy, so treat the banner as an action to take rather than a
+notice to dismiss. Agents resume upgrading as soon as you disable the setting, which returns the cluster to a supported
+state without any further action.
+
+For background on why cluster-side components are supported two major versions behind the management plane, refer to
+[CRD API Versions](../../../architecture/crd-api-versions.md).
 
 ## Prerequisites
 

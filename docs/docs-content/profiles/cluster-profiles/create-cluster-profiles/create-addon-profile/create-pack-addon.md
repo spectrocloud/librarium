@@ -19,7 +19,7 @@ Take the following steps to create or edit a cluster profile by adding one or mo
 
 5. Select **Add New Pack**.
 
-6. Use the search, **Registry**, **Type**, and **Verified** fields to locate and select your desired pack.
+6. Use the search, **Registry**, **Type**, and **Source** fields to locate and select your desired pack.
 
 7. Select your **Pack Version** and modify the pack **Values** as necessary. Modify the
    [install order](./create-addon-profile.md#install-order) if applicable.
@@ -44,7 +44,7 @@ Take the following steps to create or edit a cluster profile by adding one or mo
 
 4. From the cluster profile menu, select **Add New Pack**.
 
-5. Use the search, **Registry**, **Type**, and **Verified** fields to locate and select your desired pack.
+5. Use the search, **Registry**, **Type**, and **Source** fields to locate and select your desired pack.
 
 6. Select your **Pack Version** and modify the pack **Values** as necessary. Modify the
    [install order](create-addon-profile.md#install-order) if applicable.

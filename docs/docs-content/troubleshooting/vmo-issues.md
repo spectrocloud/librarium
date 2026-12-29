@@ -10,6 +10,39 @@ tags: ["troubleshooting", "vmo"]
 
 The following are common scenarios that you may encounter when using Virtual Machine Orchestrator (VMO).
 
+## Scenario - Fetch Certificate from URL Fails in the VM Migration Assistant
+
+On VM Migration Assistant pack versions earlier than 4.10.11, when you create a source provider in the VM Migration
+Assistant service console, **Fetch certificate from URL** fails with the `Cannot retrieve certificate` error in the
+**Verify certificate** dialog. This affects Nutanix AHV and VMware vSphere source providers.
+
+To work around this issue, paste or upload the certificate authority (CA) certificate instead of using **Fetch
+certificate from URL**. For Nutanix AHV providers that connect through Prism Central, include the CA certificates for
+Prism Central and for every Prism Element cluster. Refer to
+[Create Source Providers](../vm-management/vm-migration-assistant/create-source-providers.md#prerequisites).
+
+## Scenario - Hot-Plugged Blank Disk Never Becomes Ready
+
+On PaletteAI VM Launchpad and VMO pack versions earlier than 4.10.25, when you hot-plug a disk to a running virtual
+machine and select **Create New Blank Disk**, the VMO UI creates the DataVolume with the `ReadWriteMany` access mode and
+the `Block` volume mode. If the StorageClass cannot provision `Block` volumes, for example because its StorageProfile
+allows only the `Filesystem` volume mode, the DataVolume never becomes ready. The virtual machine cannot use the disk,
+even though VMO displays a message that the volume is attached.
+
+To work around this issue, create the DataVolume first, and then attach it as an existing DataVolume.
+
+### Debug Steps
+
+1. [Create a DataVolume](../vm-management/vm-launchpad/infrastructure/storage.md#create-a-datavolume) in the namespace
+   of the virtual machine with a **Blank** source. Set the **Volume Mode** to `Filesystem`, and select an **Access
+   Mode** that the StorageClass supports, such as `ReadWriteMany`.
+
+2. On the **Configuration** tab of the virtual machine, select **Hot-plug Disk**.
+
+3. Select **Existing DataVolume**, and then select your DataVolume.
+
+4. Select **Attach Disk**.
+
 ## Scenario - VMO Loading Errors in Self-Hosted Palette
 
 On [self-hosted Palette](../enterprise-version/enterprise-version.md) and [Palette VerteX](../vertex/vertex.md)
@@ -128,12 +161,12 @@ blocks the VMO GUI from loading when your Palette instance uses a different doma
 
 When using the [VM Migration Assistant](../vm-management/vm-migration-assistant/vm-migration-assistant.md) to migrate
 VMs to your VMO cluster, migration plans can enter an **Unknown** state if more VMs are selected for migration than the
-**Max concurrent virtual machine migrations** setting allows. This value determines the maximum number of VMs that can
-be migrated simultaneously across all active migration plans.
+**Maximum concurrent VM migrations** setting allows. This value determines the maximum number of VMs that can be
+migrated simultaneously across all active migration plans.
 
-To avoid this scenario, we recommend setting an appropriate value for **Max concurrent virtual machine migrations**
-based on your workload and expected migration patterns. A higher value helps prevent migration plans from entering an
-**Unknown** state due to excessive concurrency.
+To avoid this scenario, we recommend setting an appropriate value for **Maximum concurrent VM migrations** based on your
+workload and expected migration patterns. A higher value helps prevent migration plans from entering an **Unknown**
+state due to excessive concurrency.
 
 If migration plans do enter an **Unknown** state, use the following steps to resolve the issue.
 
@@ -141,16 +174,14 @@ If migration plans do enter an **Unknown** state, use the following steps to res
 
 1. [Access the VM Migration Assistant service console](../vm-management/vm-migration-assistant/create-vm-migration-assistant-profile.md#access-the-vm-migration-assistant-service-console).
 
-2. From the left **Main Menu**, select **Overview**.
+2. From the left main menu, select **Overview**.
 
-3. In the **Overview** tab, locate the configurable settings for the migration controller.
+3. Select the **Settings** tab.
 
-   ![Migration Controller Settings](/vm-management_vm-migration-assistant_additional-configuration_overview-settings.webp)
+4. Click the **Edit** option next to **Settings**.
 
-4. Click the pencil icon next to the **Max concurrent virtual machine migrations** setting.
-
-5. In the pop-up window, increase the value based on the maximum number of VMs you expect to migrate concurrently across
-   all active migration plans.
+5. In the pop-up window, increase the value for **Maximum concurrent VM migrations** based on the maximum number of VMs
+   you expect to migrate concurrently across all active migration plans.
 
    For example, if you expect to migrate a maximum of 25 VMs across all active migration plans, set this value to 25 or
    more.
@@ -204,8 +235,8 @@ Clusters with the VMO pack may experience VMs getting stuck in a continuous migr
 
    :::warning
 
-   Step **4** affects the [CPU Hotplug](../vm-management/create-manage-vm/enable-cpu-hotplug.md) functionality. If your
-   cluster has CPU Hotplug enabled, you will need to manually restart your VM each time you add a virtual CPU for the
-   changes to take effect.
+   Step **4** affects the [CPU Hotplug](../vm-management/vmo-pack/create-manage-vm/enable-cpu-hotplug.md) functionality.
+   If your cluster has CPU Hotplug enabled, you will need to manually restart your VM each time you add a virtual CPU
+   for the changes to take effect.
 
    :::

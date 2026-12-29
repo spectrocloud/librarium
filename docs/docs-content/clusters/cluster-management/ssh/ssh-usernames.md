@@ -9,8 +9,7 @@ hide_table_of_contents: false
 sidebar_position: 20
 ---
 
-This page lists the Secure Shell (SSH) user names created on Kubernetes nodes, which vary by provider and Operating
-System (OS).
+This page lists the Secure Shell (SSH) user names created on Kubernetes nodes, which vary by provider and OS pack.
 
 These user names are relevant when using [SSH key pairs](./ssh-keys.md) with your Palette host clusters.
 
@@ -49,12 +48,16 @@ nodes is critical, consider one of the following options:
 - Enable OS Login and associate your SSH key with your IAM identity. Refer to
   [How OS Login works](https://cloud.google.com/compute/docs/oslogin#how_os_login_works) for guidance.
 
+<!-- vale Vale.Terms = NO -->
+
 ## Data Center
+
+<!-- vale Vale.Terms = YES -->
 
 | Provider              | OS Pack    | SSH Username |
 | --------------------- | ---------- | ------------ |
 | **Apache CloudStack** | **Ubuntu** | `ubuntu`     |
-| **MAAS**              | **Ubuntu** | `ubuntu`     |
+| **MAAS**              | **Ubuntu** | `spectro`    |
 | **VMware vSphere**    | **Ubuntu** | `spectro`    |
 | **VMware vSphere**    | **CentOS** | `spectro`    |
 
@@ -62,7 +65,7 @@ nodes is critical, consider one of the following options:
 
 This is dependent on the OS you provide for your edge hosts using either
 [Agent Mode](../../../deployment-modes/agent-mode/agent-mode.md) or
-[EdgeForge](../../../clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images.md).
+[EdgeForge](../../../clusters/edge/edgeforge-workflow/palette-canvos/build-provider-images/build-provider-images.md).
 
 If using EdgeForge, you can also create custom users and assign SSH keys to them using cloud-init stages. Refer to
 [Cloud Init Stages](../../edge/edge-configuration/cloud-init.md#assign-an-ssh-key) for an example.

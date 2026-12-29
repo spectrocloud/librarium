@@ -33,7 +33,6 @@ module.exports = [
       "src/theme/CodeBlock/**",
       "**/*.test.tsx",
       "**/*.test.ts",
-      "**/*.bundle.js",
       "**/*.test.js",
       "**/*.test.jsx",
       "**/__mocks__/**",

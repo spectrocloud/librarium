@@ -62,7 +62,9 @@ the cluster.
    git tag
    ```
 
-5. Check out the newest available tag. This guide uses the tag **v4.4.0** as an example.
+5. Check out the CanvOS tag that corresponds to your Palette release. Refer to the
+   [Edge Compatibility Matrix](/clusters/edge/edge-compatibility-matrix/) to identify the correct CanvOS, Stylus, and
+   Edge host version. This guide uses the tag **v4.4.0** as an example.
 
    ```shell
    git checkout v4.4.0
@@ -126,12 +128,12 @@ the cluster.
 
    In particular, pay attention to the following arguments.
 
-   | **Argument**       | **Description**                                                                                       | **Allowed Values**                   |
-   | ------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------------------ |
-   | `IS_UKI`           | Determines whether to build a provider image that supports Trusted Boot. You must set this to `true`. | `true`, `false`. Default is `false`. |
-   | `K8S_DISTRIBUTION` | Kubernetes distribution.                                                                              | `rke2`                               |
-   | `OS_DISTRIBUTION`  | OS distribution.                                                                                      | `ubuntu`                             |
-   | `OS_VERSION`       | OS version. This applies to Ubuntu only.                                                              | `23.10`                              |
+   | **Argument**       | **Description**                                                                                       | **Allowed Values**       |
+   | ------------------ | ----------------------------------------------------------------------------------------------------- | ------------------------ |
+   | `IS_UKI`           | Determines whether to build a provider image that supports Trusted Boot. You must set this to `true`. | `true`                   |
+   | `K8S_DISTRIBUTION` | Kubernetes distribution.                                                                              | `rke2`, `k3s`, `kubeadm` |
+   | `OS_DISTRIBUTION`  | OS distribution.                                                                                      | `ubuntu`                 |
+   | `OS_VERSION`       | OS version. This applies to Ubuntu only.                                                              | `24.04`                  |
 
 8. Issue the following command to build the provider image.
 

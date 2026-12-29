@@ -1,0 +1,47 @@
+[
+  {
+    "url": "https://facebook.github.io/zstd/",
+    "newUrl": "https://meta.github.io/zstd/",
+    "evidence": "The old URL loads a page titled \"Documentation moved\" that sends readers to https://meta.github.io/zstd/. Fetching that URL loads \"Zstandard - Real-time data compression algorithm,\" the same project homepage.",
+    "files": [
+      "docs/docs-content/ai-workloads/edge-ai/prepare-jetson-host.md",
+      "docs/docs-content/deployment-modes/agent-mode/install-agent-host.md"
+    ],
+    "left": []
+  },
+  {
+    "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration-guide-8-0/deploying-ovf-templatesvsphere-vm-admin.html",
+    "newUrl": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vsphere-virtual-machine-administration/deploying-ovf-templates.html",
+    "evidence": "The old URL returns 404. The same vSphere 8.0 content is now at the new URL under the renamed guide path \"vsphere-virtual-machine-administration\". I fetched that page and confirmed its title, \"Deploy and Export OVF and OVA Templates\", which includes the \"Deploy an OVF or OVA Template\" steps.",
+    "files": [
+      "_partials/self-hosted/_setup-steps.mdx",
+      "docs/docs-content/clusters/data-center/vmware/create-manage-vmware-clusters.md",
+      "docs/docs-content/enterprise-version/install-palette/install-on-vmware/airgap-install/environment-setup/vmware-vsphere-airgap-instructions.md",
+      "docs/docs-content/enterprise-version/install-palette/install-on-vmware/install.md",
+      "docs/docs-content/enterprise-version/upgrade/upgrade-vmware/airgap.md",
+      "docs/docs-content/vertex/install-palette-vertex/install-on-vmware/airgap-install/environment-setup/vmware-vsphere-airgap-instructions.md",
+      "docs/docs-content/vertex/install-palette-vertex/install-on-vmware/install.md",
+      "docs/docs-content/vertex/upgrade/upgrade-vmware/airgap.md"
+    ],
+    "left": []
+  },
+  {
+    "url": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management-8-0/vsphere-tags-and-attributes-host-management/vsphere-tags-host-management.html",
+    "newUrl": "https://techdocs.broadcom.com/us/en/vmware-cis/vsphere/vsphere/8-0/vcenter-and-host-management/vsphere-tags-and-attributes/vsphere-tags.html",
+    "evidence": "The original URL returns 404 and does not redirect. A site search found the same vSphere 8.0 page with the \"-8-0\" and \"-host-management\" folder suffixes removed from its path; a fetch loads it, titled \"What Are vSphere Tags and How to Use Them\" (VMware vSphere 8.0).",
+    "files": [
+      "docs/docs-content/clusters/data-center/vmware/architecture.md",
+      "docs/docs-content/clusters/pcg/deploy-pcg/vmware.md",
+      "docs/docs-content/enterprise-version/install-palette/install-on-vmware/vmware-system-requirements.md",
+      "docs/docs-content/vertex/install-palette-vertex/install-on-vmware/vmware-system-requirements.md"
+    ],
+    "left": []
+  },
+  {
+    "url": "https://docs.kubecost.com/architecture/pricing-sources-matrix",
+    "newUrl": "https://www.ibm.com/docs/en/SSW0JQG_2.x/architecture/pricing-sources-matrix.html",
+    "evidence": "The old URL returns 301 to https://www.apptio.com/architecture/pricing-sources-matrix?src=kc-docs, which returns 301 to the IBM docs page. That page loads with the title \"Kubecost Pricing Sources | IBM Kubecost Self Hosted 2.x | IBM Documentation\" and covers the same pricing sources (on-demand APIs, cloud billing, custom/CSV pricing, rate cards, spot feed).",
+    "files": [],
+    "left": ["docs/docs-content/tutorials/getting-started/palette/vmware/deploy-manage-k8s-cluster-tf.md"]
+  }
+]

@@ -2,7 +2,7 @@
 partial_category: permissions
 partial_name: aws-eks-static-permissions
 ---
-**Last Update**: February 21, 2026
+**Last Update**: December 8, 2026
 
 ```json
 {
@@ -50,6 +50,22 @@ partial_name: aws-eks-static-permissions
                 "eks:DescribeCluster",
                 "eks:CreateNodegroup",
                 "eks:CreateCluster"
+            ],
+            "Resource": "*"
+        },
+        {
+            "Sid": "EKSAccessEntries",
+            "Effect": "Allow",
+            "Action": [
+                "eks:CreateAccessEntry",
+                "eks:DeleteAccessEntry",
+                "eks:DescribeAccessEntry",
+                "eks:UpdateAccessEntry",
+                "eks:ListAccessEntries",
+                "eks:AssociateAccessPolicy",
+                "eks:DisassociateAccessPolicy",
+                "eks:ListAssociatedAccessPolicies",
+                "eks:UpdateClusterConfig"
             ],
             "Resource": "*"
         },

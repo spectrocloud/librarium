@@ -7,10 +7,10 @@ sidebar_position: 50
 tags: ["clusters", "cluster management", "cert-manager"]
 ---
 
-The [Cert Manager](/integrations/packs/?pack=certmanager) pack automates the process of issuing, renewing, and managing
-TLS certificates for application and ingress workloads. These certificates can either be self-signed or sourced from
-certificate authorities, such as Let's Encrypt and HashiCorp Vault. Cert Manager also supports both standard and
-wildcard certificates.
+The <VersionedLink text="Cert Manager" url="/integrations/packs/?pack=certmanager" /> pack automates the process of
+issuing, renewing, and managing TLS certificates for application and ingress workloads. These certificates can either be
+self-signed or sourced from certificate authorities, such as Let's Encrypt and HashiCorp Vault. Cert Manager also
+supports both standard and wildcard certificates.
 
 The architecture is divided between three main components: `Issuer`, `ClusterIssue` and `Certificate`. `CRD: Issuer`
 determines who to request a certificate from and how to request that certificate for a specific namespace. The
@@ -35,10 +35,28 @@ certificate expires as necessary.
     - Nutanix
     - Apache CloudStack
     - VMware vSphere
+- Edge
 
 ## Limitations
 
-- Cert Manager customizations are only supported in clusters running Palette agent version 4.8.9 or later.
+- Cert Manager customizations require Palette agent version 4.8.9 or later. Edge clusters require Palette agent version
+  4.10.14 or later.
+
+- Imported clusters do not support Cert Manager customizations.
+
+## Default Cert Manager Installation
+
+Palette creates a default Cert Manager installation on every cluster that it manages. When you add the Cert Manager pack
+to the cluster profile, the pack takes over this installation, and Palette applies your pack configuration to the
+cluster.
+
+- The pack version applies to the cluster even when it is earlier than the default version that Palette installs.
+
+- On Edge clusters, Palette creates its default Cert Manager installation when the cluster first starts, and the Cert
+  Manager pack takes it over when Palette deploys the pack.
+
+- If you remove the pack from the cluster profile, Palette restores its default Cert Manager configuration. Palette does
+  not uninstall Cert Manager, so Cert Manager continues to issue and renew certificates.
 
 ## Enablement
 
@@ -63,11 +81,12 @@ certificate expires as necessary.
 
     :::warning
 
-         You can do [customizations](https://cert-manager.io/docs/installation/configuring-components/), however, the following must be adhered to:
+    You can apply [customizations](https://cert-manager.io/docs/installation/configuring-components/), but do _not_ set
+    any of the following:
 
-            - `crds.enabled` is set to `false`.
-            - `cainjector.enabled` is set to `false` or `cainjector.replicas` is set to `0`.
-            - `nodeSelector` or `nodeAffinity` is set to prevent scheduling of Cert Manager on control pane nodes.
+    - `crds.enabled` to `false`.
+    - `cainjector.enabled` to `false`, or `cainjector.replicas` to `0`.
+    - `nodeSelector` or `nodeAffinity` to values that keep Cert Manager off control plane nodes.
 
     :::
 

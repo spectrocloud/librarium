@@ -6,6 +6,13 @@ const lightCodeTheme = themes.oceanicNext;
 const darkCodeTheme = themes.dracula;
 const redirects = require("./redirects");
 const ArchivedVersions = require("./archiveVersions.json");
+const { archivedVersionHref } = require("./utils/helpers/archived-versions");
+const {
+  docsPlugins: productDocsPlugins,
+  productsDropdownItems,
+  versionDropdowns: productVersionDropdowns,
+  paletteNavbarActiveBaseRegex,
+} = require("./productDocs");
 const { pluginPacksAndIntegrationsData } = require("./plugins/packs-integrations");
 const { pluginImportFontAwesomeIcons } = require("./plugins/font-awesome");
 import path from "path";
@@ -39,8 +46,22 @@ function showLastUpdateTime() {
   return false;
 }
 
+// Syrenis cookie consent banner (DOC 3529). Syrenis requires the blocker first, then the embed, ahead of Google Tag
+// Manager and every other script, so these stay at the top of allScripts and load synchronously (no async or defer).
+const syrenisScripts = [
+  {
+    src: "https://cdn-us1.syrenis.io/banners/v2/a4e3d2ec-7ebb-494b-9cba-6f59f68a3ded/e3844631-a9d9-4d1c-98bd-4ce2c4eb3f43/blocker.js",
+  },
+  {
+    src: "https://cdn-us1.syrenis.io/cmp/embed.js",
+    "data-license": "a4e3d2ec-7ebb-494b-9cba-6f59f68a3ded",
+    "data-banner": "e3844631-a9d9-4d1c-98bd-4ce2c4eb3f43",
+  },
+];
+
 // The list of all scripts to be loaded on the site.
 const allScripts = [
+  ...syrenisScripts,
   {
     src: `https://w.appzi.io/w.js?token=${process.env.APPZI_TOKEN}`,
     defer: true,
@@ -52,7 +73,8 @@ const allScripts = [
   {
     src: "https://widget.kapa.ai/kapa-widget.bundle.js",
     "data-website-id": "9c212df9-d1fc-4f65-9c93-8bcd9c8ec6ca",
-    "data-project-name": "Spectro Cloud Docs AI",
+    "data-project-name": "Spectro Cloud",
+    "data-source-group-ids-include": "ebbf8a64-c913-453e-920d-27a278207da7",
     "data-project-color": "#3A9D99",
     "data-consent-required": "true",
     "data-consent-screen-title": "Privacy Notice",
@@ -97,18 +119,10 @@ const allScripts = [
     src: "/scripts/googleTagManager.js",
     dataLayer: "GTM-T2F9ZMS",
   },
-  {
-    src: "https://cdn.seersco.com/banners/55793/23380/cb.js",
-    id: "seers-cmp",
-    async: "true",
-    "data-key": process.env.SEERS_CMP_KEY,
-    "data-name": "CookieXray",
-    type: "text/javascript",
-  },
 ];
 
-// Load only Kapa and Seers for local development.
-const localScripts = [allScripts[1], allScripts[2], allScripts[5]];
+// Load only the Syrenis banner and Kapa for local development.
+const localScripts = [...syrenisScripts, allScripts[3], allScripts[4]];
 
 /** @type {import('@docusaurus/types').Config} */
 const config = {
@@ -142,13 +156,16 @@ const config = {
       removeLegacyPostBuildHeadAttribute: true,
       useCssCascadeLayers: true, // Slightly decreases padding of admonitions when set to `true`.
     },
-    experimental_faster: {
+    faster: {
       ssgWorkerThreads: false, // Set to 'false' as Netlify builds fail with this enabled.
       swcJsLoader: false, // Set to 'false' as Netlify builds fail with this enabled.
       swcJsMinimizer: true,
       swcHtmlMinimizer: true,
       lightningCssMinimizer: true,
       rspackBundler: true,
+      // scripts/netlify-preview-build.sh sets DOCUSAURUS_NO_PERSISTENT_CACHE=true in the deploy previews that build
+      // the pack pages, where the cache adds about 1.7 GiB to the memory Rspack uses while bundling (DOC 3452).
+      // Docusaurus reads that variable itself, so the switch outlives this option.
       rspackPersistentCache: true,
       mdxCrossCompilerCache: true,
     },
@@ -163,22 +180,7 @@ const config = {
       tagName: "link",
       attributes: {
         rel: "preconnect",
-        href: "https://cdn.seersco.com",
-      },
-    },
-    {
-      tagName: "link",
-      attributes: {
-        rel: "preconnect",
-        href: "https://cdn-auth.seersco.com",
-      },
-    },
-    {
-      tagName: "link",
-      attributes: {
-        rel: "preload",
-        href: "https://cdn.seersco.com/banners/55793/23380/cb.js",
-        as: "script",
+        href: "https://cdn-us1.syrenis.io",
       },
     },
   ],
@@ -188,6 +190,8 @@ const config = {
       "classic",
       /** @type {import('@docusaurus/preset-classic').Options} */
       {
+        // The repo has no blog. Without this, the 3.10 blog plugin generates an empty /blog/ page and a sitemap entry.
+        blog: false,
         docs: {
           path: "docs/docs-content",
           showLastUpdateAuthor: false,
@@ -202,7 +206,7 @@ const config = {
             },
           },
           admonitions: {
-            keywords: ["preview", "further"],
+            keywords: ["preview", "further", "deprecated"],
             extendDefaults: true,
           },
           // exclude: ["api/v1/palette-apis-3-4"],
@@ -211,7 +215,7 @@ const config = {
           async sidebarItemsGenerator({ defaultSidebarItemsGenerator, ...args }) {
             const { docs } = args;
             const filteredDocs = docs.filter((doc) => {
-              return true;
+              return doc.id !== "introduction/landing";
             });
             const sidebarItems = await defaultSidebarItemsGenerator({
               ...args,
@@ -235,6 +239,8 @@ const config = {
   ],
   plugins: [
     "docusaurus-plugin-sass",
+    // One docs collection per independently versioned product. See productDocs.js.
+    ...productDocsPlugins,
     [
       "@docusaurus/plugin-content-docs",
       {
@@ -271,8 +277,6 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
-            template: "api.mustache",
-            // Customize API MDX with mustache template
             hideSendButton: true,
           },
           emc: {
@@ -283,8 +287,26 @@ const config = {
               groupPathsBy: "tag",
               categoryLinkSource: "tag",
             },
-            template: "api.mustache",
-            // Customize API MDX with mustache template
+            hideSendButton: true,
+          },
+          artifactStudio: {
+            specPath: "static/apis/artifact-studio-v2/artifact-studio-api.json",
+            outputDir: "docs/api-content/api-docs/artifact-studio-v2",
+            downloadUrl: "/apis/artifact-studio-v2/artifact-studio-api.json",
+            sidebarOptions: {
+              groupPathsBy: "tag",
+              categoryLinkSource: "tag",
+            },
+            hideSendButton: true,
+          },
+          inferenceLaunchpad: {
+            specPath: "static/apis/inference-launchpad-v1/inference-launchpad-api.json",
+            outputDir: "docs/api-content/api-docs/inference-launchpad-v1",
+            downloadUrl: "/apis/inference-launchpad-v1/inference-launchpad-api.json",
+            sidebarOptions: {
+              groupPathsBy: "tag",
+              categoryLinkSource: "tag",
+            },
             hideSendButton: true,
           },
         },
@@ -390,21 +412,45 @@ const config = {
           srcDark: getDarkLogoPath(),
         },
         items: [
+          // A label with no link of its own, so selecting it only opens the menu.
           {
-            to: "/",
-            type: "docSidebar",
-            sidebarId: "docSidebar",
-            label: "Docs",
+            type: "dropdown",
+            label: "Products",
             position: "left",
-            activeBaseRegex: "^(?!/api/).*$",
+            items: [
+              // Links to What is Palette? and stays highlighted on every page in the Palette sidebar. No
+              // `activeBaseRegex`: on mobile it would expand this menu on almost every page, filling the short strip of
+              // section links at the bottom of the sidebar.
+              {
+                type: "doc",
+                docId: "introduction/introduction",
+                label: "Palette",
+              },
+              {
+                to: "/vertex/",
+                label: "Palette VerteX",
+              },
+              // One entry per independently versioned product. See productDocs.js.
+              ...productsDropdownItems,
+              {
+                to: "/vm-management/vm-launchpad/",
+                label: "PaletteAI VM Launchpad",
+              },
+              {
+                href: "https://docs.palette-ai.com/",
+                label: "PaletteAI",
+              },
+            ],
           },
+          // `hideOnHomepage` leaves the item out on the homepage. See src/theme/NavbarItem/index.js.
           {
             to: "/tutorials",
             type: "docSidebar",
             sidebarId: "tutorialSidebar",
             label: "Tutorials",
             position: "left",
-            activeBaseRegex: "^(?!/api/).*$",
+            activeBaseRegex: paletteNavbarActiveBaseRegex,
+            hideOnHomepage: true,
           },
           {
             to: "/downloads",
@@ -412,16 +458,19 @@ const config = {
             sidebarId: "downloadsSidebar",
             label: "Downloads",
             position: "left",
-            activeBaseRegex: "^(?!/api/).*$",
+            activeBaseRegex: paletteNavbarActiveBaseRegex,
+            hideOnHomepage: true,
           },
           {
             to: "/api/introduction",
             label: "API",
             position: "left",
+            hideOnHomepage: true,
           },
           {
             type: "html",
             position: "right",
+            className: "navbar-spectrocloud-link",
             value:
               '<a href="https://spectrocloud.com" target="_blank" rel="noopener noreferrer" aria-label="Go to Spectro Cloud homepage (opens in a new tab)">spectrocloud.com <span aria-hidden="true">↗</span></a>',
           },
@@ -447,9 +496,10 @@ const config = {
             type: "docsVersionDropdown",
             position: "left",
             docsPluginId: "default",
+            hideOnHomepage: true,
             dropdownItemsAfter: [
               ...Object.entries(ArchivedVersions).map(([versionName, versionUrl]) => ({
-                href: versionUrl,
+                href: archivedVersionHref(versionName, versionUrl),
                 label: versionName,
               })),
             ],
@@ -460,11 +510,16 @@ const config = {
             docsPluginId: "api",
             dropdownItemsAfter: [
               ...Object.entries(ArchivedVersions).map(([versionName, versionUrl]) => ({
-                href: versionUrl,
+                href: archivedVersionHref(versionName, versionUrl),
                 label: versionName,
               })),
             ],
           },
+          // Product dropdowns appear only once that product has a cut version.
+          // Unlike Palette and the API, their older versions are frozen folders
+          // in this repo, so Docusaurus generates the entries itself and there
+          // is no hand-maintained archive list. See productDocs.js.
+          ...productVersionDropdowns,
         ],
         hideOnScroll: true,
       },

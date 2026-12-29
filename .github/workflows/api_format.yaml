@@ -8,7 +8,7 @@ name: API Format
 
 on:
   pull_request:
-    types: ["labeled", "closed"]
+    types: ["labeled", "ready_for_review", "closed"]
 
 concurrency:
   group: api-format-${{ github.ref }}
@@ -29,55 +29,83 @@ env:
   DSO_AUTH_TOKEN: ${{ secrets.DSO_AUTH_TOKEN }}
   NODE_VERSION: "24"
 
+permissions:
+  contents: read
+  pull-requests: write # Posts or updates a comment on the PR.
+
 jobs:
   backport:
     name: Format API PR
     runs-on: ubuntu-latest
+    # Run once per PR, regardless of whether the 'api-format' label was applied
+    # before or after the PR left draft state:
+    #   - 'labeled' branch: fires when the label is added to a non-draft PR.
+    #     The draft==false guard keeps it from running on drafts (and from
+    #     pushing auto-commits to work-in-progress branches).
+    #   - 'ready_for_review' branch: covers the case where the label was added
+    #     while the PR was still a draft. That 'labeled' event is skipped above,
+    #     so we (re)trigger when the PR is marked ready and the label is present.
+    # The draft guard on the 'labeled' branch is also what prevents a double run
+    # when a draft PR is labeled and then marked ready in sequence.
     if: |
-      github.event.action == 'labeled'
-      && github.event.label.name == 'api-format'
-      && github.event.pull_request.draft == false
+      (
+        github.event.action == 'labeled'
+        && github.event.label.name == 'api-format'
+        && github.event.pull_request.draft == false
+      ) || (
+        github.event.action == 'ready_for_review'
+        && contains(github.event.pull_request.labels.*.name, 'api-format')
+      )
   
   
     steps:
       - name: Retrieve Credentials
         id: import-secrets
-        uses: hashicorp/vault-action@v3.4.0
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: hashicorp/vault-action@892a26828f195e65540a40b4768ae4571f51ebfc # v4.0.0
         with:
           url: https://vault.prism.spectrocloud.com
           method: approle
           roleId: ${{ secrets.VAULT_ROLE_ID }}
           secretId: ${{ secrets.VAULT_SECRET_ID }}
+          # Security: keep Vault secrets scoped to this step's outputs instead of exporting them to every later step.
+          exportEnv: false
           secrets: /providers/github/organizations/spectrocloud/token?org_name=spectrocloud token | VAULT_GITHUB_TOKEN
 
 
       - name: Checkout Code
-        uses: actions/checkout@v6
+              # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           token: ${{ steps.import-secrets.outputs.VAULT_GITHUB_TOKEN }}
           ref: ${{ github.head_ref }}
 
       - name: Setup Node.js environment
-        uses: actions/setup-node@v6
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
         with:
           node-version: ${{ env.NODE_VERSION }}
           cache: "npm"
 
       - name: Determine branch name
         id: extract_branch
+        # Security: pass GitHub context values through env so untrusted branch names are data, not shell source text.
+        # printf avoids echo edge cases and prevents newline injection into GITHUB_ENV.
+        env:
+          HEAD_REF: ${{ github.head_ref }}
+          REF_NAME: ${{ github.ref_name }}
+          EVENT_NAME: ${{ github.event_name }}
         run: |
-          if [ "${{ github.event_name }}" = "pull_request" ]; then
-            echo "GITHUB_BRANCH=${{ github.head_ref }}" >> $GITHUB_ENV
+          if [ "$EVENT_NAME" = "pull_request" ]; then
+            printf 'GITHUB_BRANCH=%s\n' "$HEAD_REF" >> "$GITHUB_ENV"
           else
-            echo "GITHUB_BRANCH=${{ github.ref_name }}" >> $GITHUB_ENV
+            printf 'GITHUB_BRANCH=%s\n' "$REF_NAME" >> "$GITHUB_ENV"
           fi
 
       - run: npm ci
 
       - name: Format API
         run: make api
-
-
       - name: Commit and push changes
         uses: ./.github/actions/commit-changes
         with:
@@ -89,7 +117,8 @@ jobs:
 
       - name: Slack Notification
         if: ${{ failure() }}
-        uses: rtCamp/action-slack-notify@v2.3.3
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: rtCamp/action-slack-notify@06cc13f74fa8d4d2296c09455d91e9453e4025f4 # v2.4.1
         env:
           SLACK_WEBHOOK: ${{ secrets.SLACK_PRIVATE_TEAM_WEBHOOK }}
           SLACK_USERNAME: "spectromate"
@@ -98,7 +127,8 @@ jobs:
           SLACK_MESSAGE: ' The PR for branch ${{env.GITHUB_BRANCH}} failed when attempting to format the API. Review the GitHub Actions logs for more details.'
 
       - name: Post Netlify progress
-        uses: actions/github-script@v8
+        # Security: pin third-party actions to immutable commits; keep the original version in the comment for Dependabot/reviewers.
+        uses: actions/github-script@373c709c69115d41ff229c7e5df9f8788daa9553 # v9 as of May 10, 2026
         with:
           script: |
                           const marker = "librarium-api-format";
@@ -114,7 +144,7 @@ jobs:
                           });
             
                           const existing = comments
-                            .filter(c => c?.body && c.body.includes(`<!-- $librarium-api-format -->`))
+                            .filter(c => c?.body && c.body.includes(`<!-- librarium-api-format -->`))
                             .sort((a,b) => new Date(b.created_at) - new Date(a.created_at))[0];
             
                           const refresh = false;

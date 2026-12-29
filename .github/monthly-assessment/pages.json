@@ -1,0 +1,52 @@
+[
+  {
+    "path": "/palette",
+    "url": "https://docs.spectrocloud.com/palette",
+    "views": 8855
+  },
+  {
+    "path": "/paletteai-inference-launchpad",
+    "url": "https://docs.spectrocloud.com/paletteai-inference-launchpad",
+    "views": 292
+  },
+  {
+    "path": "/vertex",
+    "url": "https://docs.spectrocloud.com/vertex",
+    "views": 194
+  },
+  {
+    "path": "/tutorials/getting-started",
+    "url": "https://docs.spectrocloud.com/tutorials/getting-started",
+    "views": 191
+  },
+  {
+    "path": "/vm-management/vm-launchpad/install",
+    "url": "https://docs.spectrocloud.com/vm-management/vm-launchpad/install",
+    "views": 179
+  },
+  {
+    "path": "/downloads/cli-tools",
+    "url": "https://docs.spectrocloud.com/downloads/cli-tools",
+    "views": 177
+  },
+  {
+    "path": "/troubleshooting/edge",
+    "url": "https://docs.spectrocloud.com/troubleshooting/edge",
+    "views": 173
+  },
+  {
+    "path": "/vm-management",
+    "url": "https://docs.spectrocloud.com/vm-management",
+    "views": 169
+  },
+  {
+    "path": "/clusters/edge",
+    "url": "https://docs.spectrocloud.com/clusters/edge",
+    "views": 168
+  },
+  {
+    "path": "/clusters/public-cloud/aws/required-iam-policies",
+    "url": "https://docs.spectrocloud.com/clusters/public-cloud/aws/required-iam-policies",
+    "views": 156
+  }
+]

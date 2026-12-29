@@ -214,6 +214,14 @@ The following are some sample scenarios where the node health is considered as d
 
 - New node doesn't get ready in 30 minutes.
 
+:::info
+
+These thresholds are the default Machine Health Check settings that Palette applies to every node pool. You can override
+these settings per node pool on Palette eXtended Kubernetes (PXK) infrastructure clusters. For more information, refer
+to [Node Pool Configuration Settings](cluster-management/node-pool.md#node-pool-configuration-settings).
+
+:::
+
 ## Event Stream
 
 Palette maintains an event stream with low-level details of the various orchestration tasks being performed. This event
@@ -355,7 +363,7 @@ The following are the attributes of a cluster that are displayed in the cluster 
 
 You can take the following actions to organize your clusters in the grid view.
 
-![Screenshot of cluster grid view with arrows pointing to the areas where actions to organize the gride view can be performed. ](/clusters_clusters_cluster-grid-view.webp)
+![Screenshot of the cluster grid view with arrows pointing to the areas where you can organize the grid view.](/clusters_clusters_cluster-grid-view.webp)
 
 | Action                  | Description                                                                                                                                                                          |
 | ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
