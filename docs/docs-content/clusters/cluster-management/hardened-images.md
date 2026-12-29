@@ -74,9 +74,9 @@ version each cluster profile uses.
 
 ### Identify Security-Hardened Pack Versions
 
-The version of a security-hardened pack includes `-shi` (for example, `42.4.0-shi`). Palette also displays a **Hardened
-Images** indicator, or **HI** where space is limited, next to the pack versions that use security-hardened images. The
-indicator appears in the following places:
+The version of a security-hardened pack might include `-shi` (for example, `42.4.0-shi`), but not always. Palette also
+displays a **Hardened Images** indicator, or **HI** where space is limited, next to the pack versions that use
+security-hardened images. The indicator appears in the following places:
 
 - The pack search results when you add a pack to a cluster profile.
 
@@ -104,6 +104,8 @@ Hold the pointer over the indicator to display a link to the image pull secret i
 ### Download Security-Hardened Pack Versions
 
 If your Palette instance cannot reach the Spectro Cloud registries, such as in an airgap environment, download the
-security-hardened pack versions from Artifact Studio. When you download the pack, choose a version that includes `-shi`
-from **Select version**. Refer to [Download a Pack](../../downloads/artifact-studio-v2.md#download-a-pack) for more
-information.
+security-hardened pack versions from Artifact Studio. When you download the pack, choose a version with the **HI**
+indicator from **Select version**. The version label might not include `-shi`, but the filename of the downloaded pack
+includes it, such as `cni-calico-3.33.1-shi.zst`. Refer to
+[Download a Pack](../../downloads/artifact-studio-v2.md#download-a-pack) for more information. To script the download,
+refer to [Download Artifacts with the Artifact Studio API](/api/artifact-studio-v2/download-examples#download-a-pack).
