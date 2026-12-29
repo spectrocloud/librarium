@@ -60,7 +60,7 @@ calls each GPU an accelerator. For how groups, shares, and the semantic router f
     [Resolve a Refused Sharing Plan](#resolve-a-refused-sharing-plan).
 
 11. _(Optional)_ To make room for the new model, lower the share of another member of the group in its **GPU memory
-    share** field. The **Semantic Router** row is marked **not editable** and keeps its share.
+    share** field. The **Semantic Router** row shows a lock icon and keeps its share.
 
 12. Select **Deploy**. If the deploy changes the share of another model, a confirmation names each model that restarts.
     Select **Deploy** again to confirm.
@@ -88,19 +88,27 @@ requests that arrive during the restart without semantic classification.
 2. On the model's row, open the three-dot menu and select **GPU sharing**. The **GPU sharing** step opens on the values
    that the model runs with today.
 
-3. In the **Shared GPU memory** panel, change the model's share in its **GPU memory share** field. You can also change
-   the share of any other member, except the **Semantic Router**, which is marked **not editable**. **Save** becomes
-   available after you change a value.
+3. _(Optional)_ In the **Shared GPU memory** panel, change which nodes run the model.
 
-4. Review the total that the panel reports. If the panel reports a problem, refer to
+   - To add a node, find its row under `These nodes do not run this model yet.` and select the **+** button at the end
+     of that row. The row moves up with the nodes that run the model. Its **GPU memory share** field shows the share
+     that the model starts with on that node.
+
+   - To remove a node, select the **-** button at the end of its row. When the model has only one node left, the **-**
+     button in that node's row is unavailable.
+
+4. _(Optional)_ In the **Shared GPU memory** panel, change the model's share in the **GPU memory share** field of each
+   node that needs a new share. You can also change the share of any other member, except the **Semantic Router**, whose
+   row shows a lock icon. **Save** becomes available after you change a share, or add or remove a node.
+
+5. Review the total that the panel reports. If the panel reports a problem, refer to
    [Resolve a Refused Sharing Plan](#resolve-a-refused-sharing-plan).
 
-5. Select **Save**. A confirmation names each model that restarts. Select **Save** again to confirm. The model restarts
-   with its new share, and so does any other member whose share you changed.
+6. Select **Save**. A confirmation names each node that the model starts or stops on. It also names each model that
+   restarts. Select **Save** again to confirm. Each model whose share you changed restarts with its new share. The model
+   also starts on each node that you added and stops on each node that you removed.
 
-To change the model's nodes, GPU width, or serving settings instead, select **Serving configuration** from the same
-three-dot menu. The nodes and the GPU width open on the placement that the model already has, so they stay selected even
-on a node that has no free GPU.
+To change the model's GPU width or serving settings instead, select **Run configuration** from the same three-dot menu.
 
 ## Resolve a Refused Sharing Plan
 

@@ -1,0 +1,159 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Which Clients Can Use a Source",
+    "locale": "en",
+    "output": "knowledge-sources-which-clients.html",
+    "quality_profile": "showcase",
+    "legend": {
+      "mode": "auto",
+      "entries": {
+        "database": {
+          "label": "Check"
+        },
+        "cloud": {
+          "label": "Source offered"
+        },
+        "security": {
+          "label": "Source not offered"
+        }
+      }
+    },
+    "viewBox": [680, 668]
+  },
+  "components": [
+    {
+      "id": "external_inferencing",
+      "type": "database",
+      "label": "Enable external inferencing",
+      "sublabel": "on in the client's policy?",
+      "pos": [40, 40],
+      "size": [250, 64],
+      "icon": "decision"
+    },
+    {
+      "id": "blocked",
+      "type": "security",
+      "label": "Cannot use the source",
+      "pos": [390, 40],
+      "size": [250, 64],
+      "icon": "stop"
+    },
+    {
+      "id": "own_source",
+      "type": "database",
+      "label": "The client's policy",
+      "sublabel": "added the source?",
+      "pos": [40, 160],
+      "size": [250, 64],
+      "icon": "decision"
+    },
+    {
+      "id": "own_offered",
+      "type": "cloud",
+      "label": "Can use the source",
+      "pos": [390, 160],
+      "size": [250, 64],
+      "icon": "success"
+    },
+    {
+      "id": "settings_source",
+      "type": "database",
+      "label": "The source's row",
+      "sublabel": "reads all clients?",
+      "pos": [40, 280],
+      "size": [250, 64],
+      "icon": "decision"
+    },
+    {
+      "id": "other_policy",
+      "type": "security",
+      "label": "Cannot use the source",
+      "sublabel": "another policy's source",
+      "pos": [390, 280],
+      "size": [250, 64],
+      "icon": "stop"
+    },
+    {
+      "id": "policy_offers",
+      "type": "database",
+      "label": "Policy switches",
+      "sublabel": "on for the source?",
+      "pos": [40, 400],
+      "size": [250, 64],
+      "icon": "decision"
+    },
+    {
+      "id": "settings_offered",
+      "type": "cloud",
+      "label": "Can use the source",
+      "pos": [390, 400],
+      "size": [250, 64],
+      "icon": "success"
+    },
+    {
+      "id": "withheld",
+      "type": "security",
+      "label": "Cannot use the source",
+      "sublabel": "off in the policy",
+      "pos": [40, 520],
+      "size": [250, 64],
+      "icon": "stop"
+    }
+  ],
+  "connections": [
+    {
+      "from": "external_inferencing",
+      "to": "blocked",
+      "label": "no",
+      "variant": "default"
+    },
+    {
+      "from": "external_inferencing",
+      "to": "own_source",
+      "label": "yes",
+      "variant": "emphasis",
+      "labelAt": [165, 132]
+    },
+    {
+      "from": "own_source",
+      "to": "own_offered",
+      "label": "yes",
+      "variant": "default"
+    },
+    {
+      "from": "own_source",
+      "to": "settings_source",
+      "label": "no",
+      "variant": "emphasis",
+      "labelAt": [165, 252]
+    },
+    {
+      "from": "settings_source",
+      "to": "other_policy",
+      "label": "no",
+      "variant": "default"
+    },
+    {
+      "from": "settings_source",
+      "to": "policy_offers",
+      "label": "yes",
+      "variant": "emphasis",
+      "labelAt": [165, 372]
+    },
+    {
+      "from": "policy_offers",
+      "to": "settings_offered",
+      "label": "yes",
+      "variant": "default"
+    },
+    {
+      "from": "policy_offers",
+      "to": "withheld",
+      "label": "no",
+      "variant": "emphasis",
+      "labelAt": [165, 492]
+    }
+  ]
+}

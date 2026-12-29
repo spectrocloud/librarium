@@ -3,18 +3,19 @@ sidebar_label: "Register an External Inference Endpoint"
 title: "Register an External Inference Endpoint"
 description:
   "Step-by-step guidance for platform administrators on how to register an OpenAI-compatible external inference
-  endpoint, authorize a policy to use it, and route requests to its models."
+  endpoint, set its default limits, authorize a policy to use it, and route requests to its models."
 hide_table_of_contents: false
 sidebar_position: 6.3
 tags: ["paletteai-inference-launchpad", "models", "how-to"]
-keywords: ["launchpad", "ai", "external", "inference", "endpoint", "egress", "integrations", "policy", "openrouter"]
+keywords:
+  ["launchpad", "ai", "external", "inference", "endpoint", "external access", "policy", "openrouter", "quota", "limits"]
 ---
 
 This guide explains how to register an OpenAI-compatible inference host as an external inference endpoint on a PaletteAI
-Inference Launchpad appliance, authorize a policy to use it, and route requests to a model the host serves. An endpoint
-exists only after a platform administrator adds it under **Settings** > **External access** > **Ext. Inference
-Endpoints**. A policy or a client then selects that endpoint, and neither can create one. To understand how endpoints,
-keys, and policies relate, refer to [External Inferencing](../explanation/frontier-providers.md).
+Inference Launchpad appliance, set its default limits, authorize a policy to use it, and route requests to a model the
+host serves. An endpoint exists only after a platform administrator adds it under **Settings** > **External access** >
+**Ext. Inference Endpoints**. A policy or a client then selects that endpoint, and neither can create one. To understand
+how endpoints, keys, and policies relate, refer to [External Inferencing](../explanation/frontier-providers.md).
 
 ## Prerequisites
 
@@ -24,8 +25,8 @@ keys, and policies relate, refer to [External Inferencing](../explanation/fronti
 - The credentials the host requires, if any. Credentials can be an API key, one or more custom headers, or both.
 - If the endpoint's TLS certificate is self-signed or issued by a private Certificate Authority (CA), that certificate
   in Privacy-Enhanced Mail (PEM) format.
-- Egress permitted for the appliance. Sovereignty must not be armed. To check or disarm it, refer to
-  [Sovereignty and Egress](../explanation/clients-and-quotas.md#sovereignty-and-egress).
+- External inferencing permitted for the appliance. Sovereignty must not be armed. To check or disarm it, refer to
+  [Sovereignty and External Access](../explanation/clients-and-quotas.md#sovereignty-and-egress).
 
 ## Register the Endpoint
 
@@ -44,31 +45,78 @@ keys, and policies relate, refer to [External Inferencing](../explanation/fronti
 5. Enter the **API key** if the host requires one. Otherwise, leave **API key** blank. The appliance then sends no
    `Authorization` header.
 
-6. _(Optional)_ Add one or more custom headers. In **Custom headers**, select **Add Header**, and then enter a **Header
+6. _(Optional)_ Set the endpoint default limits. In **Limits**, select **Add Limit**, and then choose a **Dimension**, a
+   **Window**, and a **Limit**. For details, refer to [Set Endpoint Default Limits](#set-endpoint-default-limits).
+
+7. _(Optional)_ Add one or more custom headers. In **Custom headers**, select **Add Header**, and then enter a **Header
    name** and its **Header value**. You can add up to 16 headers. Header values are stored as secrets and are not shown
    again after you save. A small set of transport-level header names is reserved and refused. When you edit an existing
    endpoint, leaving a header's value blank keeps the stored value.
 
-7. _(Optional)_ Trust a self-signed or private CA certificate. Only supply a certificate when the endpoint's own TLS
+8. _(Optional)_ Trust a self-signed or private CA certificate. Only supply a certificate when the endpoint's own TLS
    certificate is not signed by a publicly trusted CA. Expand **Advanced: self-signed or private CA**, and in **CA
    certificate (PEM)**, paste the endpoint's certificate or bundle in PEM format. When you edit an existing endpoint,
    the appliance shows the stored certificate in full.
 
-8. In the dialog, select **Add Endpoint**. The appliance contacts the host and lists the models it serves under **Models
+9. In the dialog, select **Add Endpoint**. The appliance contacts the host and lists the models it serves under **Models
    found**. The appliance reports the failure and stores nothing if the key or a header is rejected, a header name is
    disallowed, more than 16 headers are set, the certificate is untrusted, or the host is unreachable.
 
-9. Review the models and the summary of the change, and then select **Confirm & apply**.
+10. Review the models and the summary of the change, and then select **Confirm & apply**.
 
-10. Confirm that the endpoint appears in the **External endpoints** list. Its row shows its URL, its model count, and
-    **API key set** or **no API key**. If you added custom headers, the row lists their count and names. If you added a
-    CA certificate, the row shows **custom CA**.
+11. Confirm that the endpoint appears in the **External endpoints** list. Its row shows its URL, its model count, and
+    **API key set** or **no API key**. If you added default limits, the row lists them after **endpoint default**, for
+    example **endpoint default: 120 reqs / hour, 1.0K tokens / day, $25.00 / day**. If you added custom headers, the row
+    lists their count and names. If you added a CA certificate, the row shows **custom CA**.
 
 To set your own rates for the endpoint's models, go to **Settings** > **Model Management** > **Model Pricing**.
 
 To delete the endpoint, select the trash icon on its row, and then select **Remove** in the dialog. For the fail-safe
 behavior that catches a routing rule still pointing at a removed endpoint, refer to
 [External Inference Endpoints](../explanation/architecture.md#external-inference-endpoints).
+
+## Set Endpoint Default Limits
+
+Set the default limits for each client that uses this endpoint. To learn when a client or policy budget applies instead,
+refer to [Quota Precedence](../explanation/clients-and-quotas.md#quota-precedence).
+
+1. From the left main menu, select **Settings**.
+
+2. On the **Settings** menu, under **External access**, select **Ext. Inference Endpoints**.
+
+3. On the endpoint row, select **Edit**.
+
+4. In **Limits**, select **Add Limit**. Choose **Requests**, **Tokens**, or **Cost** as the dimension, and **Hour** or
+   **Day** as the window.
+
+5. Enter the limit. Requests and tokens take a whole number. Cost takes a dollar amount, such as `25` or `0.50`.
+
+   | **The console shows**                                                  | **What to do**                                                   |
+   | ---------------------------------------------------------------------- | ---------------------------------------------------------------- |
+   | `Finish setting each limit, or remove the row.`                        | Enter a valid limit in every row, or remove the empty row.       |
+   | `A longer window must not have a smaller limit than a shorter window.` | Set the day limit to at least the hour limit for that dimension. |
+
+6. Repeat steps 4 and 5 for each limit you want. For example, set requests per hour, tokens per day, and cost per day.
+
+7. Select **Save**. The dialog lists the host's models under **Models found**.
+
+8. Select **Confirm & apply**.
+
+9. Confirm that the endpoint row lists the limits after **endpoint default**.
+
+### Remove the Endpoint Default
+
+1. From the left main menu, select **Settings**.
+
+2. On the **Settings** menu, under **External access**, select **Ext. Inference Endpoints**.
+
+3. On the endpoint row, select **Edit**.
+
+4. In **Limits**, remove every row.
+
+5. Select **Save**, and then select **Confirm & apply**.
+
+6. Confirm that the endpoint row no longer lists an **endpoint default**.
 
 ## Authorize a Policy
 
@@ -79,7 +127,7 @@ Authorize the endpoint on a policy so that every client in the workspaces that f
 2. From the left main menu, select **Access Management**, and then select the **Policies** tab.
 
 3. Select **Create Policy** to start a new policy, or open the three-dot menu on a policy's row and select **Edit**. For
-   a new policy, complete the **Overview** and **Quotas** steps.
+   a new policy, complete the **Overview** step.
 
 4. Go to the **External access** step of the wizard, or the **External access** section of the policy's page.
 
@@ -114,7 +162,7 @@ Authorize the endpoint on a policy so that every client in the workspaces that f
 
 12. Go to the **Routing** step to route requests to the endpoint, as described in
     [Route Requests to the Endpoint](#route-requests-to-the-endpoint). To save the policy without changing its routing,
-    select **Create policy**, or **Save changes** if you are editing a policy.
+    go to the **Quotas** step, and then select **Create policy**. If you are editing a policy, select **Save changes**.
 
 To give one client its own endpoint settings instead of its policy's, override the policy when you create the client.
 Refer to
@@ -131,29 +179,34 @@ Continue in the same policy, on the **Routing** step of the wizard or the **Rout
    `<endpoint> / <model>`, with a marker that shows the request leaves the appliance. For example, `gemini` serving
    `gemini-2.5-pro` appears as `gemini / gemini-2.5-pro`. Select the model you want.
 
-3. Select **Create policy**, or **Save changes** if you are editing a policy.
+3. _(Optional)_ To cap each client's use of the endpoint, go to the **Quotas** step of the wizard, or the **Quotas**
+   section of the policy's page. Select **Add Limit**, set **Model** to the endpoint, and then choose a **Dimension**, a
+   **Window**, and a **Limit**. Add every limit each client needs for the endpoint, including a **Cost** limit. Set **On
+   exceed** to **Serve locally** or **Refuse the request**.
 
-4. Select the **Workspaces** tab.
+4. For a new policy, go to the **Quotas** step, and then select **Create policy**. If you are editing a policy, select
+   **Save changes**.
 
-5. Open the three-dot menu on the workspace row and select **Manage**.
+5. Select the **Workspaces** tab.
 
-6. In the **Policy** field, choose the policy, and then select **Save changes**. To create a workspace that follows the
+6. Open the three-dot menu on the workspace row and select **Manage**.
+
+7. In the **Policy** field, choose the policy, and then select **Save changes**. To create a workspace that follows the
    policy instead, refer to [Create a Workspace](./create-a-workspace.md).
-
-Requests that match that alias go to the endpoint and are counted as egress.
 
 ## Validate the Endpoint
 
-Send a request through the appliance that matches the alias you just routed to the endpoint, then confirm the appliance
-metered it as egress from that endpoint.
+Send a request to the alias you routed to the endpoint. Then confirm that the **Usage** page counts it for that
+endpoint.
 
 1. From a client in a workspace that follows the policy, use a valid API token to call the alias you routed to the
    endpoint.
 
 2. From the left main menu, select **Usage**.
 
-3. Select the **By Model** tab and find the row labeled **External · egress**. For the metric field and the per-client
-   split, refer to [Usage Metrics Reference: By Model Tab](../reference/usage-metrics-reference.md#by-model-tab).
+3. Select the **By Model** tab and find the row for the external endpoint. Its **Location** column reads **External
+   inferencing**. For the metric field and the per-client split, refer to
+   [Usage Metrics Reference: By Model Tab](../reference/usage-metrics-reference.md#by-model-tab).
 
 ## Next Steps
 
