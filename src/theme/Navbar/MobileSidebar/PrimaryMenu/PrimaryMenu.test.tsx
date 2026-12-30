@@ -36,6 +36,18 @@ jest.mock("@theme-original/NavbarItem/DocsVersionDropdownNavbarItem", () => ({
 }));
 
 // A subset of the navbar items in docusaurus.config.js, with the defaults that Docusaurus adds when it validates them.
+// Products is a drop-down menu, the first section link on the site.
+const productsItem = {
+  type: "dropdown",
+  label: "Products",
+  position: "left",
+  items: [
+    { to: "/vertex/", label: "Palette VerteX" },
+    { to: "/vm-management/vm-launchpad/", label: "PaletteAI VM Launchpad" },
+  ],
+};
+// On the site, Tutorials is a docSidebar item. That item passes isActive, a NavLink option, to @docusaurus/Link, which
+// the shared Link stub renders onto the anchor, so a plain link stands in for it.
 const tutorialsItem = { to: "/tutorials/", label: "Tutorials", position: "left" };
 const apiItem = { to: "/api/introduction", label: "API", position: "left", hideOnHomepage: true };
 const releaseNotesItem = {
@@ -60,6 +72,7 @@ const paletteVersionsItem = {
 const glossaryItem = { to: "/glossary-all/", label: "Glossary" };
 
 const navbarItems: NavbarItemConfig[] = [
+  productsItem,
   tutorialsItem,
   apiItem,
   releaseNotesItem,
@@ -68,14 +81,22 @@ const navbarItems: NavbarItemConfig[] = [
   glossaryItem,
 ];
 
+// jsdom does not implement page loads, and logs an error a moment after a link is followed, which can land in a later
+// test. Clicks are canceled once they reach the window, after the menu has handled them.
+function cancelNavigation(event: MouseEvent) {
+  event.preventDefault();
+}
+
 describe("NavbarMobilePrimaryMenu", () => {
   beforeEach(() => {
     mockNavbarItems = navbarItems;
     mockToggle.mockClear();
     window.history.pushState({}, "", "/clusters/");
+    window.addEventListener("click", cancelNavigation);
   });
 
   afterEach(() => {
+    window.removeEventListener("click", cancelNavigation);
     window.history.pushState({}, "", "/");
   });
 
@@ -83,6 +104,7 @@ describe("NavbarMobilePrimaryMenu", () => {
     render(<NavbarMobilePrimaryMenu className="" />);
 
     const menu = screen.getByRole("list");
+    expect(within(menu).getByRole("button", { name: "Products" })).toBeInTheDocument();
     expect(within(menu).getByRole("link", { name: "Tutorials" })).toHaveAttribute("href", "/tutorials/");
     expect(within(menu).getByRole("link", { name: "API" })).toHaveAttribute("href", "/api/introduction");
     expect(within(menu).getByRole("link", { name: "Release Notes" })).toBeInTheDocument();
@@ -92,18 +114,20 @@ describe("NavbarMobilePrimaryMenu", () => {
   });
 
   it("renders the items as mobile menu links", () => {
+    mockNavbarItems = [tutorialsItem];
     render(<NavbarMobilePrimaryMenu className="" />);
 
-    const firstItem = screen.getAllByRole("listitem")[0];
-    expect(firstItem).toHaveClass("menu__list-item");
-    expect(within(firstItem).getByRole("link", { name: "Tutorials" })).toHaveClass("menu__link");
-    expect(within(firstItem).getByRole("link", { name: "Tutorials" })).not.toHaveClass("navbar__link");
+    const item = screen.getByRole("listitem");
+    expect(item).toHaveClass("menu__list-item");
+    expect(within(item).getByRole("link", { name: "Tutorials" })).toHaveClass("menu__link");
+    expect(within(item).getByRole("link", { name: "Tutorials" })).not.toHaveClass("navbar__link");
   });
 
-  it("renders only the left-hand section links when sectionLinksOnly is set", () => {
+  it("renders only the left-hand section links, including drop-down menus, when sectionLinksOnly is set", () => {
     render(<NavbarMobilePrimaryMenu className="" sectionLinksOnly />);
 
     const menu = screen.getByRole("list");
+    expect(within(menu).getByRole("button", { name: "Products" })).toBeInTheDocument();
     expect(
       within(menu)
         .getAllByRole("link")
@@ -136,6 +160,17 @@ describe("NavbarMobilePrimaryMenu", () => {
 
     fireEvent.click(screen.getByRole("link", { name: "GitHub repository" }));
     expect(mockToggle).toHaveBeenCalledTimes(2);
+  });
+
+  it("keeps the mobile sidebar open while a drop-down menu expands, and closes it when an item in the menu is selected", async () => {
+    render(<NavbarMobilePrimaryMenu className="" sectionLinksOnly />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Products" }));
+    const vertexLink = await screen.findByRole("link", { name: "Palette VerteX" });
+    expect(mockToggle).not.toHaveBeenCalled();
+
+    fireEvent.click(vertexLink);
+    expect(mockToggle).toHaveBeenCalledTimes(1);
   });
 
   it("adds the class name to the menu list", () => {

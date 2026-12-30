@@ -99,6 +99,13 @@ describe("DocsVersionDropdownNavbarItem", () => {
     expect(screen.queryByRole("navigation")).not.toBeInTheDocument();
   });
 
+  it("renders the desktop version menu for a desktop navbar item", () => {
+    window.history.pushState({}, "", "/api/introduction/");
+    renderDropdown({ docsPluginId: "api" });
+
+    expect(screen.getByRole("navigation", { name: "api versions" })).toHaveAttribute("data-mobile", "false");
+  });
+
   it("passes every item prop to the theme version menu", () => {
     window.history.pushState({}, "", "/api/introduction/");
     renderDropdown({

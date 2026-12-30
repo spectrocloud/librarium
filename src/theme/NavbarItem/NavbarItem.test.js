@@ -121,7 +121,8 @@ describe("NavbarItem", () => {
     });
 
     it("passes the click handler to the link", () => {
-      const onClick = jest.fn();
+      // Canceling the click stops jsdom from trying to load the page, which it does not implement and logs as an error.
+      const onClick = jest.fn((event) => event.preventDefault());
       renderItem(<NavbarItem {...apiItem} onClick={onClick} />);
 
       fireEvent.click(screen.getByRole("link", { name: "API" }));

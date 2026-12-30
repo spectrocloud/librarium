@@ -9,6 +9,11 @@ jest.mock("@docusaurus/theme-common", () => ({
   PageMetadata: jest.fn(() => null),
 }));
 
+// The card and its background have no role. Their CSS module classes style them, so they are found by class name.
+function getByClassName(className: string) {
+  return screen.getByText((_content, element) => element?.classList.contains(className) ?? false);
+}
+
 describe("NotFound", () => {
   beforeEach(() => {
     jest.mocked(PageMetadata).mockClear();
@@ -25,13 +30,27 @@ describe("NotFound", () => {
     render(<NotFound />);
 
     const main = within(screen.getByTestId("layout")).getByRole("main");
-    expect(within(main).getByRole("heading", { level: 1, name: "404 Lost in Space" })).toBeInTheDocument();
-    expect(within(main).getByText(/no longer available\.$/)).toBeInTheDocument();
+    expect(main).toHaveClass("container", "margin-vert--xl");
+    expect(within(main).getByRole("heading", { level: 1, name: "404 Lost in Space" })).toHaveClass("title");
+    // The middle of the message is left open, so that a grammar fix does not fail the test.
+    expect(
+      within(main).getByText(/^Oooops\. Looks like the page you.+ trying to reach is no longer available\.$/)
+    ).toBeInTheDocument();
   });
 
   it("renders the space-man image", () => {
     render(<NotFound />);
 
     expect(within(screen.getByRole("main")).getByRole("img", { name: "space-man" })).toHaveClass("man");
+  });
+
+  it("shows the heading and the image on a card over the 404 background", () => {
+    render(<NotFound />);
+
+    const background = getByClassName("contentWrapper");
+    const card = getByClassName("content");
+    expect(background).toContainElement(card);
+    expect(card).toContainElement(screen.getByRole("heading", { level: 1, name: "404 Lost in Space" }));
+    expect(card).toContainElement(screen.getByRole("img", { name: "space-man" }));
   });
 });

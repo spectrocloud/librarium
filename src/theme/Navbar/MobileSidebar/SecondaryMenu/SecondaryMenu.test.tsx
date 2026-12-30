@@ -18,8 +18,10 @@ jest.mock("@docusaurus/theme-common", () => {
   };
 });
 
-// A subset of the navbar items in docusaurus.config.js: two section links and two right-hand items.
+// A subset of the navbar items in docusaurus.config.js: three section links, one of them a drop-down menu, and two
+// right-hand items.
 const navbarItems = [
+  { type: "dropdown", label: "Products", position: "left", items: [{ to: "/vertex/", label: "Palette VerteX" }] },
   { to: "/tutorials/", label: "Tutorials", position: "left" },
   { to: "/api/introduction", label: "API", position: "left" },
   {
@@ -78,6 +80,7 @@ describe("NavbarMobileSidebarSecondaryMenu", () => {
 
     const sectionLinks = screen.getByRole("list");
     expect(sectionLinks).toHaveClass("menu__list", "mobileMenu");
+    expect(within(sectionLinks).getByRole("button", { name: "Products" })).toBeInTheDocument();
     expect(
       within(sectionLinks)
         .getAllByRole("link")
