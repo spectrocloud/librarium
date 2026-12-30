@@ -11,6 +11,45 @@ tags: ["release-notes"]
 
 <ReleaseNotesVersions />
 
+## January 4, 2027 - Release 4.10.x
+
+<!-- PATCH RELEASE TICKET: DOC-3696 -->
+<!-- PATCH RELEASE VERSION: 4.10.x -->
+<!-- PATCH RELEASE CANDIDATES: PEM-13214 PE-10085 -->
+
+### Improvements
+
+<!-- https://spectrocloud.atlassian.net/browse/PEM-13214 -->
+
+- Applied security fixes to improve the platform's security posture.
+
+### Bug Fixes
+
+<!-- https://spectrocloud.atlassian.net/browse/PE-10085 -->
+
+- Fixed an issue that could cause new Edge clusters to remain in the **Provisioning** state after all nodes became
+  ready. The Edge hosts logged
+  `spec.cloudConfigRef.namespace: Required value: must be set to the SpectroCluster namespace`, and the cluster's add-on
+  packs did not deploy.
+
+### Edge
+
+:::info
+
+The [CanvOS](https://github.com/spectrocloud/CanvOS) version corresponding to the 4.10.x Palette release is
+`VERSION PENDING`.
+
+:::
+
+### Automation
+
+:::info
+
+The [Palette CLI](../automation/palette-cli/palette-cli.md) version corresponding to the 4.10.x Palette release is
+`VERSION PENDING`. Refer to [CLI Tools](/downloads/cli-tools/) for the download URL and checksum.
+
+:::
+
 ## December 24, 2026 - Component Updates {#component-updates-2026-52}
 
 <!-- COMPONENT UPDATES TICKET: DOC-3670 -->
