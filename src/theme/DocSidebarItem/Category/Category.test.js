@@ -24,6 +24,7 @@ beforeEach(() => {
 
 const createCluster = { type: "link", label: "Create a Cluster", href: "/clusters/create/" };
 const importCluster = { type: "link", label: "Import a Cluster", href: "/clusters/import/" };
+const profileTypes = { type: "link", label: "Profile Types", href: "/profiles/types/" };
 
 function category(overrides = {}) {
   return {
@@ -35,6 +36,9 @@ function category(overrides = {}) {
     ...overrides,
   };
 }
+
+const profilesCategory = (overrides = {}) =>
+  category({ label: "Cluster Profiles", items: [profileTypes], ...overrides });
 
 // Renders the items through the real theme DocSidebarItems, which provides the expanded state that sibling categories
 // share and renders each item with the swizzled DocSidebarItem components. navigateTo rerenders the sidebar for a new
@@ -61,6 +65,13 @@ function getListItemOf(element) {
 // The icon wrapper is a div with no role or text of its own, so the test finds it by its CSS module class.
 function getIconWrapper(element) {
   return within(element).getByText((_, node) => node?.classList.contains("categoryItem") ?? false);
+}
+
+// The row that holds the category label (and the caret) is a div with no role. Infima and the site's sidebar styles
+// target it by its menu__list-item-collapsible class, so the test finds it the same way. Use it only on a category
+// whose pages are all links: an expanded nested category has a row of its own.
+function getLabelRow(listItem) {
+  return within(listItem).getByText((_, node) => node?.classList.contains("menu__list-item-collapsible") ?? false);
 }
 
 // Clicks the element and returns whether the browser would follow the link, that is, whether no handler canceled the
@@ -167,13 +178,15 @@ describe("DocSidebarItem/Category", () => {
       expect(screen.queryByRole("link", { name: "Create a Cluster" })).not.toBeInTheDocument();
     });
 
-    it("starts expanded, with its pages shown, when the sidebar item is not collapsed", () => {
+    it("starts expanded, with its pages shown in a menu list, when the sidebar item is not collapsed", () => {
       renderSidebar([category({ collapsed: false })]);
 
       const link = screen.getByRole("link", { name: "Clusters" });
       expect(link).toHaveAttribute("aria-expanded", "true");
       expect(getListItemOf(link)).not.toHaveClass("menu__list-item--collapsed");
-      expect(screen.getByRole("link", { name: "Create a Cluster" })).toBeInTheDocument();
+      const pages = within(getListItemOf(link)).getByRole("list");
+      expect(pages).toHaveClass("menu__list");
+      expect(within(pages).getByRole("link", { name: "Create a Cluster" })).toBeInTheDocument();
     });
 
     it("toggles a category without its own page when the label is clicked, without navigating", async () => {
@@ -209,6 +222,8 @@ describe("DocSidebarItem/Category", () => {
       renderSidebar([category({ href: "/clusters/" })], { onItemClick });
       const link = screen.getByRole("link", { name: "Clusters" });
       const caret = screen.getByRole("button", { name: caretName("Clusters") });
+      // Infima draws the caret arrow from the menu__caret class, and the site's CSS restyles it.
+      expect(caret).toHaveClass("clean-btn", "menu__caret");
 
       click(caret);
       expect(link).toHaveAttribute("aria-expanded", "true");
@@ -240,23 +255,32 @@ describe("DocSidebarItem/Category", () => {
   });
 
   describe("active category", () => {
-    it("starts expanded and marked active when it contains the active page", () => {
-      renderSidebar([category()], { activePath: "/clusters/create/" });
+    it("starts expanded and marked active, with the active page marked inside it, when it contains the active page", () => {
+      renderSidebar([category({ href: "/clusters/", items: [createCluster, importCluster] })], {
+        activePath: "/clusters/create/",
+      });
 
       const link = screen.getByRole("link", { name: "Clusters" });
       expect(link).toHaveAttribute("aria-expanded", "true");
       expect(link).toHaveClass("menu__link--active");
       expect(link).not.toHaveAttribute("aria-current");
-      expect(screen.getByRole("link", { name: "Create a Cluster" })).toBeInTheDocument();
+      // Only the row of the category whose own page is open is highlighted, not the row of every category above it.
+      expect(getLabelRow(getListItemOf(link))).not.toHaveClass("menu__list-item-collapsible--active");
+
+      const activePage = screen.getByRole("link", { name: "Create a Cluster" });
+      expect(activePage).toHaveAttribute("aria-current", "page");
+      expect(activePage).toHaveClass("menu__link--active");
+      expect(screen.getByRole("link", { name: "Import a Cluster" })).not.toHaveAttribute("aria-current");
     });
 
-    it("marks the category link as the current page when its own page is the active path", () => {
+    it("marks the category link as the current page, and highlights its row, when its own page is the active path", () => {
       renderSidebar([category({ href: "/clusters/" })], { activePath: "/clusters/" });
 
       const link = screen.getByRole("link", { name: "Clusters" });
       expect(link).toHaveAttribute("aria-current", "page");
       expect(link).toHaveClass("menu__link--active");
       expect(link).toHaveAttribute("aria-expanded", "true");
+      expect(getLabelRow(getListItemOf(link))).toHaveClass("menu__list-item-collapsible--active");
     });
 
     it("is neither active nor the current page when the active path is elsewhere", () => {
@@ -265,6 +289,7 @@ describe("DocSidebarItem/Category", () => {
       const link = screen.getByRole("link", { name: "Clusters" });
       expect(link).not.toHaveClass("menu__link--active");
       expect(link).not.toHaveAttribute("aria-current");
+      expect(getLabelRow(getListItemOf(link))).not.toHaveClass("menu__list-item-collapsible--active");
     });
 
     it("expands when the reader navigates to one of its pages", async () => {
@@ -291,13 +316,7 @@ describe("DocSidebarItem/Category", () => {
   });
 
   describe("auto-collapsing sibling categories", () => {
-    const siblings = () => [
-      category(),
-      category({
-        label: "Cluster Profiles",
-        items: [{ type: "link", label: "Profile Types", href: "/profiles/types/" }],
-      }),
-    ];
+    const siblings = () => [category(), profilesCategory()];
 
     it("collapses an expanded sibling when another category expands", () => {
       renderSidebar(siblings());
@@ -310,6 +329,43 @@ describe("DocSidebarItem/Category", () => {
       click(profiles);
 
       expect(profiles).toHaveAttribute("aria-expanded", "true");
+      expect(clusters).toHaveAttribute("aria-expanded", "false");
+      expect(getListItemOf(clusters)).toHaveClass("menu__list-item--collapsed");
+    });
+
+    it("collapses an expanded sibling when a category with its own page expands from its caret", () => {
+      renderSidebar([category({ href: "/clusters/" }), profilesCategory({ collapsed: false })]);
+      const profiles = screen.getByRole("link", { name: "Cluster Profiles" });
+      expect(profiles).toHaveAttribute("aria-expanded", "true");
+
+      click(screen.getByRole("button", { name: caretName("Clusters") }));
+
+      expect(screen.getByRole("link", { name: "Clusters" })).toHaveAttribute("aria-expanded", "true");
+      expect(profiles).toHaveAttribute("aria-expanded", "false");
+    });
+
+    it("leaves expanded siblings open when a category collapses", () => {
+      renderSidebar([category({ collapsed: false }), profilesCategory({ collapsed: false })]);
+      const clusters = screen.getByRole("link", { name: "Clusters" });
+      const profiles = screen.getByRole("link", { name: "Cluster Profiles" });
+
+      click(profiles);
+
+      expect(profiles).toHaveAttribute("aria-expanded", "false");
+      expect(clusters).toHaveAttribute("aria-expanded", "true");
+      expect(screen.getByRole("link", { name: "Create a Cluster" })).toBeInTheDocument();
+    });
+
+    it("collapses the expanded sibling when the reader navigates to a page in another category", async () => {
+      const { navigateTo } = renderSidebar(siblings(), { activePath: "/clusters/create/" });
+      const clusters = screen.getByRole("link", { name: "Clusters" });
+      const profiles = screen.getByRole("link", { name: "Cluster Profiles" });
+      expect(clusters).toHaveAttribute("aria-expanded", "true");
+
+      navigateTo("/profiles/types/");
+
+      expect(profiles).toHaveAttribute("aria-expanded", "true");
+      expect(await screen.findByRole("link", { name: "Profile Types" })).toBeInTheDocument();
       expect(clusters).toHaveAttribute("aria-expanded", "false");
       expect(getListItemOf(clusters)).toHaveClass("menu__list-item--collapsed");
     });
@@ -376,6 +432,9 @@ describe("DocSidebarItem/Category", () => {
       const title = screen.getByText("Clusters");
       expect(title).toHaveClass("menu__link", "sidebar-category-title");
       expect(title).not.toHaveClass("active");
+      // The site's hover style for a title row matches .menu__list-item-collapsible:has(.sidebar-category-title), the
+      // class that getLabelRow finds the row by.
+      expect(getLabelRow(getListItemOf(title))).toContainElement(title);
       expect(screen.queryByRole("link", { name: "Clusters" })).not.toBeInTheDocument();
       expect(screen.queryByRole("button")).not.toBeInTheDocument();
       expect(getListItemOf(title)).not.toHaveClass("menu__list-item--collapsed");

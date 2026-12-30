@@ -1,7 +1,16 @@
 import React from "react";
 import { fireEvent, render, screen, within } from "@testing-library/react";
+import Link from "@docusaurus/Link";
 import DocSidebarItems from "@theme/DocSidebarItems";
 import DocSidebarItemLink from "@theme/DocSidebarItem/Link";
+
+// Spies on the shared Link stub and keeps its rendering. The stub, like the real Link once it has applied it, drops the
+// autoAddBaseUrl prop, and the site's baseUrl is "/", so the rendered href cannot show whether the sidebar link
+// forwards the item's setting. The spy's recorded props can.
+jest.mock("@docusaurus/Link", () => {
+  const { default: StubLink } = jest.requireActual("@docusaurus/Link");
+  return { __esModule: true, default: jest.fn(StubLink) };
+});
 
 const createCluster = { type: "link", label: "Create a Cluster", href: "/clusters/create/" };
 const apiReference = { type: "link", label: "API Reference", href: "https://docs.spectrocloud.com/api/introduction/" };
@@ -33,14 +42,25 @@ function getIconWrapper(element) {
   return within(element).getByText((_, node) => node?.classList.contains("categoryItem") ?? false);
 }
 
-// jsdom cannot load another page and logs an error when a clicked link would, so the click is canceled once it has
-// reached the window, after the sidebar has handled it.
+// Clicks the element and returns whether the browser would follow the link, that is, whether no handler canceled the
+// click. The real Docusaurus Link does not navigate when an onClick handler has canceled the click. jsdom cannot load
+// another page and logs an error when a clicked link would, so the helper cancels the click itself once it has reached
+// the window, after the sidebar has handled it.
 function click(element) {
-  const cancelNavigation = (event) => event.preventDefault();
+  let followed = false;
+  const cancelNavigation = (event) => {
+    followed = !event.defaultPrevented;
+    event.preventDefault();
+  };
   window.addEventListener("click", cancelNavigation);
   fireEvent.click(element);
   window.removeEventListener("click", cancelNavigation);
+  return followed;
 }
+
+beforeEach(() => {
+  Link.mockClear();
+});
 
 describe("DocSidebarItem/Link", () => {
   describe("internal and external links", () => {
@@ -63,13 +83,17 @@ describe("DocSidebarItem/Link", () => {
       expect(within(link).getByLabelText(opensInNewTab)).toBeInTheDocument();
     });
 
-    it("passes the item's autoAddBaseUrl to Link without leaking it to the anchor", () => {
+    it("forwards the item's autoAddBaseUrl setting to Link rather than to the anchor", () => {
       renderSidebar([{ ...createCluster, autoAddBaseUrl: false }]);
 
-      const link = screen.getByRole("link", { name: "Create a Cluster" });
-      expect(link).toHaveAttribute("href", "/clusters/create/");
-      expect(link).not.toHaveAttribute("autoaddbaseurl");
-      expect(link).not.toHaveAttribute("autoAddBaseUrl");
+      expect(Link.mock.lastCall[0]).toMatchObject({ to: "/clusters/create/", autoAddBaseUrl: false });
+      expect(screen.getByRole("link", { name: "Create a Cluster" })).not.toHaveAttribute("autoaddbaseurl");
+    });
+
+    it("leaves autoAddBaseUrl unset, so Link applies its default, when the item does not set it", () => {
+      renderSidebar([createCluster]);
+
+      expect(Link.mock.lastCall[0].autoAddBaseUrl).toBeUndefined();
     });
   });
 
@@ -92,11 +116,11 @@ describe("DocSidebarItem/Link", () => {
   });
 
   describe("onItemClick", () => {
-    it("is called with the item when an internal link is clicked", () => {
+    it("is called with the item when an internal link is clicked, and lets the link navigate", () => {
       const onItemClick = jest.fn();
       renderSidebar([createCluster], { onItemClick });
 
-      click(screen.getByRole("link", { name: "Create a Cluster" }));
+      expect(click(screen.getByRole("link", { name: "Create a Cluster" }))).toBe(true);
 
       expect(onItemClick).toHaveBeenCalledTimes(1);
       expect(onItemClick).toHaveBeenCalledWith(createCluster);
@@ -106,7 +130,7 @@ describe("DocSidebarItem/Link", () => {
       const onItemClick = jest.fn();
       renderSidebar([apiReference], { onItemClick });
 
-      click(screen.getByRole("link", { name: `API Reference ${opensInNewTab}` }));
+      expect(click(screen.getByRole("link", { name: `API Reference ${opensInNewTab}` }))).toBe(true);
 
       expect(onItemClick).not.toHaveBeenCalled();
     });
@@ -117,9 +141,10 @@ describe("DocSidebarItem/Link", () => {
       window.addEventListener("error", onError);
       renderSidebar([createCluster]);
 
-      click(screen.getByRole("link", { name: "Create a Cluster" }));
+      const followed = click(screen.getByRole("link", { name: "Create a Cluster" }));
 
       window.removeEventListener("error", onError);
+      expect(followed).toBe(true);
       expect(onError).not.toHaveBeenCalled();
     });
   });
