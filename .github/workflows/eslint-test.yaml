@@ -13,6 +13,12 @@ on:
       - "scripts/**/*.js"
       - "static/scripts/**/*.js"
       - "visuals/**"
+      - "test/**"
+      # Content that the tests read: the security advisories RSS test reads the Security Advisories page, the packs
+      # and integrations test loads the packs data, and the ReleaseNotesVersions test renders the archived versions.
+      - "docs/docs-content/security-bulletins/security-advisories/**"
+      - "static/packs-data/**"
+      - "archiveVersions.json"
       - "*.js"
       - "*.ts"
       - "package.json"

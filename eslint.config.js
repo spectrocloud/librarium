@@ -9,8 +9,11 @@ const { importX } = require("eslint-plugin-import-x");
 const promisePlugin = require("eslint-plugin-promise");
 const nPlugin = require("eslint-plugin-n");
 const prettierConfig = require("eslint-config-prettier");
+const jestPlugin = require("eslint-plugin-jest");
+const testingLibraryPlugin = require("eslint-plugin-testing-library");
 
 const typeScriptFiles = ["**/*.{ts,tsx}"];
+const testFiles = ["**/*.test.{js,jsx,ts,tsx}"];
 const importCheckedFiles = ["src/**/*.{js,jsx,ts,tsx}", "plugins/**/*.js", "utils/**/*.{js,ts}"];
 
 module.exports = [
@@ -28,16 +31,6 @@ module.exports = [
       "sidebar.js",
       "docusaurus.config.js",
       "*.config.js",
-      // Swizzled components
-      "src/theme/SchemaItem/index.js",
-      "src/theme/CodeBlock/**",
-      "**/DocSidebarItem/**",
-      "**/*.test.tsx",
-      "**/*.test.ts",
-      "**/*.test.js",
-      "**/*.test.jsx",
-      "**/__mocks__/**",
-      "jest.setup.ts",
       // Lint the same file types as before the flat config migration
       // (.js, .jsx, .ts, .tsx). ESLint would otherwise pick up .mjs and .cjs.
       "**/*.{mjs,cjs}",
@@ -76,7 +69,16 @@ module.exports = [
   },
 
   // Import validation scoped to source files only
-  { ...importX.flatConfigs.recommended, files: importCheckedFiles },
+  {
+    ...importX.flatConfigs.recommended,
+    files: importCheckedFiles,
+    settings: {
+      ...importX.flatConfigs.recommended.settings,
+      // Docusaurus ships its client code as .js files that contain JSX, which
+      // the import plugin cannot parse, so it cannot list their exports.
+      "import-x/ignore": ["node_modules/@docusaurus/"],
+    },
+  },
 
   // These import rules flag styles this codebase uses on purpose, such as one
   // icon per import line and the default imports of clsx and axios.
@@ -103,7 +105,7 @@ module.exports = [
   // fixupPluginRules() restores them. Remove the wrapper, and the plugin's
   // "overrides" entry in package.json, once it releases ESLint 10 support.
   {
-    files: ["src/**/*.{js,jsx,ts,tsx}"],
+    files: ["src/**/*.{js,jsx,ts,tsx}", "test/**/*.{js,jsx}"],
     ...reactPlugin.configs.flat.recommended,
     plugins: {
       react: fixupPluginRules(reactPlugin),
@@ -181,6 +183,11 @@ module.exports = [
       "n/no-process-exit": "off",
     },
   },
+
+  // Jest rules for every test file, and Testing Library rules for the tests
+  // that render React components.
+  { ...jestPlugin.configs["flat/recommended"], files: testFiles },
+  { ...testingLibraryPlugin.configs["flat/react"], files: ["src/**/*.test.{js,jsx,ts,tsx}"] },
 
   // Prettier formatting overrides — must be last to disable conflicting rules
   prettierConfig,

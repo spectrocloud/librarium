@@ -1,4 +1,4 @@
-const { generateCVEOfficialDetailsUrl } = require("./urls");
+import { generateCVEOfficialDetailsUrl } from "./urls";
 
 describe("generateCVEOfficialDetailsUrl", () => {
   it("should generate the GitHub Security Advisory URL for CVEs starting with 'ghsa'", () => {
@@ -31,8 +31,12 @@ describe("generateCVEOfficialDetailsUrl", () => {
     expect(result).toBe("/security-bulletins/reports/");
   });
 
+  it("should return the default reports page URL when there is no CVE ID", () => {
+    expect(generateCVEOfficialDetailsUrl(undefined)).toBe("/security-bulletins/reports/");
+  });
+
   it("should return the NVD URL for a CVE ID with mixed case and normalize it", () => {
-    const cveId = "CVE-2020-16156";
+    const cveId = "Cve-2020-16156";
     const result = generateCVEOfficialDetailsUrl(cveId);
     expect(result).toBe("https://nvd.nist.gov/vuln/detail/cve-2020-16156");
   });
