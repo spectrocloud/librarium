@@ -99,7 +99,16 @@ module.exports = {
     "^@site/(?:_partials|versioned_partials/.*)$": "<rootDir>/test/stubs/site-generated/partials.js",
     "^@site/(.*)$": "<rootDir>/$1",
   },
-  // The link-fix agent's tests use node:test and run in link-fix-agent.yaml.
-  testPathIgnorePatterns: [`node_modules`, `\\.cache`, `<rootDir>.*/build`, `visuals`, `\\.github/link-fix-agent`],
+  // The link-fix agent's tests use node:test and run in link-fix-agent.yaml. Claude Code keeps git worktrees, which
+  // are full copies of the repository, in .claude/worktrees/.
+  testPathIgnorePatterns: [
+    `node_modules`,
+    `\\.cache`,
+    `<rootDir>.*/build`,
+    `visuals`,
+    `\\.github/link-fix-agent`,
+    `<rootDir>/\\.claude/`,
+  ],
+  modulePathIgnorePatterns: [`<rootDir>/\\.claude/`],
   setupFilesAfterEnv: ["<rootDir>/jest.setup.ts"],
 };
