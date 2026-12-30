@@ -19,6 +19,16 @@ describe("Search component", () => {
     expect(screen.getByPlaceholderText("Search for integration...")).toHaveValue("Amazon");
   });
 
+  it("should show a new value when the page passes one", () => {
+    const { rerender } = render(
+      <Search placeholder={"Search for integration..."} onSearch={jest.fn()} value="Amazon" />
+    );
+
+    rerender(<Search placeholder={"Search for integration..."} onSearch={jest.fn()} value="Azure" />);
+
+    expect(screen.getByPlaceholderText("Search for integration...")).toHaveValue("Azure");
+  });
+
   it("should call onSearch when typing", () => {
     const onSearchMock = jest.fn();
     render(<Search placeholder={"Search for integration..."} onSearch={onSearchMock} />);

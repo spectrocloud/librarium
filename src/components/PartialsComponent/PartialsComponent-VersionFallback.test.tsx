@@ -9,11 +9,12 @@ const category = "testCat1";
 const name = "nameCat1";
 const propValue = "testValue1";
 
-const CurrentPartial: React.FunctionComponent<Record<string, never>> = () => (
+// Renders the prop it receives, so the test also checks that the fallback partial gets the props.
+const CurrentPartial: React.FunctionComponent<{ propTest?: string }> = ({ propTest }) => (
   <div>
     <p>{category}</p>
     <p>{name}</p>
-    <p>{propValue}</p>
+    <p>{propTest}</p>
   </div>
 );
 

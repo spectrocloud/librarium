@@ -32,15 +32,15 @@ jest.mock("./GetVersion", () => {
 import PartialsComponent from "./PartialsComponent";
 import { PartialsMap } from "./PartialsImporter";
 
-describe("Partials Component", () => {
-  it("partial exists", () => {
+describe("PartialsComponent on a page of the current version", () => {
+  it("renders the partial with the props it is given", () => {
     render(<PartialsComponent category={category} name={name} propTest={propValue} />);
     expect(screen.getByText(category)).toBeInTheDocument();
     expect(screen.getByText(name)).toBeInTheDocument();
     expect(screen.getByText(propValue)).toBeInTheDocument();
   });
 
-  it("partial does not exist", () => {
+  it("throws when no partial has the category and name", () => {
     expect(() => render(<PartialsComponent category="unknownCat" name="unknownName" propTest={propValue} />)).toThrow(
       "No partial found for name unknownName in category unknownCat for version current."
     );

@@ -1,6 +1,7 @@
 import React from "react";
 import { fireEvent, render, screen } from "@testing-library/react";
 import AskAI from "./AskAI";
+import styles from "./AskAI.module.scss";
 
 // The Kapa widget script adds window.Kapa on the live site. The window type does not declare it, so the tests define
 // and remove it through Object.defineProperty and Reflect rather than a global type that would leak into other files.
@@ -23,6 +24,13 @@ describe("AskAI", () => {
     expect(input).toHaveAttribute("readonly");
     expect(input).toBeEnabled();
     expect(input).toHaveValue("");
+  });
+
+  it("keeps the label text visually hidden, because the placeholder already shows the prompt", () => {
+    render(<AskAI />);
+
+    // The label text is what screen readers announce. On screen, only the placeholder shows the prompt.
+    expect(screen.getByText("Ask AI to learn about Palette...")).toHaveClass(styles.srOnly);
   });
 
   it("uses the placeholder prop as the prompt and the accessible name", () => {

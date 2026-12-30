@@ -76,10 +76,13 @@ describe("ReleaseNotesVersions", () => {
   it("navigates to the latest release notes when the latest version is selected", () => {
     render(<ReleaseNotesVersions />);
     openVersionSelector();
+    const historyLength = window.history.length;
 
     fireEvent.click(screen.getByRole("option", { name: "latest" }));
 
     expect(window.location.pathname).toBe("/release-notes");
+    // A new history entry, so the browser's Back button returns the reader to the page they came from.
+    expect(window.history.length).toBe(historyLength + 1);
     expect(openSpy).not.toHaveBeenCalled();
     expect(localStorage.getItem("selectedVersion")).toBe("latest");
     expect(screen.getByText("latest")).toBeInTheDocument();

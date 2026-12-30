@@ -108,6 +108,15 @@ describe("ReleaseNotesBreakingChanges", () => {
     expect(screen.queryByText("Setup steps for 4.10.0.")).not.toBeInTheDocument();
   });
 
+  it("leaves out the breaking changes of the current version, which the reader already has", () => {
+    render(<ReleaseNotesBreakingChanges />);
+    selectVersion(currentVersionLabel, "4.10.0");
+    selectVersion(targetVersionLabel, "4.10.17");
+
+    expect(listedBreakingChanges()).toEqual(["Breaking change shipped in the July 24 component updates."]);
+    expect(screen.queryByText("Breaking change shipped in 4.10.0.")).not.toBeInTheDocument();
+  });
+
   it("includes component updates that a reader on the end release of their range may not have yet", () => {
     render(<ReleaseNotesBreakingChanges />);
     selectVersion(currentVersionLabel, "4.10.17");

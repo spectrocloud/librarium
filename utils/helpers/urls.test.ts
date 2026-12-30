@@ -31,6 +31,10 @@ describe("generateCVEOfficialDetailsUrl", () => {
     expect(result).toBe("/security-bulletins/reports/");
   });
 
+  it("should return the default reports page URL when there is no CVE ID", () => {
+    expect(generateCVEOfficialDetailsUrl(undefined)).toBe("/security-bulletins/reports/");
+  });
+
   it("should return the NVD URL for a CVE ID with mixed case and normalize it", () => {
     const cveId = "Cve-2020-16156";
     const result = generateCVEOfficialDetailsUrl(cveId);
