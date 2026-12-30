@@ -1,7 +1,8 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, render, screen, within } from "@testing-library/react";
 import copy from "copy-text-to-clipboard";
-import { useThemeConfig } from "@docusaurus/theme-common";
+import { themes } from "prism-react-renderer";
+import { usePrismTheme, useThemeConfig } from "@docusaurus/theme-common";
 import { useCodeWordWrap } from "@docusaurus/theme-common/internal";
 import StringContent from "@theme/CodeBlock/Content/String";
 
@@ -15,18 +16,22 @@ jest.mock("@docusaurus/theme-common/internal", () => ({
   useCodeWordWrap: jest.fn(),
 }));
 
-// One test removes the site's default code block language. The rest read the real site config.
+// One test removes the site's default code block language, and one switches to the dark Prism theme, as the site does
+// in dark mode. The rest read the real site config and its light theme.
 jest.mock("@docusaurus/theme-common", () => ({
   ...jest.requireActual("@docusaurus/theme-common"),
+  usePrismTheme: jest.fn(),
   useThemeConfig: jest.fn(),
 }));
 
 const { useCodeWordWrap: realUseCodeWordWrap } = jest.requireActual("@docusaurus/theme-common/internal");
-const { useThemeConfig: realUseThemeConfig } = jest.requireActual("@docusaurus/theme-common");
+const { usePrismTheme: realUsePrismTheme, useThemeConfig: realUseThemeConfig } =
+  jest.requireActual("@docusaurus/theme-common");
 
-// The code block's wrapper <div> and <pre> have no ARIA role or text of their own. The wrapper is found by
-// theme-code-block, the class that Docusaurus gives every code block and that the site's CSS selects code blocks by.
-const getCodeBlock = () => screen.getByText((_content, element) => element?.classList.contains("theme-code-block"));
+// The code block's elements other than the code have no ARIA role or text of their own, so they are found by the
+// class names that the site's CSS styles them by. theme-code-block is the class Docusaurus gives every code block.
+const getByClass = (className) => screen.getByText((_content, element) => element?.classList.contains(className));
+const getCodeBlock = () => getByClass("theme-code-block");
 const getPre = () => screen.getByText((_content, element) => element?.tagName === "PRE");
 // Prism splits a line's text across token spans, so a line is found by its token-line class.
 const getLines = () => screen.getAllByText((_content, element) => element?.classList.contains("token-line"));
@@ -34,9 +39,12 @@ const queryTitle = () => screen.queryByText((_content, element) => element?.clas
 
 const HIGHLIGHTED = "theme-code-block-highlighted-line";
 
+const wordWrapState = (state) => ({ codeBlockRef: { current: null }, toggle: jest.fn(), ...state });
+
 describe("CodeBlock/Content/String", () => {
   beforeEach(() => {
     useCodeWordWrap.mockImplementation(realUseCodeWordWrap);
+    usePrismTheme.mockImplementation(realUsePrismTheme);
     useThemeConfig.mockImplementation(realUseThemeConfig);
   });
 
@@ -59,6 +67,47 @@ describe("CodeBlock/Content/String", () => {
     expect(pre).toHaveAttribute("tabindex", "0");
     expect(pre).toHaveClass("prism-code", "codeBlock", "thin-scrollbar");
     expect(pre).toContainElement(screen.getByRole("code"));
+  });
+
+  // The site's CSS places the buttons over the top of the code, inside the content area, and squares the code's top
+  // corners only when the title comes directly before that area.
+  it("renders the title first, then the content area that holds the code and the button group", () => {
+    useCodeWordWrap.mockReturnValue(wordWrapState({ isEnabled: false, isCodeScrollable: true }));
+
+    render(<StringContent metastring='title="values.yaml"'>{"name: palette"}</StringContent>);
+
+    const title = screen.getByText("values.yaml");
+    const content = getByClass("codeBlockContent");
+    const buttonGroup = getByClass("buttonGroup");
+    expect(getCodeBlock()).toHaveTextContent(/^values\.yaml/);
+    expect(content).not.toContainElement(title);
+    expect(content).toContainElement(getPre());
+    expect(content).toContainElement(buttonGroup);
+    expect(within(buttonGroup).getByRole("button", { name: "Toggle word wrap" })).toBeInTheDocument();
+    expect(within(buttonGroup).getByRole("button", { name: "Copy code to clipboard" })).toBeInTheDocument();
+  });
+
+  describe("Prism theme", () => {
+    it("colors the code with the site's Prism theme", () => {
+      render(<StringContent>{"{}"}</StringContent>);
+
+      expect(getPre()).toHaveStyle({
+        color: themes.oceanicNext.plain.color,
+        backgroundColor: themes.oceanicNext.plain.backgroundColor,
+      });
+    });
+
+    it("colors the code and its container with the active theme when it changes", () => {
+      usePrismTheme.mockReturnValue(themes.dracula);
+
+      render(<StringContent>{"{}"}</StringContent>);
+
+      expect(getPre()).toHaveStyle({
+        color: themes.dracula.plain.color,
+        backgroundColor: themes.dracula.plain.backgroundColor,
+      });
+      expect(getCodeBlock()).toHaveStyle({ "--prism-background-color": themes.dracula.plain.backgroundColor });
+    });
   });
 
   describe("language", () => {
@@ -250,8 +299,6 @@ describe("CodeBlock/Content/String", () => {
   });
 
   describe("word wrap button", () => {
-    const wordWrapState = (state) => ({ codeBlockRef: { current: null }, toggle: jest.fn(), ...state });
-
     it("hides the word wrap button when the code fits and word wrap is off", () => {
       useCodeWordWrap.mockReturnValue(wordWrapState({ isEnabled: false, isCodeScrollable: false }));
 

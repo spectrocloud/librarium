@@ -1,11 +1,15 @@
 import React from "react";
-import { act, fireEvent, render, screen } from "@testing-library/react";
+import { act, fireEvent, isInaccessible, render, screen, within } from "@testing-library/react";
 import copy from "copy-text-to-clipboard";
 import CopyButton from "@theme/CodeBlock/CopyButton";
 
 // The real package writes to the system clipboard through a hidden textarea and document.execCommand, which jsdom
 // does not implement.
 jest.mock("copy-text-to-clipboard", () => ({ __esModule: true, default: jest.fn(() => true) }));
+
+// The icons are SVGs with no role or text, so they are found by the class names that the site's CSS styles them by.
+const getIcon = (button, className) =>
+  within(button).getByText((_content, element) => element?.classList.contains(className));
 
 describe("CodeBlock/CopyButton", () => {
   beforeEach(() => {
@@ -24,6 +28,16 @@ describe("CodeBlock/CopyButton", () => {
     expect(button).toHaveAttribute("type", "button");
     expect(button).toHaveAttribute("title", "Copy");
     expect(button).toHaveClass("clean-btn", "codeButton", "copyButton", { exact: true });
+  });
+
+  // The site's CSS swaps the copy icon for the success icon while the button has the copied class. The label already
+  // names the button, so screen readers skip the icons.
+  it("holds a copy icon and a success icon that screen readers skip", () => {
+    render(<CopyButton code="echo hello" />);
+
+    const button = screen.getByRole("button", { name: "Copy code to clipboard" });
+    expect(isInaccessible(getIcon(button, "copyButtonIcon"))).toBe(true);
+    expect(isInaccessible(getIcon(button, "copyButtonSuccessIcon"))).toBe(true);
   });
 
   it("copies the code to the clipboard when clicked", () => {

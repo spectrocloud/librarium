@@ -80,12 +80,13 @@ describe("CodeBlock", () => {
   });
 
   describe("hydration", () => {
-    it("renders the same code on the server as in the browser", () => {
+    it("highlights the code before the page hydrates", () => {
       useIsBrowser.mockReturnValue(false);
 
       render(<CodeBlock className="language-yaml">{"name: palette"}</CodeBlock>);
 
       expect(getLines().map((line) => line.textContent)).toEqual(["name: palette"]);
+      expect(screen.getByText("name")).toHaveClass("token", "atrule");
     });
 
     // Docusaurus renders the Prism theme for the default color mode on the server. Remounting after hydration applies

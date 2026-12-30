@@ -1,5 +1,5 @@
 import React from "react";
-import { fireEvent, render, screen } from "@testing-library/react";
+import { fireEvent, isInaccessible, render, screen, within } from "@testing-library/react";
 import WordWrapButton from "@theme/CodeBlock/WordWrapButton";
 
 describe("CodeBlock/WordWrapButton", () => {
@@ -12,6 +12,16 @@ describe("CodeBlock/WordWrapButton", () => {
     expect(button).toHaveAttribute("aria-label", "Toggle word wrap");
     expect(button).toHaveAttribute("title", "Toggle word wrap");
     expect(button).toHaveClass("clean-btn", "codeButton", { exact: true });
+  });
+
+  // The icon is an SVG with no role or text, so it is found by the class name that the site's CSS sizes it by, and
+  // colors it by while word wrap is on. The label already names the button, so screen readers skip the icon.
+  it("holds an icon that screen readers skip", () => {
+    render(<WordWrapButton onClick={() => {}} isEnabled={false} />);
+
+    const button = screen.getByRole("button", { name: "Toggle word wrap" });
+    const icon = within(button).getByText((_content, element) => element?.classList.contains("wordWrapButtonIcon"));
+    expect(isInaccessible(icon)).toBe(true);
   });
 
   it("marks the button as enabled while word wrap is on", () => {
