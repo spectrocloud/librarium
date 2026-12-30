@@ -67,6 +67,8 @@ beforeEach(() => {
   jest.spyOn(fs, "open");
   jest.spyOn(fs, "writeFile");
   ({ pluginPacksAndIntegrationsData } = require("./packs-integrations"));
+  // Passes every call through, so a test can check how long each logo request may take.
+  jest.spyOn(AbortSignal, "timeout");
 
   // The plugin calls process.exit when the Palette API fails. Throw instead, so the test sees it and Jest keeps running.
   jest.spyOn(process, "exit").mockImplementation((code) => {
@@ -87,6 +89,7 @@ afterEach(() => {
   process.exit.mockRestore();
   fs.open.mockRestore();
   fs.writeFile.mockRestore();
+  AbortSignal.timeout.mockRestore();
   Object.entries(originalEnv).forEach(([name, value]) => {
     if (value === undefined) {
       delete process.env[name];
@@ -204,6 +207,14 @@ function mockLogos(responses) {
 
 function fetchedUrls() {
   return fetch.mock.calls.map(([url]) => url);
+}
+
+// The timeout, in milliseconds, of the abort signal that each logo request was sent with.
+function requestTimeouts() {
+  return fetch.mock.calls.map(([, init]) => {
+    const index = AbortSignal.timeout.mock.results.findIndex(({ value }) => value === init.signal);
+    return index === -1 ? undefined : AbortSignal.timeout.mock.calls[index][0];
+  });
 }
 
 function readFile(file) {
@@ -620,6 +631,27 @@ describe("loadContent", () => {
     expect(Object.keys(content.packsPaletteData)).toEqual(["nginx"]);
   });
 
+  it("fetches the repositories and uses the cached packs when only the packs are cached", async () => {
+    const cachedPacks = {
+      apiPacksData: [packDetails("nginx", PALETTE.uid)],
+      packMDMap: { nginx: searchItem("nginx") },
+      logoUrlMap: { nginx: "nginx.png" },
+    };
+    writeFile(PACKS_CACHE, JSON.stringify(cachedPacks));
+    mockPaletteApi();
+
+    const content = await loadContent();
+
+    expect(content.repositories).toEqual([PALETTE, PUBLIC]);
+    expect(JSON.parse(readFile(REPOS_CACHE))).toEqual([PALETTE, PUBLIC]);
+    expect(content.packsPaletteData).toEqual(cachedPacks.packMDMap);
+    expect(content.packsPaletteDetailsData).toEqual(cachedPacks.apiPacksData);
+    expect(content.logoFilesPathMap).toEqual(cachedPacks.logoUrlMap);
+    expect(api.post).not.toHaveBeenCalled();
+    expect(fetch).not.toHaveBeenCalled();
+    expect(logger.error).not.toHaveBeenCalled();
+  });
+
   it("logs an error and uses no repositories when the cached repositories file is not valid JSON", async () => {
     writeFile(REPOS_CACHE, "{ not json");
     writeFile(PACKS_CACHE, JSON.stringify({ apiPacksData: [], packMDMap: {}, logoUrlMap: {} }));
@@ -681,13 +713,26 @@ describe("loadContent", () => {
 });
 
 describe("logo downloads", () => {
-  it("requests the logo with the API key, as an image, with a timeout", async () => {
+  it("requests the logo with the API key, as an image, with a 15-second timeout", async () => {
+    mockLogos({ [logoUrl(PALETTE, "nginx")]: () => image("logo") });
+
     await loadPackLogo(searchItem("nginx"));
 
+    expect(fetch).toHaveBeenCalledTimes(1);
     expect(fetch).toHaveBeenCalledWith(logoUrl(PALETTE, "nginx"), {
       headers: { "Content-Disposition": "attachment", ApiKey: API_KEY, Accept: "image/png" },
       signal: expect.any(AbortSignal),
     });
+    expect(requestTimeouts()).toEqual([15000]);
+  });
+
+  it("does not look for a logo for a pack that has no registries", async () => {
+    const logos = await loadPackLogo(searchItem("kubernetes", { layer: "k8s", registries: [] }));
+
+    expect(logos).toEqual({});
+    expect(fetch).not.toHaveBeenCalled();
+    expect(logger.warn).not.toHaveBeenCalled();
+    expect(logger.error).not.toHaveBeenCalled();
   });
 
   it.each([
@@ -760,6 +805,21 @@ describe("logo downloads", () => {
     expect(logger.error).not.toHaveBeenCalled();
   });
 
+  it("reports the failure from the last registry it tried when no registry serves the logo", async () => {
+    const registries = [registryEntry(PALETTE, "nginx"), registryEntry(PUBLIC, "nginx")];
+    mockLogos({
+      [logoUrl(PALETTE, "nginx")]: () => new Response("Server Error", { status: 500 }),
+      [logoUrl(PUBLIC, "nginx")]: () => new Response("Forbidden", { status: 403 }),
+    });
+
+    const logos = await loadPackLogo(searchItem("nginx", { registries }));
+
+    expect(logos).toEqual({});
+    expect(logger.error).toHaveBeenCalledWith(
+      `Failed to fetch logo for nginx from ${logoUrl(PUBLIC, "nginx")}. Got status 403. No fallback logo found for nginx, so the pack has no logo in this build.`
+    );
+  });
+
   it.each([
     ["text/html", () => image("<html>error</html>", "text/html"), "Received text/html instead of an image"],
     [
@@ -821,6 +881,24 @@ describe("logo downloads", () => {
     );
   });
 
+  it("falls back to another logo when the downloaded logo cannot be saved", async () => {
+    // A folder where the downloaded GIF should be saved makes the file fail to open. The fallback looks only for PNG,
+    // SVG, and JPEG files, so it does not pick up the folder.
+    fs.mkdirSync(`${LOGO_DIR}nginx.gif`, { recursive: true });
+    writeFile(`${COMMITTED_LOGO_DIR}nginx.png`, "committed logo");
+    mockLogos({ [logoUrl(PALETTE, "nginx")]: () => image("gif logo", "image/gif") });
+
+    const logos = await loadPackLogo(searchItem("nginx"));
+
+    expect(logos).toEqual({ nginx: "nginx.png" });
+    expect(readFile(`${LOGO_DIR}nginx.png`)).toBe("committed logo");
+    expect(logger.warn).toHaveBeenCalledWith(
+      expect.stringMatching(
+        /nginx\.gif.*\. Used the committed logo plugins\/packs-logo-fallback\/nginx\.png instead\.$/
+      )
+    );
+  });
+
   it("creates the logo folder when it does not exist", async () => {
     mockLogos({ [logoUrl(PALETTE, "nginx")]: () => image("logo") });
 
@@ -836,18 +914,30 @@ describe("logo downloads", () => {
       return items;
     }
 
-    it("pauses for one second after every 10 logo downloads", async () => {
+    it("pauses for one second after every 10 logo downloads, and downloads nothing during a pause", async () => {
       mockPaletteApi({ searchPages: [packsWithLogos(25)] });
-      const downloadsBeforeEachPause = [];
+      const pauses = [];
+      // Each pause ends on a later turn of the event loop, so a download that does not wait for it shows up in
+      // the download count at the end of the pause.
       sleep.mockImplementation(() => {
-        downloadsBeforeEachPause.push(fetch.mock.calls.length);
-        return Promise.resolve();
+        const pause = { downloadsAtStart: fetch.mock.calls.length };
+        pauses.push(pause);
+        return new Promise((resolve) => {
+          setTimeout(() => {
+            pause.downloadsAtEnd = fetch.mock.calls.length;
+            resolve();
+          }, 0);
+        });
       });
 
       await loadContent();
 
       expect(sleep.mock.calls).toEqual([[1000], [1000]]);
-      expect(downloadsBeforeEachPause).toEqual([10, 20]);
+      expect(pauses).toEqual([
+        { downloadsAtStart: 10, downloadsAtEnd: 10 },
+        { downloadsAtStart: 20, downloadsAtEnd: 20 },
+      ]);
+      expect(fetch).toHaveBeenCalledTimes(25);
     });
 
     it("does not count a failed download toward the pause", async () => {
@@ -912,12 +1002,13 @@ describe("logo downloads", () => {
       );
     });
 
-    it("does not send the Palette API key to docs.spectrocloud.com", async () => {
+    it("does not send the Palette API key to docs.spectrocloud.com, and gives the request 15 seconds", async () => {
       mockFailingRegistry({ [`${PUBLISHED_LOGO_URL}nginx.png`]: () => image("published") });
 
       await loadContent();
 
       expect(fetch).toHaveBeenLastCalledWith(`${PUBLISHED_LOGO_URL}nginx.png`, { signal: expect.any(AbortSignal) });
+      expect(requestTimeouts()).toEqual([15000, 15000]);
     });
 
     it("skips a published logo that is not an image", async () => {
@@ -969,6 +1060,11 @@ describe("logo downloads", () => {
         "a published logo request that fails with a status other than 404",
         { [`${PUBLISHED_LOGO_URL}nginx.svg`]: () => new Response("Unavailable", { status: 503 }) },
         `${PUBLISHED_LOGO_URL}nginx.svg returned status 503`,
+      ],
+      [
+        "a published logo request that is refused",
+        { [`${PUBLISHED_LOGO_URL}nginx.png`]: () => new Response("Forbidden", { status: 403 }) },
+        `${PUBLISHED_LOGO_URL}nginx.png returned status 403`,
       ],
       [
         "a published logo request that cannot connect",
@@ -1169,24 +1265,25 @@ describe("contentLoaded", () => {
     const registries = [
       { uid: PUBLIC.uid, latestVersion: "2.1.1", annotations: {} },
       { uid: PALETTE.uid, latestVersion: "1.9.1", annotations: {} },
+      { uid: OTHER.uid, latestVersion: "3.0.0", annotations: {} },
     ];
     const { packs } = await runContentLoaded(
       content({
         packsPaletteData: {
-          both: packMetadata("both", { registries }),
-          "public-only": packMetadata("public-only", { registries: [registries[0]] }),
+          both: packMetadata("both", { registries: [registries[0], registries[1]] }),
+          "not-preferred": packMetadata("not-preferred", { registries: [registries[0], registries[2]] }),
         },
         packsPaletteDetailsData: [
           packDetails("both", PUBLIC.uid),
           packDetails("both", PALETTE.uid),
-          packDetails("public-only", PUBLIC.uid),
+          packDetails("not-preferred", PUBLIC.uid),
         ],
       })
     );
 
     expect(packs.map(({ name, latestVersion, registries: uids }) => ({ name, latestVersion, uids }))).toEqual([
       { name: "both", latestVersion: "1.9.1", uids: [PUBLIC.uid, PALETTE.uid] },
-      { name: "public-only", latestVersion: "2.1.1", uids: [PUBLIC.uid] },
+      { name: "not-preferred", latestVersion: "2.1.1", uids: [PUBLIC.uid, OTHER.uid] },
     ]);
   });
 
@@ -1291,6 +1388,23 @@ describe("contentLoaded", () => {
       );
 
       expect(packs[0].versions[0].children.map(({ title }) => title)).toEqual(["2.4.11", "2.4.5", "2.4.03", "2.4"]);
+    });
+
+    it("finds the x.y.x version line of a version wherever it is in the parent tags", async () => {
+      const { packs } = await runContentLoaded(
+        content({
+          packsPaletteData: { nginx: packMetadata("nginx") },
+          packsPaletteDetailsData: [
+            packDetails("nginx", PALETTE.uid, [
+              tag("1.10.x", "1.10.4", "uid-110x", ["1.x"]),
+              tag("1.10.4", "1.10.4", "uid-1104", ["1.x", "1.10.x"]),
+              tag("1.10.2", "1.10.2", "uid-1102", ["1.10.x", "1.x"]),
+            ]),
+          ],
+        })
+      );
+
+      expect(versionLines(packs[0].versions)).toEqual({ "1.10.x": ["1.10.2 uid-1102", "1.10.4 uid-1104"] });
     });
 
     it("leaves out the versions that belong to no x.y.x version line", async () => {
