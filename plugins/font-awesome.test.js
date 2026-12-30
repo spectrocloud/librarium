@@ -120,8 +120,25 @@ function evaluateGeneratedModule(source) {
     })
     .join("\n")
     .replace("export const fontAwesomeIcons =", "return");
-  const fontAwesomeIcons = new Function(...importedNames, body)(...importedNames.map((name) => fontAwesome[name]));
+  // Strict mode rejects a repeated parameter name, as an ES module rejects a repeated import, so a module that
+  // imports the same icon twice fails here as it would fail the site build.
+  const fontAwesomeIcons = new Function(...importedNames, `"use strict";\n${body}`)(
+    ...importedNames.map((name) => fontAwesome[name])
+  );
   return { importedNames, fontAwesomeIcons };
+}
+
+// Every name the Font Awesome solid icons answer to: each icon's own name and its aliases, such as "cog" for "gear".
+function fontAwesomeIconNames() {
+  const names = new Set();
+  Object.values(fontAwesome)
+    .filter((definition) => definition?.prefix === "fas" && Array.isArray(definition.icon))
+    .forEach(({ iconName, icon }) => {
+      names.add(iconName);
+      // The third entry of icon lists the aliases, mixed with the Unicode code points the icon also answers to.
+      icon[2].filter((alias) => typeof alias === "string").forEach((alias) => names.add(alias));
+    });
+  return [...names];
 }
 
 async function runPlugin(allContent) {
@@ -170,6 +187,33 @@ describe("pluginImportFontAwesomeIcons", () => {
 
     it.each(ASSET_ICONS)("has an SVG in IconMapper for the %s icon it leaves out", (icon) => {
       expect(iconMapperSvgIcons).toHaveProperty([icon]);
+    });
+
+    it("leaves out no Font Awesome icon that IconMapper lacks an SVG for", async () => {
+      // An icon left out of the module renders through IconMapper's SVGs only, so leaving out a Font Awesome icon
+      // that has no SVG there would make it render nothing.
+      const names = fontAwesomeIconNames();
+
+      const { fontAwesomeIcons } = await generateFromDocs(names.map(docWithIcon));
+
+      const leftOut = names.filter((name) => !Object.hasOwn(fontAwesomeIcons, name));
+      expect(leftOut.filter((name) => !Object.hasOwn(iconMapperSvgIcons, name))).toEqual([]);
+      expect(leftOut).toEqual(expect.arrayContaining(["bell", "cog", "folder"]));
+    });
+
+    it("imports the Font Awesome icon whatever the case of its name in the front matter", async () => {
+      const { importedNames, fontAwesomeIcons } = await generateFromDocs([
+        docWithIcon("Server"),
+        docWithIcon("CLOUD-ARROW-DOWN"),
+      ]);
+
+      expect(importedNames).toEqual(["faServer", "faCloudArrowDown", "faMicrochip"]);
+      // IconMapper looks the icon up by the name as the doc wrote it.
+      expect(fontAwesomeIcons).toEqual({
+        Server: fontAwesome.faServer,
+        "CLOUD-ARROW-DOWN": fontAwesome.faCloudArrowDown,
+        microchip: fontAwesome.faMicrochip,
+      });
     });
   });
 

@@ -124,11 +124,19 @@ describe("securityAdvisoriesRssPlugin", () => {
     });
 
     it("names the file after the feedFileName option", async () => {
-      const feed = await buildFeed(advisory("Security Advisory 001 - First", released("December 1, 2026")), {
-        options: { feedFileName: "advisories-feed.xml" },
+      const docsRoot = makeTempDir();
+      fs.writeFileSync(
+        path.join(docsRoot, "advisories.md"),
+        advisory("Security Advisory 001 - First", released("December 1, 2026"))
+      );
+
+      const outDir = await runPostBuild({
+        options: { docsRoot, advisorySourceFile: "advisories.md", feedFileName: "advisories-feed.xml" },
       });
 
-      expect(feed.items).toHaveLength(1);
+      expect(fs.readdirSync(outDir)).toEqual(["advisories-feed.xml"]);
+      const feed = await parseFeed(fs.readFileSync(path.join(outDir, "advisories-feed.xml"), "utf8"));
+      expect(feed.items.map((item) => item.title)).toEqual(["Security Advisory 001 - First"]);
     });
 
     it("reads the Security Advisories page from the working directory by default", async () => {
@@ -347,14 +355,56 @@ describe("securityAdvisoriesRssPlugin", () => {
       ]);
     });
 
-    it("leaves out advisories without a date it can read", async () => {
+    it.each([
+      ["the default window", {}],
+      // The date window alone would compare a missing date as January 1, 1970, so only a window that starts before
+      // then shows that an advisory is left out for having no date rather than for being too old.
+      ["a window that starts before 1970", { monthsBack: 1200 }],
+    ])("leaves out advisories without a date it can read, with %s", async (_window, options) => {
       const feed = await buildFeed(
         advisory("Security Advisory 001 - No Date", ["- **Severity**: High"]) +
           advisory("Security Advisory 002 - Unreadable Date", ["- **Release Date**: Soon"]) +
-          advisory("Security Advisory 003 - Dated", released("December 1, 2026"))
+          advisory("Security Advisory 003 - Dated", released("December 1, 2026")),
+        { options }
       );
 
       expect(feed.items.map((item) => item.title)).toEqual(["Security Advisory 003 - Dated"]);
+    });
+
+    it("uses every line of an advisory that has no subheading as its metadata", async () => {
+      const feed = await buildFeed(
+        advisory(
+          "Security Advisory 001 - No Subheading",
+          ["- **Release Date**: December 1, 2026", "- **Severity**: Low"],
+          ""
+        ) + advisory("Security Advisory 002 - Next", released("December 2, 2026"))
+      );
+
+      expect(feed.items.map((item) => [item.title, item.content])).toEqual([
+        [
+          "Security Advisory 002 - Next",
+          "<p><strong>Security Advisory 002 - Next</strong></p>\n<p>Release Date: December 2, 2026<br/>\nSeverity: High</p>",
+        ],
+        [
+          "Security Advisory 001 - No Subheading",
+          "<p><strong>Security Advisory 001 - No Subheading</strong></p>\n<p>Release Date: December 1, 2026<br/>\nSeverity: Low</p>",
+        ],
+      ]);
+    });
+
+    it("reads a page saved with Windows line endings", async () => {
+      const title = "Security Advisory 001 - Windows Line Endings";
+
+      const feed = await buildFeed(advisory(title, released("December 1, 2026")).replace(/\n/g, "\r\n"));
+
+      expect(feed.items).toEqual([
+        expect.objectContaining({
+          title,
+          link: `${PAGE_URL}#security-advisory-001---windows-line-endings`,
+          pubDate: pubDateOf("December 1, 2026"),
+          content: `<p><strong>${title}</strong></p>\n<p>Release Date: December 1, 2026<br/>\nSeverity: High</p>`,
+        }),
+      ]);
     });
 
     it("reads the date only from the lines before the advisory's first subheading", async () => {
