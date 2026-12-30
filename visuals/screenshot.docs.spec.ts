@@ -1,6 +1,6 @@
 import * as fs from "fs";
 import { test, expect } from "@playwright/test";
-import { extractSitemapPathnames, WaitForDocusaurusHydration } from "./utils";
+import { extractSitemapPathnames, syrenisRequestPattern, WaitForDocusaurusHydration } from "./utils";
 import excludeList from "./exclude.json";
 
 const siteUrl = "http://127.0.0.1:3000";
@@ -38,6 +38,7 @@ function screenshotPathname(pathname: string) {
   test(`pathname ${pathname}`, async ({ page }) => {
     console.log(`Taking screenshot of ${pathname}`);
     const url = siteUrl + pathname;
+    await page.route(syrenisRequestPattern, (route) => route.abort());
     await page.goto(url);
     await page.waitForFunction(WaitForDocusaurusHydration);
     await page.waitForLoadState("domcontentloaded");
