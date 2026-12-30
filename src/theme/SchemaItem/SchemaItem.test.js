@@ -5,6 +5,13 @@ import SchemaItem from "./index";
 // The divider is an empty styling span with no text or role, so its class is the only way to find it.
 const queryDivider = () => screen.queryByText("", { selector: ".openapi-schema__divider" });
 
+// The schema styles draw the tree lines on .openapi-schema__list-item and lay out .openapi-schema__container as a
+// flex row, where the divider grows to push the badges to the right. Neither element has a role or text of its own, so
+// a selector is the only way to reach them.
+const getListItem = () => screen.getByText(() => true, { selector: ".openapi-schema__list-item" });
+const getRowParts = () =>
+  screen.getAllByText(() => true, { selector: ".openapi-schema__container > *" }).map((part) => part.className);
+
 describe("SchemaItem", () => {
   describe("property heading", () => {
     it("shows the property name and a string schema name", () => {
@@ -80,6 +87,29 @@ describe("SchemaItem", () => {
 
       expect(screen.getByText("deprecated")).toBeInTheDocument();
       expect(screen.queryByText("required")).not.toBeInTheDocument();
+    });
+
+    it("lays out the row as name, schema name, divider, then the nullable and required badges", () => {
+      render(<SchemaItem name="endpoint" schemaName="string" required schema={{ type: "string", nullable: true }} />);
+
+      expect(getRowParts()).toEqual([
+        "openapi-schema__property",
+        "openapi-schema__name",
+        "openapi-schema__divider",
+        "openapi-schema__nullable",
+        "openapi-schema__required",
+      ]);
+    });
+
+    it("puts the deprecated badge after the divider", () => {
+      render(<SchemaItem name="legacyId" schemaName="string" required schema={{ type: "string", deprecated: true }} />);
+
+      expect(getRowParts()).toEqual([
+        "openapi-schema__property openapi-schema__strikethrough",
+        "openapi-schema__name",
+        "openapi-schema__divider",
+        "openapi-schema__deprecated",
+      ]);
     });
   });
 
@@ -218,43 +248,47 @@ describe("SchemaItem", () => {
       expect(screen.getByRole("button", { name: "Copy code to clipboard" })).toBeInTheDocument();
     });
 
-    it("renders the qualifier message, default value, and description in that order", () => {
+    it("renders the qualifier message, default value, description, and nested content in that order", () => {
       render(
         <SchemaItem
           name="mode"
           schemaName="string"
           schema={{ type: "string", enum: ["auto", "manual"], default: "auto", description: "How updates apply." }}
-        />
+        >
+          <p>Nested properties</p>
+        </SchemaItem>
       );
 
       expect(screen.getAllByRole("paragraph").map((paragraph) => paragraph.textContent)).toEqual([
         "Possible values: [auto, manual]",
         "Default value: auto",
         "How updates apply.",
+        "Nested properties",
       ]);
     });
   });
 
   describe("nested content", () => {
-    it("renders its children after the property when it is not collapsible", () => {
+    it("renders the property and its children in one schema list item when it is not collapsible", () => {
       render(
         <SchemaItem name="metadata" schemaName="object" schema={{ type: "object" }}>
           <p>Nested properties</p>
         </SchemaItem>
       );
 
-      expect(screen.getByText("metadata")).toBeInTheDocument();
-      expect(screen.getByText("Nested properties")).toBeInTheDocument();
+      const listItem = getListItem();
+      expect(within(listItem).getByText("metadata")).toHaveClass("openapi-schema__property");
+      expect(within(listItem).getByText("Nested properties")).toBeInTheDocument();
     });
 
-    it("renders only its children when it is collapsible", () => {
+    it("renders only its children, in a schema list item, when it is collapsible", () => {
       render(
         <SchemaItem collapsible name="metadata" schemaName="object" required schema={{ description: "Hidden." }}>
           <p>Nested properties</p>
         </SchemaItem>
       );
 
-      expect(screen.getByText("Nested properties")).toBeInTheDocument();
+      expect(within(getListItem()).getByText("Nested properties")).toBeInTheDocument();
       expect(screen.queryByText("metadata")).not.toBeInTheDocument();
       expect(screen.queryByText("required")).not.toBeInTheDocument();
       expect(screen.queryByText("Hidden.")).not.toBeInTheDocument();

@@ -33,8 +33,11 @@ describe("DocCard", () => {
 
       const card = screen.getByRole("link");
       expect(card).toHaveAttribute("href", "/clusters/");
-      expect(card).toHaveClass("card", "padding--lg");
-      expect(screen.getByRole("heading", { level: 2 })).toHaveTextContent(/^📄️ Clusters$/u);
+      // Jest maps each CSS module class to its own name, so cardContainer and cardTitle are the module's classes.
+      expect(card).toHaveClass("card", "padding--lg", "cardContainer");
+      const heading = screen.getByRole("heading", { level: 2 });
+      expect(heading).toHaveTextContent(/^📄️ Clusters$/u);
+      expect(heading).toHaveClass("text--truncate", "cardTitle");
     });
 
     it("marks an external link with the link icon", () => {
@@ -47,8 +50,10 @@ describe("DocCard", () => {
     it("shows the item's own description", () => {
       renderCard({ type: "link", href: "/clusters/", label: "Clusters", description: "Deploy and manage clusters." });
 
-      expect(screen.getByRole("paragraph")).toHaveTextContent("Deploy and manage clusters.");
-      expect(screen.getByRole("paragraph")).toHaveAttribute("title", "Deploy and manage clusters.");
+      const description = screen.getByRole("paragraph");
+      expect(description).toHaveTextContent("Deploy and manage clusters.");
+      expect(description).toHaveAttribute("title", "Deploy and manage clusters.");
+      expect(description).toHaveClass("cardDescription");
     });
 
     it("falls back to the description of the doc the item points to", () => {
@@ -148,16 +153,19 @@ describe("DocCard", () => {
       const heading = screen.getByRole("heading", { level: 2 });
       expect(heading).toHaveTextContent(/^📄️ Deploy a Cluster to a Private Data Cente \.\.\.$/u);
       expect(heading).toHaveAttribute("title", TITLE_OF_41);
+      expect(heading).toHaveClass("text--truncate", "cardTitle");
     });
 
-    it("shows the full title of a truncated card in a tooltip on hover", () => {
+    it("shows the full title of a truncated card in a dark tooltip on hover", () => {
       jest.useFakeTimers();
       renderCard({ type: "link", href: "/clusters/", label: TITLE_OF_41 });
 
       fireEvent.mouseEnter(screen.getByRole("heading", { level: 2 }));
       act(() => jest.runAllTimers());
 
-      expect(screen.getByRole("tooltip")).toHaveTextContent(TITLE_OF_41);
+      const tooltip = screen.getByRole("tooltip");
+      expect(tooltip).toHaveTextContent(TITLE_OF_41);
+      expect(tooltip).toHaveStyle({ background: "#012121" });
     });
 
     it("shows no tooltip on hover when the title fits", () => {
