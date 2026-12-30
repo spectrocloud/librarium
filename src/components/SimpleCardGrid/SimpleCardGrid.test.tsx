@@ -2,15 +2,11 @@ import React from "react";
 import { render, screen } from "@testing-library/react";
 import SimpleCardGrid from "./SimpleCardGrid";
 
+// The arrow is an SVG file that webpack turns into a component. Jest maps SVG files to an object, not a component, so
+// the arrow is replaced with a marker the tests can count.
 jest.mock("./SimpleCardFooterArrow", () => {
   return jest.fn(() => {
     return <div data-testid="mock-arrow"></div>;
-  });
-});
-
-jest.mock("@docusaurus/Link", () => {
-  return jest.fn(({ to, children }) => {
-    return <a href={to}>{children}</a>;
   });
 });
 
@@ -67,32 +63,19 @@ describe("Display SimpleCardGrid", () => {
     },
   ];
 
-  function assert(testCards: testCard[]) {
-    render(<SimpleCardGrid cards={testCards} />);
-    if (testCards.length == 0) {
-      expect(screen.queryAllByRole("button")).toHaveLength(0);
-      return;
-    }
+  it.each(testCases)("$name", ({ cards }) => {
+    render(<SimpleCardGrid cards={cards} />);
 
-    testCards.forEach((tc, index) => {
+    cards.forEach((tc) => {
       expect(screen.getByText(tc.title)).toBeInTheDocument();
       expect(screen.getByText(tc.description)).toBeInTheDocument();
       expect(screen.getByText(tc.buttonText, { selector: "button" })).toBeInTheDocument();
-      expect(
-        screen.getAllByRole("link").filter((value) => {
-          return value.getAttribute("href") == tc.url;
-        })
-      ).not.toBeNull();
+      expect(screen.getByRole("link", { name: new RegExp(tc.title) })).toHaveAttribute("href", tc.url);
     });
 
-    expect(screen.getAllByTestId("mock-arrow")).toHaveLength(testCards.length);
-    expect(screen.getAllByRole("button")).toHaveLength(testCards.length);
-  }
-
-  testCases.forEach((tc) => {
-    it(tc.name, () => {
-      assert(tc.cards);
-    });
+    expect(screen.queryAllByRole("link")).toHaveLength(cards.length);
+    expect(screen.queryAllByTestId("mock-arrow")).toHaveLength(cards.length);
+    expect(screen.queryAllByRole("button")).toHaveLength(cards.length);
   });
 
   it("compact cards render text links and tags", () => {

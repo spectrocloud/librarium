@@ -1,8 +1,7 @@
 import React from "react";
-import { render, waitFor, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import fetchMock from "jest-fetch-mock";
 import OsCveTable from "./OsCveTable";
-import { MemoryRouter } from "react-router-dom";
 
 const mockDataFile = {
   provider: [
@@ -56,6 +55,18 @@ const mockDataFile = {
 // Enable fetch mocking
 fetchMock.enableMocks();
 
+// antd measures the scrollbar with getComputedStyle(element, "::-webkit-scrollbar"). jsdom does not support the
+// pseudo-element argument and logs an error for each call, so the tests drop that argument.
+const jsdomGetComputedStyle: typeof window.getComputedStyle = window.getComputedStyle.bind(window);
+window.getComputedStyle = (element: Element) => jsdomGetComputedStyle(element);
+
+// antd marks its loading spinner with aria-busy. The spinner has no role or text to query it by.
+function queryLoadingSpinners() {
+  return screen.queryAllByText((_content, element) => element?.getAttribute("aria-busy") === "true");
+}
+
+const ubuntuAdvisoryName = /security advisory for ubuntu 20\.04 with kubernetes 1\.28\.15/i;
+
 describe("OsCveTable Component", () => {
   const mockData = mockDataFile;
 
@@ -66,61 +77,45 @@ describe("OsCveTable Component", () => {
 
   it("should hide loader and display packs after API call", async () => {
     fetchMock.mockResponseOnce(JSON.stringify(mockData));
-    const { container } = render(
-      <MemoryRouter>
-        <OsCveTable dataOverride={mockData} />
-      </MemoryRouter>
-    );
+    render(<OsCveTable dataOverride={mockData} />);
 
-    await waitFor(() => expect(container.querySelector(".ant-spin")).not.toBeInTheDocument());
-    // expect(screen.getByText("RHEL 9")).toBeInTheDocument();
+    expect(await screen.findByRole("link", { name: ubuntuAdvisoryName })).toBeInTheDocument();
+    // antd hides its spinner in an effect after the data renders.
+    await waitFor(() => expect(queryLoadingSpinners()).toHaveLength(0));
     expect(screen.getAllByText("1.28.15").length).toBeGreaterThan(0);
     expect(screen.getAllByText("Yes").length).toBeGreaterThan(0);
-    expect(
-      screen.getByRole("link", {
-        name: /security advisory for ubuntu 20\.04 with kubernetes 1\.28\.15/i,
-      })
-    ).toBeInTheDocument();
   });
 
   it("should filter packs based on search", async () => {
     fetchMock.mockResponseOnce(JSON.stringify(mockData));
-    const { container } = render(
-      <MemoryRouter>
-        <OsCveTable dataOverride={mockData} />
-      </MemoryRouter>
-    );
+    render(<OsCveTable dataOverride={mockData} />);
 
-    // await waitFor(() => screen.getByText("RHEL"));
-    await waitFor(() => expect(container.querySelector(".ant-spin")).not.toBeInTheDocument());
+    expect(await screen.findByText("RHEL")).toBeInTheDocument();
 
     // Fire the event to change the search textbox
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "ubuntu" } });
 
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    // Now run the expectations
-    expect(
-      screen.getByRole("link", {
-        name: /security advisory for ubuntu 20\.04 with kubernetes 1\.28\.15/i,
-      })
-    ).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: ubuntuAdvisoryName })).toBeInTheDocument();
     expect(screen.queryByText("RHEL")).not.toBeInTheDocument();
   });
 
   it("should have unique row keys", async () => {
-    fetchMock.mockResponseOnce(JSON.stringify(mockData));
-    const { container } = render(
-      <MemoryRouter>
-        <OsCveTable dataOverride={mockData} />
-      </MemoryRouter>
-    );
+    // Two advisories with the same summary, so the row keys differ only if the table makes them unique.
+    const [ubuntuAdvisory] = mockData.provider;
+    const duplicateSummaries = {
+      provider: [
+        ubuntuAdvisory,
+        { ...ubuntuAdvisory, metadata: { ...ubuntuAdvisory.metadata, uid: "u-2004-0-k-12815-fips-2" } },
+      ],
+    };
+    render(<OsCveTable dataOverride={duplicateSummaries} />);
 
-    await waitFor(() => {
-      const rows = container.querySelectorAll(".ant-table-row");
-      const keys = Array.from(rows).map((row) => row.getAttribute("data-row-key"));
-      const uniqueKeys = new Set(keys);
-      expect(keys.length).toBe(uniqueKeys.size);
-    });
+    expect(await screen.findAllByRole("link", { name: ubuntuAdvisoryName })).toHaveLength(2);
+    const keys = screen
+      .getAllByRole("row")
+      .map((row) => row.getAttribute("data-row-key"))
+      .filter((key) => key !== null);
+    expect(keys).toHaveLength(2);
+    expect(new Set(keys).size).toBe(2);
   });
 });

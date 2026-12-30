@@ -1,11 +1,21 @@
 import React from "react";
-import { render, waitFor, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import fetchMock from "jest-fetch-mock";
 import FilteredTable from "./PacksTable";
 import { toTitleCase } from "./PacksTable";
 
 // Enable fetch mocking
 fetchMock.enableMocks();
+
+// antd measures the scrollbar with getComputedStyle(element, "::-webkit-scrollbar"). jsdom does not support the
+// pseudo-element argument and logs an error for each call, so the tests drop that argument.
+const jsdomGetComputedStyle: typeof window.getComputedStyle = window.getComputedStyle.bind(window);
+window.getComputedStyle = (element: Element) => jsdomGetComputedStyle(element);
+
+// antd marks its loading spinner with aria-busy. The spinner has no role or text to query it by.
+function queryLoadingSpinners() {
+  return screen.queryAllByText((_content, element) => element?.getAttribute("aria-busy") === "true");
+}
 
 describe("FilteredTable Tests", () => {
   const mockPacks = [
@@ -51,16 +61,19 @@ describe("FilteredTable Tests", () => {
   });
 
   it("should show loader initially", () => {
-    const { container } = render(<FilteredTable />);
-    expect(container.querySelector(".ant-spin")).toBeInTheDocument();
+    // The data never arrives, so the table keeps loading and updates no state after the test ends.
+    fetchMock.mockResponseOnce(() => new Promise(() => {}));
+    render(<FilteredTable />);
+    expect(queryLoadingSpinners()).toHaveLength(1);
   });
 
   it("should hide loader and display packs after API call", async () => {
     fetchMock.mockResponseOnce(JSON.stringify({ dateCreated: "2022-08-25", Packs: mockPacks }));
-    const { container } = render(<FilteredTable />);
+    render(<FilteredTable />);
 
-    await waitFor(() => expect(container.querySelector(".ant-spin")).not.toBeInTheDocument());
-    expect(screen.getByText("Alpine")).toBeInTheDocument();
+    expect(await screen.findByText("Alpine")).toBeInTheDocument();
+    // antd hides its spinner in an effect after the data renders.
+    await waitFor(() => expect(queryLoadingSpinners()).toHaveLength(0));
     expect(screen.getByText("Amazon EKS optimized Linux")).toBeInTheDocument();
   });
 
@@ -68,14 +81,11 @@ describe("FilteredTable Tests", () => {
     fetchMock.mockResponseOnce(JSON.stringify({ dateCreated: "2022-08-25", Packs: mockPacks }));
     render(<FilteredTable />);
 
-    await waitFor(() => screen.getByText("Alpine"));
+    expect(await screen.findByText("Alpine")).toBeInTheDocument();
 
     // Fire the event to change the search textbox
     fireEvent.change(screen.getByRole("textbox"), { target: { value: "Amazon" } });
 
-    await new Promise((resolve) => setTimeout(resolve, 800));
-
-    // Now run the expectations
     expect(screen.getByText("Amazon EKS optimized Linux")).toBeInTheDocument();
     expect(screen.queryByText("Alpine")).not.toBeInTheDocument();
   });
@@ -85,9 +95,8 @@ describe("FilteredTable Tests", () => {
 
     render(<FilteredTable />);
 
-    await waitFor(() => {
-      expect(screen.getByText("Failed to load Deprecated Packs")).toBeInTheDocument();
-    });
+    expect(await screen.findByText("Failed to load Deprecated Packs")).toBeInTheDocument();
+    await waitFor(() => expect(queryLoadingSpinners()).toHaveLength(0));
   });
 
   it("should properly format cloud types", async () => {
@@ -101,21 +110,24 @@ describe("FilteredTable Tests", () => {
     fetchMock.mockResponseOnce(JSON.stringify({ dateCreated: "2022-08-25", Packs: customMockPacks }));
     render(<FilteredTable />);
 
-    await waitFor(() => screen.getByText("Alpine"));
+    expect(await screen.findByText("Alpine")).toBeInTheDocument();
 
     expect(screen.getByText("EKS, vSphere")).toBeInTheDocument();
   });
 
   it("should have unique row keys", async () => {
-    fetchMock.mockResponseOnce(JSON.stringify({ dateCreated: "2022-08-25", Packs: mockPacks }));
-    const { container } = render(<FilteredTable />);
+    // Two packs with the same name and version, so the row keys differ only if the table makes them unique.
+    const duplicatePacks = [mockPacks[0], { ...mockPacks[0], cloudTypesFormatted: "eks" }];
+    fetchMock.mockResponseOnce(JSON.stringify({ dateCreated: "2022-08-25", Packs: duplicatePacks }));
+    render(<FilteredTable />);
 
-    await waitFor(() => {
-      const rows = container.querySelectorAll(".ant-table-row");
-      const keys = Array.from(rows).map((row) => row.getAttribute("data-row-key"));
-      const uniqueKeys = new Set(keys);
-      expect(keys.length).toBe(uniqueKeys.size);
-    });
+    expect(await screen.findAllByText("Alpine")).toHaveLength(2);
+    const keys = screen
+      .getAllByRole("row")
+      .map((row) => row.getAttribute("data-row-key"))
+      .filter((key) => key !== null);
+    expect(keys).toHaveLength(2);
+    expect(new Set(keys).size).toBe(2);
   });
 });
 

@@ -62,6 +62,7 @@ describe("CustomTable", () => {
     );
     fireEvent.click(screen.getByText(">"));
     expect(screen.getByText("Doe")).toBeInTheDocument();
+    expect(screen.queryByText("John")).not.toBeInTheDocument();
   });
 
   test("shows loader when loading is true", () => {
@@ -73,10 +74,9 @@ describe("CustomTable", () => {
         pagination={{ pageSize: 2 }}
       />
     );
-    const { container } = render(
-      <CustomTable columns={sampleColumns} dataSource={dataSource} pagination={{ pageSize: 2 }} loading={true} />
-    );
-    const loader = container.querySelector(`.${styles.loader}`);
+    // The loader has no role or text, so find it by the class that draws it.
+    const loader = screen.getByText((_content, element) => element?.classList.contains(styles.loader) ?? false);
     expect(loader).toBeInTheDocument();
+    expect(screen.queryByRole("table")).not.toBeInTheDocument();
   });
 });

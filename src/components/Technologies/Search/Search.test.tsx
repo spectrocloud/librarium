@@ -1,11 +1,22 @@
 import React from "react";
 import { render, fireEvent, screen } from "@testing-library/react";
 import Search from "./Search";
+import styles from "./Search.module.scss";
+
+// The clear icon is a decorative SVG with no role name or text, so find it by the class that styles it.
+function getClearIcon() {
+  return screen.getByText((_content, element) => element?.classList.contains(styles.clearIcon) ?? false);
+}
 
 describe("Search component", () => {
   it("should render correctly", () => {
-    const { container } = render(<Search placeholder={"Search for integration..."} onSearch={jest.fn()} />);
-    expect(container).toBeInTheDocument();
+    render(<Search placeholder={"Search for integration..."} onSearch={jest.fn()} />);
+    expect(screen.getByPlaceholderText("Search for integration...")).toHaveValue("");
+  });
+
+  it("should show the value passed in", () => {
+    render(<Search placeholder={"Search for integration..."} onSearch={jest.fn()} value="Amazon" />);
+    expect(screen.getByPlaceholderText("Search for integration...")).toHaveValue("Amazon");
   });
 
   it("should call onSearch when typing", () => {
@@ -17,29 +28,28 @@ describe("Search component", () => {
     });
 
     expect(onSearchMock).toHaveBeenCalledTimes(1);
+    expect(onSearchMock).toHaveBeenCalledWith("Amazon");
   });
 
   it("should clear input and focus when clicking clear icon", () => {
-    const { container } = render(<Search placeholder={"Search for integration..."} onSearch={jest.fn()} />);
-    const input = screen.getByPlaceholderText("Search for integration...") as HTMLInputElement;
+    const onSearchMock = jest.fn();
+    render(<Search placeholder={"Search for integration..."} onSearch={onSearchMock} />);
+    const input = screen.getByPlaceholderText("Search for integration...");
 
     fireEvent.change(input, {
       target: { value: "Amazon" },
     });
 
     // Input should have a value
-    expect(input.value).toBe("Amazon");
+    expect(input).toHaveValue("Amazon");
 
-    // Click on clear (times) icon
-    const clearIcon = container.querySelector(".clearIcon");
-    if (clearIcon) {
-      fireEvent.click(clearIcon);
-    }
+    fireEvent.click(getClearIcon());
 
-    // Input should be cleared
-    expect(input.value).toBe("");
+    // Input should be cleared, and the search reset
+    expect(input).toHaveValue("");
+    expect(onSearchMock).toHaveBeenLastCalledWith("");
 
     // Input should be focused
-    expect(document.activeElement).toEqual(input);
+    expect(input).toHaveFocus();
   });
 });

@@ -13,9 +13,7 @@ describe("FullUrlLink", () => {
     const url = "/path/url";
     const text = mockedOrigin + url;
     render(<FullUrlLink path={url} />);
-    const link = screen.getByText(text).getAttribute("href");
-    expect(link).not.toBeNull();
-    expect(link).toBe(text);
+    expect(screen.getByRole("link", { name: text })).toHaveAttribute("href", text);
   });
 
   it("url with back dots", () => {
@@ -33,7 +31,6 @@ describe("FullUrlLink", () => {
   });
 
   it("url with external domain", () => {
-    const text = "Test link";
     const url = "https://google.com";
     expect(() => render(<FullUrlLink path={url} />)).toThrow(
       "FullUrlLink links should not be used for external URLs. Please use the default markdown syntax instead."

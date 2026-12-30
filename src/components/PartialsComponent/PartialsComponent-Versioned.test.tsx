@@ -1,15 +1,16 @@
-import React, { FunctionComponent } from "react";
+import React from "react";
 import { render, screen } from "@testing-library/react";
 
-let category = "testCat1";
-let name = "nameCat1";
-let propValue = "testValue1";
+const category = "testCat1";
+const name = "nameCat1";
+const propValue = "testValue1";
 
-const Partial: React.FunctionComponent<{}> = ({}) => (
+// Renders the prop it receives, so the tests check that PartialsComponent passes its props on to the partial.
+const Partial: React.FunctionComponent<{ propTest?: string }> = ({ propTest }) => (
   <div>
     <p>{category}</p>
     <p>{name}</p>
-    <p>{propValue}</p>
+    <p>{propTest}</p>
   </div>
 );
 
@@ -17,7 +18,7 @@ jest.mock("./PartialsImporter", () => {
   return jest.fn(() => {
     const allPartials: PartialsMap = {};
     const mapKey = "version-4.3.x".concat("#").concat(category).concat("#").concat(name);
-    allPartials[mapKey] = Partial as FunctionComponent;
+    allPartials[mapKey] = Partial;
     return allPartials;
   });
 });
