@@ -4,17 +4,6 @@ import fetchMock from "jest-fetch-mock";
 import OsCveTable from "./OsCveTable";
 import { MemoryRouter } from "react-router-dom";
 
-// Mock the Docusaurus dependencies
-jest.mock("@docusaurus/theme-common", () => ({
-  useColorMode: () => ({
-    colorMode: "light",
-    setColorMode: jest.fn(),
-  }),
-}));
-
-jest.mock("@theme/Admonition");
-jest.mock("@docusaurus/Link");
-
 const mockDataFile = {
   provider: [
     {
@@ -66,24 +55,6 @@ const mockDataFile = {
 
 // Enable fetch mocking
 fetchMock.enableMocks();
-
-beforeAll(() => {
-  Object.defineProperty(window, "matchMedia", {
-    writable: true,
-    value: jest.fn().mockImplementation((query) => {
-      return {
-        matches: false,
-        media: query,
-        onchange: null,
-        addListener: jest.fn(), // deprecated
-        removeListener: jest.fn(), // deprecated
-        addEventListener: jest.fn(),
-        removeEventListener: jest.fn(),
-        dispatchEvent: jest.fn(),
-      };
-    }),
-  });
-});
 
 describe("OsCveTable Component", () => {
   const mockData = mockDataFile;

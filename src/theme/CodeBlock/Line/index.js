@@ -25,7 +25,7 @@ export default function CodeBlockLine({ line: lineProp, classNames, showLineNumb
     line,
     className: clsx(classNames, showLineNumbers && styles.codeLine),
   });
-  const lineTokens = line.map((token, key) => <span key={key} {...getTokenProps({ token, key })} />);
+  const lineTokens = line.map((token, key) => <span key={key} {...getTokenProps({ token })} />);
   return (
     <div {...lineProps}>
       {showLineNumbers ? (

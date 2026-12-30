@@ -13,6 +13,7 @@ on:
       - "scripts/**/*.js"
       - "static/scripts/**/*.js"
       - "visuals/**"
+      - "test/**"
       - "*.js"
       - "*.ts"
       - "package.json"

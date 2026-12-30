@@ -39,7 +39,6 @@ function SchemaItem({
   const renderSchemaDescription = guard(schemaDescription, (description) => (
     <div>
       <ReactMarkdown
-        children={createDescription(description)}
         components={{
           pre: "div",
           code({ node, inline, className, children, ...props }) {
@@ -53,7 +52,9 @@ function SchemaItem({
           },
         }}
         rehypePlugins={[rehypeRaw]}
-      />
+      >
+        {createDescription(description)}
+      </ReactMarkdown>
     </div>
   ));
 
@@ -61,7 +62,7 @@ function SchemaItem({
   const effectiveQualifierMessage = qualifierMessage ?? (schema ? getQualifierMessage(schema) : undefined);
   const renderQualifierMessage = guard(effectiveQualifierMessage, (message) => (
     <div>
-      <ReactMarkdown children={createDescription(message)} rehypePlugins={[rehypeRaw]} />
+      <ReactMarkdown rehypePlugins={[rehypeRaw]}>{createDescription(message)}</ReactMarkdown>
     </div>
   ));
 
@@ -69,7 +70,7 @@ function SchemaItem({
     typeof defaultValue === "boolean" ? defaultValue.toString() : defaultValue,
     (value) => (
       <div className="">
-        <ReactMarkdown children={`**Default value:** \`${value}\``} />
+        <ReactMarkdown>{`**Default value:** \`${value}\``}</ReactMarkdown>
       </div>
     )
   );

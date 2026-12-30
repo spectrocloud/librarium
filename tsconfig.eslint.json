@@ -7,10 +7,12 @@
   "include": [
     "src/**/*.ts",
     "src/**/*.tsx",
+    "utils/**/*.ts",
     "./eslint.config.js",
     "*.d.ts",
     "visuals/**/*.ts",
     "playwright.config.ts",
+    "jest.setup.ts",
     "_partials/*.ts"
   ],
   "exclude": ["**/node_modules", "deprecated"]
