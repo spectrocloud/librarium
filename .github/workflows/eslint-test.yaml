@@ -10,8 +10,15 @@ on:
       - "src/**"
       - "plugins/**"
       - "utils/**"
+      - "scripts/**/*.js"
+      - "static/scripts/**/*.js"
+      - "visuals/**"
+      - "*.js"
+      - "*.ts"
       - "package.json"
       - "package-lock.json"
+      - "eslint.config.js"
+      - "tsconfig.eslint.json"
 
 concurrency:
   group: test-${{ github.ref }}

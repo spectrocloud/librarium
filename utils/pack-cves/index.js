@@ -102,7 +102,7 @@ async function getPackCVEs(payload) {
 }
 
 async function generateCVEs() {
-  let GlobalCVEData = {};
+  let GlobalCVEData;
 
   const packCVEs = new Map();
   const dirname = path.join(".docusaurus", "pack-cves", "default");

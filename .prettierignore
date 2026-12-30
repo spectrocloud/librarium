@@ -17,7 +17,6 @@ tsconfig.json
 src/components/IconMapper/dynamicFontAwesomeImports.*
 static/generated/security-bulletins/cve-reports.md
 static/generated/security-bulletins/reports/*.html
-.eslintignore
 .prettierrc
 
 # Ignore partials

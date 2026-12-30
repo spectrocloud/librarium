@@ -138,7 +138,9 @@ function getProviders(packData: PackData) {
 function generateNewHeadingId(props: { node: { children: { value: string }[] } }) {
   const heading = props?.node?.children?.[0]?.value;
   const headingId = heading?.replace(/\s+/g, "-").toLowerCase();
-  return { id: headingId, title: heading };
+  // Same wording as the hash links that Docusaurus adds to its own headings.
+  const linkLabel = `Direct link to ${heading ?? "this heading"}`;
+  return { id: headingId, title: heading, linkLabel };
 }
 
 function processPackUiMap(
@@ -155,29 +157,29 @@ function processPackUiMap(
             remarkPlugins={[remarkGfm]}
             components={{
               h1: (props) => {
-                const { id, title } = generateNewHeadingId(props);
+                const { id, title, linkLabel } = generateNewHeadingId(props);
                 return (
                   <h1 id={id}>
                     {title}
-                    <a href={`#${id}`} className="hash-link" />
+                    <a href={`#${id}`} className="hash-link" aria-label={linkLabel} title={linkLabel} />
                   </h1>
                 );
               },
               h2: (props) => {
-                const { id, title } = generateNewHeadingId(props);
+                const { id, title, linkLabel } = generateNewHeadingId(props);
                 return (
                   <h2 id={id}>
                     {title}
-                    <a href={`#${id}`} className="hash-link" />
+                    <a href={`#${id}`} className="hash-link" aria-label={linkLabel} title={linkLabel} />
                   </h2>
                 );
               },
               h3: (props) => {
-                const { id, title } = generateNewHeadingId(props);
+                const { id, title, linkLabel } = generateNewHeadingId(props);
                 return (
                   <h3 id={id}>
                     {title}
-                    <a href={`#${id}`} className="hash-link" />
+                    <a href={`#${id}`} className="hash-link" aria-label={linkLabel} title={linkLabel} />
                   </h3>
                 );
               },
