@@ -1,15 +1,10 @@
+/**
+ * @jest-environment node
+ */
+// The plugin is Node build code, so it runs in the Node environment.
 const fs = require("fs");
 const os = require("os");
 const path = require("path");
-const util = require("util");
-const timers = require("timers");
-
-// jest.setup.ts assigns window.matchMedia, so this file runs in the jsdom environment, which leaves out these Node
-// globals. The Docusaurus docs plugin and its dependencies use them.
-global.TextDecoder = util.TextDecoder;
-global.TextEncoder = util.TextEncoder;
-global.setImmediate = timers.setImmediate;
-global.clearImmediate = timers.clearImmediate;
 
 const fontAwesome = require("@fortawesome/free-solid-svg-icons");
 const { validateConfig } = require("@docusaurus/core/lib/server/configValidation");

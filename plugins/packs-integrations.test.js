@@ -1,9 +1,7 @@
 /**
  * @jest-environment node
- * @jest-environment-options {"window": {}}
  */
-// The plugin is Node build code, so it runs in the Node environment. jest.setup.ts assigns window.matchMedia for the
-// jsdom tests, and the Node environment has no window, so the environment option gives it an empty one to assign to.
+// The plugin is Node build code, so it runs in the Node environment.
 const fs = require("node:fs");
 const os = require("node:os");
 const path = require("node:path");
