@@ -1,0 +1,136 @@
+{
+  "month": "2027-01",
+  "generatedAt": "2027-01-01T08:16:32.523Z",
+  "provider": "anthropic",
+  "model": "claude-opus-5-5",
+  "pages": [
+    {
+      "path": "/palette",
+      "url": "https://docs.spectrocloud.com/palette",
+      "views": 8723,
+      "persona": "Product Evaluator",
+      "model": "claude-opus-5-5",
+      "verdict": "PARTIAL",
+      "score": 3,
+      "summary": "The page works as a marketing-level overview of Palette's positioning, environment coverage, and differentiators, but it gives me nothing on GA or support status, licensing and TCO figures, or security and compliance beyond a one-line FIPS mention, so I can't build a go/no-go case or POC criteria from it.",
+      "gaps": [
+        "The page has no production-readiness signals: it never states GA versus preview status for features or environments (e.g., Edge, PaletteAI), support tiers, SLAs, or known limitations, and \"Last updated Oct 30, 2026\" raises a currency question I'd need to confirm.",
+        "The page claims lower TCO and reduced risk but backs this with no pricing or licensing model, sizing guidance, time-to-value estimates, integration effort, or security/compliance evidence beyond a link to VerteX, so the claims are unsubstantiated for a business case."
+      ]
+    },
+    {
+      "path": "/vm-management/vm-launchpad/getting-started-wiz",
+      "url": "https://docs.spectrocloud.com/vm-management/vm-launchpad/getting-started-wiz",
+      "views": 2268,
+      "persona": "Platform Engineer",
+      "model": "claude-opus-5-5",
+      "verdict": "UNKNOWN",
+      "score": null,
+      "summary": "",
+      "gaps": []
+    },
+    {
+      "path": "/paletteai-inference-launchpad",
+      "url": "https://docs.spectrocloud.com/paletteai-inference-launchpad",
+      "views": 191,
+      "persona": "Product Evaluator",
+      "model": "claude-opus-5-5",
+      "verdict": "PARTIAL",
+      "score": 3,
+      "summary": "The page explains clearly what the appliance is, what's in the stack, and why it cuts per-token costs, but I can't reach a go/no-go because it never states GA versus Tech Preview or what support tier applies, and licensing and pricing are deferred to an external product page.",
+      "gaps": [
+        "The page gives no production-readiness signal (GA, beta, or Tech Preview status, supported versions, or support SLA), and it only hints at risk through a \"Known issues\" link and a \"Bring your own model\" caveat that shifts validation onto us, so I can't judge business risk.",
+        "The \"predictable, fixed cost\" TCO claim has nothing behind it: no licensing model, no hardware sizing guidance beyond a link, and no explanation of when \"intelligent routing\" sends data outbound, which leaves both the cost case and the data-residency/compliance case unverifiable from this page."
+      ]
+    },
+    {
+      "path": "/downloads/cli-tools",
+      "url": "https://docs.spectrocloud.com/downloads/cli-tools",
+      "views": 154,
+      "persona": "Platform Engineer",
+      "model": "claude-opus-5-5",
+      "verdict": "UNKNOWN",
+      "score": null,
+      "summary": "",
+      "gaps": []
+    },
+    {
+      "path": "/clusters/public-cloud/aws/required-iam-policies",
+      "url": "https://docs.spectrocloud.com/clusters/public-cloud/aws/required-iam-policies",
+      "views": 146,
+      "persona": "Platform Engineer",
+      "model": "claude-opus-5-5",
+      "verdict": "UNKNOWN",
+      "score": null,
+      "summary": "",
+      "gaps": []
+    },
+    {
+      "path": "/vertex",
+      "url": "https://docs.spectrocloud.com/vertex",
+      "views": 140,
+      "persona": "Platform Engineer",
+      "model": "claude-opus-5-5",
+      "verdict": "FAIL",
+      "score": 2,
+      "summary": "This is a landing and overview page, so it only tells me to email support@spectrocloud.com to get the installer image, credentials, and a FIPS registry endpoint; it gives me no prerequisites, required inputs, setup steps, IaC hooks, or validation checks to start a Day-0 VerteX install.",
+      "gaps": [
+        "The page names no prerequisites or required inputs (versions, ports, network CIDRs, IAM/RBAC permissions), and the \"Target Platform (VMware or Kubernetes)\" options are not linked to any version matrix or dependency order.",
+        "The page gives no setup sequence, automation hooks (Terraform or otherwise), or post-install validation; it defers everything to linked sections (\"Installation\", \"Supported Platforms\") and a manual support-email handshake that blocks reproducible bootstrap."
+      ]
+    },
+    {
+      "path": "/tutorials/getting-started",
+      "url": "https://docs.spectrocloud.com/tutorials/getting-started",
+      "views": 138,
+      "persona": "Platform Engineer",
+      "model": "claude-opus-5-5",
+      "verdict": "FAIL",
+      "score": 2,
+      "summary": "I came to stand up a Palette-managed cluster with a reproducible workflow, but this page is only a routing overview: it points me to \"book a demo\" as step one and to two roadmap cards, with no prerequisites, required inputs, commands, or validation checks.",
+      "gaps": [
+        "The page gives no prerequisites or dependency order: no account/tenant setup, IAM permissions, network CIDRs/ports, version matrix, or credentials needed before I click into the Palette or Palette Edge tracks.",
+        "Terraform is mentioned only in passing (\"cluster deployment with Terraform\"), with no link, module reference, provider version, or sample to show how IaC fits into the Day-0/Day-1 sequence."
+      ]
+    },
+    {
+      "path": "/enterprise-version",
+      "url": "https://docs.spectrocloud.com/enterprise-version",
+      "views": 121,
+      "persona": "Platform Engineer",
+      "model": "claude-opus-5-5",
+      "verdict": "FAIL",
+      "score": 2,
+      "summary": "I came here to prepare a Day-0 self-hosted Palette install, but this page is just a landing stub: it tells me to email support for credentials and links to sub-pages, with no prerequisites, inputs, or setup steps I can act on.",
+      "gaps": [
+        "The page has no prerequisites or required inputs (supported versions, permissions, ports, network CIDRs, sizing), and it doesn't explain how the two target platforms (VMware vs. Kubernetes) differ, so I can't validate readiness before contacting support.",
+        "Access depends on a manual email to support with no stated turnaround or description of what credentials I'll receive, and the page mentions no IaC or automation path (Terraform, Helm, GitOps), so I can't plan a reproducible workflow from here."
+      ]
+    },
+    {
+      "path": "/vm-management/vm-launchpad/install",
+      "url": "https://docs.spectrocloud.com/vm-management/vm-launchpad/install",
+      "views": 118,
+      "persona": "Platform Engineer",
+      "model": "claude-opus-5-5",
+      "verdict": "UNKNOWN",
+      "score": null,
+      "summary": "",
+      "gaps": []
+    },
+    {
+      "path": "/vm-management/vm-launchpad",
+      "url": "https://docs.spectrocloud.com/vm-management/vm-launchpad",
+      "views": 115,
+      "persona": "Platform Engineer",
+      "model": "claude-opus-5-5",
+      "verdict": "PARTIAL",
+      "score": 3,
+      "summary": "The page clearly explains what VM Launchpad is and what it bundles (KubeVirt, CDI, Multus, Keycloak/OIDC, four RBAC roles), but as a Day-0 landing page it gives me no prerequisites, version matrix, ports, CIDRs, or node counts, and I have to go to the linked Network Configuration and Install pages before I can plan anything.",
+      "gaps": [
+        "The page has no prerequisites checklist or required inputs. It does not give minimum node count, hardware specs, component versions, required ports, or network CIDRs. It only defers to the \"hardware requirements\" and \"Network Configuration Considerations\" pages, even though it warns that networking decisions are hard to change after install.",
+        "The page names no IaC or automation hooks (Terraform, Crossplane, GitOps, or API), so I can't tell whether ISO install, cluster linking, or the Day-0 setup of local admin, OIDC, and RBAC access policies can be reproduced without clicking through the UI."
+      ]
+    }
+  ]
+}
