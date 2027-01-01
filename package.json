@@ -82,7 +82,7 @@
     "react-markdown": "10.1.0",
     "react-select": "^5.10.2",
     "remark-gfm": "4.0.1",
-    "sass": "^1.108.2",
+    "sass": "^2.3.0",
     "semver": "^7.8.6"
   },
   "devDependencies": {
