@@ -33,7 +33,7 @@
     "*.{js,jsx,json,ts,tsx,md,mdx,css,scss}": "prettier --write"
   },
   "overrides": {
-    "axios": "1.20.0",
+    "axios": "1.23.0",
     "eslint-plugin-jsx-a11y": {
       "eslint": "$eslint"
     },
@@ -42,7 +42,7 @@
     }
   },
   "resolutions": {
-    "axios": "1.20.0"
+    "axios": "1.23.0"
   },
   "dependencies": {
     "@ant-design/icons": "^6.3.4",
@@ -60,7 +60,7 @@
     "@fortawesome/react-fontawesome": "^3.5.0",
     "@mdx-js/react": "^3.1.1",
     "antd": "^5.26.4",
-    "axios": "1.20.0",
+    "axios": "1.23.0",
     "axios-retry": "^4.5.0",
     "babel-plugin-macros": "^3.1.0",
     "clsx": "^2.1.1",
